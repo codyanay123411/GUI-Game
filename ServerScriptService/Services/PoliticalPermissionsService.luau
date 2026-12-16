@@ -53,8 +53,10 @@ function Service.GetForPlayer(player: Player): any
 		for _, ruler in rows do
 			if ruler.liegeId == id and not ruler.isAI then
 				local grant = edge(ruler.rulerId, ruler)
+				local boundUntil = Hierarchy.GetBeaten(ruler.rulerId)
 				table.insert(subjects, { rulerId = ruler.rulerId, displayName = ruler.displayName, titleName = ruler.titleName,
-					warGranted = grant.War or Hierarchy.GetBeaten(ruler.rulerId) ~= nil, diplomacyGranted = grant.Diplomacy, revision = grant.revision })
+					warGranted = grant.War or boundUntil ~= nil, diplomacyGranted = grant.Diplomacy, revision = grant.revision,
+					conquered = boundUntil ~= nil, boundUntil = boundUntil })
 			end
 		end
 	end

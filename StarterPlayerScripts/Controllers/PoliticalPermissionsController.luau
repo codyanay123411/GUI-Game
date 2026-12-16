@@ -21,7 +21,8 @@ function Controller.Start()
 	local own = Widgets.Stack(content, "OwnPermissions", 9, 6)
 	local warLine = Widgets.Line(own, "War", 1)
 	local treatyLine = Widgets.Line(own, "Treaties", 2)
-	local ownNote = Widgets.Note(own, "Note", 3)
+	local freeLine = Widgets.Line(own, "BreakFree", 3)
+	local ownNote = Widgets.Note(own, "Note", 4)
 	local vassalTitle = Widgets.Section(content, "VassalTitle", 10)
 	vassalTitle.Text = "What your vassals may do"
 	local vassals = Widgets.Stack(content, "VassalPermissions", 11, 8)
@@ -34,6 +35,27 @@ function Controller.Start()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("PermissionsClientEvent") :: RemoteEvent
 	local render: () -> ()
+	-- "4:12" until a beaten ruler may break free, or nil once they may.
+	local function waitLeft(boundUntil: any): string?
+		local left = math.ceil((tonumber(boundUntil) or 0) - workspace:GetServerTimeNow())
+		return if left > 0 then string.format("%d:%02d", left // 60, left % 60) else nil
+	end
+	local function countdowns()
+		local left = waitLeft(state.self.boundUntil)
+		freeLine.Set("Break free", if left then "In " .. left elseif state.self.betrayal then "Ready" else "Not yet")
+		local effective = state.self
+		ownNote.Text = if effective.betrayal then "You're stronger than your liege. Attack their land to break free."
+			elseif effective.autonomy then "You're stronger than your liege, so you decide."
+			elseif left then "You can always attack outside the realm. Your liege decides on treaties."
+			elseif effective.conquered then "You can always attack outside the realm. Get stronger than your liege to break free."
+			else "Your liege decides this. Get stronger than them to break free."
+		for _, row in subjectRows do
+			local subject = row.subject
+			local theirs = waitLeft(subject.boundUntil)
+			row.line.Set(subject.titleName .. " " .. subject.displayName,
+				if theirs and not state.frozen then "Yours for " .. theirs elseif subject.conquered then "Beaten by you" else "")
+		end
+	end
 	-- Rows stay in place between updates so a click is never lost mid-press.
 	local function createRow(subjectId: string): any
 		local root = Widgets.Stack(vassals, "Subject_" .. subjectId, 1, 4)
@@ -58,7 +80,7 @@ function Controller.Start()
 			button.Parent = bar
 			button.Activated:Connect(function()
 				local subject = row.subject
-				if not subject or pending or state.frozen then return end
+				if not subject or pending or state.frozen or (permission == "War" and subject.conquered) then return end
 				local granted = if permission == "War" then subject.warGranted else subject.diplomacyGranted
 				pending = { subject = subject.rulerId, permission = permission, revision = subject.revision }
 				message = "Saving…"; render()
@@ -80,8 +102,6 @@ function Controller.Start()
 		own.Visible = limited
 		warLine.Set("Start wars", if effective.war then "Allowed" else "Not allowed")
 		treatyLine.Set("Make treaties", if effective.diplomacy then "Allowed" else "Not allowed")
-		ownNote.Text = if effective.autonomy then "You're stronger than your liege, so you decide."
-			elseif effective.conquered then "You can always attack outside the realm. Your liege decides on treaties." else "Your liege decides this."
 
 		local present: { [string]: boolean } = {}
 		local enabled = not state.frozen and pending == nil
@@ -95,17 +115,19 @@ function Controller.Start()
 			end
 			row.subject = subject
 			row.root.LayoutOrder = index
-			row.line.Set(subject.titleName .. " " .. subject.displayName, "")
 			row.bar.Size = UDim2.new(1, 0, 0, 36 * Theme.Presentation.UIScale)
 			for permission, button in row.buttons do
 				local granted = if permission == "War" then subject.warGranted else subject.diplomacyGranted
-				local text = (if permission == "War" then "Wars" else "Treaties") .. (if granted then ": allowed" else ": blocked")
-				local key = text .. tostring(enabled)
+				-- A ruler you beat can always attack, so there is nothing to press.
+				local fixed = permission == "War" and subject.conquered == true
+				local usable = enabled and not fixed
+				local text = (if permission == "War" then "Wars" else "Treaties") .. (if fixed then ": always" elseif granted then ": allowed" else ": blocked")
+				local key = text .. tostring(usable)
 				if row.shown[permission] ~= key then
 					row.shown[permission] = key
 					button.Text = text
-					button.Active = enabled
-					if granted then Theme.applyPrimaryButton(button, enabled) else Theme.applySecondaryButton(button, enabled) end
+					button.Active = usable
+					if granted and not fixed then Theme.applyPrimaryButton(button, usable) else Theme.applySecondaryButton(button, usable) end
 				end
 			end
 		end
@@ -115,6 +137,7 @@ function Controller.Start()
 				subjectRows[id] = nil
 			end
 		end
+		countdowns()
 		local any = #state.subjects > 0
 		vassalTitle.Visible = any
 		vassals.Visible = any
@@ -146,5 +169,11 @@ function Controller.Start()
 	Theme.PresentationChanged.Event:Connect(render)
 	MatchIntent.OnChanged(function() pending = nil;message = "";state = { self = {}, subjects = {} };combatBonuses = nil;render() end)
 	MatchIntent.Send(intent, "Ready"); render()
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			if not state.frozen then countdowns() end
+		end
+	end)
 end
 return Controller

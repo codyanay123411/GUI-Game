@@ -1,6 +1,6 @@
 # Beaten players serve the winner
 
-Status: **approved by the Director, 2026-12-16.** Step 1 is built; step 2, the screens, is not. The Director ruled that a beaten player becomes the winner's subject and keeps playing (2026-10-15), and chose that they keep their land (2026-12-16).
+Status: **approved by the Director, 2026-12-16.** Both steps are built; tests with real players and Director acceptance are pending. The Director ruled that a beaten player becomes the winner's subject and keeps playing (2026-10-15), and chose that they keep their land (2026-12-16).
 
 ## What it is and why
 
@@ -14,7 +14,11 @@ Today, losing your Capital hands every province you own to the attacker and make
 
 A beaten player's realm page shows who they serve and how to get free:
 
-> Serving Aldric · You can break free in 4:12
+> Your liege: Aldric · Break free: In 4:12
+
+The winner's realm page shows the same wait:
+
+> Lord Robert · Yours for 4:12
 
 ## Rules
 

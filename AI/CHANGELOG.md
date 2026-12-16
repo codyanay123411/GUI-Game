@@ -2,7 +2,7 @@
 
 ## 2026-12-16 — Beaten players keep playing
 
-Losing your Capital or your last province makes you the winner's vassal instead of a spectator. You keep your other land and can break free after 5 minutes if you're stronger. [Evidence](PROGRESS.md).
+Losing your Capital or your last province makes you the winner's vassal instead of a spectator. You keep your other land and can break free after 5 minutes if you're stronger. The Realm page counts it down for both of you. [Evidence](PROGRESS.md).
 
 ## 2026-12-16 — Lords can break away
 

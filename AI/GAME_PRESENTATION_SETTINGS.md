@@ -143,6 +143,7 @@ Known and left for later steps: the radial menu covers the key/caption near map 
 - **Layout:** `Main` now uses `PanelWidgets.Content`. Order: liege, vassals, council seats, combat bonuses, realm tree, "What you may do", "What your vassals may do". Sections with nothing to say are hidden, so a ruler on their own sees three lines.
 - **Realm tree:** marks "You" and "Council" beside names, replacing the separate council member list.
 - **Vassal permissions:** each vassal has two side-by-side buttons that show the current state ("Wars: allowed", gold; "Treaties: blocked", plain). Buttons stay in place between updates. A refusal shows for six seconds; an accepted change shows on the button only. The server still decides every change.
+- **Beaten rulers (2026-12-16):** "What you may do" gains a "Break free" line ("In 4:12", "Not yet", "Ready") and one note saying what to do next. A ruler you beat shows "Yours for 4:12" beside their name; their wars button reads "Wars: always" and is disabled. Values stay short enough for one line at 963 wide and 1.1 scale.
 - **Ownership:** `PoliticalHierarchyController` draws the list and tree, `PoliticalPermissionsController` the permissions. `PoliticalCouncilController` now only receives council data and fires `Changed`.
 - **Top bar:** reads `RulerName` and `RulerTitle` attributes instead of parsing Realm text. The old Studio labels (`SelfHeader`, `SelfInfo`, `TreeHeader`, `TreeScroll`) are hidden, not deleted.
 - **Server:** two refusal messages in `PoliticalPermissionsService` are shorter. Rules are unchanged.

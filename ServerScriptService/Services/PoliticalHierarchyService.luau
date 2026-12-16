@@ -511,9 +511,12 @@ function PoliticalHierarchyService.Subjugate(rulerId: string, winnerId: string, 
 	local boundUntil = workspace:GetServerTimeNow() + waitSeconds
 	ruler.beatenBy, ruler.boundUntil = winnerId, boundUntil
 	pushState()
-	-- Nothing else changes when the wait ends, so tell their screen.
+	-- Nothing else changes when the wait ends, so tell both of them.
 	task.delay(waitSeconds + 0.1, function()
-		if rulersById[rulerId] == ruler and ruler.boundUntil == boundUntil and permissionsRefresh then permissionsRefresh() end
+		if MatchState.IsEnded() or rulersById[rulerId] ~= ruler or PoliticalHierarchyService.GetBeaten(rulerId) ~= boundUntil then return end
+		if permissionsRefresh then permissionsRefresh() end
+		noticeRuler(ruler, string.format("You can break free now, if you're stronger than %s.", winner.displayName))
+		noticeRuler(winner, string.format("%s can break free now, if they're stronger than you.", ruler.displayName))
 	end)
 	return true, freed
 end
