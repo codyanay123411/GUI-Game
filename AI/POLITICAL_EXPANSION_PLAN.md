@@ -58,6 +58,8 @@ Exact authority/comparisons reveal military information and remain server-only u
 
 ## 5. Territorial titles inspired by CK3
 
+**Draft, 2026-12-16:** a [regions design](../docs/superpowers/specs/2026-12-16-regions-design.md) is waiting for approval; nothing is built. It keeps the current ranks and adds named groups of land beside them.
+
 **Direction:** explore land hierarchy and grants inspired by CK3. Keep these concepts distinct:
 
 | Concept | Meaning for the proposed design |
