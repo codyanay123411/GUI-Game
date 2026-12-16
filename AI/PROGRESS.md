@@ -9,6 +9,7 @@ A ruler must now be there to fight. Choosing Conquer, Declare war, Betray or Sea
 - **Studio tested (Solo, made-up rulers):** 123 server checks in four runs, 0 bad: arriving, refusing absent troops, the full 40 seconds, riding in to defend, one battle at a time, changing targets quickly, a target that is taken or contested on the way, home or port lost, rulers removed, castles, AI lords, a vassal defending alone, betrayal, sea attacks on empty and owned land, and a restart during a ride, a voyage and a battle. By mouse at 1459 wide: a land attack, riding in to defend, a sea attack and a betrayal, the last three at 1.1 text and UI scale. No new errors. Two wording changes made after those runs were compiled but not viewed.
 - **Not tested:** two real players, phone, a 963-wide window with the new lines, published server (PRESENCE-MP-01).
 - **Director acceptance:** pending.
+- **Next:** the Director chose AI lords breaking away as the next feature. The [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md) is proposed, not approved, and nothing is built.
 
 ## Garrisons, step 2 of ruler travel — 2026-12-15
 
