@@ -1,6 +1,6 @@
 # Beaten players serve the winner
 
-Status: **approved by the Director, 2026-12-16.** Both steps are built; tests with real players and Director acceptance are pending. The Director ruled that a beaten player becomes the winner's subject and keeps playing (2026-10-15), and chose that they keep their land (2026-12-16).
+Status: **approved by the Director, 2026-12-16.** Both steps are built and accepted by the Director after a quick test with debug commands. The full real-player scenario (BEATEN-MP-01) is still open. The Director ruled that a beaten player becomes the winner's subject and keeps playing (2026-10-15), and chose that they keep their land (2026-12-16).
 
 ## What it is and why
 

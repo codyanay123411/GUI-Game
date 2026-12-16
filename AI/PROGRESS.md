@@ -8,7 +8,7 @@ The Realm page now shows every vassal a "Break free" line: "In 4:12" while a bea
 - **Privacy:** the winner sees only the wait, never whether the beaten player is strong enough to leave.
 - **Studio tested (Solo, made-up rulers):** at 1.1 text and UI scale, 963 and 1459 wide: the live countdown, the switch at zero and the loser's message then, "Ready", the winner's view with a long name, and the winner's message when they beat someone. By mouse at 963 wide: opening Betray on the liege after the wait, up to the cost screen. No new errors.
 - **Not tested:** the "Not yet" wording and the winner's message at the end of the wait on screen, pressing the final Betray button in this run (the same betrayal passed on the server in step 1), two real players, phone, published server (BEATEN-MP-01).
-- **Director acceptance:** pending.
+- **Director acceptance:** accepted 2026-12-16 after a quick test with debug commands that covered the major parts ("looks good… I like it"). The Director called the test rushed and did not list what was covered, so BEATEN-MP-01 stays open.
 
 ## Beaten players serve the winner, step 1 — 2026-12-16
 
@@ -18,7 +18,7 @@ A player whose Capital is captured, or who loses the battle for their last provi
 - **Balance:** worked out on paper in the design, not measured in matches. The winner's gold and realm size barely differ from before; their troop limit grows less. A direct vassal also gets the existing combat bonus, 10% or more, so a beaten player fights slightly better than alone.
 - **Studio tested (Solo, made-up rulers):** beaten by Capital and by last province; a lower-titled winner; a winner who serves someone; a loser who served someone; beaten twice; the winner beaten in turn or leaving; a betrayal that beats the old liege; a battle and a fleet called off with every troop back; beaten by sea; two captures in one moment; a defeat that wins the match at exactly 23; refusals after the end; a restart. 74 of 78 checks passed in the two main runs. The other four were wrong expectations in the test: the timer read 5:00, not 4:59; one battle and one fleet had already fought before the defeat. The fleet case was rerun alone: at sea all 300 troops came back; already landed, the survivors came back within 5 seconds. On screen at 963 wide: the loser's message, map, Realm page and the Conquer button. No new errors.
 - **Not tested:** the winner's and onlookers' messages on screen, betraying after the wait by mouse, largest text, two real players, phone, published server (BEATEN-MP-01).
-- **Director acceptance:** pending.
+- **Director acceptance:** accepted with step 2, see above.
 - **Next:** step 2, the screens (built the same day).
 
 ## Lords break away, step 2 — 2026-12-16
