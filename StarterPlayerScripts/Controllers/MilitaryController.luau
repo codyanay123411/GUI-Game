@@ -474,7 +474,7 @@ function MilitaryController.Start()
 			(if war.role == "Defender" then "Defending " else "Attacking ") .. (war.targetDisplayName or war.targetTerritoryId),
 		}
 		if war.targetKind == "Unclaimed" then table.insert(lines, "Defenders: " .. tostring(war.neutralDefenders) .. " militia")
-		elseif war.role == "Attacker" and war.phase ~= "present" then table.insert(lines, string.format("Defenders: at least %d", MilitaryConfig.MinimumDefenders)) end
+		elseif war.role == "Attacker" and war.phase ~= "present" then table.insert(lines, string.format("Defenders: at least %d", war.minimumDefenders or MilitaryConfig.MinimumDefenders)) end
 		if war.role == "Defender" and war.ownCastleSupport and (war.ownCastleSupport > 0 or (war.ownCastleStrength or 0) > 0) then
 			table.insert(lines, if war.ownCastleStrength
 				then string.format("Castle: +%g defense. Its %d guards are safe.", war.ownCastleStrength, war.ownCastleSupport)

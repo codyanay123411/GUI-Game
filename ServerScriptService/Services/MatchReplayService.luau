@@ -43,6 +43,7 @@ local function restart(): boolean
 		reset("EconomyService")
 		reset("MilitaryService")
 		reset("LordService")
+		reset("AIRulerService")
 		reset("LandGrantService")
 		reset("RulerTravelService")
 	end)

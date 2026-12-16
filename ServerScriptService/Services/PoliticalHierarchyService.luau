@@ -29,6 +29,8 @@ type Ruler = {
 	vassalIds: { [string]: boolean },
 	isMock: boolean,
 	isAI: boolean,
+	-- Appointed by a ruler, even if they broke away since. Other AI rulers started on their own.
+	isLord: boolean,
 	-- Who last beat them, and when they may break free. Only counts while that ruler is their liege.
 	beatenBy: string?,
 	boundUntil: number?,
@@ -143,6 +145,7 @@ local function snapshotRuler(ruler: Ruler)
 		userId = ruler.userId or 0,
 		hasUser = ruler.userId ~= nil,
 		isAI = ruler.isAI,
+		isLord = ruler.isLord,
 		displayName = ruler.displayName,
 		titleRank = ruler.titleRank,
 		titleName = RankRules.Name(ruler.titleRank),
@@ -319,6 +322,7 @@ local function createRuler(props: {
 	titleRank: number,
 	isMock: boolean,
 	isAI: boolean?,
+	isLord: boolean?,
 }, quiet: boolean?): Ruler
 	local ruler: Ruler = {
 		rulerId = props.rulerId,
@@ -330,6 +334,7 @@ local function createRuler(props: {
 		vassalIds = {},
 		isMock = props.isMock,
 		isAI = props.isAI == true,
+		isLord = props.isLord == true,
 	}
 	rulersById[ruler.rulerId] = ruler
 	if ruler.userId then
@@ -359,7 +364,7 @@ local function validateFealty(fromRulerId: string, toRulerId: string): (boolean,
 		return false, "That direct relationship already exists."
 	end
 	if toRuler.isAI then
-		return false, "AI lords can't have vassals."
+		return false, "AI rulers can't have vassals."
 	end
 	if (PoliticalHierarchyService.GetBeaten(fromRulerId) or 0) > workspace:GetServerTimeNow() then
 		return false, "You were just beaten. You can't change lieges yet."
@@ -530,6 +535,24 @@ function PoliticalHierarchyService.IsAI(rulerId: string): boolean
 	local ruler = rulersById[rulerId]
 	return ruler ~= nil and ruler.isAI
 end
+function PoliticalHierarchyService.IsLord(rulerId: string): boolean
+	local ruler = rulersById[rulerId]
+	return ruler ~= nil and ruler.isLord
+end
+
+-- An independent AI ruler, with the gold and troops a player starts with. AIRulerService gives them land.
+function PoliticalHierarchyService.CreateAIRuler(displayName: string): string
+	assert(not MatchState.IsEnded(), "Match ended")
+	local ruler = createRuler({
+		rulerId = "AI_" .. HttpService:GenerateGUID(false),
+		displayName = displayName,
+		titleRank = RankRules.Lord,
+		isMock = false,
+		isAI = true,
+	})
+	pushState()
+	return ruler.rulerId
+end
 
 -- Staged server-only appointment. LordService gives the lord troops and gold before publishing.
 function PoliticalHierarchyService.StageLord(liegeId: string, displayName: string): string
@@ -541,6 +564,7 @@ function PoliticalHierarchyService.StageLord(liegeId: string, displayName: strin
 		titleRank = RankRules.Lord,
 		isMock = false,
 		isAI = true,
+		isLord = true,
 	}, true)
 	attachVassal(liege, lord)
 	return lord.rulerId

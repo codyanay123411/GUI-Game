@@ -117,6 +117,11 @@ local function findRuler(rulerId: string): any?
 	return nil
 end
 
+local function minimumDefenders(eng: any): number
+	local owner = Territory.GetOwnerRulerId(eng.targetTerritoryId)
+	return MilitaryCombat.MinimumDefenders(if owner then findRuler(owner) else nil)
+end
+
 local function territoryName(territoryId: string): string
 	for _, t in Territory.GetMapDefinition().territories do
 		if t.id == territoryId then
@@ -207,8 +212,8 @@ end
 local function commitLord(eng: Engagement)
 	local side, lordId = eng.holder, eng.holderId
 	-- A lord without a liege is the defending ruler of their own land.
-	if Hierarchy.IsAI(eng.defenderRootId) then side, lordId = eng.defender, eng.defenderRootId end
-	if not side or not lordId or side.locked or eng.travel or not Hierarchy.IsAI(lordId) then return end
+	if Hierarchy.IsLord(eng.defenderRootId) then side, lordId = eng.defender, eng.defenderRootId end
+	if not side or not lordId or side.locked or eng.travel or not Hierarchy.IsLord(lordId) then return end
 	local amount = math.max(0, availableOf(lordId))
 	setReserved(eng.warId, lordId, amount)
 	side.intended, side.lockedAmount = amount, amount
@@ -301,6 +306,7 @@ local function playerPayload(rulerId: string)
 				ownGarrison = if role == "Defender" then eng.garrison else nil,
 				ownResolvedStrengthMultiplier = if role == "Attacker" then eng.attackerStrengthMultiplier else eng.defenderStrengthMultiplier,
 				targetKind = eng.targetKind,
+				minimumDefenders = if eng.targetKind == "Unclaimed" then nil else minimumDefenders(eng),
 				neutralDefenders = if eng.targetKind == "Unclaimed" then eng.defender.lockedAmount else nil,
 				intended = if mine.interacted then mine.intended else nil,
 				locked = mine.locked,
@@ -574,7 +580,7 @@ local function resolveBattle(eng: Engagement)
 		return
 	end
 	if eng.targetKind ~= "Unclaimed" then
-		eng.garrison = MilitaryCombat.Garrison(def)
+		eng.garrison = MilitaryCombat.Garrison(def, minimumDefenders(eng))
 		def += eng.garrison
 	end
 	local rulers = Hierarchy.GetSnapshot().rulers
@@ -976,6 +982,21 @@ local function syncPresence(eng: Engagement)
 	eng.castleAllocated = false
 	allocateCastleSupport(eng)
 	pushAllPlayers()
+end
+
+-- Server-only, for AI rulers: final. Everyone ready fights if their ruler is there, after the Castle is manned; otherwise nobody goes.
+function MilitaryService.CommitAll(rulerId: string, warId: string): boolean
+	local eng = engagements[warId]
+	local side = if eng then sideFor(eng, rulerId) else nil
+	if not eng or not side or side.locked or eng.travel or not stillOpen(eng) then return false end
+	local going = side == eng.attacker
+	if not going then
+		syncPresence(eng)
+		going = Travel.IsPresent(rulerId, eng.targetTerritoryId)
+	end
+	local amount = if going then availableOf(rulerId) + getReserved(warId, rulerId) else 0
+	if not MilitaryService.SetCommit(rulerId, warId, amount) then return false end
+	return (MilitaryService.LockCommit(rulerId, warId))
 end
 
 local function tickEngagements()

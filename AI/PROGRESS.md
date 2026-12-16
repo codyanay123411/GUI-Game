@@ -1,5 +1,17 @@
 # Progress
 
+## AI rulers on the map, step 1 — 2026-12-16
+
+Every match now has three independent AI rulers. Each starts like a player, with one random province away from others when there is room, 350 troops and 100 gold. They build, recruit, take empty land up to 3 provinces, and ride to defend what they hold. Their provinces have at least 250 defenders. Director-approved [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md), [plan](../docs/superpowers/plans/2026-12-16-ai-rulers-step-1.md). New: `AIRulerService`, `AIRulerPolicy`, `AIRulerConfig`. Changed: `PoliticalHierarchyService` (`isLord`, `CreateAIRuler`), `MilitaryService`, `MilitaryCombat`, `BuildingService`, `RulerTravelService`, `LordService`, `DiplomacyService`, `MatchReplayService`, `ContextActionResolver`, `MapContextController`, `MapRulerCrests`, `MilitaryController` and the server bootstrap.
+
+- **Settled while building:** if an AI ruler can't reach an attacked province in time, they say so at once and the locals fight, so the attacker doesn't wait. They build one Castle level and no Towns. More Castles made matches much harder to win in simulation, and Towns would lift their army past 500.
+- **Balance, simulated, 1/2/3/5 players, today → step 1:** own land at 5 minutes 3.8/3.3/2.9/2.3 → 4.3/3.8/3.3/2.6. Won by conquest within 30 minutes 5/23/23/38% → 9/18/20/38%. With step 2's single counterattack the same model now gives 4/9/16/23%, lower than the design's 4/13/23/42%, so step 2 must be retuned before it ships. The win rates depend heavily on one guess, whether a defender gets home before a sea attack lands; treat them as a comparison only.
+- **Studio tested (Solo, made-up rulers):** starting and restarting; none created or attacking with nobody connected (simulated by replacing the player list); no attacks in the first 45 seconds; growth to 3 provinces and no further; 8 empty provinces left; a nearly full map; defending at home, after a ride, in two places, by sea, from too far away, and when attacked while riding out; Castle manned first; local fighters filling to 250; losing land and the last province; a Capital beside an AI ruler, and still blocked beside a player; AI lords and lords who broke away unchanged; the match ending. All final checks passed. Failures in earlier runs were mistakes in the test setup, and those cases passed when rerun.
+- **Screens (1459 wide, text 1.1):** province menu, details, attack panel with "Defenders: at least 250", the battle panel, and the AI's crest riding in to defend. No errors.
+- **Not tested:** 963 wide and phone, a real server emptying, real players, a full-length match, published server (AIRULER-MP-01).
+- **Director acceptance:** not yet.
+- **Next:** step 2, fighting back for land taken from them.
+
 ## Beaten players, step 2: the screens — 2026-12-16
 
 The Realm page now shows every vassal a "Break free" line: "In 4:12" while a beaten ruler must wait, then "Not yet" or "Ready", with one sentence on what to do. The winner sees "Yours for 4:12" beside the player they beat, then "Beaten by you", and a "Wars: always" button that can't be pressed. Both get a message when the wait ends. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md). Changed: `PoliticalPermissionsController`, `PoliticalPermissionsService`, `PoliticalHierarchyService`.

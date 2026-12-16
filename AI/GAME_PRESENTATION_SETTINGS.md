@@ -198,7 +198,7 @@ Fixed later on 2026-12-15: notices sit over the map's key, left of Recenter, and
 
 ### Ruler crests — 2026-12-15
 
-A crest is a round badge in the ruler's own color with their initial. Yours is larger with a gold ring, explained in the map key as "You"; AI lords' are smaller. The colors and round shape are purposeful exceptions to the theme. Crests sit above the province name. One crest moves beside the green "+" if it is there, and crests go below the name when there are several or when an alert is showing. Hovering shows the ruler's name. Your trip shows its remaining seconds under the crest and in the selected province's caption. Checked at 1.1 text and UI scale and at 1459 and 963 wide.
+A crest is a round badge in the ruler's own color with their initial. Yours is larger with a gold ring, explained in the map key as "You"; AI lords' are smaller, and AI rulers' are the same size as players'. The colors and round shape are purposeful exceptions to the theme. Crests sit above the province name. One crest moves beside the green "+" if it is there, and crests go below the name when there are several or when an alert is showing. Hovering shows the ruler's name. Your trip shows its remaining seconds under the crest and in the selected province's caption. Checked at 1.1 text and UI scale and at 1459 and 963 wide.
 
 **Riding to a fight (2026-12-16):** attack panels show the ride, and the sail for sea attacks, then close so the crest can be followed. The battle panel opens on arrival unless the player is doing something else by then. An away defender sees one button, "Ride there (12s)", in place of the troop bar.
 

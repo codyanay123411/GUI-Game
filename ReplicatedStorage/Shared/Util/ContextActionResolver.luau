@@ -33,7 +33,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		elseif holder.liegeId == me.rulerId then "Your direct subject"
 		elseif me.liegeId == holder.rulerId then "Your liege"
 		elseif targetRoot == localRoot then "Your greater realm"
-		elseif holder.isAI and holder.independent then "Independent lord" else "Unrelated ruler"
+		elseif holder.isAI and holder.independent then (if holder.isLord then "Independent lord" else "AI ruler") else "Unrelated ruler"
 	local capabilities = (state.permissions and state.permissions.self) or {}
 	local ownAgreement = nil
 	local agreement = nil

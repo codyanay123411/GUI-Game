@@ -6,6 +6,7 @@
 ]]
 
 local MilitaryConfig = require(script.Parent.Parent.Config.MilitaryConfig)
+local AIRulerConfig = require(script.Parent.Parent.Config.AIRulerConfig)
 
 local MilitaryCombat = {}
 
@@ -55,9 +56,14 @@ function MilitaryCombat.FloorCasualties(committed: number, pct: number): number
 	return math.floor(committed * pct)
 end
 
+-- The fewest who defend a province, from its owner's public row. AI rulers who started on their own have more.
+function MilitaryCombat.MinimumDefenders(owner: any?): number
+	return if owner and owner.isAI and not owner.isLord then AIRulerConfig.MinimumDefenders else MilitaryConfig.MinimumDefenders
+end
+
 -- Local fighters who join when an owned province is defended by too few troops.
-function MilitaryCombat.Garrison(sent: number): number
-	return math.max(0, MilitaryConfig.MinimumDefenders - sent)
+function MilitaryCombat.Garrison(sent: number, minimum: number?): number
+	return math.max(0, (minimum or MilitaryConfig.MinimumDefenders) - sent)
 end
 
 -- Two armies on one side share its losses by how many each sent. The parts always add up.
@@ -153,6 +159,9 @@ function MilitaryCombat.SelfTest(): (boolean, string)
 	for _, case in { { 0, 100 }, { 1, 99 }, { 99, 1 }, { 100, 0 }, { 350, 0 } } do
 		allOk = check(MilitaryCombat.Garrison(case[1]) == case[2], "garrison for " .. case[1]) and allOk
 	end
+
+	allOk = check(MilitaryCombat.Garrison(40, MilitaryCombat.MinimumDefenders({ isAI = true, isLord = false })) == 210
+		and MilitaryCombat.MinimumDefenders({ isAI = true, isLord = true }) == 100 and MilitaryCombat.MinimumDefenders(nil) == 100, "AI ruler garrison") and allOk
 
 	local rng = Random.new(42)
 	for i = 1, 40 do

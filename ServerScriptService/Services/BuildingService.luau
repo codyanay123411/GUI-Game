@@ -46,11 +46,12 @@ end
 function Service.RefreshBlockers()
 	local roots = {}
 	for _, r in Hierarchy.GetSnapshot().rulers do roots[r.rulerId] = r.rootRulerId end
+	-- Only a player's realm blocks a Capital. An independent AI neighbor can't lock anyone out.
 	for _, p in Territory.GetMapDefinition().territories do
 		local owner = Territory.GetOwnerRulerId(p.id)
 		if owner and roots[owner] then for _, other in p.adjacentIds do
 			local neighbor = Territory.GetOwnerRulerId(other)
-			if neighbor and roots[neighbor] and roots[neighbor] ~= roots[owner] then blockers[owner] = "Too late: a rival realm has reached your land." end
+			if neighbor and roots[neighbor] and roots[neighbor] ~= roots[owner] and not Hierarchy.IsAI(roots[neighbor]) then blockers[owner] = "Too late: a rival realm has reached your land." end
 		end end
 	end
 end
@@ -101,7 +102,7 @@ function Service.GetFarmLevel(id: string): number return Service.GetLevel(id, "F
 function Service.GetArmyCap(rulerId: string): number
 	local townLevels = {}
 	for _, id in Territory.GetOwnedTerritoryIds(rulerId) do table.insert(townLevels, Service.GetEffectiveLevel(id, "Town")) end
-	return if Hierarchy.IsAI(rulerId) then LordPolicy.ArmyLimit(townLevels) else Buildings.Capacity(townLevels)
+	return if Hierarchy.IsLord(rulerId) then LordPolicy.ArmyLimit(townLevels) else Buildings.Capacity(townLevels)
 end
 function Service.GetRecruitPriceTenths(id: string): number return Buildings.PriceTenths(Service.GetEffectiveLevel(id, "Town")) end
 function Service.GetProvinceIncome(id: string): number return Policy.Income(Service.GetEffectiveLevel(id, "Farm")) end
@@ -184,7 +185,7 @@ local function purchase(rulerId: string?, result: any, kind: string, id: string,
 		else result.message = message end
 	end
 end
--- Server-only entry for AI lords, at the province's current level. They never hold a Capital.
+-- Server-only entry for AI lords and rulers, at the province's current level. They never hold a Capital.
 function Service.PurchaseForRuler(rulerId: string, kind: string, id: string, operation: "Purchase" | "Repair"): (boolean, string)
 	if kind ~= "Farm" and kind ~= "Town" and kind ~= "Castle" then return false, "Invalid building request." end
 	local result: any = { accepted = false, message = "" }

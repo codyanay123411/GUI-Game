@@ -1,0 +1,15 @@
+--!strict
+-- Independent AI rulers who start the match with their own land. Simulated before building; initial playtest tuning.
+return table.freeze({
+	-- A map may set its own `aiRulers`.
+	Count = 3,
+	MaxProvinces = 3,
+	-- They leave about this many empty provinces for people who join late.
+	KeepUnclaimed = 8,
+	FirstMoveSeconds = 60,
+	AttackEverySeconds = 120,
+	-- They attack empty land only with this many times its defenders.
+	AttackMargin = 1.15,
+	-- Local fighters fill their provinces' defense up to this. Other rulers' land uses MilitaryConfig.
+	MinimumDefenders = 250,
+})

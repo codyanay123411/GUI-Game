@@ -70,7 +70,7 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 			shown[row.rulerId] = true
 			local view = viewFor(row.rulerId)
 			local mine = tonumber(ruler.userId) == Players.LocalPlayer.UserId
-			local size = math.round((if mine then 22 elseif ruler.isAI then 15 else 18) * density)
+			local size = math.round((if mine then 22 elseif ruler.isLord then 15 else 18) * density)
 			view.size = size; view.mine = mine; view.name = ruler.displayName .. (if mine then " (you)" else "")
 			local badge = view.badge
 			badge.Text = string.upper(string.sub(ruler.displayName, 1, (utf8.offset(ruler.displayName, 2) or 2) - 1))

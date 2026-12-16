@@ -1,0 +1,200 @@
+--!strict
+-- Independent AI rulers: when they appear and what they decide. They act only through the calls players use,
+-- so Warfare, Military, Travel, Economy and Buildings keep every rule. Appointed AI lords belong to LordService.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Hierarchy = require(script.Parent.PoliticalHierarchyService)
+local Territory = require(script.Parent.TerritoryMapService)
+local Economy = require(script.Parent.EconomyService)
+local Buildings = require(script.Parent.BuildingService)
+local Warfare = require(script.Parent.WarfareService)
+local Military = require(script.Parent.MilitaryService)
+local Neutral = require(script.Parent.NeutralDefenseService)
+local Travel = require(script.Parent.RulerTravelService)
+local Lords = require(script.Parent.LordService)
+local Match = require(script.Parent.MatchState)
+local Policy = require(script.Parent.AIRulerPolicy)
+local Config = require(ReplicatedStorage.Shared.Config.AIRulerConfig)
+local BuildingConfig = require(ReplicatedStorage.Shared.Config.BuildingConfig)
+local MilitaryConfig = require(ReplicatedStorage.Shared.Config.MilitaryConfig)
+local RecruitmentPolicy = require(ReplicatedStorage.Shared.Util.RecruitmentPolicy)
+local Service = {}
+
+type AIRuler = { nextAttackAt: number }
+
+local THINK_SECONDS = 1
+local started = false
+local rulers: { [string]: AIRuler } = {}
+-- The match they were last created for.
+local filledGeneration: number? = nil
+local countOverride: number? = nil
+
+local function attackDelay(): number
+	return Config.AttackEverySeconds * (0.7 + math.random() * 0.6)
+end
+
+local function unclaimed(): { any }
+	local free = {}
+	for _, province in Territory.GetMapDefinition().territories do
+		if province.conquerable ~= false and not Territory.GetOwnerRulerId(province.id) then table.insert(free, province) end
+	end
+	return free
+end
+
+-- Away from every other ruler when there is room.
+local function pickStart(): string?
+	local free, apart = {}, {}
+	for _, province in unclaimed() do
+		if Warfare.IsContested(province.id) then continue end
+		table.insert(free, province.id)
+		local alone = true
+		for _, id in province.adjacentIds do if Territory.GetOwnerRulerId(id) then alone = false end end
+		if alone then table.insert(apart, province.id) end
+	end
+	local choices = if #apart > 0 then apart else free
+	return if #choices > 0 then choices[math.random(1, #choices)] else nil
+end
+
+-- After the players have their land, so nobody loses a start to an AI ruler.
+local function fill()
+	filledGeneration = Match.GetGeneration()
+	local map: any = Territory.GetMapDefinition()
+	for _ = 1, countOverride or map.aiRulers or Config.Count do
+		local start = pickStart()
+		if not start then return end
+		local rulerId = Hierarchy.CreateAIRuler(Lords.PickName())
+		rulers[rulerId] = { nextAttackAt = os.clock() + Config.FirstMoveSeconds + math.random() * Config.AttackEverySeconds }
+		assert(Territory.SetOwner(start, rulerId))
+	end
+end
+
+local function canGrow(rulerId: string): boolean
+	return #Territory.GetOwnedTerritoryIds(rulerId) < Config.MaxProvinces and #unclaimed() > Config.KeepUnclaimed
+end
+
+local function spend(rulerId: string)
+	local provinces: { Policy.Province } = {}
+	for _, id in Territory.GetOwnedTerritoryIds(rulerId) do
+		local levels, damaged = {}, {}
+		for _, kind in { "Farm", "Town", "Castle" } do
+			levels[kind] = Buildings.GetLevel(id, kind)
+			damaged[kind] = Buildings.IsDamaged(id, kind)
+		end
+		table.insert(provinces, { id = id, levels = levels, damaged = damaged })
+	end
+	local troops, limit, gold = Military.GetTotalTroops(rulerId), Buildings.GetArmyCap(rulerId), Economy.GetBalance(rulerId)
+	local goal = Policy.Goal({ growing = canGrow(rulerId), troops = troops, limit = limit, provinces = provinces })
+	if not goal or gold < goal.price then return end
+	if goal.action == "Recruit" then
+		local batches = RecruitmentPolicy.Batches(gold, troops, limit, Buildings.GetEffectiveLevel(goal.provinceId, "Town"))
+		if batches > 0 then Military.Recruit(rulerId, batches * BuildingConfig.RecruitBatchTroops, goal.provinceId) end
+	elseif goal.building then
+		Buildings.PurchaseForRuler(rulerId, goal.building, goal.provinceId, if goal.action == "Repair" then "Repair" else "Purchase")
+	end
+end
+
+-- Leads one defense at a time: the one that ends soonest among those they can reach. True while anything of theirs is attacked.
+local function defend(rulerId: string, wars: { any }): boolean
+	local attacks = {}
+	for _, war in wars do
+		if Territory.GetOwnerRulerId(war.targetTerritoryId) ~= rulerId then continue end
+		local battle: any = Military.GetEngagementInspect(war.warId)
+		if not battle then continue end
+		local deadline = if battle.travel then battle.travel.arrivesAt + MilitaryConfig.CommitWindowSeconds else battle.windowEndsAt
+		table.insert(attacks, { warId = war.warId, target = war.targetTerritoryId, deadline = deadline, sailing = battle.travel ~= nil,
+			open = not battle.mechanicallyResolved and not battle.defender.locked })
+	end
+	table.sort(attacks, function(a, b) return if a.deadline == b.deadline then a.warId < b.warId else a.deadline < b.deadline end)
+	local leading = false
+	for _, attack in attacks do
+		if not attack.open then continue end
+		if Travel.IsPresent(rulerId, attack.target) then
+			if not leading and not attack.sailing then Military.CommitAll(rulerId, attack.warId) end
+			leading = true
+		elseif not leading and not Travel.IsFighting(rulerId) then
+			local seconds = Travel.SecondsTo(rulerId, attack.target)
+			if seconds and workspace:GetServerTimeNow() + seconds < attack.deadline then
+				leading = Travel.Go(rulerId, attack.target)
+			elseif not attack.sailing then
+				-- Too far: the locals fight alone, and the attacker doesn't have to wait.
+				Military.CommitAll(rulerId, attack.warId)
+			end
+		end
+	end
+	return #attacks > 0
+end
+
+local function grow(rulerId: string)
+	local position = Travel.GetPosition(rulerId)
+	if not position or position.trip or Travel.IsFighting(rulerId) or not canGrow(rulerId) then return end
+	local army: any = Military.GetInspect(rulerId)
+	if not army then return end
+	local byId = {}
+	for _, province in Territory.GetMapDefinition().territories do byId[province.id] = province end
+	local best, bestDefenders, bestSeconds = nil, math.huge, math.huge
+	for _, ownedId in Territory.GetOwnedTerritoryIds(rulerId) do
+		for _, id in byId[ownedId].adjacentIds do
+			local militia = Neutral.Get(id)
+			if not militia or army.available < militia.current * Config.AttackMargin or not Warfare.CheckDeclaration(rulerId, id) then continue end
+			local seconds = Travel.SecondsTo(rulerId, id)
+			if not seconds then continue end
+			if militia.current < bestDefenders or (militia.current == bestDefenders and seconds < bestSeconds) then
+				best, bestDefenders, bestSeconds = id, militia.current, seconds
+			end
+		end
+	end
+	if best and Warfare.Attack(rulerId, best) then rulers[rulerId].nextAttackAt = os.clock() + attackDelay() end
+end
+
+local function act(rulerId: string)
+	local ruler = rulers[rulerId]
+	if not ruler or Match.IsEnded() then return end
+	local wars = Warfare.GetSnapshot().wars
+	for _, war in wars do
+		-- They arrived: everyone they brought fights.
+		if war.attackerRootId == rulerId then Military.CommitAll(rulerId, war.warId) end
+	end
+	local attacked = defend(rulerId, wars)
+	spend(rulerId)
+	if not attacked and os.clock() >= ruler.nextAttackAt then grow(rulerId) end
+end
+
+local function step()
+	if Match.IsEnded() or Match.IsResetting() or #Match.GetConnectedPlayers() == 0 then return end
+	if filledGeneration ~= Match.GetGeneration() then fill() end
+	for rulerId in table.clone(rulers) do task.spawn(act, rulerId) end
+end
+
+function Service.IsAIRuler(rulerId: string): boolean
+	return rulers[rulerId] ~= nil
+end
+
+function Service.ResetMatch()
+	assert(Match.IsResetting())
+	rulers, filledGeneration = {}, nil
+end
+
+-- Tests only, and never reachable from a client. Replaces the AI rulers now; nil returns to the map's number.
+function Service.DebugSetCount(count: number?)
+	countOverride = count
+	for rulerId in table.clone(rulers) do Hierarchy.DebugRemoveRuler(rulerId) end
+	rulers, filledGeneration = {}, nil
+end
+-- Tests only: their next attack needs no more waiting.
+function Service.DebugHurry()
+	for _, ruler in rulers do ruler.nextAttackAt = 0 end
+end
+
+function Service.Start()
+	if started then return end
+	started = true
+	Hierarchy.RulerRemoving:Connect(function(rulerId: string) rulers[rulerId] = nil end)
+	task.spawn(function()
+		while true do
+			task.wait(THINK_SECONDS)
+			step()
+		end
+	end)
+	_G.__AIRulersV01 = Service
+end
+
+return Service

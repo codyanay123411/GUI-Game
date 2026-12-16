@@ -49,7 +49,8 @@ local function placeName(territoryId: string): string
 	return territoryId
 end
 
-local function pickName(): string
+-- A name nobody in this match has yet.
+function Service.PickName(): string
 	local used, free = {}, {}
 	for _, ruler in Hierarchy.GetSnapshot().rulers do used[ruler.displayName] = true end
 	for _, name in Config.Names do if not used[name .. " (AI)"] then table.insert(free, name) end end
@@ -325,7 +326,7 @@ function Service.Appoint(liegeId: string, territoryId: any, troops: any, revisio
 	if troops > army.available then return false, "You don't have that many troops ready." end
 	if troops > Policy.MaxTroops(army.available, Buildings.GetEffectiveLevel(territoryId, "Town")) then return false, "That's more troops than they can lead." end
 
-	local name = pickName()
+	local name = Service.PickName()
 	local lordId = Hierarchy.StageLord(liegeId, name)
 	-- A random first thought keeps lords from all acting at once.
 	lords[lordId] = { loyalty = Config.Loyalty.Start, nearAt = workspace:GetServerTimeNow(), provinceId = territoryId, nextThoughtAt = os.clock() + math.random() * Config.ThinkSeconds }

@@ -275,6 +275,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Nothing resets while one player remains. After both leave, the rejoining player gets a new match with one province and starting troops and gold.
 - **Agent evidence:** The reset passed in Studio Solo on 2026-12-15; no real rejoin.
 
+### AIRULER-MP-01 — A match with AI rulers (two or more accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Play a full match. Attack an AI ruler at home, while they are away, and by sea. Place a Capital beside one. Join late. Have everyone leave, then return.
+- **Expected:** The map feels alive early, AI land is a fair fight, and late players still find empty land. A new match has three new AI rulers. Matches don't drag.
+- **Agent evidence:** The rules passed in Studio Solo on 2026-12-16 with made-up rulers; no real players and no full-length match.
+
 ### BEATEN-MP-01 — Being beaten by a real player (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

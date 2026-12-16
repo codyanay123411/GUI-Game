@@ -1,6 +1,6 @@
 # AI rulers on the map
 
-Status: **draft, waiting for the Director's approval, 2026-12-16.** The Director chose this as the next feature. The rules below are proposals. Nothing is built.
+Status: **approved by the Director, 2026-12-16.** Step 1 is built.
 
 ## What it is and why
 
@@ -57,6 +57,7 @@ Each pair is today → with AI rulers.
 - **They don't slow the early land grab.** Players end up about half a province ahead at 5 minutes, because AI land is slightly easier to take than empty land.
 - **Why 250 defenders:** with 100, AI rulers were free land, and players held about one more province each by 10 minutes. With 300 and repeated counterattacks, almost no match ended in 30 minutes.
 - **Why they don't attack first:** in a tougher test with four of them, each attacking about every 4 minutes from minute 8, two players held 4.5 provinces each at 20 minutes instead of 8.5.
+- **Checked again with the built rules (2026-12-16):** step 1 gives 9/18/20/38% wins for 1/2/3/5 players. Adding one counterattack gives 4/9/16/23%, below this table, so step 2 needs retuning.
 - **Not measured:** real players, treaties, vassals, or AI rulers together with AI lords.
 
 ## Approaches

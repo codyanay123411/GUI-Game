@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — AI rulers start on the map
+
+The Director approved the [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md): three AI rulers in every match who never attack first, make no deals and serve nobody for now, and don't stop a player from placing a Capital. They are built in two steps: on the map, then fighting back.
+
 ## 2026-12-16 — Beaten players keep their land and serve the winner
 
 The Director chose that a beaten player keeps their land, and approved the [design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md): player vassals of a beaten ruler go free, beaten rulers can always attack outside the realm, and they can't break free for 5 minutes. This supersedes Capital elimination, personal surrender and spectating (2026-10-14). "Subordinate trees stay attached" still holds for rulers who join a realm by choice.

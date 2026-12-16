@@ -168,12 +168,12 @@ function Service.IsFighting(rulerId: string): boolean
 	return (position ~= nil and position.battle ~= nil) or require(script.Parent.MilitaryService).IsFighting(rulerId)
 end
 
--- AI lords never leave their own land.
+-- AI lords never leave their own land. AI rulers travel like players.
 function Service.IsPresent(rulerId: string, territoryId: string): boolean
 	local position = positions[rulerId]
 	if position and position.battle then return position.battle.territoryId == territoryId end
 	if position and not position.trip and position.provinceId == territoryId then return true end
-	return Territory.GetOwnerRulerId(territoryId) == rulerId and Hierarchy.IsAI(rulerId)
+	return Territory.GetOwnerRulerId(territoryId) == rulerId and Hierarchy.IsLord(rulerId)
 end
 
 -- Where a new trip would begin, or why the ruler can't leave.
@@ -226,7 +226,7 @@ function Service.Go(rulerId: string, territoryId: any): (boolean, string)
 	if Match.IsEnded() then return false, "The match is over." end
 	local ruler = findRuler(rulerId)
 	if not ruler or not positions[rulerId] then return false, "You have no land to travel from." end
-	if ruler.isAI then return false, "AI lords stay home." end
+	if ruler.isLord then return false, "AI lords stay home." end
 	if typeof(territoryId) ~= "string" or not graph.centers[territoryId] then return false, "Choose a province." end
 	local owner = Territory.GetOwnerRulerId(territoryId)
 	local holder = if owner then findRuler(owner) else nil
@@ -302,7 +302,7 @@ function Service.DebugPlace(rulerId: string, territoryId: any): (boolean, string
 	if Match.IsEnded() then return false, "Match ended." end
 	local ruler, position = findRuler(rulerId), positions[rulerId]
 	if not ruler or not position then return false, "That ruler has no position." end
-	if ruler.isAI then return false, "AI lords stay home." end
+	if ruler.isLord then return false, "AI lords stay home." end
 	if Service.IsFighting(rulerId) then return false, "They're in a battle." end
 	local owner = if typeof(territoryId) == "string" and graph.centers[territoryId] then Territory.GetOwnerRulerId(territoryId) else nil
 	local holder = if owner then findRuler(owner) else nil

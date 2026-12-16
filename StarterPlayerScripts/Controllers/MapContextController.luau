@@ -15,7 +15,7 @@ local Radial = require(script.Parent.ContextRadialController)
 local Strategy = require(script.Parent.StrategyPresentationController)
 local Communications = require(script.Parent.CommunicationsController)
 local Military = require(script.Parent.MilitaryController)
-local MilitaryConfig = require(ReplicatedStorage.Shared.Config.MilitaryConfig)
+local MilitaryCombat = require(ReplicatedStorage.Shared.Util.MilitaryCombat)
 local CommitmentPolicy = require(ReplicatedStorage.Shared.Util.CommitmentPolicy)
 local CommitmentBar = require(script.Parent.CommitmentBar)
 local FarmPolicy = require(ReplicatedStorage.Shared.Util.FarmPolicy)
@@ -299,8 +299,9 @@ function Controller.Start()
 		local lines = {}
 		local overLimit = table.find(State.economy.unpaid or {}, selected) ~= nil
 		local tooFew = string.format("Too few troops for %d%%. Pick more.", selectedPercent)
-		local defendersText = string.format("Defenders: at least %d", MilitaryConfig.MinimumDefenders)
-		local likelyLoss = if holder and preview <= MilitaryConfig.MinimumDefenders then "Probably too few to win." else nil
+		local minimum = MilitaryCombat.MinimumDefenders(holder)
+		local defendersText = string.format("Defenders: at least %d", minimum)
+		local likelyLoss = if holder and preview <= minimum then "Probably too few to win." else nil
 		-- The same three facts open every attack: who, what defends it, what you have.
 		local function attackFacts()
 			if holder then
@@ -593,7 +594,7 @@ function Controller.Start()
 					table.insert(lines, string.format("Troops: %d / %d", lord.troops, lord.limit))
 					table.insert(lines, string.format("Gold: %g · %s", lord.gold, lord.plan))
 					table.insert(lines, string.format("Pays you %s gold per minute", RulerWeight.Text(lord.share)))
-				elseif not (holder.isAI and holder.independent) then
+				elseif not (holder.isLord and holder.independent) then
 					table.insert(lines, string.format("%s: %d · Whole realm: %d", if mine then "Your provinces" else "Their provinces", personal, realm))
 				end
 				if not lord and not (holder.isAI and holder.independent) and thirds < realm * 3 then table.insert(lines, "Realm counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. " (AI land is worth a third)") end
