@@ -36,6 +36,8 @@ export type MapDefinition = {
 	displayName: string,
 	territories: { TerritoryDefinition },
 	waterRegions: { { Point } }?,
+	-- Optional named groups of provinces; each province is in at most one.
+	regions: { { id: string, displayName: string, provinces: { TerritoryId } } }?,
 	-- Optional explicit per-rank balance overrides; absent ranks use derived defaults.
 	titleRequirements: { TitleRequirementOverride }?,
 	unclaimedDefenders: number?,

@@ -25,6 +25,7 @@ local LordPolicy = require(ReplicatedStorage.Shared.Util.LordPolicy)
 local LandPurchasePolicy = require(ReplicatedStorage.Shared.Util.LandPurchasePolicy)
 local LordConfig = require(ReplicatedStorage.Shared.Config.LordConfig)
 local LandLimit = require(ReplicatedStorage.Shared.Util.LandLimit)
+local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
 local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local TitleConfig = require(ReplicatedStorage.Shared.Config.TitleProgressionConfig)
@@ -260,6 +261,16 @@ function Controller.Start()
 		for _, row in now do if row.id ~= selected then table.insert(after, row) end end
 		return kept(now) - kept(after)
 	end
+	-- What your region gold would change by if this ruler owned the selected province.
+	local function regionChange(newOwnerId: string): number
+		local region = context.region
+		if not region then return 0 end
+		local myId = context.me.rulerId
+		local function ownerAfter(id: string): string? return if id == selected then newOwnerId else region.ownerOf(id) end
+		local now = region.holder ~= nil and region.holder.rulerId == myId
+		local after = MapRegions.Holder(region.definition, ownerAfter, region.liegeOf) == myId
+		return if now == after then 0 elseif after then EconomyConfig.RegionGoldPerMinute else -EconomyConfig.RegionGoldPerMinute
+	end
 	-- Land you gave away already pays you a share, which ends when you buy it back.
 	local function goldGained(earns: { [string]: number }): number
 		local now = landOf(context.me.rulerId, earns)
@@ -267,7 +278,7 @@ function Controller.Start()
 		table.insert(after, { id = selected :: string, gold = earns[selected] })
 		local paidNow = 0
 		for _, payment in State.economy.landPayments or {} do if payment.id == selected and not payment.paid then paidNow = payment.gold end end
-		return kept(after) - kept(now) - paidNow
+		return kept(after) - kept(now) - paidNow + regionChange(context.me.rulerId)
 	end
 	local function prestigeLost(): number
 		local capitalLevel = State.buildings.capitalLevel or 0
@@ -380,7 +391,7 @@ function Controller.Start()
 						label ..= string.format("\n%s: %d gold", if level == 0 then "Build" else "Upgrade", costs[level + 1])
 					end
 				end
-				if kind == "Capital" then label ..= "\nLose it and you're out of the match" end
+				if kind == "Capital" then label ..= "\nLose it and you serve whoever takes it" end
 				if placing and enabled then label ..= "\nPlace it before a rival reaches you" end
 				if not enabled and (level < 5 or damaged or relocate or farmPending) then label ..= "\n" .. reason end
 				action(label, function()
@@ -465,7 +476,11 @@ function Controller.Start()
 					local rows = landOf(vassal.rulerId, earns)
 					table.insert(rows, { id = selected :: string, gold = earns[selected] })
 					local paying = LandLimit.Split(rows, LandLimit.Limit(vassal.titleRank, #mapDef.territories))
-					action("Offer to " .. vassal.displayName .. (if paying[selected] then "" else "\nOver their limit: pays you nothing"), function()
+					local label = "Offer to " .. vassal.displayName
+					if not paying[selected] then label ..= "\nOver their limit: pays you nothing" end
+					local change = regionChange(vassal.rulerId)
+					if change < 0 then label ..= string.format("\nThey'd hold all of %s: you lose %d gold per minute", context.region.definition.displayName, -change) end
+					action(label, function()
 						if revision then MatchIntent.Send(remotes.GrantsClientEvent :: RemoteEvent, "Offer", selected, vassal.rulerId, revision) end
 					end, revision ~= nil)
 				end
@@ -633,6 +648,11 @@ function Controller.Start()
 			else
 				table.insert(lines, "Unclaimed")
 				table.insert(lines, "Defenders: " .. militiaText .. " militia")
+			end
+			local regionText = Resolver.RegionText(context)
+			if regionText then
+				note(regionText)
+				if not context.region.holder then table.insert(lines, string.format("Hold all %d: +%d gold per minute", #context.region.definition.provinces, EconomyConfig.RegionGoldPerMinute)) end
 			end
 			if context.war then note("There's a battle here.") end
 			for _, lord in State.lords.lords or {} do

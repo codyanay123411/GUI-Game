@@ -6,6 +6,7 @@
 	Reads Hierarchy ruler lifecycle and Territory ownership/config.
 	Does not own those systems. Does not grant titles, Prestige or wars.
 	Land over a ruler's limit earns nothing; AI lords, and players on land their liege gave them, pay that liege a share.
+	Holding a whole region pays extra, outside all of those rules.
 ]]
 
 local HttpService = game:GetService("HttpService")
@@ -16,6 +17,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
 local EconomyPayout = require(ReplicatedStorage.Shared.Util.EconomyPayout)
 local LandLimit = require(ReplicatedStorage.Shared.Util.LandLimit)
+local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Hierarchy = require(ServerScriptService.Services.PoliticalHierarchyService)
 local Territory = require(ServerScriptService.Services.TerritoryMapService)
 
@@ -39,6 +41,8 @@ local goldByRuler: { [string]: number } = {}
 local remainderByRuler: { [string]: number } = {}
 local nextPayoutAt = 0
 local payoutLoopRunning = false
+-- Who held each region at the last payout, only to tell players what changed.
+local regionHolders: { [string]: string } = {}
 
 local clientIntent: RemoteEvent
 local serverPush: RemoteEvent
@@ -92,6 +96,8 @@ type Earnings = {
 	received: number,
 	-- Given land only: what this ruler pays their liege for it, or is paid for it.
 	landPayments: { { id: string, gold: number, paid: boolean } },
+	regionCount: number,
+	regions: number,
 	parts: number,
 }
 
@@ -112,6 +118,17 @@ local function conquerableCount(): number
 		if t.conquerable ~= false then count += 1 end
 	end
 	return count
+end
+
+local function currentRegionHolders(): { [string]: string }
+	local lieges, holders = {}, {}
+	for _, ruler in Hierarchy.GetSnapshot().rulers do lieges[ruler.rulerId] = ruler.liegeId end
+	local function liegeOf(id: string): string? return lieges[id] end
+	for _, region in Territory.GetMapDefinition().regions or {} do
+		local holder = MapRegions.Holder(region, Territory.GetOwnerRulerId, liegeOf)
+		if holder then holders[region.id] = holder end
+	end
+	return holders
 end
 
 -- What every ruler earns right now. Payouts and screens both read this.
@@ -143,7 +160,7 @@ local function allEarnings(): { [string]: Earnings }
 		result[ruler.rulerId] = {
 			rank = ruler.titleRank, count = #rows, limit = limit, payingCount = payingCount, unpaid = unpaid,
 			land = land, base = base, own = EconomyPayout.IncomeWithRank(base, ruler.titleRank),
-			share = 0, payerCount = 0, received = 0, landPayments = {},
+			share = 0, payerCount = 0, received = 0, landPayments = {}, regionCount = 0, regions = 0,
 			parts = EconomyPayout.Units(base, ruler.titleRank) * divisor,
 		}
 	end
@@ -172,6 +189,14 @@ local function allEarnings(): { [string]: Earnings }
 			liege.payerCount += 1
 		end
 	end
+	for _, holder in currentRegionHolders() do
+		local earnings = result[holder]
+		if not earnings then continue end
+		earnings.regionCount += 1
+		earnings.regions += EconomyConfig.RegionGoldPerMinute
+		-- Rank 1 has no title bonus.
+		earnings.parts += EconomyPayout.Units(EconomyConfig.RegionGoldPerMinute, 1) * divisor
+	end
 	return result
 end
 
@@ -190,7 +215,7 @@ function EconomyService.WouldPay(rulerId: string, territoryId: string): boolean
 end
 
 local function netIncome(earnings: Earnings): number
-	return earnings.own - earnings.share + earnings.received
+	return earnings.own - earnings.share + earnings.received + earnings.regions
 end
 
 function EconomyService.GetIncomeGoldPerMinute(rulerId: string): number
@@ -220,6 +245,8 @@ local function playerSnapshot(rulerId: string, earnings: Earnings)
 		vassalIncomeGoldPerMinute = earnings.received,
 		paidGoldPerMinute = earnings.share,
 		landPayments = earnings.landPayments,
+		regionCount = earnings.regionCount,
+		regionGoldPerMinute = earnings.regions,
 		payoutIntervalSeconds = EconomyConfig.PayoutIntervalSeconds,
 		nextPayoutAt = nextPayoutAt,
 	}
@@ -343,6 +370,26 @@ function EconomyService.DebugSetGold(rulerId: string, value: number): (boolean, 
 	return true, string.format("Gold set to %d.", value)
 end
 
+-- Told with the payout, so it follows the battle result instead of covering it.
+local function tellRegionChanges()
+	local now = currentRegionHolders()
+	for _, player in Players:GetPlayers() do
+		local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
+		if not rulerId then continue end
+		local lines = {}
+		for _, region in Territory.GetMapDefinition().regions or {} do
+			local had, has = regionHolders[region.id] == rulerId, now[region.id] == rulerId
+			if has and not had then
+				table.insert(lines, string.format("You hold all of %s: +%d gold per minute.", region.displayName, EconomyConfig.RegionGoldPerMinute))
+			elseif had and not has then
+				table.insert(lines, string.format("You no longer hold all of %s.", region.displayName))
+			end
+		end
+		if #lines > 0 then notice(player, table.concat(lines, "\n")) end
+	end
+	regionHolders = now
+end
+
 local function payoutTick()
 	if MatchState.IsEnded() then return end
 	for rulerId, earnings in allEarnings() do
@@ -350,6 +397,7 @@ local function payoutTick()
 		goldByRuler[rulerId] += paid
 		remainderByRuler[rulerId] = remainder
 	end
+	tellRegionChanges()
 end
 
 local function runPayoutLoop()
@@ -484,7 +532,7 @@ function EconomyService.PublishMatch() pushAllPlayers() end
 
 function EconomyService.ResetMatch()
 	assert(MatchState.IsResetting())
-	goldByRuler, remainderByRuler = {}, {}
+	goldByRuler, remainderByRuler, regionHolders = {}, {}, {}
 	for _, ruler in Hierarchy.GetSnapshot().rulers do ensureGold(ruler.rulerId) end
 	nextPayoutAt = workspace:GetServerTimeNow() + EconomyConfig.PayoutIntervalSeconds
 end

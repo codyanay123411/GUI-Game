@@ -1,5 +1,17 @@
 # Progress
 
+## Regions, step 1: land and gold — 2026-12-16
+
+The map is split into 8 named regions of 4 provinces. Holding all of one pays 5 gold a minute. Selecting a province outlines its region and says "Ashmark: you hold 3 of 4" or who holds it, Economy has a "1 whole region" row, and a message says when you gain or lose one. Director-approved [design](../docs/superpowers/specs/2026-12-16-regions-design.md). New: `MapRegions`. Changed: `ValePrototypeMap`, `EconomyConfig`, `EconomyService`, `TerritoryMapService`, `ContextActionResolver`, `MapContextController`, `TerritoryMapController`, `EconomyController`, `WarfareController`.
+
+- **Settled while building:** the message comes with the next payout, up to 6 seconds later, so it doesn't cover the battle result. The give and buy panels count region gold, and giving warns when the vassal would take the region over. Also fixed: the Capital card said losing it puts you out of the match; you serve the winner now.
+- **Balance:** 5 gold, as approved. Simulated conquest wins within 30 minutes for 1/2/3/5 players: 6/18/21/32% before, 4/17/20/26% when players go after regions, 7/26/33/45% when they ignore them. Not measured in real matches.
+- **Studio tested (Solo, made-up rulers):** 38 of 38, then 9 of 9: bad map data refused; 3 of 4 and 4 of 4; ten real payouts paying exactly 25; title bonus and land limit leaving it alone; vassals one and two levels down; a vassal holding it instead of their liege; a liege above getting nothing; breaking free, leaving, unclaimed land, and land split between two vassals; giving, buying back, an AI lord's land, a restart.
+- **Screens (937 wide, then 1111 at text and density 1.1):** caption, Info, Give, Buy, Economy, the outline and the "no longer hold" message, by real clicks. The outline first looked broken up inland and was raised. No script errors of ours.
+- **Not tested:** the "You hold all of" message on screen (same path as the other), a region changing hands in a real battle, real players, phone, published server (REGION-MP-01).
+- **Director acceptance:** not yet.
+- **Next:** step 2, names and islands.
+
 ## Council rule, step 2: buying land with a vote — 2026-12-16
 
 Select a player vassal's province and choose "Buy land". The price is 30% of 300 gold plus its buildings (damaged ones at half), rounded to whole gold, and goes to the vassal. A ruler who rules alone gets it at once. Otherwise the council votes for 30 seconds on a card with "Yes" and "No", and the Realm page shows how the last vote went. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md). New: `LandPurchaseService`, `CouncilVoteService`, `CouncilVotePolicy`, `LandPurchasePolicy`, `LandPurchaseConfig`. Changed: `ContextActionResolver`, `MapContextController`, `MapContextState`, `PoliticalHierarchyController`, `PoliticalAuthorityConfig`, `MatchReplayService` and the server bootstrap.

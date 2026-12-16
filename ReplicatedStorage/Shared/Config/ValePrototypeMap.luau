@@ -55,6 +55,17 @@ return {
 	mapId = "vale_coastlands_32", displayName = "The Vale · Three Crowns",
 	territories = territories, unclaimedDefenders = 300,
 	waterRegions = { { { x = -25, y = -35 }, { x = 995, y = -35 }, { x = 995, y = 835 }, { x = -25, y = 835 } } },
+	-- Holding every province of a region pays extra gold; see MapRegions.
+	regions = {
+		{ id = "ashmark", displayName = "Ashmark", provinces = { "westmere", "northvale", "ashwood", "riverholt" } },
+		{ id = "greywold", displayName = "Greywold", provinces = { "greyfen", "frostfield", "ironlea", "duskfen" } },
+		{ id = "mossmarch", displayName = "Mossmarch", provinces = { "mossbank", "stoneford", "ravenreach", "lowmarsh" } },
+		{ id = "highsun", displayName = "Highsun", provinces = { "highmarch", "sunbarrow", "dawnwatch", "amberwood" } },
+		{ id = "goldcoast", displayName = "Goldcoast", provinces = { "goldmere", "brightfen", "sunspire", "eastcliff" } },
+		{ id = "cedarshore", displayName = "Cedarshore", provinces = { "reedhaven", "cedarfall", "whitecape", "gullpoint" } },
+		{ id = "saltcrown", displayName = "Saltcrown", provinces = { "saltmere", "thornbay", "pinehaven", "mistvale" } },
+		{ id = "pearlcrown", displayName = "Pearlcrown", provinces = { "crownridge", "seabreak", "southwatch", "pearlshore" } },
+	},
 	victory = { type = "Domination", territoryControlPercent = 0.70 },
 	-- 32 conquerable definitions: Duke 4/200, King 10/500, Emperor 20/1000.
 }

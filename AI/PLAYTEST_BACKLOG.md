@@ -289,6 +289,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Price and vote are clear to everyone, gold and land always move together, and losing land this way feels fair. The vote card isn't a nuisance in a fight.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
 
+### REGION-MP-01 — Holding regions (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Complete a region in battle, then lose a province. Complete one through a vassal, give them the last province, and buy it back.
+- **Expected:** Messages and gold match for everyone, the outline is easy to see, and players go after regions without matches ending too fast.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
+
 ### AIRULER-MP-01 — A match with AI rulers (two or more accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

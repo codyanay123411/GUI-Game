@@ -14,6 +14,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local MapCatalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 local TitleRequirements = require(ReplicatedStorage.Shared.Util.TitleRequirements)
 local MapAdjacency = require(ReplicatedStorage.Shared.Util.MapAdjacency)
+local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Hierarchy = require(ServerScriptService.Services.PoliticalHierarchyService)
 
 local MatchState = require(script.Parent.MatchState)
@@ -296,6 +297,7 @@ function TerritoryMapService.Start()
 	resolvedTitleRequirements = TitleRequirements.Resolve(mapDef)
 	local ok, err = MapAdjacency.Validate(mapDef.territories)
 	assert(ok, err)
+	MapRegions.Validate(mapDef)
 
 	remotesFolder = ReplicatedStorage:WaitForChild("Remotes") :: Folder
 	clientIntent = remotesFolder:WaitForChild("TerritoryClientEvent") :: RemoteEvent

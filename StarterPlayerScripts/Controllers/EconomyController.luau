@@ -61,14 +61,15 @@ function EconomyController.Start()
 	local provinceLine = Widgets.Line(content, "Provinces", 4)
 	local farmLine = Widgets.Line(content, "Farms", 5)
 	local titleLine = Widgets.Line(content, "Title", 6)
-	local lordLine = Widgets.Line(content, "Lords", 7)
-	local paidLine = Widgets.Line(content, "Paid", 8)
-	local incomeLine = Widgets.Line(content, "Income", 9)
+	local regionLine = Widgets.Line(content, "Regions", 7)
+	local lordLine = Widgets.Line(content, "Lords", 8)
+	local paidLine = Widgets.Line(content, "Paid", 9)
+	local incomeLine = Widgets.Line(content, "Income", 10)
 	incomeLine.SetEmphasis(PrototypeGuiTheme.Colors.accentGold)
-	local limitTitle = Widgets.Section(content, "LandLimit", 10)
+	local limitTitle = Widgets.Section(content, "LandLimit", 11)
 	limitTitle.Text = "Land limit"
-	local limitLine = Widgets.Line(content, "LandRun", 11)
-	local hint = Widgets.Note(content, "Hint", 12)
+	local limitLine = Widgets.Line(content, "LandRun", 12)
+	local hint = Widgets.Note(content, "Hint", 13)
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("EconomyClientEvent") :: RemoteEvent
@@ -98,6 +99,7 @@ function EconomyController.Start()
 		local titleGold = if state then tonumber(state.titleBonusGoldPerMinute) or 0 else 0
 		local vassalGold = if state then tonumber(state.vassalIncomeGoldPerMinute) or 0 else 0
 		local paidGold = if state then tonumber(state.paidGoldPerMinute) or 0 else 0
+		local regions = if state then tonumber(state.regionCount) or 0 else 0
 		local count = if state then tonumber(state.provinceCount) or 0 else 0
 		local limit = if state then tonumber(state.landLimit) or 0 else 0
 		local paying = if state then tonumber(state.payingCount) or 0 else 0
@@ -111,6 +113,7 @@ function EconomyController.Start()
 		lordLine.Root.Visible = live and state ~= nil and (tonumber(state.payerCount) or 0) > 0
 		paidLine.Root.Visible = live and paidGold > 0
 		titleLine.Root.Visible = live and bonus ~= 0
+		regionLine.Root.Visible = live and regions > 0
 		if not state then
 			total.Text = "Loading…"
 			hint.Text = ""
@@ -124,6 +127,7 @@ function EconomyController.Start()
 		provinceLine.Set(string.format("%d %s", paying, if paying == 1 then "province" else "provinces"), "+" .. Widgets.Number(land))
 		farmLine.Set("Farms", "+" .. Widgets.Number(base - land))
 		titleLine.Set(string.format("Title bonus (%g%%)", bonus), "+" .. Widgets.Number(titleGold))
+		regionLine.Set(string.format("%d whole %s", regions, if regions == 1 then "region" else "regions"), "+" .. Widgets.Number(tonumber(state.regionGoldPerMinute) or 0))
 		lordLine.Set("From your vassals", "+" .. Widgets.Number(vassalGold))
 		paidLine.Set("Paid to your liege", "-" .. Widgets.Number(paidGold))
 		limitLine.Set("Land you run", string.format("%d of %d", count, limit))

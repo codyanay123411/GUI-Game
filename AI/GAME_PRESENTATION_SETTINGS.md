@@ -212,6 +212,10 @@ A leaving lord uses the shared notice at the top and a gold "!" marker that stay
 
 Uses the province panel and its action buttons, one button per player vassal. The offer reuses the vassalage offer card and overlay with the header "Land offer"; the overlay shows one card at a time. Economy rows are "From your vassals" (AI lords and players) and "Paid to your liege". A council vote uses the same card with "Yes" and "No"; its time left goes in the title because the card fits two lines of text. Buying land uses the province panel.
 
+### Regions — 2026-12-16
+
+Selecting a province outlines its whole region in near-white, a purposeful exception like the gold ring, and nothing is drawn when nothing is selected. The caption's first line and the Info panel say who holds it. Map layers need a clear height gap (the outline sits at twice the land's thickness), or they hide parts of each other from the map camera.
+
 ### Land limit text — 2026-12-15
 
 Economy has a "Land limit" section with one row, such as "Land you run: 5 of 4", and a "From your vassals" row when there is one. Info and Build say "Over your limit: earns no gold".

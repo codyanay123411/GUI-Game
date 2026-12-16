@@ -17,6 +17,7 @@ local MapCatalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 local RealmColors = require(ReplicatedStorage.Shared.Config.RealmColors)
 local MapGeometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local MapTriangles = require(ReplicatedStorage.Shared.Util.MapTriangles)
+local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
 local State = require(script.Parent.MapContextState)
 local RunService = game:GetService("RunService")
@@ -31,6 +32,8 @@ local MAX_ZOOM = 2.8
 local FOV = 25
 local THICK = 6
 local SELECT_COLOR = Color3.fromRGB(255, 214, 64)
+local REGION_COLOR = Color3.fromRGB(236, 240, 245)
+local REGION_WIDTH = 5
 local SEA_COLOR = Color3.fromRGB(22, 61, 78)
 
 local started = false
@@ -269,6 +272,37 @@ function TerritoryMapController.Start()
 		)
 	end
 
+	-- The selected province's whole region. Built once, when first needed.
+	-- Well above the land: at this camera distance, closer layers hide parts of each other.
+	local regionOutlines: { [string]: Folder } = {}
+	local shownOutline: Folder? = nil
+	local function showRegion(region: MapRegions.Region?)
+		local outline = if region then regionOutlines[region.id] else nil
+		if region and not outline then
+			local created = Instance.new("Folder")
+			created.Name = region.id .. "_region"
+			for i, edge in MapRegions.Outline(mapDef, region) do
+				local along = Vector2.new(edge.b.x - edge.a.x, edge.b.y - edge.a.y)
+				if along.Magnitude < 1e-3 then continue end
+				-- Running past each end fills the corners.
+				local tip = along.Unit * REGION_WIDTH * 0.4
+				local side = Vector2.new(-along.Unit.Y, along.Unit.X) * REGION_WIDTH * 0.5
+				local a, b = Vector2.new(edge.a.x, edge.a.y) - tip, Vector2.new(edge.b.x, edge.b.y) + tip
+				local strip = {}
+				for _, p in { a + side, b + side, b - side, a - side } do table.insert(strip, { x = p.X, y = p.Y }) end
+				for _, part in MapTriangles.DrawQuad(created, strip, REGION_COLOR, "Edge" .. i, THICK, THICK * 2) do
+					part.Material = Enum.Material.Neon
+				end
+			end
+			regionOutlines[region.id] = created
+			outline = created
+		end
+		if outline == shownOutline then return end
+		if shownOutline then shownOutline.Parent = nil end
+		if outline then outline.Parent = folder end
+		shownOutline = outline
+	end
+
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = FOV
 	camera.Parent = viewport
@@ -495,6 +529,7 @@ function TerritoryMapController.Start()
 
 	local function colorize()
 		colorLegend()
+		showRegion(if selectedId then MapRegions.ForProvince(mapDef, selectedId) else nil)
 		for _, t in mapDef.territories do
 			local ownerId = ownership[t.id]
 			local fill = RealmColors.Unclaimed

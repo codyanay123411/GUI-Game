@@ -1,6 +1,6 @@
 # Regions: land worth holding together
 
-Status: **draft, waiting for the Director's approval.** Nothing is built.
+Status: **approved by the Director, 2026-12-16.** Step 1 is built; step 2 is next.
 
 ## Why
 
@@ -71,7 +71,7 @@ Regions are map data, so other maps can have their own or none. In 3D they can b
 
 ## For the builder
 
-- Each province in the map config names its region. Startup checks that every region exists and has at least 2 provinces.
+- The map config lists each region and its provinces. Startup checks that every region exists and has at least 2 provinces.
 - One pure shared rule works out holders from land and the hierarchy, for both the server and the screens. Only "held longest" is stored, and it clears on restart.
 - `EconomyService` adds the 5 gold as its own line through the same exact payout, so the preview and the payout agree.
 - Names use one shared function. Keep the plain name in battle messages and chat.

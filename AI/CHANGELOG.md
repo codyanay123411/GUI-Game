@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Regions
+
+The map has 8 named regions. Hold all 4 provinces of one, with your vassals' help, for 5 extra gold a minute. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Buy a vassal's land
 
 Pay a player vassal 30% of a province's value, 90 gold for a plain one, and it's yours. If your council has a say, they vote on it for 30 seconds. [Evidence](PROGRESS.md).

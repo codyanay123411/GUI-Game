@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Regions sit beside the ranks
+
+The Director approved the [design](../docs/superpowers/specs/2026-12-16-regions-design.md). Named groups of land pay 5 gold a minute when held whole and later give names; Duke, King and Emperor don't change. This settles whether territorial titles replace the ranks. Bigger islands pay nothing extra.
+
 ## 2026-12-16 — Councils get a say, and land can be bought
 
 The Director approved the [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md). A ruler with less than 1.5 times their strongest player vassal's strength shares power: vassals attack and make treaties freely, and buying a vassal's land needs a council vote. Wars and the ruler's own treaties are not voted on. Vassals may see which state applies, never the scores. Land given to a vassal can be bought back, which supersedes "can't be taken back" (2026-12-15).
