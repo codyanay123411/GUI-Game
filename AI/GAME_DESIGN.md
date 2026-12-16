@@ -814,7 +814,7 @@ Example: Bob personally owns Westmere; vassal Cody owns Northvale; Northvale bor
 
 #### Commitment actors and windows
 
-- Only the **two war root rulers** commit, each from their **personal** pool. A subject who directly owns the target is **not** the commitment actor. Subjects do not auto-contribute. Lieges do not seize/merge/borrow/pool subject Troops.
+- The **two war root rulers** commit, each from their **personal** pool. **Director ruling 2026-12-15:** a subject whose own province is attacked may also commit, beside the war's defending ruler. Both defenders fight as one force with the defending ruler's bonuses and split losses by troops sent. The battle starts early only when every side is ready. No other subject contributes, and nothing is sent without a choice. Lieges do not seize/merge/borrow/pool subject Troops.
 - Each side independently chooses how many **currently Available** Troops to commit. No automatic full-army commit. Server rejects overcommit. Commitment is to the **war**, not the territory. Same Troops cannot be in two wars. After lock, commitment cannot change or be pulled out.
 - Opponent commitments stay hidden until **both** lock, then reveal **simultaneously** (fielded count only; not Total/Available).
 - While own commitment is unlocked: UI like “Opponent preparing forces” — do **not** reveal whether they manually locked. After own lock: “Waiting for opponent” — still no lock/amount leak.

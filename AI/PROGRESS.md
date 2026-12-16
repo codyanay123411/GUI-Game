@@ -1,5 +1,16 @@
 # Progress
 
+## Vassals defend their own land — 2026-12-15
+
+Step 1 of the approved [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md) is built. When a vassal's own province is attacked, the vassal and the war's defending ruler each choose and lock in troops, fight as one force and split the losses. Changed: `MilitaryCombat`, `MilitaryService`, `WarfareService`, `MilitaryController`. [Plan](../docs/superpowers/plans/2026-12-15-shared-defense.md).
+
+- **Automatically tested (Studio Solo, made-up rulers):** 34 server checks, covering combined strength, exact loss split, silent defenders at the 40/55-second limits, overcommitting across two battles, Castle guards, land changing holder mid-battle, a vassal leaving, cancelling and ships landing. The combat self-test passes. An early ship check failed because the fixture asked for more troops than it had; it passed once corrected.
+- **Studio tested:** the real battle panel as the vassal, from map alert to result. As the top ruler and as an attacker, panel text and received data were checked; the attacker receives nothing about either defender before the reveal.
+- **Not tested:** real accounts, phone size, published server. See [MIL-MP-12](PLAYTEST_BACKLOG.md).
+- **Director acceptance:** pending.
+
+Next: step 2, one-third counting for AI-held land.
+
 ## Save point — 2026-12-15
 
 GUI polish steps 1–7, tester commands, Studio test chat, the report filter and the AI vassal direction are saved to `main`. "Not committed" in the entries below describes when each was written. All 36 changed sources compile and match open Studio. Not published to Roblox by the agent. [What is included](FINALIZATION.md#2026-12-15--gui-polish-and-tester-tools).

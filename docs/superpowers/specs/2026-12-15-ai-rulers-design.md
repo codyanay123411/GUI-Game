@@ -1,6 +1,6 @@
 # AI lords: first version
 
-Status: **complete draft, awaiting Director approval.** Nothing here is built. "Ruled" marks a Director decision; "proposed" marks the agent's call, which the Director can change.
+Status: **approved by the Director, 2026-12-15.** Step 1 (shared defense) is built; steps 2 and 3 are not. "Ruled" marks a Director decision; "proposed" marks a call the Director approved with the design.
 
 ## What it is and why
 

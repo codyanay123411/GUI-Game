@@ -44,6 +44,9 @@ type Engagement = {
 	startedAt: number,
 	attacker: SideState,
 	defender: SideState,
+	-- The vassal who holds the land, when that is not the defending ruler.
+	holderId: string?,
+	holder: SideState?,
 	mechanicallyResolved: boolean,
 	presentationUntil: number?,
 	battle: MilitaryCombat.BattleResult?,
@@ -77,7 +80,7 @@ function MilitaryService.GetTotalTroops(rulerId: string): number
 end
 local reserved: { [string]: { [string]: number } } = {} -- warId -> rulerId -> amount
 local engagements: { [string]: Engagement } = {}
-local supports: { [string]: { rulerId: string, amount: number } } = {}
+local supports: { [string]: { { rulerId: string, amount: number } } } = {}
 local clientIntent: RemoteEvent
 local serverPush: RemoteEvent
 local debugSnapshot: StringValue?
@@ -130,7 +133,7 @@ local function committedTotal(rulerId: string): number
 			sum += n
 		end
 	end
-	for _, support in supports do if support.rulerId == rulerId then sum += support.amount end end
+	for _, guards in supports do for _, support in guards do if support.rulerId == rulerId then sum += support.amount end end end
 	return sum
 end
 
@@ -168,16 +171,25 @@ end
 
 local function supportTotal(rulerId: string): number
 	local amount = 0
-	for _, support in supports do if support.rulerId == rulerId then amount += support.amount end end
+	for _, guards in supports do for _, support in guards do if support.rulerId == rulerId then amount += support.amount end end end
 	return amount
 end
 local function allocateCastleSupport(eng: Engagement)
 	if eng.castleAllocated then return end
 	eng.castleAllocated = true
 	local _, requirement = BuildingPolicy.Castle(Buildings.GetEffectiveLevel(eng.targetTerritoryId, "Castle"), 0)
-	local amount = if eng.targetKind == "Player" then math.min(requirement, math.max(0, availableOf(eng.defenderRootId))) else 0
-	eng.castleSupport = amount
-	if amount > 0 then supports[eng.warId] = { rulerId = eng.defenderRootId, amount = amount } end
+	local needed = if eng.targetKind == "Player" then requirement else 0
+	local guards, total = {}, 0
+	-- The land's holder guards the Castle first, then the defending ruler.
+	for _, rulerId in if eng.holderId then { eng.holderId, eng.defenderRootId } else { eng.defenderRootId } do
+		local amount = math.min(needed - total, math.max(0, availableOf(rulerId)))
+		if amount > 0 then
+			table.insert(guards, { rulerId = rulerId, amount = amount })
+			total += amount
+		end
+	end
+	eng.castleSupport = total
+	supports[eng.warId] = if total > 0 then guards else nil
 end
 local function recruitmentRows(rulerId: string): any
 	local rows = {}
@@ -209,8 +221,34 @@ local function sideFor(eng: Engagement, rulerId: string): SideState?
 		return eng.attacker
 	elseif rulerId == eng.defenderRootId then
 		return eng.defender
+	elseif rulerId == eng.holderId then
+		return eng.holder
 	end
 	return nil
+end
+
+local function newSide(): SideState
+	return { intended = nil, interacted = false, locked = false, lockedAmount = nil }
+end
+
+local function allLocked(eng: Engagement): boolean
+	return eng.attacker.locked and eng.defender.locked and (eng.holder == nil or eng.holder.locked)
+end
+
+local function findHolder(territoryId: string, defenderRootId: string, targetKind: string): string?
+	if targetKind == "Unclaimed" then return nil end
+	local ownerId = Territory.GetOwnerRulerId(territoryId)
+	return if ownerId and ownerId ~= defenderRootId and totalByRuler[ownerId] ~= nil then ownerId else nil
+end
+
+-- Only the two defenders see each other's choice. Never sent to the attacker.
+local function allyFor(eng: Engagement, rulerId: string): any
+	local holder, holderId = eng.holder, eng.holderId
+	if not holder or not holderId or rulerId == eng.attackerRootId then return nil end
+	local id = if rulerId == holderId then eng.defenderRootId else holderId
+	local side = if rulerId == holderId then eng.defender else holder
+	local ruler = findRuler(id)
+	return { name = if ruler then ruler.displayName else "Your ally", sent = if side.interacted then side.intended else nil, ready = side.locked }
 end
 
 local function playerPayload(rulerId: string)
@@ -218,10 +256,10 @@ local function playerPayload(rulerId: string)
 	local committed = committedTotal(rulerId)
 	local wars = {}
 	for _, eng in engagements do
-		if eng.attackerRootId == rulerId or eng.defenderRootId == rulerId then
-			local mine = sideFor(eng, rulerId) :: SideState
+		local mine = sideFor(eng, rulerId)
+		if mine then
 			local role = if rulerId == eng.attackerRootId then "Attacker" else "Defender"
-			local bothLocked = eng.attacker.locked and eng.defender.locked
+			local bothLocked = allLocked(eng)
 			local opponentState = if eng.targetKind == "Unclaimed" then "Militia ready — lock your commitment" else "Opponent preparing forces"
 			if mine.locked and not bothLocked then
 				opponentState = "Waiting for opponent"
@@ -231,6 +269,7 @@ local function playerPayload(rulerId: string)
 				targetTerritoryId = eng.targetTerritoryId,
 				targetDisplayName = territoryName(eng.targetTerritoryId),
 				role = role,
+				ally = allyFor(eng, rulerId),
 				ownCastleSupport = if role == "Defender" then eng.castleSupport else nil,
 				ownCastleStrength = if role == "Defender" then eng.castleStrength else nil,
 				ownResolvedStrengthMultiplier = if role == "Attacker" then eng.attackerStrengthMultiplier else eng.defenderStrengthMultiplier,
@@ -275,13 +314,14 @@ end
 local function inspectPayload(rulerId: string)
 	local wars = {}
 	for _, eng in engagements do
-		if eng.attackerRootId == rulerId or eng.defenderRootId == rulerId then
+		local mine = sideFor(eng, rulerId)
+		if mine then
 			table.insert(wars, {
 				warId = eng.warId,
 				reserved = getReserved(eng.warId, rulerId),
 				role = if rulerId == eng.attackerRootId then "Attacker" else "Defender",
-				intended = if rulerId == eng.attackerRootId then eng.attacker.intended else eng.defender.intended,
-				locked = if rulerId == eng.attackerRootId then eng.attacker.locked else eng.defender.locked,
+				intended = mine.intended,
+				locked = mine.locked,
 				mechanicallyResolved = eng.mechanicallyResolved,
 			})
 		end
@@ -356,6 +396,14 @@ local function makeRng(): Random
 	return Random.new()
 end
 
+-- What each defender sent and lost: holder sent, holder lost, ruler sent, ruler lost.
+local function defenderShares(eng: Engagement, battle: MilitaryCombat.BattleResult): (number, number, number, number)
+	local holderSent = if eng.holder then eng.holder.lockedAmount or 0 else 0
+	local rulerSent = battle.defenderCommitted - holderSent
+	local holderLost, rulerLost = MilitaryCombat.SplitLosses(battle.defenderCasualties, holderSent, rulerSent)
+	return holderSent, holderLost, rulerSent, rulerLost
+end
+
 local function applyCasualties(eng: Engagement, battle: MilitaryCombat.BattleResult)
 	local function apply(rulerId: string, committed: number, casualties: number)
 		if totalByRuler[rulerId] == nil then
@@ -367,7 +415,9 @@ local function applyCasualties(eng: Engagement, battle: MilitaryCombat.BattleRes
 		setReserved(eng.warId, rulerId, survivors)
 	end
 	apply(eng.attackerRootId, battle.attackerCommitted, battle.attackerCasualties)
-	apply(eng.defenderRootId, battle.defenderCommitted, battle.defenderCasualties)
+	local holderSent, holderLost, rulerSent, rulerLost = defenderShares(eng, battle)
+	if eng.holderId then apply(eng.holderId, holderSent, holderLost) end
+	apply(eng.defenderRootId, rulerSent, rulerLost)
 end
 
 local function returnSurvivors(eng: Engagement)
@@ -432,7 +482,15 @@ local function concludeEngagement(eng: Engagement)
 			}
 		end
 		pushBattleResult(eng.attackerRootId, resultFor("Attacker"))
-		pushBattleResult(eng.defenderRootId, resultFor("Defender"))
+		local holderSent, holderLost, rulerSent, rulerLost = defenderShares(eng, battle)
+		local function defenderResult(sent: number, lost: number)
+			local result: any = resultFor("Defender")
+			result.committed, result.casualties, result.survivors = sent, lost, sent - lost
+			if eng.holder then result.sideCommitted = battle.defenderCommitted end
+			return result
+		end
+		pushBattleResult(eng.defenderRootId, defenderResult(rulerSent, rulerLost))
+		if eng.holderId then pushBattleResult(eng.holderId, defenderResult(holderSent, holderLost)) end
 	end
 	returnSurvivors(eng)
 	if battle then
@@ -462,6 +520,11 @@ local function resolveBattle(eng: Engagement)
 	local def = eng.defender.lockedAmount
 	if typeof(atk) ~= "number" or typeof(def) ~= "number" then
 		return
+	end
+	if eng.holder then
+		local holding = eng.holder.lockedAmount
+		if typeof(holding) ~= "number" then return end
+		def += holding
 	end
 	if atk <= 0 then
 		diag("attacker locked 0; cancel", eng.warId)
@@ -520,10 +583,30 @@ local function tryLock(eng: Engagement, side: SideState, amount: number)
 		noticeRulerId(eng.attackerRootId, "Attack cancelled: you committed 0 Troops.")
 		return
 	end
-	if eng.attacker.locked and eng.defender.locked then
+	if allLocked(eng) then
 		resolveBattle(eng)
 	else
 		pushAllPlayers()
+	end
+end
+
+-- Land can change hands inside a realm mid-battle. Release the old holder, admit the new one.
+local function syncHolders()
+	local snapshot = {}
+	for _, eng in engagements do table.insert(snapshot, eng) end
+	for _, eng in snapshot do
+		if eng.concluded or eng.mechanicallyResolved then continue end
+		local holderId = findHolder(eng.targetTerritoryId, eng.defenderRootId, eng.targetKind)
+		if holderId == eng.holderId then continue end
+		if eng.holderId then setReserved(eng.warId, eng.holderId, 0) end
+		eng.holderId = holderId
+		eng.holder = if holderId then newSide() else nil
+		if eng.castleAllocated then
+			supports[eng.warId] = nil
+			eng.castleAllocated = false
+			allocateCastleSupport(eng)
+		end
+		if allLocked(eng) then resolveBattle(eng) end
 	end
 end
 
@@ -561,7 +644,10 @@ function MilitaryService.OnWarCreated(war: any)
 	if engagements[war.warId] then
 		return
 	end
+	local holderId = findHolder(war.targetTerritoryId, war.defenderRootId, war.targetKind or "Player")
 	engagements[war.warId] = {
+		holderId = holderId,
+		holder = if holderId then newSide() else nil,
 		warId = war.warId,
 		attackerRootId = war.attackerRootId,
 		defenderRootId = war.defenderRootId,
@@ -650,7 +736,7 @@ function MilitaryService.SetCommit(rulerId: string, warId: string, amountAny: an
 	end
 	local side = sideFor(eng, rulerId)
 	if not side then
-		return false, "Only the war roots may commit Troops."
+		return false, "You can't send troops to this battle."
 	end
 	if side.locked then
 		return false, "Commitment is locked."
@@ -691,7 +777,7 @@ function MilitaryService.LockCommit(rulerId: string, warId: string): (boolean, s
 	end
 	local side = sideFor(eng, rulerId)
 	if not side then
-		return false, "Only the war roots may lock."
+		return false, "You can't send troops to this battle."
 	end
 	if side.locked then
 		return false, "Already locked."
@@ -742,6 +828,14 @@ function MilitaryService.GetEngagementInspect(warId: string)
 			lockedAmount = eng.defender.lockedAmount,
 			reserved = getReserved(eng.warId, eng.defenderRootId),
 		},
+		holder = if eng.holder and eng.holderId then {
+			rulerId = eng.holderId,
+			intended = eng.holder.intended,
+			interacted = eng.holder.interacted,
+			locked = eng.holder.locked,
+			lockedAmount = eng.holder.lockedAmount,
+			reserved = getReserved(eng.warId, eng.holderId),
+		} else nil,
 		travel = eng.travel,
 		entry = eng.entry,
 		castleSupport = eng.castleSupport, castleStrength = eng.castleStrength,
@@ -852,8 +946,10 @@ local function tickEngagements()
 				allocateCastleSupport(eng)
 				Buildings.NavalLanded(eng.targetTerritoryId)
 				Warfare.TransportArrived(eng.warId)
-				noticeRulerId(eng.defenderRootId, "Enemy ships landed at " .. territoryName(eng.targetTerritoryId) .. "! Choose your troops.")
-				if eng.defender.locked then resolveBattle(eng) else pushAllPlayers() end
+				for _, id in { eng.defenderRootId, eng.holderId or "" } do
+					noticeRulerId(id, "Enemy ships landed at " .. territoryName(eng.targetTerritoryId) .. "! Choose your troops.")
+				end
+				if allLocked(eng) then resolveBattle(eng) else pushAllPlayers() end
 				continue
 			end
 			if eng.mechanicallyResolved then
@@ -868,12 +964,18 @@ local function tickEngagements()
 					if stillOpen(eng) and not eng.defender.locked and eng.defender.interacted and typeof(eng.defender.intended) == "number" then
 						tryLock(eng, eng.defender, eng.defender.intended)
 					end
+					local holder = eng.holder
+					if stillOpen(eng) and holder and not holder.locked and holder.interacted and typeof(holder.intended) == "number" then
+						tryLock(eng, holder, holder.intended)
+					end
 				end
 				if stillOpen(eng) and t >= eng.startedAt + MilitaryConfig.HardTimeoutSeconds then
 					if not eng.attacker.locked then
 						cancelEngagement(eng, "attacker did not commit")
-					elseif not eng.defender.locked then
-						tryLock(eng, eng.defender, 0)
+					else
+						if not eng.defender.locked then tryLock(eng, eng.defender, 0) end
+						local holder = eng.holder
+						if stillOpen(eng) and holder and not holder.locked then tryLock(eng, holder, 0) end
 					end
 				end
 			end
@@ -997,7 +1099,10 @@ function MilitaryService.Start()
 	serverPush = remotesFolder:WaitForChild("MilitaryServerEvent") :: RemoteEvent
 	MatchState.ConnectIntent(clientIntent, onClientIntent)
 	Buildings.Changed:Connect(pushAllPlayers)
-	Territory.OwnershipChanged:Connect(pushAllPlayers)
+	Territory.OwnershipChanged:Connect(function()
+		syncHolders()
+		pushAllPlayers()
+	end)
 	Players.PlayerRemoving:Connect(function(player) lastRecruitReceipt[player] = nil end)
 
 	for _, ruler in Hierarchy.GetSnapshot().rulers do
@@ -1093,7 +1198,10 @@ function MilitaryService.Start()
 				reserved[warId] = nil
 			end
 		end
-		for warId, support in supports do if support.rulerId == rulerId then supports[warId] = nil end end
+		for warId, guards in supports do
+			for i = #guards, 1, -1 do if guards[i].rulerId == rulerId then table.remove(guards, i) end end
+			if #guards == 0 then supports[warId] = nil end
+		end
 		pushAllPlayers()
 	end)
 

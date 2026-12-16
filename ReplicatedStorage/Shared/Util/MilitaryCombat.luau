@@ -55,6 +55,14 @@ function MilitaryCombat.FloorCasualties(committed: number, pct: number): number
 	return math.floor(committed * pct)
 end
 
+-- Two armies on one side share its losses by how many each sent. The parts always add up.
+function MilitaryCombat.SplitLosses(losses: number, first: number, second: number): (number, number)
+	local sent = first + second
+	if sent <= 0 then return 0, 0 end
+	local fromFirst = math.floor(losses * first / sent + .5)
+	return fromFirst, losses - fromFirst
+end
+
 function MilitaryCombat.Resolve(attackerCommitted: number, defenderCommitted: number, rng: Random, attackerMultiplier: number?, defenderMultiplier: number?, castleStrength: number?): BattleResult
 	local attackerN = math.floor(attackerCommitted)
 	local defenderN = math.floor(defenderCommitted)
@@ -131,6 +139,11 @@ function MilitaryCombat.SelfTest(): (boolean, string)
 	allOk = check(MilitaryCombat.ClassifyRatio(1.50) == "DECISIVE", "DECISIVE at 1.50") and allOk
 	allOk = check(MilitaryCombat.FloorCasualties(10, 0.09) == 0, "floor may be 0") and allOk
 	allOk = check(MilitaryCombat.FloorCasualties(100, 0.255) == 25, "floor 25.5 -> 25") and allOk
+
+	for _, case in { { 0, 5, 5, 0 }, { 33, 100, 200, 11 }, { 7, 0, 20, 0 }, { 7, 20, 0, 7 }, { 50, 50, 50, 25 }, { 0, 0, 0, 0 } } do
+		local first, second = MilitaryCombat.SplitLosses(case[1], case[2], case[3])
+		allOk = check(first == case[4] and first + second == case[1] and first <= case[2] and second <= case[3], "split losses " .. table.concat(case, "/")) and allOk
+	end
 
 	local rng = Random.new(42)
 	for i = 1, 40 do

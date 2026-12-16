@@ -262,7 +262,8 @@ function MilitaryController.Start()
 		end
 		return table.concat({
 			(if result.won == true then "You won at " else "You lost at ") .. place,
-			string.format("You sent %d, lost %d", tonumber(result.committed) or 0, tonumber(result.casualties) or 0),
+			string.format("You sent %d, lost %d", tonumber(result.committed) or 0, tonumber(result.casualties) or 0)
+				.. (if result.sideCommitted then string.format("\nYour side sent %d", result.sideCommitted) else ""),
 			string.format("They sent %d", tonumber(result.enemyCommitted) or 0),
 			string.format("Survivors: %d", tonumber(result.survivors) or 0),
 			if result.ownCastleStrength then string.format("Your Castle added %g defense. Its %d guards are safe.", result.ownCastleStrength, result.ownCastleSupport or 0) else "",
@@ -376,7 +377,9 @@ function MilitaryController.Start()
 			"Ready: " .. available .. (if committed > 0 then (if presenting then " · Finishing battle: " else " · In battle: ") .. committed else "") }
 		if castleSupport > 0 then table.insert(summary, "Guarding a Castle: " .. castleSupport) end
 		if total > cap then table.insert(summary, "Over your limit, so you can't recruit.") end
-		local bonusText = if combatBonuses then VassalCombat.Describe(combatBonuses) else ""
+		-- A shared defense uses the defending ruler's bonuses, so personal ones would mislead here.
+		local shown = displayedWar()
+		local bonusText = if combatBonuses and not (shown and shown.ally) then VassalCombat.Describe(combatBonuses) else ""
 		if bonusText ~= "" then table.insert(summary, bonusText) end
 		for _, active in wars do
 			if active.phase == "present" and active.ownResolvedStrengthMultiplier and active.ownResolvedStrengthMultiplier ~= 1 then
@@ -455,10 +458,15 @@ function MilitaryController.Start()
 		if war.phase == "commit" then
 			local verb = if war.locked then "Locked in: " elseif war.role == "Defender" then "Defending with: " else "Sending: "
 			table.insert(lines, if war.intended then verb .. tostring(war.intended) .. " troops" else "Choose how many troops to send.")
+			if war.ally then
+				table.insert(lines, if war.ally.ready then string.format("%s is ready with %d", war.ally.name, war.ally.sent or 0)
+					elseif war.ally.sent then string.format("%s sent %d", war.ally.name, war.ally.sent)
+					else war.ally.name .. " hasn't chosen yet")
+			end
 			local ends = if (tonumber(war.windowEndsAt) or 0) > workspace:GetServerTimeNow() then war.windowEndsAt else war.hardEndsAt
 			table.insert(lines, "Time left: " .. formatCountdown(ends))
 			if war.locked then
-				table.insert(lines, "Waiting for the enemy…")
+				table.insert(lines, if war.ally and not war.ally.ready then "Waiting for the others…" else "Waiting for the enemy…")
 			else
 				local edit = editFor(war.warId)
 				local hint = "Locking in is final."
@@ -467,7 +475,7 @@ function MilitaryController.Start()
 					if edit.flight or edit.revision ~= edit.settledRevision then hint = "Updating…"
 					elseif edit.rejected then hint = if fieldStatus ~= "" then fieldStatus else "That didn't go through. Pick an amount again."
 					elseif preview ~= war.intended then hint = "Your army changed. Pick again to update."
-					elseif preview == 0 then hint = if war.role == "Defender" then "0 troops: nobody defends." else "0 troops cancels the attack." end
+					elseif preview == 0 then hint = if war.ally then "0 troops: you send nobody." elseif war.role == "Defender" then "0 troops: nobody defends." else "0 troops cancels the attack." end
 				end
 				table.insert(lines, hint)
 			end

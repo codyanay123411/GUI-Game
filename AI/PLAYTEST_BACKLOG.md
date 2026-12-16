@@ -246,13 +246,20 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 
 - **Scenario:** War for a **territory** held by a vassal; commitment UI/prompt on attacker and **defender root**, not the subject holder.
 - **Expected:** Subject is not the commitment actor. Liege (defender root) commits personal Troops. Subject should not receive the Military commit prompt as if they were the war root.
-- **Status:** DEFERRED
+- **Status:** SUPERSEDED 2026-12-15 by MIL-MP-12; the holder may now commit.
 - **Why deferred:** Needs human liege + human vassal + human attacker. Lookup for “the military prompt went to the wrong person.”
 - **Agent evidence:** Contract and implementation restrict commit/lock to the two war roots; mock-root wars used in Agent tests, not a three-human subject-land war.
 - **Playtester:** Who saw Ready/commit? Did the vassal landholder get a false “you must commit” UI?
 - **Notes:** Ordinary subject TerritoryInfo may still show the war as realm-relevant; that is not the same as being the commitment actor.
 - **Priority:** Medium (UX / authority confusion).
 - **Playtest feedback:** —
+
+### MIL-MP-12 — Vassal and ruler defend together (three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** A vassal's province is attacked. The vassal and their ruler each send troops and lock in. Repeat with the vassal doing nothing, and with the vassal leaving mid-battle.
+- **Expected:** Both see each other's choice; the attacker sees only the combined number at the reveal. Losses match what each sent. A silent vassal sends nobody and the battle still ends on time. Leaving cancels the battle and frees everyone's troops.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-15. Replaces the owner-does-not-commit expectation in MIL-MP-10.
 
 ### MIL-MP-11 — Two-client Ready vs 40s/55s timers and RecruitMax/lock races
 

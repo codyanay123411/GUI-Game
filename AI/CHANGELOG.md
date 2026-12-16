@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Let vassals defend their own land
+
+A vassal can send their own troops when their province is attacked, beside their ruler. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Add a player filter to the report form
 
 Choose between players in this server and all players. [Evidence](GAME_PRESENTATION_SETTINGS.md#report-player-filter--2026-12-15).

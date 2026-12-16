@@ -2,7 +2,7 @@
 
 ## 2026-12-15 — Vassals defend their own land
 
-The Director ruled that player vassals can send their own troops when their own land is attacked, so AI lords are not better defenders than real players. This will replace the rule that only the two war rulers commit troops. Not built yet; current battles are unchanged. [Design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md).
+The Director ruled that player vassals can send their own troops when their own land is attacked, so AI lords are not better defenders than real players. This will replace the rule that only the two war rulers commit troops. Built the same day. [Design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md).
 
 ## 2026-12-15 — Ruler location matters
 

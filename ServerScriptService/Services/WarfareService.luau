@@ -203,6 +203,12 @@ local function noticeRulerId(rulerId: string, message: string)
 	end
 end
 
+-- A vassal defending their own land hears the same news as the defending ruler.
+local function holderOf(territoryId: string, defenderRootId: string): string
+	local ownerId = Territory.GetOwnerRulerId(territoryId)
+	return if ownerId and ownerId ~= defenderRootId then ownerId else ""
+end
+
 local function buildSnapshot()
 	local wars = {}
 	for _, war in warsById do
@@ -380,7 +386,9 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 	pushState()
 	local place = placeName(targetTerritoryId)
 	noticeRulerId(attackerRootId, if travel then "Your ships are on their way to " .. place .. "." else "The battle for " .. place .. " has begun. Choose your troops.")
-	noticeRulerId(defenderRoot, if travel then "Enemy ships are heading for " .. place .. "! You can defend when they land." else place .. " is under attack! Choose your troops.")
+	for _, id in { defenderRoot, holderOf(targetTerritoryId, defenderRoot) } do
+		noticeRulerId(id, if travel then "Enemy ships are heading for " .. place .. "! You can defend when they land." else place .. " is under attack! Choose your troops.")
+	end
 	return true, warId
 end
 
@@ -442,6 +450,7 @@ function WarfareService.CancelWar(warId: string, reason: string)
 	pushState()
 	noticeRulerId(attacker, "War cancelled (" .. reason .. ").")
 	noticeRulerId(defender, "War cancelled (" .. reason .. ").")
+	noticeRulerId(holderOf(war.targetTerritoryId, defender), "War cancelled (" .. reason .. ").")
 end
 
 function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (boolean, string)
@@ -465,6 +474,7 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 		pushState()
 		noticeRulerId(attacker, "Your attack on " .. placeName(war.targetTerritoryId) .. " failed.")
 		noticeRulerId(defender, placeName(war.targetTerritoryId) .. " held!")
+		noticeRulerId(holderOf(war.targetTerritoryId, defender), placeName(war.targetTerritoryId) .. " held!")
 		return true, "Defender victory."
 	end
 	if not WarfareService.IsActorCurrent(warId) then
@@ -481,6 +491,7 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 		return true, "Attacker victory recorded; territory was not transferred."
 	end
 	endWar(war, "attacker victory")
+	local holderId = holderOf(targetId, defenderId)
 	local Buildings = require(script.Parent.BuildingService)
 	Buildings.AcceptBattleCapture(warId, targetId, Territory.GetOwnerRulerId(targetId), attackerId)
 	local ok, err = Territory.SetOwner(targetId, attackerId)
@@ -491,6 +502,7 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 	pushState()
 	noticeRulerId(attackerId, "You captured " .. placeName(targetId) .. "!")
 	noticeRulerId(defenderId, "Your realm lost " .. placeName(targetId) .. ".")
+	noticeRulerId(holderId, "You lost " .. placeName(targetId) .. ".")
 	return true, "Attacker victory."
 end
 
