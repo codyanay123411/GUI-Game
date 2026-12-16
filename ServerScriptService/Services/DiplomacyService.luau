@@ -295,7 +295,7 @@ function DiplomacyService.Offer(fromRulerId: string, toRulerId: string, agreemen
 	local canFrom, fromReason = Permissions.Can(fromRulerId, "Diplomacy")
 	if not canFrom then return false, fromReason end
 	if not toRuler then return false, "Ruler no longer exists." end
-	if toRuler.isAI then return false, "AI lords can't make treaties. Ask their liege." end
+	if toRuler.isAI then return false, "AI lords don't make treaties." end
 	if fromRuler.rootRulerId == toRuler.rootRulerId then return false, "External diplomacy requires a different greater realm." end
 	local agreement = agreementsByKey[pairKey(fromRulerId, toRulerId)]
 	if agreementType == "Alliance" and agreement and agreement.alliance then

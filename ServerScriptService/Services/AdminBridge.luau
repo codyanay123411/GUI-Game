@@ -49,6 +49,7 @@ function AdminBridge.HelpText(): string
 		";inspectterritory <territoryId>",
 		";inspectruler <player|rulerId>",
 		";setposition <player|rulerId> <territoryId>",
+		";setloyalty <territoryId> <0..100> — that province's AI lord; 0 starts their warning unless their liege is there",
 		";setowner <territoryId> <player|rulerId|unclaimed>",
 		";setprestige <player|rulerId> <number>",
 		";inspectgold <player|rulerId>",
@@ -234,6 +235,11 @@ local function setPosition(ref: any, territoryId: any): (boolean, string)
 	if not rulerId then return fail(err or "Ruler not found.") end
 	if typeof(territoryId) ~= "string" then return fail("Need territoryId.") end
 	return Travel.DebugPlace(rulerId, string.lower(territoryId))
+end
+
+local function setLoyalty(territoryId: any, value: any): (boolean, string)
+	if typeof(territoryId) ~= "string" then return fail("Need territoryId.") end
+	return require(script.Parent.LordService).DebugSetLoyalty(string.lower(territoryId), tonumber(value))
 end
 
 local function setOwner(territoryId: string, ownerRef: any): (boolean, string)
@@ -514,7 +520,7 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		return done(fail("Need operation."))
 	end
 	local op = operation
-	if MatchState.IsEnded() and ({ SetOwner = true, SetPosition = true, SetPrestige = true, SetGold = true, AddGold = true, SpendGold = true, SetTroops = true, AddTroops = true, ResolveWar = true, SetNeutralDefense = true, SeedBattle = true })[op] then return done(false, "Match ended.") end
+	if MatchState.IsEnded() and ({ SetOwner = true, SetPosition = true, SetLoyalty = true, SetPrestige = true, SetGold = true, AddGold = true, SpendGold = true, SetTroops = true, AddTroops = true, ResolveWar = true, SetNeutralDefense = true, SeedBattle = true })[op] then return done(false, "Match ended.") end
 	print("[Admin] Execute", actorUserId or "studio", op, a, b, c)
 	if op == "Help" then
 		return done(true, AdminBridge.HelpText())
@@ -550,6 +556,8 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		return done(inspectRuler(a))
 	elseif op == "SetPosition" then
 		return done(setPosition(a, b))
+	elseif op == "SetLoyalty" then
+		return done(setLoyalty(a, b))
 	elseif op == "SetOwner" then
 		return done(setOwner(a, b))
 	elseif op == "SetPrestige" then

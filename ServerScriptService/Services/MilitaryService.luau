@@ -205,12 +205,14 @@ local function allocateCastleSupport(eng: Engagement)
 end
 -- An AI lord sends everyone they have at once, after the Castle is manned. Never resolves by itself.
 local function commitLord(eng: Engagement)
-	local holder, holderId = eng.holder, eng.holderId
-	if not holder or not holderId or holder.locked or eng.travel or not Hierarchy.IsAI(holderId) then return end
-	local amount = math.max(0, availableOf(holderId))
-	setReserved(eng.warId, holderId, amount)
-	holder.intended, holder.lockedAmount = amount, amount
-	holder.interacted, holder.locked = true, true
+	local side, lordId = eng.holder, eng.holderId
+	-- A lord without a liege is the defending ruler of their own land.
+	if Hierarchy.IsAI(eng.defenderRootId) then side, lordId = eng.defender, eng.defenderRootId end
+	if not side or not lordId or side.locked or eng.travel or not Hierarchy.IsAI(lordId) then return end
+	local amount = math.max(0, availableOf(lordId))
+	setReserved(eng.warId, lordId, amount)
+	side.intended, side.lockedAmount = amount, amount
+	side.interacted, side.locked = true, true
 end
 local function recruitmentRows(rulerId: string): any
 	local rows = {}

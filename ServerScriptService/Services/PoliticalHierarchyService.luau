@@ -505,6 +505,14 @@ function PoliticalHierarchyService.PublishLord(rulerId: string)
 	rulerCreatedBindable:Fire(rulerId, nil)
 	pushState()
 end
+-- The lord keeps their land, gold and troops; those services read who their liege is from here.
+function PoliticalHierarchyService.ReleaseLord(rulerId: string): boolean
+	local lord = rulersById[rulerId]
+	if MatchState.IsEnded() or not lord or not lord.isAI or not lord.liegeId then return false end
+	detachFromLiege(lord)
+	pushState()
+	return true
+end
 function PoliticalHierarchyService.RemoveLord(rulerId: string)
 	if MatchState.IsEnded() or not PoliticalHierarchyService.IsAI(rulerId) then return end
 	removeRulerInternal(rulerId)

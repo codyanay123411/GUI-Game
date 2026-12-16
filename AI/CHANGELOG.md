@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Lords can break away
+
+A neglected AI lord warns you, then leaves with their land. You can win them back in time, or conquer them afterward. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Lord loyalty
 
 AI lords show how loyal they are and why, and you can send them gifts. None leave yet. [Evidence](PROGRESS.md).

@@ -32,7 +32,8 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		elseif holder.rulerId == me.rulerId then "Your personal holding"
 		elseif holder.liegeId == me.rulerId then "Your direct subject"
 		elseif me.liegeId == holder.rulerId then "Your liege"
-		elseif targetRoot == localRoot then "Your greater realm" else "Unrelated ruler"
+		elseif targetRoot == localRoot then "Your greater realm"
+		elseif holder.isAI and holder.independent then "Independent lord" else "Unrelated ruler"
 	local capabilities = (state.permissions and state.permissions.self) or {}
 	local ownAgreement = nil
 	local agreement = nil
@@ -100,7 +101,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		for _, c in state.communications.contexts or {} do
 			if not c.canSend or c.observerOnly then continue end
 			-- Nobody can talk to an AI lord; their liege's realm is still reachable.
-			if holder.isAI and (targetRoot == localRoot or c.kind ~= "diplomatic") then continue end
+			if holder.isAI and (holder.independent or targetRoot == localRoot or c.kind ~= "diplomatic") then continue end
 			local relevant = (c.kind == "council" and ((holder.liegeId == me.rulerId and c.id == "council:" .. me.rulerId)
 				or (me.liegeId == holder.rulerId and c.id == "council:" .. holder.rulerId)
 				or (me.liegeId and me.liegeId == holder.liegeId and c.id == "council:" .. me.liegeId)))
@@ -116,7 +117,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	local actionableAgreement = if diplomacyTarget == (holder and holder.rulerId) then ownAgreement else agreement
 	local diplomacy = {}
 	if not ended and me and holder and holder.rulerId ~= me.rulerId then
-		if (me.independent or capabilities.diplomacy) and root and (targetRoot ~= localRoot or ownAgreement ~= nil) then
+		if (me.independent or capabilities.diplomacy) and root and not root.isAI and (targetRoot ~= localRoot or ownAgreement ~= nil) then
 			for _, kind in { "Alliance", "NAP" } do
 				local exists = actionableAgreement and (if kind == "Alliance" then actionableAgreement.alliance else actionableAgreement.nap)
 				local pending = false

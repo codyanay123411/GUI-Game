@@ -22,6 +22,9 @@ return table.freeze({
 		GiftGold = 20,
 		Gift = 25,
 		GiftSeconds = 60,
+		-- At 0 they warn their liege, then leave. Winning them back in time puts them here.
+		WarningSeconds = 60,
+		KeptAt = 30,
 		-- How long a battle or gift stays the reason shown.
 		EventSeconds = 60,
 	}),

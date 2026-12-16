@@ -574,8 +574,8 @@ function Controller.Start()
 				local lord = nil
 				for _, entry in State.lords.lords or {} do if entry.rulerId == holder.rulerId then lord = entry end end
 				if lord then
-					table.insert(lines, "Your vassal · " .. lord.loyalty)
-					table.insert(lines, lord.reason)
+					table.insert(lines, if lord.leavesIn then string.format("Leaving your realm in %ds", lord.leavesIn) else "Your vassal · " .. lord.loyalty)
+					table.insert(lines, if lord.leavesIn then "Visit or send gold to keep them" else lord.reason)
 					table.insert(lines, "")
 				else
 					table.insert(lines, defendersText)
@@ -593,10 +593,10 @@ function Controller.Start()
 					table.insert(lines, string.format("Troops: %d / %d", lord.troops, lord.limit))
 					table.insert(lines, string.format("Gold: %g · %s", lord.gold, lord.plan))
 					table.insert(lines, string.format("Pays you %s gold per minute", RulerWeight.Text(lord.share)))
-				else
+				elseif not (holder.isAI and holder.independent) then
 					table.insert(lines, string.format("%s: %d · Whole realm: %d", if mine then "Your provinces" else "Their provinces", personal, realm))
 				end
-				if not lord and thirds < realm * 3 then table.insert(lines, "Realm counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. " (AI land is worth a third)") end
+				if not lord and not (holder.isAI and holder.independent) and thirds < realm * 3 then table.insert(lines, "Realm counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. " (AI land is worth a third)") end
 			else
 				table.insert(lines, "Unclaimed")
 				table.insert(lines, "Defenders: " .. militiaText .. " militia")
@@ -621,6 +621,10 @@ function Controller.Start()
 						if lordPending == token then lordPending = nil; lordFeedback = "That took too long. Try again."; if mode == "Info" then redraw() end end
 					end)
 				end, reason == nil)
+				if not lord.leavesIn then continue end
+				for _, item in context.actions do
+					if item.id == "Go" then action("Go there now", function() Controller.OpenWorkflow("Go") end) end
+				end
 			end
 			if holder and context.me and (holder.rootRulerId or holder.rulerId) == (context.me.rootRulerId or context.me.rulerId) then
 				action("Open my realm", function() fullSystem("Realm") end)

@@ -25,6 +25,8 @@ type Lord = {
 	nearAt: number,
 	abandonedAt: number?,
 	giftAt: number?,
+	-- Seconds until they break away. Runs down only while nobody is attacking them.
+	leavesIn: number?,
 	-- A recent battle or gift, shown as the reason for a while.
 	event: string?,
 	eventAt: number?,
@@ -62,6 +64,19 @@ function Service.Get(rulerId: string): Lord?
 	return if lord then table.clone(lord) else nil
 end
 
+local function notice(rulerId: string, message: string)
+	for _, ruler in Hierarchy.GetSnapshot().rulers do
+		if ruler.rulerId ~= rulerId or not ruler.hasUser then continue end
+		local player = Players:GetPlayerByUserId(ruler.userId)
+		if player then Match.Send(push, player, "Notice", message) end
+	end
+end
+
+local function nameOf(rulerId: string): string
+	for _, ruler in Hierarchy.GetSnapshot().rulers do if ruler.rulerId == rulerId then return ruler.displayName end end
+	return "A lord"
+end
+
 local function since(at: number?): number
 	return if at then workspace:GetServerTimeNow() - at else math.huge
 end
@@ -69,6 +84,30 @@ end
 local function changeLoyalty(lord: Lord, amount: number, event: string?)
 	lord.loyalty = math.clamp(lord.loyalty + amount, 0, 100)
 	if event then lord.event, lord.eventAt = event, workspace:GetServerTimeNow() end
+end
+
+-- Something their liege did. It also ends a warning.
+local function please(rulerId: string, liegeId: string, amount: number, event: string)
+	local lord = lords[rulerId]
+	changeLoyalty(lord, amount, event)
+	if not lord.leavesIn then return end
+	lord.leavesIn = nil
+	lord.loyalty = math.max(lord.loyalty, Config.Loyalty.KeptAt)
+	notice(liegeId, nameOf(rulerId) .. " will stay.")
+end
+
+-- Their liege link is all that changes: land, buildings, gold and troops stay with the lord.
+local function breakAway(rulerId: string, liegeId: string)
+	local lord = lords[rulerId]
+	local name, liegeName, place = nameOf(rulerId), nameOf(liegeId), placeName(lord.provinceId)
+	if not Hierarchy.ReleaseLord(rulerId) then return end
+	lord.leavesIn, lord.event, lord.eventAt = nil, nil, nil
+	for _, ruler in Hierarchy.GetSnapshot().rulers do
+		if ruler.hasUser then
+			notice(ruler.rulerId, if ruler.rulerId == liegeId then string.format("%s left your realm and kept %s.", name, place)
+				else string.format("%s broke away from %s.", name, liegeName))
+		end
+	end
 end
 
 -- Lords whose direct liege has fewer troops than all of that liege's lords together.
@@ -84,7 +123,8 @@ end
 
 local function lieges(): { [string]: string? }
 	local result = {}
-	for _, ruler in Hierarchy.GetSnapshot().rulers do result[ruler.rulerId] = ruler.liegeId end
+	-- A snapshot writes "" for a ruler without a liege.
+	for _, ruler in Hierarchy.GetSnapshot().rulers do if ruler.liegeId ~= "" then result[ruler.rulerId] = ruler.liegeId end end
 	return result
 end
 
@@ -97,12 +137,41 @@ local function updateLoyalty(seconds: number)
 	for _, row in Travel.GetSnapshot().rulers do if not row.trip then standing[row.rulerId] = row.provinceId end end
 	local neighbors = {}
 	for _, province in Territory.GetMapDefinition().territories do neighbors[province.id] = province.adjacentIds end
+	local warning: { [string]: { string } }, leaving: { string } = {}, {}
 	for rulerId, lord in lords do
 		local liegeId = liegeOf[rulerId]
 		if not liegeId then continue end
 		local at = standing[liegeId]
-		if at and (at == lord.provinceId or table.find(neighbors[lord.provinceId], at)) then lord.nearAt = workspace:GetServerTimeNow() end
-		changeLoyalty(lord, Policy.LoyaltyDrift(since(lord.nearAt) < Config.Loyalty.NearSeconds, outnumbered[liegeId]) * seconds / 60)
+		local here = at == lord.provinceId
+		if at and (here or table.find(neighbors[lord.provinceId], at)) then lord.nearAt = workspace:GetServerTimeNow() end
+		local contested = Warfare.IsContested(lord.provinceId)
+		if lord.leavesIn then
+			if here then please(rulerId, liegeId, 0, "You came to them")
+			elseif not contested then
+				lord.leavesIn -= seconds
+				if lord.leavesIn <= 0 then table.insert(leaving, rulerId) end
+			end
+			continue
+		end
+		if lord.loyalty > 0 or contested then
+			changeLoyalty(lord, Policy.LoyaltyDrift(since(lord.nearAt) < Config.Loyalty.NearSeconds, outnumbered[liegeId]) * seconds / 60)
+		end
+		if lord.loyalty > 0 or contested then continue end
+		if here then
+			-- Nobody walks out while their liege is standing there.
+			lord.loyalty = Config.Loyalty.KeptAt
+		else
+			lord.leavesIn = Config.Loyalty.WarningSeconds
+			warning[liegeId] = warning[liegeId] or {}
+			table.insert(warning[liegeId], rulerId)
+		end
+	end
+	for liegeId, ids in warning do
+		notice(liegeId, string.format("%s will leave in %ds. Visit or send gold.", if #ids == 1 then nameOf(ids[1]) else #ids .. " lords", Config.Loyalty.WarningSeconds))
+	end
+	for _, rulerId in leaving do
+		local liegeId = liegeOf[rulerId]
+		if liegeId then breakAway(rulerId, liegeId) end
 	end
 end
 
@@ -116,7 +185,7 @@ local function onHeld(territoryId: string, sent: { [string]: number })
 	local troops = sent[liegeId]
 	-- A liege who isn't the defending ruler can't send troops, so being there is all the help they can give.
 	if (troops or 0) > 0 or (troops == nil and present) then
-		changeLoyalty(lord, Config.Loyalty.Helped, "You fought beside them")
+		please(owner :: string, liegeId, Config.Loyalty.Helped, "You fought beside them")
 	elseif troops and not present and since(lord.abandonedAt) >= Config.Loyalty.AbandonedSeconds then
 		lord.abandonedAt = workspace:GetServerTimeNow()
 		changeLoyalty(lord, Config.Loyalty.Abandoned, "They fought off an attack alone")
@@ -132,8 +201,19 @@ function Service.Gift(liegeId: string, lordId: any): (boolean, string)
 	if not Economy.TrySpend(liegeId, Config.Loyalty.GiftGold) then return false, string.format("You need %d gold.", Config.Loyalty.GiftGold) end
 	assert(Economy.AddGold(lordId, Config.Loyalty.GiftGold))
 	lord.giftAt = workspace:GetServerTimeNow()
-	changeLoyalty(lord, Config.Loyalty.Gift, "You sent them gold")
+	please(lordId, liegeId, Config.Loyalty.Gift, "You sent them gold")
 	return true, "Gift sent."
+end
+
+-- Tester tool, reached only through AdminBridge.
+function Service.DebugSetLoyalty(territoryId: any, loyalty: any): (boolean, string)
+	if Match.IsEnded() then return false, "Match ended." end
+	local owner = if typeof(territoryId) == "string" then Territory.GetOwnerRulerId(territoryId) else nil
+	local lord = if owner then lords[owner] else nil
+	if not lord or not owner or not lieges()[owner] then return false, "No AI vassal rules that province." end
+	if typeof(loyalty) ~= "number" or loyalty ~= loyalty or loyalty < 0 or loyalty > 100 then return false, "Need loyalty from 0 to 100." end
+	lord.loyalty, lord.leavesIn, lord.event, lord.eventAt = loyalty, nil, nil, nil
+	return true, string.format("%s's loyalty is now %g.", nameOf(owner), loyalty)
 end
 
 -- Tests only, and never reachable from a client: lets loyalty run ahead of the clock.
@@ -199,7 +279,8 @@ function Service.GetForPlayer(player: Player): any
 		for _, ruler in Hierarchy.GetSnapshot().rulers do
 			local lord = lords[ruler.rulerId]
 			if lord and ruler.liegeId == rulerId then
-				table.insert(rows, { rulerId = ruler.rulerId, loyalty = Policy.LoyaltyWord(lord.loyalty),
+				table.insert(rows, { rulerId = ruler.rulerId, provinceId = lord.provinceId, loyalty = Policy.LoyaltyWord(lord.loyalty),
+					leavesIn = if lord.leavesIn then math.max(1, math.ceil(lord.leavesIn)) else nil,
 					reason = if since(lord.eventAt) < Config.Loyalty.EventSeconds then lord.event
 						else Policy.LoyaltyReason(since(lord.nearAt) < Config.Loyalty.NearSeconds, outnumbered),
 					giftReady = since(lord.giftAt) >= Config.Loyalty.GiftSeconds, plan = Policy.GoalText(goalOf(ruler.rulerId, lord)), troops = Military.GetTotalTroops(ruler.rulerId),

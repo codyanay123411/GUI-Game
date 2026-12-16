@@ -205,6 +205,8 @@ A crest is a round badge in the ruler's own color with their initial. Yours is l
 
 A liege's panel for their own AI lord is shorter than other rulers': who rules it, "Your vassal · Uneasy", one reason, then troops, gold and share. The gift button stays one line and says why it can't be used, such as "Gift sent. Wait a minute".
 
+A leaving lord uses the shared notice at the top and a gold "!" marker that stays until the warning ends and opens their panel, which counts down and adds "Go there now". A free lord reads "Independent lord", with no realm lines, treaties or messages.
+
 ### Give land — 2026-12-15
 
 Uses the province panel and its action buttons, one button per player vassal. The offer reuses the vassalage offer card and overlay with the header "Land offer"; the overlay shows one card at a time. Economy rows are "From your vassals" (AI lords and players) and "Paid to your liege".

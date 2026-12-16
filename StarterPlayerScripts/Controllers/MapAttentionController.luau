@@ -51,7 +51,7 @@ function Controller.Start()
 		events[event.id] = event
 		if not quiet then
 			-- Offer/result sounds already come from the existing settings notification hooks.
-			if event.category == "communication" then Sounds.Play("Notification")
+			if event.category == "communication" or event.category == "lord" then Sounds.Play("Notification")
 			elseif event.category == "war" then Sounds.Play("Error") end
 		end
 	end
@@ -71,6 +71,12 @@ function Controller.Start()
 					add({ id = id, rulerId = request.fromRulerId, priority = 2, category = "diplomacy", system = system, requestId = request.requestId, targetTerritoryId = request.territoryId })
 				end
 			end
+			for _, lord in State.lords.lords or {} do
+				if not lord.leavesIn then continue end
+				local id = "lord:" .. lord.rulerId
+				keep[id] = true
+				add({ id = id, targetTerritoryId = lord.provinceId, priority = 2, category = "lord" })
+			end
 			for _, war in View.FilterWarsForLocalRoot(State.warfare.wars, rootId, localId) do
 				local id = "war:" .. war.warId
 				keep[id] = true
@@ -81,7 +87,7 @@ function Controller.Start()
 		local rulers = {}
 		for _, r in State.hierarchy.rulers or {} do rulers[r.rulerId] = true end
 		for id, event in events do
-			if (event.category == "war" or event.category == "diplomacy") and not keep[id] then events[id] = nil; acknowledged[id] = nil
+			if (event.category == "war" or event.category == "diplomacy" or event.category == "lord") and not keep[id] then events[id] = nil; acknowledged[id] = nil
 			elseif event.rulerId and not rulers[event.rulerId] then events[id] = nil
 			elseif event.expiresAt and event.expiresAt <= os.clock() then events[id] = nil
 			else event.territoryId = anchor(event) end
@@ -115,7 +121,8 @@ function Controller.Start()
 	local function activate(event: any)
 		-- Revalidate a queued attention item against the latest replicated view.
 		if not events[event.id] or (event.expiresAt and event.expiresAt <= os.clock()) then sync(); return false end
-		local valid = event.category == "result"
+		-- A lord's warning is removed by sync as soon as it ends.
+		local valid = event.category == "result" or event.category == "lord"
 		if event.category == "war" then
 			local mine = me()
 			for _, war in View.FilterWarsForLocalRoot(State.warfare.wars, mine and (mine.rootRulerId or mine.rulerId), mine and mine.rulerId) do
@@ -132,7 +139,7 @@ function Controller.Start()
 		local id = anchor(event)
 		if not valid or not id or not Map.Project(id) then events[event.id] = nil; redraw(); return false end
 		event.territoryId = id
-		Map.Select(id, if event.category == "result" then "Info" else "silent")
+		Map.Select(id, if event.category == "result" or event.category == "lord" then "Info" else "silent")
 		if event.category == "communication" then
 			Strategy.OpenSystem("Communications")
 			Communications.OpenContext(event.contextId)
@@ -158,7 +165,7 @@ function Controller.Start()
 				gui:SetAttribute("MilitaryContextMode", "Battle")
 				Strategy.OpenSystem("Military")
 			else Map.Select(id, "Info") end
-		else
+		elseif event.category ~= "lord" then
 			events[event.id] = nil
 		end
 		-- Workflow layout may resize the viewport. Focus afterward, using the same bounded camera.

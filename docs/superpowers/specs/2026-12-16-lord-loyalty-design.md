@@ -1,6 +1,6 @@
 # AI lords can break away
 
-Status: **approved by the Director, 2026-12-16.** Step 1, loyalty, is built; step 2, breaking away, is not. The Director chose "break away" over switching sides or attacking.
+Status: **approved by the Director, 2026-12-16.** Both steps are built; tests with real players and Director acceptance are pending. The Director chose "break away" over switching sides or attacking.
 
 ## What it is and why
 
@@ -40,7 +40,7 @@ At the end they warn you:
 - At 0 the lord warns you, with an alert on the map, and waits 60 seconds. Arriving in their province or sending a gift keeps them, at 30 loyalty.
 - They never leave while their province is under attack or after the match ends. The warning waits until the fight is over.
 - They keep the province, buildings, damage, troops and gold. Your other battles, ships and treaties are untouched.
-- If you are standing there, you move to your nearest land, as when land is captured.
+- Nobody leaves while you are standing there; they stay at 30 loyalty instead. If you are still riding there when they leave, you stop in your nearest land.
 
 **Afterward**
 - They are an independent AI lord. They stay home, defend with everything they have, and keep building and recruiting. They never attack, make treaties, take vassals or rejoin.

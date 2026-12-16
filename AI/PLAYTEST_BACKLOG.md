@@ -278,8 +278,8 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 ### LOYALTY-MP-01 — Lord loyalty with real players (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
-- **Steps:** Appoint lords and play normally. Have another player attack one while you're away, then while you help. Send gifts. Repeat with a player vassal who has their own lord.
-- **Expected:** The word and reason make sense and change when you'd expect. Only the direct liege sees them. Keeping lords happy doesn't feel like a chore.
+- **Steps:** Appoint lords and play normally. Have another player attack one while you're away, then while you help. Send gifts. Repeat with a player vassal who has their own lord. Let one lord leave, then have both players race to conquer them.
+- **Expected:** The word and reason make sense and change when you'd expect. Only the direct liege sees them. Keeping lords happy doesn't feel like a chore. Both players see the break. 60 seconds is enough to react, and a lost lord feels fair.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
 
 ### PRESENCE-MP-01 — Being there to fight, between real players (two or three accounts)

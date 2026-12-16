@@ -249,6 +249,18 @@ return function(_K)
 	})
 
 	register({
+		name = "setloyalty",
+		description = "Set how loyal a province's AI lord is. 0 starts their warning.",
+		args = {
+			{ type = "rawString", name = "territoryId", description = "Territory id" },
+			{ type = "rawString", name = "loyalty", description = "0 to 100" },
+		},
+		run = function(context, territoryId, loyalty)
+			runOp(context, "SetLoyalty", territoryId, loyalty)
+		end,
+	})
+
+	register({
 		name = "setowner",
 		description = "Set territory owner via TerritoryMapService.",
 		args = {

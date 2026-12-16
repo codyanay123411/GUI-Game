@@ -1,5 +1,15 @@
 # Progress
 
+## Lords break away, step 2 — 2026-12-16
+
+An AI lord at 0 loyalty warns their liege for 60 seconds, then leaves with their province, buildings, gold and troops. A visit, a gift or help in a fight keeps them. A free lord stays home, builds and defends with everyone they have, and anyone can conquer them. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md) ([plan](../docs/superpowers/plans/2026-12-16-lord-loyalty-step-2.md)). Changed: `LordConfig`, `LordService`, `PoliticalHierarchyService`, `MilitaryService`, `DiplomacyService`, `ContextActionResolver`, `MapAttentionController`, `MapContextController`, `WarfareController`, and the tester command `;setloyalty <territoryId> <0..100>` in `AdminBridge` and `AdminKohlAddon`.
+
+- **Settled while building:** the count waits while the province is under attack. Nobody leaves while their liege is standing there. Being next door keeps loyalty up but doesn't end a warning.
+- **Balance, real battles in Studio, two each:** 150 troops took back a lord with no troops and lost about 26; 250 beat 160 troops and lost about 37; 350 beat 160 troops with a level 2 castle and lost about 78. These match the design's simulation. A free lord hardens: simulated, one who left with 80 troops and a level 2 castle has 160 troops after 5 minutes and a level 5 castle after 10, when it takes about 500 troops. How often lords leave is still the design's simulation, not measured play.
+- **Studio tested (Solo, made-up rulers):** saved in the last seconds by a gift, by a visit and by riding in mid-battle; attacked during the warning; two leaving at once; troops, gold, castle and land kept; another battle and a treaty offer unaffected; retaken by land, held against a sea attack; the old liege leaving; the match ending; a restart. 66 of 75 checks passed in the two complete runs. The other nine were mistakes in the test: eight followed from attacking during the 10-second wait after a battle, and one from a lord recruiting while the test waited. The affected cases passed when run again; bad values typed into `;setloyalty` were not checked. One real bug was found and fixed: a lord set to 0 could tick back up before the warning began. By mouse at 963 wide and 1.1 text and UI scale: warning, marker and panel. Free lord panel at 963 and 1459. No new errors.
+- **Not tested:** two real players, phone, published server, `;setloyalty` typed in Kohl (LOYALTY-MP-01).
+- **Director acceptance:** pending.
+
 ## Lord loyalty, step 1 of breaking away — 2026-12-16
 
 Each AI lord now has loyalty. Their direct liege sees one word (Loyal, Uneasy or Disloyal) and the main reason in the province panel, and can send a 20 gold gift. Nobody leaves yet. [Design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md), [plan](../docs/superpowers/plans/2026-12-16-lord-loyalty-step-1.md). Changed: `LordConfig`, `LordPolicy`, `LordService`, `MilitaryService`, `MapContextController`.
@@ -9,7 +19,7 @@ Each AI lord now has loyalty. Their direct liege sees one word (Loyal, Uneasy or
 - **Studio tested (Solo, made-up rulers):** 75 server checks, 0 bad: being next door, the 5-minute grace, being away, a smaller army, riding past, fights alone, beside you and with nobody sent, a liege in the middle of a realm, gifts refused and gold adding up, a lost lord, and a restart. Gifts are also refused and loyalty stops after the match ends. Through the real remote: repeated, old and broken requests. By mouse: sending a gift, and a double click paying once. Viewed at 963 wide; an earlier, longer version at 1459 wide and 1.1 text and UI scale. No new errors.
 - **Not tested:** two real players, phone, published server (LOYALTY-MP-01).
 - **Director acceptance:** pending.
-- **Next:** step 2: the warning, leaving, and independent lords.
+- **Next:** step 2 (built the same day).
 
 ## Presence, step 3 of ruler travel — 2026-12-16
 
