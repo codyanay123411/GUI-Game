@@ -275,6 +275,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Nothing resets while one player remains. After both leave, the rejoining player gets a new match with one province and starting troops and gold.
 - **Agent evidence:** The reset passed in Studio Solo on 2026-12-15; no real rejoin.
 
+### LOYALTY-MP-01 — Lord loyalty with real players (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Appoint lords and play normally. Have another player attack one while you're away, then while you help. Send gifts. Repeat with a player vassal who has their own lord.
+- **Expected:** The word and reason make sense and change when you'd expect. Only the direct liege sees them. Keeping lords happy doesn't feel like a chore.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
+
 ### PRESENCE-MP-01 — Being there to fight, between real players (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

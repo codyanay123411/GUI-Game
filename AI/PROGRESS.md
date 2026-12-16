@@ -1,5 +1,16 @@
 # Progress
 
+## Lord loyalty, step 1 of breaking away — 2026-12-16
+
+Each AI lord now has loyalty. Their direct liege sees one word (Loyal, Uneasy or Disloyal) and the main reason in the province panel, and can send a 20 gold gift. Nobody leaves yet. [Design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md), [plan](../docs/superpowers/plans/2026-12-16-lord-loyalty-step-1.md). Changed: `LordConfig`, `LordPolicy`, `LordService`, `MilitaryService`, `MapContextController`.
+
+- **Settled while building:** losing loyalty for fighting alone is limited to once every 5 minutes, or a rival could ruin a lord in about 4 minutes with tiny attacks. Being there without sending troops changes nothing. A liege below the realm's top ruler can't send troops, so being there counts as helping. The panel for your own lord is shorter than before: loyalty first, then troops and gold.
+- **Balance:** loyalty has no effect on play yet. Gifts are close to neutral: a simulated safe lord returns 254 gold in 25 minutes with no gifts, 260 after one early gift and 221 after four, counting the gifts' cost.
+- **Studio tested (Solo, made-up rulers):** 75 server checks, 0 bad: being next door, the 5-minute grace, being away, a smaller army, riding past, fights alone, beside you and with nobody sent, a liege in the middle of a realm, gifts refused and gold adding up, a lost lord, and a restart. Gifts are also refused and loyalty stops after the match ends. Through the real remote: repeated, old and broken requests. By mouse: sending a gift, and a double click paying once. Viewed at 963 wide; an earlier, longer version at 1459 wide and 1.1 text and UI scale. No new errors.
+- **Not tested:** two real players, phone, published server (LOYALTY-MP-01).
+- **Director acceptance:** pending.
+- **Next:** step 2: the warning, leaving, and independent lords.
+
 ## Presence, step 3 of ruler travel — 2026-12-16
 
 A ruler must now be there to fight. Choosing Conquer, Declare war, Betray or Sea attack sends your ruler first, and the battle begins when they arrive. Away defenders get a **Ride there** button; until they arrive, the province's own defenders hold it. This finishes the approved [design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md) ([plan](../docs/superpowers/plans/2026-12-15-presence-step-3.md)). Changed: `RulerTravelService`, `WarfareService`, `BetrayalService`, `MilitaryService`, `MapContextController`, `MilitaryController`, `ContextActionResolver`.
@@ -9,7 +20,7 @@ A ruler must now be there to fight. Choosing Conquer, Declare war, Betray or Sea
 - **Studio tested (Solo, made-up rulers):** 123 server checks in four runs, 0 bad: arriving, refusing absent troops, the full 40 seconds, riding in to defend, one battle at a time, changing targets quickly, a target that is taken or contested on the way, home or port lost, rulers removed, castles, AI lords, a vassal defending alone, betrayal, sea attacks on empty and owned land, and a restart during a ride, a voyage and a battle. By mouse at 1459 wide: a land attack, riding in to defend, a sea attack and a betrayal, the last three at 1.1 text and UI scale. No new errors. Two wording changes made after those runs were compiled but not viewed.
 - **Not tested:** two real players, phone, a 963-wide window with the new lines, published server (PRESENCE-MP-01).
 - **Director acceptance:** pending.
-- **Next:** the Director chose AI lords breaking away as the next feature. The [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md) is proposed, not approved, and nothing is built.
+- **Next:** the Director chose AI lords breaking away as the next feature. The [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md) was approved the same day.
 
 ## Garrisons, step 2 of ruler travel — 2026-12-15
 

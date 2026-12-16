@@ -38,6 +38,23 @@ function Policy.MaxTroops(available: number, townLevel: number): number
 	return math.max(0, math.min(math.floor(available), Policy.ArmyLimit({ townLevel })))
 end
 
+function Policy.LoyaltyWord(loyalty: number): string
+	if loyalty >= Config.Loyalty.LoyalFrom then return "Loyal" end
+	return if loyalty >= Config.Loyalty.UneasyFrom then "Uneasy" else "Disloyal"
+end
+
+-- Change per minute.
+function Policy.LoyaltyDrift(near: boolean, outnumbered: boolean): number
+	return (if near then Config.Loyalty.NearPerMinute else Config.Loyalty.AwayPerMinute)
+		+ (if outnumbered then Config.Loyalty.OutnumberedPerMinute else 0)
+end
+
+-- The one thing that matters most right now.
+function Policy.LoyaltyReason(near: boolean, outnumbered: boolean): string
+	if not near then return "You haven't been near in a while" end
+	return if outnumbered then "Your lords' armies outnumber yours" else "You've been near lately"
+end
+
 export type GoalFacts = {
 	threatened: boolean,
 	troops: number,

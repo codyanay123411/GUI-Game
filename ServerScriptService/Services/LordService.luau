@@ -1,5 +1,5 @@
 --!strict
--- AI lords: appointment, the lord's own record and what they do with their gold. Hierarchy, Territory, Economy and
+-- AI lords: appointment, the lord's own record, their loyalty and what they do with their gold. Hierarchy, Territory, Economy and
 -- Military keep owning the ruler, land, gold and troops they already own.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -10,6 +10,7 @@ local Economy = require(script.Parent.EconomyService)
 local Buildings = require(script.Parent.BuildingService)
 local Warfare = require(script.Parent.WarfareService)
 local Military = require(script.Parent.MilitaryService)
+local Travel = require(script.Parent.RulerTravelService)
 local Match = require(script.Parent.MatchState)
 local Config = require(ReplicatedStorage.Shared.Config.LordConfig)
 local Policy = require(ReplicatedStorage.Shared.Util.LordPolicy)
@@ -18,8 +19,15 @@ local BuildingConfig = require(ReplicatedStorage.Shared.Config.BuildingConfig)
 local Service = {}
 
 type Lord = {
-	-- Every lord is loyal today. Betrayal would change this value, not the code around it.
-	loyalty: "Loyal",
+	-- 0 to 100. Never sent to anyone; the direct liege sees a word and a reason.
+	loyalty: number,
+	-- Server times. nearAt is when their liege was last in or next to their province.
+	nearAt: number,
+	abandonedAt: number?,
+	giftAt: number?,
+	-- A recent battle or gift, shown as the reason for a while.
+	event: string?,
+	eventAt: number?,
 	-- Where the lord is now. They start at home and do not travel yet.
 	provinceId: string,
 	nextThoughtAt: number,
@@ -52,6 +60,93 @@ end
 function Service.Get(rulerId: string): Lord?
 	local lord = lords[rulerId]
 	return if lord then table.clone(lord) else nil
+end
+
+local function since(at: number?): number
+	return if at then workspace:GetServerTimeNow() - at else math.huge
+end
+
+local function changeLoyalty(lord: Lord, amount: number, event: string?)
+	lord.loyalty = math.clamp(lord.loyalty + amount, 0, 100)
+	if event then lord.event, lord.eventAt = event, workspace:GetServerTimeNow() end
+end
+
+-- Lords whose direct liege has fewer troops than all of that liege's lords together.
+local function outnumberedLieges(liegeOf: { [string]: string? }): { [string]: boolean }
+	local troops, result = {}, {}
+	for rulerId in lords do
+		local liegeId = liegeOf[rulerId]
+		if liegeId then troops[liegeId] = (troops[liegeId] or 0) + Military.GetTotalTroops(rulerId) end
+	end
+	for liegeId, total in troops do result[liegeId] = Military.GetTotalTroops(liegeId) < total end
+	return result
+end
+
+local function lieges(): { [string]: string? }
+	local result = {}
+	for _, ruler in Hierarchy.GetSnapshot().rulers do result[ruler.rulerId] = ruler.liegeId end
+	return result
+end
+
+local function updateLoyalty(seconds: number)
+	if Match.IsEnded() or Match.IsResetting() or next(lords) == nil then return end
+	local liegeOf = lieges()
+	local outnumbered = outnumberedLieges(liegeOf)
+	-- Only rulers standing or fighting somewhere. Riding or sailing past doesn't count.
+	local standing = {}
+	for _, row in Travel.GetSnapshot().rulers do if not row.trip then standing[row.rulerId] = row.provinceId end end
+	local neighbors = {}
+	for _, province in Territory.GetMapDefinition().territories do neighbors[province.id] = province.adjacentIds end
+	for rulerId, lord in lords do
+		local liegeId = liegeOf[rulerId]
+		if not liegeId then continue end
+		local at = standing[liegeId]
+		if at and (at == lord.provinceId or table.find(neighbors[lord.provinceId], at)) then lord.nearAt = workspace:GetServerTimeNow() end
+		changeLoyalty(lord, Policy.LoyaltyDrift(since(lord.nearAt) < Config.Loyalty.NearSeconds, outnumbered[liegeId]) * seconds / 60)
+	end
+end
+
+-- A lord's province was held. `sent` has an entry for every ruler who could have sent troops.
+local function onHeld(territoryId: string, sent: { [string]: number })
+	local owner = Territory.GetOwnerRulerId(territoryId)
+	local lord = if owner then lords[owner] else nil
+	local liegeId = if owner then lieges()[owner] else nil
+	if not lord or not liegeId then return end
+	local present = Travel.IsPresent(liegeId, territoryId)
+	local troops = sent[liegeId]
+	-- A liege who isn't the defending ruler can't send troops, so being there is all the help they can give.
+	if (troops or 0) > 0 or (troops == nil and present) then
+		changeLoyalty(lord, Config.Loyalty.Helped, "You fought beside them")
+	elseif troops and not present and since(lord.abandonedAt) >= Config.Loyalty.AbandonedSeconds then
+		lord.abandonedAt = workspace:GetServerTimeNow()
+		changeLoyalty(lord, Config.Loyalty.Abandoned, "They fought off an attack alone")
+	end
+end
+
+-- Moves gold from the liege to their lord. Nothing is created.
+function Service.Gift(liegeId: string, lordId: any): (boolean, string)
+	if Match.IsEnded() then return false, "The match is over." end
+	local lord = if typeof(lordId) == "string" then lords[lordId] else nil
+	if not lord or lieges()[lordId] ~= liegeId then return false, "They aren't your lord." end
+	if since(lord.giftAt) < Config.Loyalty.GiftSeconds then return false, "You just sent them gold." end
+	if not Economy.TrySpend(liegeId, Config.Loyalty.GiftGold) then return false, string.format("You need %d gold.", Config.Loyalty.GiftGold) end
+	assert(Economy.AddGold(lordId, Config.Loyalty.GiftGold))
+	lord.giftAt = workspace:GetServerTimeNow()
+	changeLoyalty(lord, Config.Loyalty.Gift, "You sent them gold")
+	return true, "Gift sent."
+end
+
+-- Tests only, and never reachable from a client: lets loyalty run ahead of the clock.
+function Service.DebugPassTime(seconds: number)
+	for _ = 1, math.floor(seconds / 10) do
+		for _, lord in lords do
+			lord.nearAt -= 10
+			if lord.abandonedAt then lord.abandonedAt -= 10 end
+			if lord.giftAt then lord.giftAt -= 10 end
+			if lord.eventAt then lord.eventAt -= 10 end
+		end
+		updateLoyalty(10)
+	end
 end
 
 local function bordersRival(rulerId: string, territoryId: string): boolean
@@ -95,15 +190,19 @@ function Service.Think(rulerId: string)
 	end
 end
 
--- A lord's troops, gold, share and plan are for their direct liege only.
+-- A lord's loyalty, troops, gold, share and plan are for their direct liege only.
 function Service.GetForPlayer(player: Player): any
 	local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
 	local rows = {}
 	if rulerId then
+		local outnumbered = outnumberedLieges(lieges())[rulerId] == true
 		for _, ruler in Hierarchy.GetSnapshot().rulers do
 			local lord = lords[ruler.rulerId]
 			if lord and ruler.liegeId == rulerId then
-				table.insert(rows, { rulerId = ruler.rulerId, plan = Policy.GoalText(goalOf(ruler.rulerId, lord)), troops = Military.GetTotalTroops(ruler.rulerId),
+				table.insert(rows, { rulerId = ruler.rulerId, loyalty = Policy.LoyaltyWord(lord.loyalty),
+					reason = if since(lord.eventAt) < Config.Loyalty.EventSeconds then lord.event
+						else Policy.LoyaltyReason(since(lord.nearAt) < Config.Loyalty.NearSeconds, outnumbered),
+					giftReady = since(lord.giftAt) >= Config.Loyalty.GiftSeconds, plan = Policy.GoalText(goalOf(ruler.rulerId, lord)), troops = Military.GetTotalTroops(ruler.rulerId),
 					limit = Buildings.GetArmyCap(ruler.rulerId), gold = Economy.GetBalance(ruler.rulerId), share = Economy.GetShare(ruler.rulerId) })
 			end
 		end
@@ -148,7 +247,7 @@ function Service.Appoint(liegeId: string, territoryId: any, troops: any, revisio
 	local name = pickName()
 	local lordId = Hierarchy.StageLord(liegeId, name)
 	-- A random first thought keeps lords from all acting at once.
-	lords[lordId] = { loyalty = "Loyal", provinceId = territoryId, nextThoughtAt = os.clock() + math.random() * Config.ThinkSeconds }
+	lords[lordId] = { loyalty = Config.Loyalty.Start, nearAt = workspace:GetServerTimeNow(), provinceId = territoryId, nextThoughtAt = os.clock() + math.random() * Config.ThinkSeconds }
 	Economy.AdmitLord(lordId, Config.StartingGold)
 	assert(Military.AdmitLord(liegeId, lordId, troops))
 	Hierarchy.PublishLord(lordId)
@@ -157,20 +256,21 @@ function Service.Appoint(liegeId: string, territoryId: any, troops: any, revisio
 	return true, name .. " now rules " .. placeName(territoryId) .. ".", lordId
 end
 
-local function onAppoint(player: Player, territoryId: any, troops: any, revision: any, requestId: any)
+-- Runs a numbered request once. Asking again gets the same answer.
+local function answer(player: Player, kind: string, requestId: any, run: (string) -> (boolean, string), territoryId: any?)
 	if typeof(requestId) ~= "number" or requestId % 1 ~= 0 or requestId < 1 or requestId > 2147483647 then return end
 	local result = receipts[player]
 	if not result or requestId > result.requestId then
-		local liegeId = Hierarchy.GetRulerIdForUserId(player.UserId)
+		local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
 		local ok, message = false, "You're not ruling anyone in this match."
-		if liegeId then ok, message = Service.Appoint(liegeId, territoryId, troops, revision) end
-		result = { requestId = requestId, accepted = ok, message = message,
+		if rulerId then ok, message = run(rulerId) end
+		result = { kind = kind, requestId = requestId, accepted = ok, message = message,
 			territoryId = if typeof(territoryId) == "string" then string.sub(territoryId, 1, 128) else "" }
 		receipts[player] = result
 	elseif requestId < result.requestId then
 		return -- An older request already has its answer.
 	end
-	Match.Send(push, player, "AppointResult", HttpService:JSONEncode(result))
+	Match.Send(push, player, result.kind, HttpService:JSONEncode(result))
 end
 
 function Service.ResetMatch()
@@ -190,16 +290,25 @@ function Service.Start()
 		return item
 	end
 	push = remote("LordsServerEvent")
-	Match.ConnectIntent(remote("LordsClientEvent"), function(player, action, territoryId, troops, revision, requestId)
+	Match.ConnectIntent(remote("LordsClientEvent"), function(player, action, target, second, revision, requestId)
 		if action == "Ready" then pushPlayer(player, true)
-		elseif action == "Appoint" then onAppoint(player, territoryId, troops, revision, requestId) end
+		elseif action == "Appoint" then
+			answer(player, "AppointResult", requestId, function(rulerId) return Service.Appoint(rulerId, target, second, revision) end, target)
+		elseif action == "Gift" then
+			answer(player, "GiftResult", second, function(rulerId) return Service.Gift(rulerId, target) end)
+			pushPlayer(player)
+		end
 	end)
+	Military.SetHeldObserver(onHeld)
 	Hierarchy.RulerRemoving:Connect(function(rulerId: string) lords[rulerId] = nil end)
 	Players.PlayerRemoving:Connect(function(player) receipts[player] = nil; lastPayload[player] = nil end)
 	task.spawn(function()
+		local last = os.clock()
 		while true do
 			task.wait(REFRESH_SECONDS)
 			local at, due = os.clock(), {}
+			updateLoyalty(at - last)
+			last = at
 			for rulerId, lord in lords do if at >= lord.nextThoughtAt then table.insert(due, rulerId) end end
 			for _, rulerId in due do
 				lords[rulerId].nextThoughtAt = at + Config.ThinkSeconds

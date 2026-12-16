@@ -76,6 +76,12 @@ function MilitaryService.SetCouncilTotalChanged(callback: (string) -> ())
 	assert(councilTotalChanged == nil, "Council troop observer already installed")
 	councilTotalChanged = callback
 end
+-- Told once when owned land is held, with what every ruler who could send troops sent.
+local heldObserver: ((string, { [string]: number }) -> ())? = nil
+function MilitaryService.SetHeldObserver(callback: (string, { [string]: number }) -> ())
+	assert(heldObserver == nil, "Held observer already installed")
+	heldObserver = callback
+end
 local function notifyTotal(rulerId: string)
 	if councilTotalChanged then councilTotalChanged(rulerId) end
 end
@@ -514,6 +520,12 @@ local function concludeEngagement(eng: Engagement)
 		end
 		pushBattleResult(eng.defenderRootId, defenderResult(rulerSent, rulerLost))
 		if eng.holderId then pushBattleResult(eng.holderId, defenderResult(holderSent, holderLost)) end
+		if heldObserver and battle.winner == "Defender" and eng.targetKind ~= "Unclaimed" then
+			local sent = { [eng.defenderRootId] = rulerSent }
+			if eng.holderId then sent[eng.holderId] = holderSent end
+			for _, guard in supports[eng.warId] or {} do sent[guard.rulerId] = (sent[guard.rulerId] or 0) + guard.amount end
+			heldObserver(eng.targetTerritoryId, sent)
+		end
 	end
 	returnSurvivors(eng)
 	if battle then

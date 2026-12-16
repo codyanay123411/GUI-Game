@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Lord loyalty
+
+AI lords show how loyal they are and why, and you can send them gifts. None leave yet. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Rulers must be there to fight
 
 Attacks begin when your ruler arrives, you lead one battle at a time, and your army only defends land you are in. [Evidence](PROGRESS.md).

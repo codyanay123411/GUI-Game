@@ -1,6 +1,6 @@
 # AI lords can break away
 
-Status: **proposed 2026-12-16, waiting for the Director's approval.** Nothing is built. The Director chose "break away" over switching sides or attacking. Every number is a proposal.
+Status: **approved by the Director, 2026-12-16.** Step 1, loyalty, is built; step 2, breaking away, is not. The Director chose "break away" over switching sides or attacking.
 
 ## What it is and why
 
@@ -27,10 +27,12 @@ At the end they warn you:
 | You weren't | −8 a minute |
 | Your army is smaller than all your AI lords' armies together | −6 a minute |
 | You're there with troops when their province is successfully defended | +30 |
-| They hold off an attack without you | −20 |
+| They hold off an attack without you | −20, at most once every 5 minutes |
 | You send a gift of 20 gold, at most once a minute per lord | +25 |
 
 - Standing there or fighting there counts. Riding past doesn't.
+- The 5-minute limit was added while building: without it, a rival could ruin a lord in about 4 minutes with tiny attacks.
+- Being there but sending nobody changes nothing. A liege who isn't the defending ruler can't send troops, so for them being there counts as helping and being away costs nothing.
 - The gift goes to the lord, who spends it like their own gold.
 - Only the direct liege matters, so a player vassal looks after their own lords.
 

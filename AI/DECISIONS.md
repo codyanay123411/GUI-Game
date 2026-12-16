@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — AI lords can break away
+
+The Director chose that a disloyal AI lord breaks away and keeps their land, rather than switching sides or attacking, and approved the [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md). Loyalty is built first, then leaving. This supersedes "always loyal" in the first AI lord version.
+
 ## 2026-12-15 — Ruler travel and garrisons approved
 
 The Director approved the [design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md): the whole army travels with its ruler, a ruler leads one battle at a time, and every owned province has at least 100 defenders. It is built in three steps: travel, garrisons, then presence. This settles the garrison size and authorization left open below.

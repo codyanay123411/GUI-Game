@@ -22,6 +22,7 @@ local FarmPolicy = require(ReplicatedStorage.Shared.Util.FarmPolicy)
 local BuildingConfig = require(ReplicatedStorage.Shared.Config.BuildingConfig)
 local BuildingPolicy = require(ReplicatedStorage.Shared.Util.BuildingPolicy)
 local LordPolicy = require(ReplicatedStorage.Shared.Util.LordPolicy)
+local LordConfig = require(ReplicatedStorage.Shared.Config.LordConfig)
 local LandLimit = require(ReplicatedStorage.Shared.Util.LandLimit)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
 local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
@@ -569,8 +570,17 @@ function Controller.Start()
 				local mine = context.me and holder.rulerId == context.me.rulerId
 				table.insert(lines, if mine then "Your land" else "Ruled by " .. holder.titleName .. " " .. holder.displayName)
 				if mine and overLimit then table.insert(lines, "Over your limit: earns no gold") end
-				table.insert(lines, defendersText)
-				if not mine then table.insert(lines, Resolver.ShortRelation(context.relation)) end
+				-- Your own lord gets a shorter panel: how they feel first, then what they have.
+				local lord = nil
+				for _, entry in State.lords.lords or {} do if entry.rulerId == holder.rulerId then lord = entry end end
+				if lord then
+					table.insert(lines, "Your vassal · " .. lord.loyalty)
+					table.insert(lines, lord.reason)
+					table.insert(lines, "")
+				else
+					table.insert(lines, defendersText)
+					if not mine then table.insert(lines, Resolver.ShortRelation(context.relation)) end
+				end
 				if liege and not (context.me and liege.rulerId == context.me.rulerId) then table.insert(lines, (if mine then "Your liege: " else "Their liege: ") .. liege.displayName) end
 				for _, payment in State.economy.landPayments or {} do
 					if payment.id == selected and (payment.gold > 0 or not payment.paid) then
@@ -579,20 +589,39 @@ function Controller.Start()
 							else "Over their limit: pays you nothing")
 					end
 				end
-				for _, lord in State.lords.lords or {} do
-					if lord.rulerId == holder.rulerId then
-						table.insert(lines, string.format("Troops: %d / %d", lord.troops, lord.limit))
-						table.insert(lines, string.format("Gold: %g · %s", lord.gold, lord.plan))
-						table.insert(lines, string.format("Pays you %s gold per minute", RulerWeight.Text(lord.share)))
-					end
+				if lord then
+					table.insert(lines, string.format("Troops: %d / %d", lord.troops, lord.limit))
+					table.insert(lines, string.format("Gold: %g · %s", lord.gold, lord.plan))
+					table.insert(lines, string.format("Pays you %s gold per minute", RulerWeight.Text(lord.share)))
+				else
+					table.insert(lines, string.format("%s: %d · Whole realm: %d", if mine then "Your provinces" else "Their provinces", personal, realm))
 				end
-				table.insert(lines, string.format("%s: %d · Whole realm: %d", if mine then "Your provinces" else "Their provinces", personal, realm))
-				if thirds < realm * 3 then table.insert(lines, "Realm counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. " (AI land is worth a third)") end
+				if not lord and thirds < realm * 3 then table.insert(lines, "Realm counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. " (AI land is worth a third)") end
 			else
 				table.insert(lines, "Unclaimed")
 				table.insert(lines, "Defenders: " .. militiaText .. " militia")
 			end
 			if context.war then note("There's a battle here.") end
+			for _, lord in State.lords.lords or {} do
+				if not holder or lord.rulerId ~= holder.rulerId then continue end
+				local price = LordConfig.Loyalty.GiftGold
+				local reason = if gui:GetAttribute("MatchEnded") == true then "Match ended"
+					elseif lordPending then "Sending…"
+					elseif not lord.giftReady then "Gift sent. Wait a minute"
+					elseif (tonumber(State.economy.gold) or 0) < price then string.format("Gift: need %g more gold", price - (tonumber(State.economy.gold) or 0))
+					else nil
+				action(reason or string.format("Send a gift: %d gold", price), function()
+					if lordPending or reason then return end
+					lordSequence += 1
+					local token = lordSequence
+					lordPending = token; lordFeedback = ""
+					MatchIntent.Send(remotes.LordsClientEvent :: RemoteEvent, "Gift", lord.rulerId, token)
+					redraw()
+					task.delay(8, function()
+						if lordPending == token then lordPending = nil; lordFeedback = "That took too long. Try again."; if mode == "Info" then redraw() end end
+					end)
+				end, reason == nil)
+			end
 			if holder and context.me and (holder.rootRulerId or holder.rulerId) == (context.me.rootRulerId or context.me.rulerId) then
 				action("Open my realm", function() fullSystem("Realm") end)
 			end
@@ -631,10 +660,16 @@ function Controller.Start()
 		end
 	end)
 	MatchIntent.ConnectPush(remotes:WaitForChild("LordsServerEvent") :: RemoteEvent, function(kind, payload)
-		if kind ~= "AppointResult" then return end
+		if kind ~= "AppointResult" and kind ~= "GiftResult" then return end
 		local ok, result = pcall(HttpService.JSONDecode, HttpService, payload)
 		if not ok or typeof(result) ~= "table" or lordPending ~= result.requestId then return end
 		lordPending = nil
+		if kind == "GiftResult" then
+			-- The panel already shows a gift that went through.
+			lordFeedback = if result.accepted then "" else result.message
+			if mode == "Info" then redraw() end
+			return
+		end
 		if mode ~= "Lord" or result.territoryId ~= selected then return end
 		lordFeedback = result.message
 		if result.accepted then mode = "Info" end
