@@ -6,7 +6,7 @@ The Director does not want to manage commits. The agent may commit and push to `
 
 ## 2026-12-15 — AI vassals are worth about one third
 
-The Director named AI rulers as the next major feature and wants an AI vassal to benefit its liege about one third as much as a player vassal, to keep players courting real players. Which benefits this covers is undecided. Design only. [Plan](POLITICAL_EXPANSION_PLAN.md#7-ai-rulers-and-quiet-server-events).
+The Director named AI rulers as the next major feature and wants an AI vassal to benefit its liege about one third as much as a player vassal, to keep players courting real players. The Director then ruled that land held by AI vassals counts one third toward victory and land totals. Design only. [Plan](POLITICAL_EXPANSION_PLAN.md#7-ai-rulers-and-quiet-server-events).
 
 ## 2026-12-15 — Report player filter
 

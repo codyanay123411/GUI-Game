@@ -2,6 +2,8 @@
 
 **Future direction, not authorized for implementation (Director, 2026-12-15):** polish the existing GUI first, in small steps. Later, explore a hybrid where players alternate between the GUI map and a regular 3D Roblox world, with Blender-made assets. Game Design remains GUI-first until the Director changes it.
 
+**3D vision notes (Director ideas, 2026-12-15, not authorized):** Mount & Blade: Bannerlord is the main reference, for battles, AI rulers met mostly through conversation, and walking into castles. The map stays as a small view in the top-left corner and opens fully for realm control. A ruler can visit land in person and see its real buildings at their real levels, with farmers working, guards posted and troops present. Open questions: match length versus travel and battle time, what happens to the realm while its ruler fights, and how each province is loaded. Agent recommendation: finish AI rulers first; the first 3D step is one walkable province that shows its current building levels, with no battles or animated workers.
+
 ## Political/AI expansion dependencies — 2026-10-15 (planning only)
 
 [Authoritative expansion plan](POLITICAL_EXPANSION_PLAN.md#dependencies-and-recommended-delivery): resolve defeat/grants/identity → AI foundation and usable province delegation → forced-vassalage lifecycle → domain penalties only after Solo delegation works → compensated acquisition and actual democracy rules → territorial titles/random AI events. Recommended sequencing, not frozen delivery or implementation approval. Existing gameplay stays active; unresolved voting/lifecycle/balance decisions are listed once in the plan.
