@@ -555,6 +555,28 @@ local function cancelEngagement(eng: Engagement, reason: string)
 	pushAllPlayers()
 end
 
+-- What defending this land is worth to its side's ruler: vassals, and their Capital on their own land.
+local function defenseMultiplier(rootId: string, territoryId: string): number
+	local own = Territory.GetOwnerRulerId(territoryId) == rootId
+	local multiplier = VassalCombat.Multiplier(VassalCombat.Bonuses(rootId, Hierarchy.GetSnapshot().rulers), true, own)
+	local defense, combat = BuildingPolicy.Capital(Buildings.GetCapitalLevel(rootId))
+	return if own then multiplier * (1 + defense) * (1 + combat) else multiplier
+end
+
+-- Server-only, for AI rulers: how strong the defense would be if everyone who can get there in time does. Never sent to players.
+function MilitaryService.ExpectedDefense(territoryId: string, secondsToArrive: number): number
+	local ownerId = Territory.GetOwnerRulerId(territoryId)
+	local owner = if ownerId then findRuler(ownerId) else nil
+	if not ownerId or not owner then return math.huge end
+	local troops = 0
+	for _, id in if owner.rootRulerId == ownerId then { ownerId } else { ownerId, owner.rootRulerId } do
+		local seconds = if Travel.IsPresent(id, territoryId) then 0 elseif Travel.IsFighting(id) then nil else Travel.SecondsTo(id, territoryId)
+		if seconds and seconds < secondsToArrive + MilitaryConfig.CommitWindowSeconds then troops += availableOf(id) end
+	end
+	local castle = BuildingPolicy.Castle(Buildings.GetEffectiveLevel(territoryId, "Castle"), troops)
+	return math.max(MilitaryCombat.MinimumDefenders(owner), troops) * defenseMultiplier(owner.rootRulerId, territoryId) + castle
+end
+
 local function resolveBattle(eng: Engagement)
 	if eng.mechanicallyResolved then
 		return
@@ -583,17 +605,12 @@ local function resolveBattle(eng: Engagement)
 		eng.garrison = MilitaryCombat.Garrison(def, minimumDefenders(eng))
 		def += eng.garrison
 	end
-	local rulers = Hierarchy.GetSnapshot().rulers
-	local attackerBonus = VassalCombat.Bonuses(eng.attackerRootId, rulers)
-	local defenderBonus = VassalCombat.Bonuses(eng.defenderRootId, rulers)
+	local attackerBonus = VassalCombat.Bonuses(eng.attackerRootId, Hierarchy.GetSnapshot().rulers)
 	eng.attackerStrengthMultiplier = VassalCombat.Multiplier(attackerBonus, false, false)
 	local _, attackCapital = BuildingPolicy.Capital(Buildings.GetCapitalLevel(eng.attackerRootId))
 	if Warfare.HasPersonalAttackOrigin(eng.warId) then eng.attackerStrengthMultiplier *= 1 + attackCapital end
 	local ownDefense = Territory.GetOwnerRulerId(eng.targetTerritoryId) == eng.defenderRootId
-	local defenseCapital, combatCapital = BuildingPolicy.Capital(Buildings.GetCapitalLevel(eng.defenderRootId))
-	eng.defenderStrengthMultiplier = VassalCombat.Multiplier(defenderBonus, true,
-		Territory.GetOwnerRulerId(eng.targetTerritoryId) == eng.defenderRootId)
-	if ownDefense then eng.defenderStrengthMultiplier *= (1 + defenseCapital) * (1 + combatCapital) end
+	eng.defenderStrengthMultiplier = defenseMultiplier(eng.defenderRootId, eng.targetTerritoryId)
 	allocateCastleSupport(eng)
 	local castle = BuildingPolicy.Castle(Buildings.GetEffectiveLevel(eng.targetTerritoryId, "Castle"), eng.castleSupport or 0)
 	eng.castleStrength = castle

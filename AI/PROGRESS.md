@@ -1,5 +1,16 @@
 # Progress
 
+## AI rulers fight back, step 2 — 2026-12-16
+
+Take a province from an AI ruler in battle and, about a minute later, they ride to take it back with everyone they have. Whoever holds it, and the ruler of their realm, is told "Corwen (AI) is riding to retake Riverholt!". They try once for each province in a match, only with a fair chance, and never take a Capital or a player's last province. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md). Changed: `AIRulerService`, `AIRulerConfig`, `WarfareService`, `MilitaryService`, `MilitaryCombat`.
+
+- **Settled while building:** they judge a fair chance from the troops that could really get there in time, the Castle and the bonuses. Nothing about that is sent to players. Giving the province to a lord or vassal doesn't stop them. If it becomes the player's last province or Capital during the battle and the AI wins, the player keeps it. While waiting to fight back they don't take empty land. They give up 2 and a half minutes after losing it.
+- **Balance, simulated (500 matches a row), 1/2/3/5 players:** their local defenders went from 250 to **225**, an agent choice, because fighting back made winning too rare. Own land at 5 minutes: 3.8/3.3/2.9/2.3 without AI rulers, 4.4/3.9/3.5/2.7 now, 4.3/3.8/3.4/2.7 in the design. Won by conquest within 30 minutes: 5/23/23/38% without, 5/17/20/32% now, 4/13/23/42% in the design. A comparison, not a prediction; see the note in step 1 about sea attacks.
+- **Studio tested (Solo, made-up rulers):** the real wait, 59.5 seconds; a strong defender left alone, then attacked once weak; everyone sent; about 40 seconds to respond; retaken, then no second try; a last province and a Capital refused; spared when it became the last province mid-battle; taken back from an AI lord; left alone when another realm took it; defending first when attacked; giving up when the window closes; a restart. All passed. One check failed until the test waited the full 55 seconds an unanswered battle takes.
+- **Screens (1459 wide, text 1.1):** both messages fit, and the crest rides over. No new errors.
+- **Not tested:** 963 wide and phone, real players, a full-length match, published server (AIRULER-MP-01).
+- **Director acceptance:** not yet.
+
 ## AI rulers on the map, step 1 — 2026-12-16
 
 Every match now has three independent AI rulers. Each starts like a player, with one random province away from others when there is room, 350 troops and 100 gold. They build, recruit, take empty land up to 3 provinces, and ride to defend what they hold. Their provinces have at least 250 defenders. Director-approved [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md), [plan](../docs/superpowers/plans/2026-12-16-ai-rulers-step-1.md). New: `AIRulerService`, `AIRulerPolicy`, `AIRulerConfig`. Changed: `PoliticalHierarchyService` (`isLord`, `CreateAIRuler`), `MilitaryService`, `MilitaryCombat`, `BuildingService`, `RulerTravelService`, `LordService`, `DiplomacyService`, `MatchReplayService`, `ContextActionResolver`, `MapContextController`, `MapRulerCrests`, `MilitaryController` and the server bootstrap.
@@ -10,7 +21,7 @@ Every match now has three independent AI rulers. Each starts like a player, with
 - **Screens (1459 wide, text 1.1):** province menu, details, attack panel with "Defenders: at least 250", the battle panel, and the AI's crest riding in to defend. No errors.
 - **Not tested:** 963 wide and phone, a real server emptying, real players, a full-length match, published server (AIRULER-MP-01).
 - **Director acceptance:** not yet.
-- **Next:** step 2, fighting back for land taken from them.
+- **Next:** step 2, fighting back (built the same day). It also lowered 250 defenders to 225.
 
 ## Beaten players, step 2: the screens — 2026-12-16
 

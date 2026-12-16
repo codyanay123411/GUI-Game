@@ -1,6 +1,6 @@
 # AI rulers on the map
 
-Status: **approved by the Director, 2026-12-16.** Step 1 is built.
+Status: **approved by the Director, 2026-12-16.** Both steps are built.
 
 ## What it is and why
 
@@ -26,7 +26,7 @@ You join and see three rulers marked **(AI)** on the map. They take a couple of 
 - They earn, build and recruit at normal prices. No free gold or troops after the start.
 
 **Defending**
-- Every province they hold has at least 250 defenders. Players' land has 100, and empty land has 300.
+- Every province they hold has at least 225 defenders (approved at 250; see the recheck below). Players' land has 100, and empty land has 300.
 - Their army defends where the ruler is. They ride to a province under attack if they can get there in time.
 
 **Fighting back**
@@ -57,7 +57,7 @@ Each pair is today → with AI rulers.
 - **They don't slow the early land grab.** Players end up about half a province ahead at 5 minutes, because AI land is slightly easier to take than empty land.
 - **Why 250 defenders:** with 100, AI rulers were free land, and players held about one more province each by 10 minutes. With 300 and repeated counterattacks, almost no match ended in 30 minutes.
 - **Why they don't attack first:** in a tougher test with four of them, each attacking about every 4 minutes from minute 8, two players held 4.5 provinces each at 20 minutes instead of 8.5.
-- **Checked again with the built rules (2026-12-16):** step 1 gives 9/18/20/38% wins for 1/2/3/5 players. Adding one counterattack gives 4/9/16/23%, below this table, so step 2 needs retuning.
+- **Checked again with the built rules (2026-12-16):** step 1 gives 9/18/20/38% wins for 1/2/3/5 players. Adding one counterattack gives 4/9/16/23%, below this table, so step 2 lowered their defenders from 250 to 225: 5/17/20/32%, with 4.4/3.9/3.5/2.7 provinces at 5 minutes.
 - **Not measured:** real players, treaties, vassals, or AI rulers together with AI lords.
 
 ## Approaches

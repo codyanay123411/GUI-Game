@@ -278,8 +278,8 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 ### AIRULER-MP-01 — A match with AI rulers (two or more accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
-- **Steps:** Play a full match. Attack an AI ruler at home, while they are away, and by sea. Place a Capital beside one. Join late. Have everyone leave, then return.
-- **Expected:** The map feels alive early, AI land is a fair fight, and late players still find empty land. A new match has three new AI rulers. Matches don't drag.
+- **Steps:** Play a full match. Attack an AI ruler at home, while they are away, and by sea. Keep the land weakly defended and see if they come for it. Place a Capital beside one. Join late. Have everyone leave, then return.
+- **Expected:** The map feels alive early, AI land is a fair fight, the counterattack is noticed and feels fair, and late players still find empty land. A new match has three new AI rulers. Matches don't drag.
 - **Agent evidence:** The rules passed in Studio Solo on 2026-12-16 with made-up rulers; no real players and no full-length match.
 
 ### BEATEN-MP-01 — Being beaten by a real player (two or three accounts)

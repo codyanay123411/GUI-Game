@@ -29,6 +29,9 @@ local Permissions = require(script.Parent.PoliticalPermissionsService)
 local Travel = require(script.Parent.RulerTravelService)
 local AuthorityConfig = require(script.Parent.PoliticalAuthorityConfig)
 local WarfareService = {}
+-- Server-only: a province changed hands in battle. (territoryId, previous owner or nil, new owner)
+local capturedBindable = Instance.new("BindableEvent")
+WarfareService.Captured = capturedBindable.Event
 
 type War = {
 	warId: string,
@@ -205,6 +208,14 @@ local function noticeRulerId(rulerId: string, message: string)
 	end
 end
 
+-- Server-only news about a province, for whoever holds it and whoever rules their realm.
+function WarfareService.NotifyDefenders(territoryId: string, message: string)
+	local owner = findRuler(Territory.GetOwnerRulerId(territoryId) or "")
+	if not owner then return end
+	noticeRulerId(owner.rulerId, message)
+	if owner.rootRulerId ~= owner.rulerId then noticeRulerId(owner.rootRulerId, message) end
+end
+
 -- A vassal defending their own land hears the same news as the defending ruler.
 local function holderOf(territoryId: string, defenderRootId: string): string
 	local ownerId = Territory.GetOwnerRulerId(territoryId)
@@ -300,6 +311,26 @@ function WarfareService.HasFleetFrom(territoryId: string): boolean
 	return false
 end
 
+-- Losing a Capital or a last province beats a ruler. Returns who, and whether they keep this province.
+-- AI lords hold one province and are simply gone when it falls.
+local function beatenAt(targetId: string, attackerId: string): (string?, boolean)
+	local ownerId = Territory.GetOwnerRulerId(targetId)
+	local owner = if ownerId then findRuler(ownerId) else nil
+	if not ownerId or not owner or owner.isAI then return nil, false end
+	local last = #Territory.GetOwnedTerritoryIds(ownerId) == 1
+	if not last and require(script.Parent.BuildingService).GetCapital(ownerId) ~= targetId then return nil, false end
+	if Domain.Contains(Hierarchy.GetSnapshot().rulers, ownerId, attackerId) then
+		warn("[Warfare] winner serves the ruler they beat; capturing normally", ownerId, attackerId)
+		return nil, false
+	end
+	return ownerId, last
+end
+
+-- AI rulers never beat a player, because nobody can serve one.
+local function wouldBeatForAI(targetId: string, attackerId: string): boolean
+	return Hierarchy.IsAI(attackerId) and beatenAt(targetId, attackerId) ~= nil
+end
+
 function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritoryId: string, betrayalLiege: string?, navalDeparture: string?): (boolean, any)
 	if MatchState.IsEnded() then return false, "Match ended." end
 	if typeof(targetTerritoryId) ~= "string" or targetTerritoryId == "" then
@@ -319,6 +350,7 @@ function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritory
 	if not exists then
 		return false, "Cannot declare war: unknown territory."
 	end
+	if wouldBeatForAI(targetTerritoryId, attackerRootId) then return false, "AI rulers leave a Capital or last province alone." end
 	local ownerId = Territory.GetOwnerRulerId(targetTerritoryId)
 	local neutral = if not ownerId then Neutral.Get(targetTerritoryId) else nil
 	if isOwnedByRealm(targetTerritoryId, attackerRootId) or (not betrayalLiege and ownerId and ownerRootId(targetTerritoryId) == attacker.rootRulerId) then
@@ -497,21 +529,6 @@ function WarfareService.CancelWar(warId: string, reason: string)
 	noticeRulerId(holderOf(war.targetTerritoryId, defender), "War cancelled (" .. reason .. ").")
 end
 
--- Losing a Capital or a last province beats a ruler. Returns who, and whether they keep this province.
--- AI lords hold one province and are simply gone when it falls.
-local function beatenAt(targetId: string, attackerId: string): (string?, boolean)
-	local ownerId = Territory.GetOwnerRulerId(targetId)
-	local owner = if ownerId then findRuler(ownerId) else nil
-	if not ownerId or not owner or owner.isAI then return nil, false end
-	local last = #Territory.GetOwnedTerritoryIds(ownerId) == 1
-	if not last and require(script.Parent.BuildingService).GetCapital(ownerId) ~= targetId then return nil, false end
-	if Domain.Contains(Hierarchy.GetSnapshot().rulers, ownerId, attackerId) then
-		warn("[Warfare] winner serves the ruler they beat; capturing normally", ownerId, attackerId)
-		return nil, false
-	end
-	return ownerId, last
-end
-
 local function announceDefeat(loserId: string, winnerId: string, freed: { string })
 	local loser, winner = findRuler(loserId), findRuler(winnerId)
 	if not loser or not winner then return end
@@ -562,8 +579,17 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 		noticeRulerId(defenderId, "The battle for " .. placeName(targetId) .. " is over. It had already changed hands.")
 		return true, "Attacker victory recorded; territory was not transferred."
 	end
-	endWar(war, "attacker victory", true)
 	local holderId = holderOf(targetId, defenderId)
+	-- It became their Capital or last province while the battle ran.
+	if wouldBeatForAI(targetId, attackerId) then
+		local attacker = findRuler(attackerId)
+		endWar(war, "AI attacker spared the ruler")
+		pushState()
+		for _, id in { defenderId, holderId } do noticeRulerId(id, string.format("%s won at %s but left it to you.", if attacker then attacker.displayName else "The attacker", placeName(targetId))) end
+		return true, "Attacker victory; the province was spared."
+	end
+	endWar(war, "attacker victory", true)
+	local previousId = Territory.GetOwnerRulerId(targetId)
 	local loserId, spared = beatenAt(targetId, attackerId)
 	local Victory = require(script.Parent.VictoryService)
 	-- The realm is counted once, after the land and the loser have both moved.
@@ -578,6 +604,7 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 	if joined and loserId then announceDefeat(loserId, attackerId, freed) end
 	Victory.EndCaptureBatch()
 	if not ok then return false, err end
+	if not spared then capturedBindable:Fire(targetId, previousId, attackerId) end
 	if joined then return true, "Attacker victory; defender now serves them." end
 	noticeRulerId(attackerId, "You captured " .. placeName(targetId) .. "!")
 	noticeRulerId(defenderId, "Your realm lost " .. placeName(targetId) .. ".")

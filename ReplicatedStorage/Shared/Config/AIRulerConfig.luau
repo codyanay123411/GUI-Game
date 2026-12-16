@@ -11,5 +11,9 @@ return table.freeze({
 	-- They attack empty land only with this many times its defenders.
 	AttackMargin = 1.15,
 	-- Local fighters fill their provinces' defense up to this. Other rulers' land uses MilitaryConfig.
-	MinimumDefenders = 250,
+	MinimumDefenders = 225,
+	-- They try once to take back a province lost in battle, this long afterward, and give up when the window closes.
+	RetakeAfterSeconds = 60,
+	RetakeWindowSeconds = 150,
+	RetakeMargin = 1.15,
 })

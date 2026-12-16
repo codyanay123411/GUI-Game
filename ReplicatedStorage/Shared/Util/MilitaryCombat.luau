@@ -160,7 +160,7 @@ function MilitaryCombat.SelfTest(): (boolean, string)
 		allOk = check(MilitaryCombat.Garrison(case[1]) == case[2], "garrison for " .. case[1]) and allOk
 	end
 
-	allOk = check(MilitaryCombat.Garrison(40, MilitaryCombat.MinimumDefenders({ isAI = true, isLord = false })) == 210
+	allOk = check(MilitaryCombat.Garrison(40, MilitaryCombat.MinimumDefenders({ isAI = true, isLord = false })) == AIRulerConfig.MinimumDefenders - 40
 		and MilitaryCombat.MinimumDefenders({ isAI = true, isLord = true }) == 100 and MilitaryCombat.MinimumDefenders(nil) == 100, "AI ruler garrison") and allOk
 
 	local rng = Random.new(42)

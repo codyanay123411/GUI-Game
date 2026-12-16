@@ -89,7 +89,7 @@ Purpose: encourage delegation and building tall. **Recommendation, not approved:
 
 ## 7. AI rulers and quiet-server events
 
-**Chosen next by the Director, 2026-12-16:** AI rulers who start the match with their own land. The [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md) was approved the same day. Step 1 is built: they appear, grow and defend. Step 2, fighting back, is next. This moves part of stage F ahead of stage E.
+**Chosen next by the Director, 2026-12-16:** AI rulers who start the match with their own land. The [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md) was approved the same day. Both steps are built: they appear, grow, defend and fight back. This moves part of stage F ahead of stage E.
 
 **Direction:** investigate random AI lords on quiet servers; AI recipients are a prerequisite before enabling domain penalties so a Solo ruler can delegate.
 

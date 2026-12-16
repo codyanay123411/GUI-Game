@@ -19,7 +19,9 @@ local MilitaryConfig = require(ReplicatedStorage.Shared.Config.MilitaryConfig)
 local RecruitmentPolicy = require(ReplicatedStorage.Shared.Util.RecruitmentPolicy)
 local Service = {}
 
-type AIRuler = { nextAttackAt: number }
+-- `lost`: provinces to take back, by id. `tried`: one attempt each, for the whole match.
+type Loss = { takerId: string, readyAt: number, endsAt: number }
+type AIRuler = { nextAttackAt: number, lost: { [string]: Loss }, tried: { [string]: boolean } }
 
 local THINK_SECONDS = 1
 local started = false
@@ -62,7 +64,7 @@ local function fill()
 		local start = pickStart()
 		if not start then return end
 		local rulerId = Hierarchy.CreateAIRuler(Lords.PickName())
-		rulers[rulerId] = { nextAttackAt = os.clock() + Config.FirstMoveSeconds + math.random() * Config.AttackEverySeconds }
+		rulers[rulerId] = { nextAttackAt = os.clock() + Config.FirstMoveSeconds + math.random() * Config.AttackEverySeconds, lost = {}, tried = {} }
 		assert(Territory.SetOwner(start, rulerId))
 	end
 end
@@ -82,7 +84,7 @@ local function spend(rulerId: string)
 		table.insert(provinces, { id = id, levels = levels, damaged = damaged })
 	end
 	local troops, limit, gold = Military.GetTotalTroops(rulerId), Buildings.GetArmyCap(rulerId), Economy.GetBalance(rulerId)
-	local goal = Policy.Goal({ growing = canGrow(rulerId), troops = troops, limit = limit, provinces = provinces })
+	local goal = Policy.Goal({ growing = canGrow(rulerId) or next(rulers[rulerId].lost) ~= nil, troops = troops, limit = limit, provinces = provinces })
 	if not goal or gold < goal.price then return end
 	if goal.action == "Recruit" then
 		local batches = RecruitmentPolicy.Batches(gold, troops, limit, Buildings.GetEffectiveLevel(goal.provinceId, "Town"))
@@ -123,6 +125,40 @@ local function defend(rulerId: string, wars: { any }): boolean
 	return #attacks > 0
 end
 
+local function rootOf(rulerId: string?): string?
+	for _, ruler in Hierarchy.GetSnapshot().rulers do if ruler.rulerId == rulerId then return ruler.rootRulerId end end
+	return nil
+end
+
+-- One try for each province lost, only against the realm that took it and only with a fair chance.
+local function retake(rulerId: string)
+	local ruler = rulers[rulerId]
+	local now = os.clock()
+	local ready = {}
+	for id, loss in ruler.lost do
+		local holder = rootOf(Territory.GetOwnerRulerId(id))
+		if now >= loss.endsAt or not holder or holder ~= rootOf(loss.takerId) then ruler.lost[id] = nil
+		elseif now >= loss.readyAt then table.insert(ready, id) end
+	end
+	table.sort(ready)
+	local position = Travel.GetPosition(rulerId)
+	local army: any = Military.GetInspect(rulerId)
+	if not position or position.trip or Travel.IsFighting(rulerId) or not army then return end
+	for _, id in ready do
+		local seconds = Travel.SecondsTo(rulerId, id)
+		if not seconds or not Warfare.CheckDeclaration(rulerId, id) or army.available < Military.ExpectedDefense(id, seconds) * Config.RetakeMargin then continue end
+		if not Warfare.Attack(rulerId, id) then continue end
+		ruler.lost[id] = nil
+		ruler.tried[id] = true
+		ruler.nextAttackAt = now + attackDelay()
+		local name, place = "An AI ruler", id
+		for _, row in Hierarchy.GetSnapshot().rulers do if row.rulerId == rulerId then name = row.displayName end end
+		for _, province in Territory.GetMapDefinition().territories do if province.id == id then place = province.displayName end end
+		Warfare.NotifyDefenders(id, string.format("%s is riding to retake %s!", name, place))
+		return
+	end
+end
+
 local function grow(rulerId: string)
 	local position = Travel.GetPosition(rulerId)
 	if not position or position.trip or Travel.IsFighting(rulerId) or not canGrow(rulerId) then return end
@@ -155,7 +191,9 @@ local function act(rulerId: string)
 	end
 	local attacked = defend(rulerId, wars)
 	spend(rulerId)
-	if not attacked and os.clock() >= ruler.nextAttackAt then grow(rulerId) end
+	if attacked then return end
+	if next(ruler.lost) then retake(rulerId)
+	elseif os.clock() >= ruler.nextAttackAt then grow(rulerId) end
 end
 
 local function step()
@@ -179,15 +217,24 @@ function Service.DebugSetCount(count: number?)
 	for rulerId in table.clone(rulers) do Hierarchy.DebugRemoveRuler(rulerId) end
 	rulers, filledGeneration = {}, nil
 end
--- Tests only: their next attack needs no more waiting.
+-- Tests only: their next attack needs no more waiting, on empty land or to take land back.
 function Service.DebugHurry()
-	for _, ruler in rulers do ruler.nextAttackAt = 0 end
+	for _, ruler in rulers do
+		ruler.nextAttackAt = 0
+		for _, loss in ruler.lost do loss.readyAt = 0 end
+	end
 end
 
 function Service.Start()
 	if started then return end
 	started = true
 	Hierarchy.RulerRemoving:Connect(function(rulerId: string) rulers[rulerId] = nil end)
+	Warfare.Captured:Connect(function(territoryId: string, previousId: string?, takerId: string)
+		local ruler = if previousId then rulers[previousId] else nil
+		if not ruler or ruler.tried[territoryId] then return end
+		local now = os.clock()
+		ruler.lost[territoryId] = { takerId = takerId, readyAt = now + Config.RetakeAfterSeconds, endsAt = now + Config.RetakeWindowSeconds }
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(THINK_SECONDS)

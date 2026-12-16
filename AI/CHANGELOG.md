@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — AI rulers fight back
+
+Take an AI ruler's land and they ride to retake it about a minute later, once. You get a warning. Their local defenders are now 225. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — AI rulers on the map
 
 Three AI rulers start in every match. They build, take a few empty provinces and defend their land, but never attack you. [Evidence](PROGRESS.md).
