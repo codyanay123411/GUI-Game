@@ -210,7 +210,7 @@ A leaving lord uses the shared notice at the top and a gold "!" marker that stay
 
 ### Give land — 2026-12-15
 
-Uses the province panel and its action buttons, one button per player vassal. The offer reuses the vassalage offer card and overlay with the header "Land offer"; the overlay shows one card at a time. Economy rows are "From your vassals" (AI lords and players) and "Paid to your liege".
+Uses the province panel and its action buttons, one button per player vassal. The offer reuses the vassalage offer card and overlay with the header "Land offer"; the overlay shows one card at a time. Economy rows are "From your vassals" (AI lords and players) and "Paid to your liege". A council vote uses the same card with "Yes" and "No"; its time left goes in the title because the card fits two lines of text. Buying land uses the province panel.
 
 ### Land limit text — 2026-12-15
 

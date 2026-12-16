@@ -282,6 +282,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Both players understand what changed and why. It doesn't switch too often. The old permissions return.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
 
+### COUNCIL-MP-02 — Buying land and voting (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Buy a province while ruling alone. Buy one with a council: vote yes, vote no, and don't answer. Try a vassal's Capital and land their ships just left. Buy back land you gave. Vote during a battle.
+- **Expected:** Price and vote are clear to everyone, gold and land always move together, and losing land this way feels fair. The vote card isn't a nuisance in a fight.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
+
 ### AIRULER-MP-01 — A match with AI rulers (two or more accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

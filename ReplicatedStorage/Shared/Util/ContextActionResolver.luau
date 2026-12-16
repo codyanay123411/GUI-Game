@@ -8,6 +8,7 @@ local CommsConfig = require(script.Parent.Parent.Config.CommunicationsConfig)
 local Domain = require(script.Parent.PoliticalDomain)
 local Routes = require(script.Parent.NavalRoutes)
 local LordPolicy = require(script.Parent.LordPolicy)
+local LandPurchasePolicy = require(script.Parent.LandPurchasePolicy)
 local TravelPath = require(script.Parent.TravelPath)
 local Resolver = {}
 
@@ -153,6 +154,23 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		end
 	end
 	local lordReason = LordPolicy.Reason({ ended = ended, owned = mine, holdings = #personal, capital = capital, contested = contested, sailing = sailing })
+	-- What buying this province from a player vassal would take.
+	local purchase: any = nil
+	if me and holder and holder.liegeId == me.rulerId and not holder.isAI then
+		local row, holdings, boundUntil = nil, 0, 0
+		for _, entry in state.buildings.provinces or {} do if entry.territoryId == territoryId then row = entry end end
+		for _, ownerId in ownership do if ownerId == holder.rulerId then holdings += 1 end end
+		for _, subject in state.permissions.subjects or {} do if subject.rulerId == holder.rulerId then boundUntil = tonumber(subject.boundUntil) or 0 end end
+		if row then
+			local price = LandPurchasePolicy.Price({ Farm = row.farmLevel, Town = row.townLevel, Castle = row.castleLevel }, row.damage or {})
+			local theirCapital = (row.capitalLevel or 0) > 0
+			purchase = { price = price, revision = row.ownershipRevision, possible = not ended and not theirCapital and holdings > 1,
+				reason = LandPurchasePolicy.Reason({ ended = ended, vassals = true, capital = theirCapital, holdings = holdings,
+					contested = contested, sailing = sailing, protectedFor = boundUntil - now,
+					waitFor = (tonumber(state.purchases and state.purchases.nextAt) or 0) - now,
+					gold = tonumber(state.economy.gold) or 0, price = price }) }
+		end
+	end
 	local position = nil
 	for _, row in if state.travel then state.travel.rulers or {} else {} do
 		if me and row.rulerId == me.rulerId then position = row end
@@ -172,6 +190,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	if #diplomacy > 0 then table.insert(actions, { id = "Diplomacy", label = "Diplomacy" }) end
 	if #communication > 0 then table.insert(actions, { id = "Message", label = "Message" }) end
 	if me and holder and holder.rulerId == me.rulerId and not ended then table.insert(actions, { id = "Military", label = "Recruit" }) end
+	if purchase and purchase.possible then table.insert(actions, { id = "Buy", label = "Buy land" }) end
 	-- Offered only where it could ever work; a battle or fleet is explained in the panel.
 	if mine and not ended and not capital and #personal > 1 then
 		table.insert(actions, { id = "Lord", label = "Appoint lord" })
@@ -182,7 +201,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		war = war, warReason = reason, canDeclare = reason == nil and not betrayal, canBetray = reason == nil and betrayal == true, personalLands = personal, rulers = rulers,
 		diplomacyAllowed = me ~= nil and (me.independent or capabilities.diplomacy) and not ended,
 		diplomacyReason = if ended then "Match ended" elseif me and (me.independent or capabilities.diplomacy) then "Own domain diplomacy allowed" else capabilities.diplomacyReason or "Waiting for permissions",
-		presence = presence, lordReason = lordReason, playerVassals = playerVassals, navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
+		presence = presence, lordReason = lordReason, purchase = purchase, playerVassals = playerVassals, navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
 		available = tonumber(state.military.available) or 0 }
 end
 

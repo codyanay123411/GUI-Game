@@ -22,6 +22,7 @@ local FarmPolicy = require(ReplicatedStorage.Shared.Util.FarmPolicy)
 local BuildingConfig = require(ReplicatedStorage.Shared.Config.BuildingConfig)
 local BuildingPolicy = require(ReplicatedStorage.Shared.Util.BuildingPolicy)
 local LordPolicy = require(ReplicatedStorage.Shared.Util.LordPolicy)
+local LandPurchasePolicy = require(ReplicatedStorage.Shared.Util.LandPurchasePolicy)
 local LordConfig = require(ReplicatedStorage.Shared.Config.LordConfig)
 local LandLimit = require(ReplicatedStorage.Shared.Util.LandLimit)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
@@ -131,7 +132,7 @@ function Controller.Start()
 		local height = 0
 		for _, child in list:GetChildren() do
 			if child:IsA("TextButton") then
-				local rowHeight = if mode == "Build" or mode == "Grant" then math.max(if mode == "Build" then 64 else 38, TextService:GetTextSize(child.Text, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, width - 40), 100000)).Y + 18) else 38
+				local rowHeight = if mode == "Build" or mode == "Grant" or mode == "Buy" then math.max(if mode == "Build" then 64 else 38, TextService:GetTextSize(child.Text, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, width - 40), 100000)).Y + 18) else 38
 				child.Position = UDim2.fromOffset(0, height); child.Size = UDim2.new(1, 0, 0, rowHeight)
 				height += rowHeight + 6
 			end
@@ -242,23 +243,31 @@ function Controller.Start()
 		end
 		return rows
 	end
-	-- Your next best province starts paying, so the real loss can be less than this one earns.
-	local function goldLost(earns: { [string]: number }): number
-		local now = landOf(context.me.rulerId, earns)
-		local limit = tonumber(State.economy.landLimit) or #now
+	-- What these provinces would leave you each minute, title bonus included.
+	local function kept(rows: { LandLimit.Row }): number
 		local shared: { [string]: boolean } = {}
 		for _, payment in State.economy.landPayments or {} do if payment.paid then shared[payment.id] = true end end
-		local function kept(rows: { LandLimit.Row }): number
-			local paying = LandLimit.Split(rows, limit)
-			local total = 0
-			for _, row in rows do
-				if paying[row.id] then total += row.gold * (if shared[row.id] then 1 - 1 / EconomyConfig.LordShareDivisor else 1) end
-			end
-			return total
+		local paying = LandLimit.Split(rows, tonumber(State.economy.landLimit) or #rows)
+		local total = 0
+		for _, row in rows do
+			if paying[row.id] then total += row.gold * (if shared[row.id] then 1 - 1 / EconomyConfig.LordShareDivisor else 1) end
 		end
-		local after = {}
+		return total * (1 + (tonumber(State.economy.rankBonusPercent) or 0) / 100)
+	end
+	-- Your next best province starts paying, so the real loss can be less than this one earns.
+	local function goldLost(earns: { [string]: number }): number
+		local now, after = landOf(context.me.rulerId, earns), {}
 		for _, row in now do if row.id ~= selected then table.insert(after, row) end end
-		return (kept(now) - kept(after)) * (1 + (tonumber(State.economy.rankBonusPercent) or 0) / 100)
+		return kept(now) - kept(after)
+	end
+	-- Land you gave away already pays you a share, which ends when you buy it back.
+	local function goldGained(earns: { [string]: number }): number
+		local now = landOf(context.me.rulerId, earns)
+		local after = table.clone(now)
+		table.insert(after, { id = selected :: string, gold = earns[selected] })
+		local paidNow = 0
+		for _, payment in State.economy.landPayments or {} do if payment.id == selected and not payment.paid then paidNow = payment.gold end end
+		return kept(after) - kept(now) - paidNow
 	end
 	local function prestigeLost(): number
 		local capitalLevel = State.buildings.capitalLevel or 0
@@ -273,6 +282,7 @@ function Controller.Start()
 		if not context or priority() then hide(); return end
 		-- Once they accept, this is their land.
 		if mode == "Grant" and not (context.me and context.holder and context.holder.rulerId == context.me.rulerId) then mode = "Info" end
+		if mode == "Buy" and not (context.purchase and context.purchase.possible) then mode = "Info" end
 		if not mode then showRadial(); return end
 		Radial.Hide()
 		beginActions()
@@ -288,6 +298,7 @@ function Controller.Start()
 		header.Text = if mode == "Build" then "Build in " .. place
 			elseif mode == "Lord" then "Appoint a lord in " .. place
 			elseif mode == "Grant" then "Give " .. place
+			elseif mode == "Buy" then "Buy " .. place
 			elseif mode == "War" then (if holder then "Attack " else "Conquer ") .. place
 			elseif mode == "Naval" then "Attack " .. place .. " by sea"
 			elseif mode == "Betrayal" then "Betray your liege"
@@ -447,7 +458,7 @@ function Controller.Start()
 				note("You give up:")
 				if loss > 0 then table.insert(lines, string.format("• %s gold per minute", RulerWeight.Text(loss))) end
 				table.insert(lines, string.format("• %s prestige per minute", RulerWeight.Text(prestigeLost())))
-				note(if #context.playerVassals == 0 then "You have no player vassals." else "You can't take it back, even if they betray you.")
+				note(if #context.playerVassals == 0 then "You have no player vassals." else "To get it back, you'd have to buy or conquer it.")
 				local revision = nil
 				for _, entry in State.buildings.provinces or {} do if entry.territoryId == selected then revision = entry.ownershipRevision end end
 				for _, vassal in context.playerVassals do
@@ -458,6 +469,27 @@ function Controller.Start()
 						if revision then MatchIntent.Send(remotes.GrantsClientEvent :: RemoteEvent, "Offer", selected, vassal.rulerId, revision) end
 					end, revision ~= nil)
 				end
+			end
+		elseif mode == "Buy" then
+			local purchase = context.purchase
+			local shared = State.permissions.shared == true
+			local vote = nil
+			for _, entry in State.votes.votes or {} do if entry.rulerId == context.me.rulerId then vote = entry end end
+			table.insert(lines, "Ruled by " .. holder.titleName .. " " .. holder.displayName)
+			if vote and vote.topic.territoryId == selected then
+				table.insert(lines, string.format("Price: %d gold", vote.topic.price))
+				note("Your council is voting. " .. LandPurchasePolicy.Clock(vote.endsAt - workspace:GetServerTimeNow()) .. " left.")
+				action("Call off the vote", function() MatchIntent.Send(remotes.PurchasesClientEvent :: RemoteEvent, "CallOff") end)
+			else
+				local gain = goldGained(provinceGold())
+				table.insert(lines, string.format("Price: %d gold (you have %g)", purchase.price, tonumber(State.economy.gold) or 0))
+				table.insert(lines, if gain > 0.005 then string.format("Earns you %s more gold per minute", RulerWeight.Text(gain)) else "Over your limit: earns you no more gold")
+				table.insert(lines, "Already counts toward winning")
+				local reason = if vote then "Your council is already voting on other land." else purchase.reason
+				note(reason or (if shared then "Your council votes on this. You pay only if they agree." else "They get the gold, and the land is yours at once."))
+				action(string.format(if shared then "Ask the council: %d gold" else "Buy for %d gold", purchase.price), function()
+					MatchIntent.Send(remotes.PurchasesClientEvent :: RemoteEvent, "Buy", selected, purchase.revision, purchase.price)
+				end, reason == nil)
 			end
 		elseif mode == "War" then
 			attackFacts()
@@ -655,7 +687,7 @@ function Controller.Start()
 	end)
 	-- Ride times change as you move and as land changes hands.
 	task.spawn(function()
-		while task.wait(1) do if attacking() then askPlan() end end
+		while task.wait(1) do if attacking() then askPlan() elseif mode == "Buy" then redraw() end end
 	end)
 	MatchIntent.ConnectPush(remotes:WaitForChild("BuildingsServerEvent") :: RemoteEvent, function(kind, payload)
 		if kind ~= "FarmResult" and kind ~= "BuildingResult" then return end

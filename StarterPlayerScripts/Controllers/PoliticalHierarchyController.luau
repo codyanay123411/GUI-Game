@@ -104,6 +104,8 @@ function PoliticalHierarchyController.Start()
 	local vassalLine = Widgets.Line(content, "Vassals", 2)
 	local councilLine = Widgets.Line(content, "Council", 3)
 	local ruleLine = Widgets.Line(content, "Rule", 4)
+	local lastVote = Widgets.Note(content, "LastVote", 4)
+	lastVote.Visible = false
 	-- PoliticalPermissionsController fills order 5 and everything after the tree.
 	local treeTitle = Widgets.Section(content, "TreeTitle", 6)
 	local tree = Widgets.Stack(content, "Tree", 7, 6)
@@ -117,7 +119,13 @@ function PoliticalHierarchyController.Start()
 	local offerHeader = offerOverlay:WaitForChild("Header") :: TextLabel
 	local grantIntent = remotes:WaitForChild("GrantsClientEvent") :: RemoteEvent
 	local grantPush = remotes:WaitForChild("GrantsServerEvent") :: RemoteEvent
+	local voteIntent = remotes:WaitForChild("VotesClientEvent") :: RemoteEvent
+	local votePush = remotes:WaitForChild("VotesServerEvent") :: RemoteEvent
 	local landOffers: { any } = {}
+	local votes: { any } = {}
+	local voteResults: { any } = {}
+	-- When the vote on screen ends, if one is.
+	local voteEndsAt: number? = nil
 	local placeNames: { [string]: string } = {}
 	for _, province in Catalog.GetDefault().territories do placeNames[province.id] = province.displayName end
 
@@ -219,6 +227,14 @@ function PoliticalHierarchyController.Start()
 			local root = rulerById(me.rootRulerId or me.rulerId)
 			treeTitle.Text = if me.independent or not root then "Your realm" else root.displayName .. "'s realm"
 		end
+		local results = {}
+		for _, result in if me then voteResults else {} do
+			local function names(list: { string }): string return if #list > 0 then table.concat(list, ", ") else "nobody" end
+			table.insert(results, string.format("%s vote: buying %s %s\nYes: %s · No: %s", if result.rulerId == me.rulerId then "Your last" else "Their last",
+				placeNames[result.topic.territoryId] or "land", if result.passed then "passed" else "failed", names(result.yes), names(result.no)))
+		end
+		lastVote.Text = table.concat(results, "\n")
+		lastVote.Visible = #results > 0
 		-- A realm of one has nothing to show beyond the lines above.
 		local alone = #list <= 1
 		treeTitle.Visible = not alone
@@ -242,6 +258,9 @@ function PoliticalHierarchyController.Start()
 	end
 	Councils.Changed.Event:Connect(renderRealm)
 
+	local function showVoteTime()
+		if voteEndsAt then offerHeader.Text = string.format("Council vote · %ds left", math.max(0, math.ceil(voteEndsAt - workspace:GetServerTimeNow()))) end
+	end
 	local function refresh()
 		renderRealm()
 		local me = myRuler()
@@ -250,7 +269,7 @@ function PoliticalHierarchyController.Start()
 		clearFrameChildren(overlayExtra)
 		local incomingCount = 0
 		local meId = if me then me.rulerId else nil
-		local function addCard(request: any, remote: RemoteEvent, header: string, describe: (string, string) -> string)
+		local function addCard(request: any, remote: RemoteEvent, header: string, describe: (string, string) -> string, choices: { string }?)
 			if meId and request.toRulerId == meId then
 				layoutOrder += 1
 				incomingCount += 1
@@ -268,6 +287,7 @@ function PoliticalHierarchyController.Start()
 				label.Text = describe(fromName, if from then from.displayName else fromName)
 				local accept = card:FindFirstChild("AcceptButton", true) :: TextButton
 				local decline = card:FindFirstChild("DeclineButton", true) :: TextButton
+				if choices then accept.Text, decline.Text = choices[1], choices[2] end
 				accept.Visible = true
 				accept.Active = true
 				decline.Visible = true
@@ -277,12 +297,23 @@ function PoliticalHierarchyController.Start()
 				PrototypeGuiTheme.applyDangerButton(decline)
 				decline.TextSize = 14
 				accept.MouseButton1Click:Connect(function()
-					MatchIntent.Send(remote, "Accept", request.requestId)
+					MatchIntent.Send(remote, if choices then choices[1] else "Accept", request.requestId)
 				end)
 				decline.MouseButton1Click:Connect(function()
-					MatchIntent.Send(remote, "Decline", request.requestId)
+					MatchIntent.Send(remote, if choices then choices[2] else "Decline", request.requestId)
 				end)
+				if card.Visible then voteEndsAt = request.endsAt end
 			end
+		end
+		voteEndsAt = nil
+		for _, vote in if gui:GetAttribute("MatchEnded") == true then {} else votes do
+			if vote.choice ~= "Open" then continue end
+			local topic = vote.topic
+			addCard({ requestId = vote.voteId, fromRulerId = vote.rulerId, toRulerId = meId, endsAt = vote.endsAt }, voteIntent, "Council vote", function(_, name)
+				local seller = rulerById(topic.sellerId)
+				local whose = if topic.sellerId == meId then "your " elseif seller then seller.displayName .. "'s " else ""
+				return string.format("%s wants to buy %s%s for %d gold.", name, whose, placeNames[topic.territoryId] or "land", topic.price)
+			end, { "Yes", "No" })
 		end
 		for _, request in snapshot.requests do
 			addCard(request, clientIntent, "Vassalage offer", function(name) return name .. " wants to be your vassal." end)
@@ -294,6 +325,7 @@ function PoliticalHierarchyController.Start()
 					else string.format("It earns %g gold per minute. You pay them half.", tonumber(offer.gold) or 0))
 			end)
 		end
+		showVoteTime()
 		if incomingCount > 0 then Transitions.Show(offerOverlay :: any) else Transitions.Hide(offerOverlay :: any, true) end
 		print(
 			"[Hierarchy] render",
@@ -346,11 +378,28 @@ function PoliticalHierarchyController.Start()
 			showNotice(payload)
 		end
 	end)
-	MatchIntent.OnChanged(function() landOffers = {} end)
+	MatchIntent.ConnectPush(votePush, function(kind: any, payload: any)
+		if kind == "State" then
+			local ok, decoded = pcall(HttpService.JSONDecode, HttpService, payload)
+			if not ok or typeof(decoded) ~= "table" then return end
+			votes, voteResults = decoded.votes or {}, decoded.results or {}
+			refresh()
+		elseif kind == "Notice" and typeof(payload) == "string" then
+			showNotice(payload)
+		end
+	end)
+	MatchIntent.ConnectPush(remotes:WaitForChild("PurchasesServerEvent") :: RemoteEvent, function(kind: any, payload: any)
+		if kind == "Notice" and typeof(payload) == "string" then showNotice(payload) end
+	end)
+	task.spawn(function()
+		while task.wait(1) do showVoteTime() end
+	end)
+	MatchIntent.OnChanged(function() landOffers, votes, voteResults = {}, {}, {} end)
 	gui:GetAttributeChangedSignal("MatchEnded"):Connect(refresh)
 
 	refresh()
 	MatchIntent.Send(grantIntent, "Ready")
+	MatchIntent.Send(voteIntent, "Ready")
 	MatchIntent.Send(clientIntent, "Ready")
 	print("[Hierarchy] remote Ready sent", player.Name)
 end

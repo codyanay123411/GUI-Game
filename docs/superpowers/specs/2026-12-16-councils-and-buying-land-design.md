@@ -1,6 +1,6 @@
 # Council rule and buying a vassal's land
 
-Status: **approved by the Director, 2026-12-16.** Step 1 is built; step 2 is not.
+Status: **approved by the Director, 2026-12-16.** Both steps are built.
 
 ## Why
 

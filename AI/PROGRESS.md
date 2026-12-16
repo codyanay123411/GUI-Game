@@ -1,5 +1,16 @@
 # Progress
 
+## Council rule, step 2: buying land with a vote — 2026-12-16
+
+Select a player vassal's province and choose "Buy land". The price is 30% of 300 gold plus its buildings (damaged ones at half), rounded to whole gold, and goes to the vassal. A ruler who rules alone gets it at once. Otherwise the council votes for 30 seconds on a card with "Yes" and "No", and the Realm page shows how the last vote went. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md). New: `LandPurchaseService`, `CouncilVoteService`, `CouncilVotePolicy`, `LandPurchasePolicy`, `LandPurchaseConfig`. Changed: `ContextActionResolver`, `MapContextController`, `MapContextState`, `PoliticalHierarchyController`, `PoliticalAuthorityConfig`, `MatchReplayService` and the server bootstrap.
+
+- **Settled while building:** asking counts as the ruler's own yes vote, so a lone vassal who doesn't answer lets it pass 1 to 0. After a no, the ruler waits 1 minute before asking again (agent addition, so nobody is asked over and over); a vote that fell through or was called off has no wait. The price is fixed when the vote starts. The ruler can call a vote off. A voter who leaves the realm loses their vote. Other voters aren't told why a passed sale fell through, because it could reveal the ruler's gold.
+- **Balance:** costs match the design: 90 gold plain, 104 with a level 3 farm, 132 with a level 5 farm and level 2 town. An ordinary player vassal pays their liege nothing, so the design's payback times hold (18, 7 and 5 minutes before title bonuses). Land the ruler gave away already pays them half, so buying it back takes about twice as long. Not simulated: how purchases shift real matches.
+- **Studio tested (Solo, made-up rulers):** 45 of 45 checks: prices, counting, a purchase at once, gold and troops adding up, buildings kept, changed price, stale or junk requests, too little gold, someone else's vassal, a vassal's vassal, last province, AI lord land, the 5-minute protection, land under attack, buying back given land and ending its payments, one vote at a time, a tie, 2 to 1, no changing a vote. Then 18 of 18: no answers for 30 seconds, land changing hands, calling off, gold gone at the end, a voter leaving, the seller leaving, the ruler ruling alone again mid-vote, a restart. A purchase after the match ended was refused. Also a vassal's Capital, land their ships just left, and five seats with a sixth vassal who can't vote. Made-up rulers were counted as connected.
+- **Screens (937 to 1111 wide captures, text and density 1.1):** the menu, both purchase panels, the vote card, results and the Realm page, using real clicks to ask and to vote. The time left was cut off on the card and moved to its title. No script errors of ours.
+- **Not tested:** real players, phone, published server (COUNCIL-MP-02).
+- **Director acceptance:** not yet.
+
 ## Council rule, step 1: who rules — 2026-12-16
 
 A ruler rules alone while they are at least 1.5 times as strong as their strongest connected player vassal with land. Below that for 15 seconds, their council has a say: every player vassal directly under them can attack and make treaties without permission. It switches back the same way, and the old permission settings return. Both sides get a message, and the Realm page shows "How you rule" and "How they rule". Director-approved [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md). Changed: `PoliticalAuthorityConfig`, `PoliticalCouncilPolicy`, `PoliticalCouncilService`, `PoliticalPermissionPolicy`, `PoliticalPermissionsService`, `PoliticalHierarchyService` (`GetUserId`), `PoliticalHierarchyController`, `PoliticalPermissionsController`, `WarfareController`.
@@ -10,7 +21,7 @@ A ruler rules alone while they are at least 1.5 times as strong as their stronge
 - **Screens (937 wide, text and density 1.1):** vassal view, ruler view, and both messages fit. No errors seen in the console.
 - **Not tested:** real players, phone, wide window, published server (COUNCIL-MP-01).
 - **Director acceptance:** not yet.
-- **Next:** step 2, buying a vassal's land, with the council vote.
+- **Next:** step 2, buying a vassal's land (built the same day).
 
 ## AI rulers fight back, step 2 — 2026-12-16
 

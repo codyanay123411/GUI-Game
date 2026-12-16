@@ -34,7 +34,7 @@ local function restart(): boolean
 	-- No yields: observers/requests cannot enter a partially reset match.
 	local ok, err = pcall(function()
 		local function reset(name: string) require(script.Parent[name]).ResetMatch() end
-		for _, name in { "CommunicationsService", "WarfareService", "DiplomacyService", "BetrayalService",
+		for _, name in { "CouncilVoteService", "LandPurchaseService", "CommunicationsService", "WarfareService", "DiplomacyService", "BetrayalService",
 			"PoliticalPermissionsService", "PoliticalCouncilService", "NeutralDefenseService" } do reset(name) end
 		reset("PoliticalHierarchyService")
 		reset("TitleProgressionService")
@@ -60,7 +60,8 @@ local function restart(): boolean
 	Match.FinishReset()
 	Match.Send(push, nil, "MatchReset", Match.GetGeneration())
 	for _, name in { "PoliticalHierarchyService", "TerritoryMapService", "TitleProgressionService", "EconomyService",
-		"MilitaryService", "WarfareService", "DiplomacyService", "PoliticalCouncilService", "CommunicationsService", "BuildingService", "LordService", "LandGrantService", "RulerTravelService" } do
+		"MilitaryService", "WarfareService", "DiplomacyService", "PoliticalCouncilService", "CommunicationsService", "BuildingService", "LordService", "LandGrantService", "RulerTravelService",
+		"CouncilVoteService", "LandPurchaseService" } do
 		local service = require(script.Parent[name])
 		if service.PublishMatch then service.PublishMatch() else service.RefreshPublicState() end
 	end

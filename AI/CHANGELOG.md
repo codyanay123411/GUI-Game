@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Buy a vassal's land
+
+Pay a player vassal 30% of a province's value, 90 gold for a plain one, and it's yours. If your council has a say, they vote on it for 30 seconds. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Your council can have a say
 
 If you're less than 1.5 times as strong as your strongest player vassal for 15 seconds, your vassals can attack and make treaties without asking. The Realm page shows it. [Evidence](PROGRESS.md).
