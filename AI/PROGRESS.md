@@ -1,5 +1,14 @@
 # Progress
 
+## Land limit and lords' share — 2026-12-15
+
+A ruler can run 4, 6, 10 or 16 provinces themselves on Vale, by title. Extra land earns no gold. AI lords pay their liege half their gold and start with 30. The Director changed the numbers after playtesting: handing over a 14-gold province cost a player 14 of their 39 gold a minute with nothing back. New: `LandLimit`. Changed: `EconomyConfig`, `LordConfig`, `EconomyPayout`, `EconomyService`, `LordService`, `EconomyController`, `MapContextController`. [Design](../docs/superpowers/specs/2026-12-15-land-limit-design.md), [plan](../docs/superpowers/plans/2026-12-15-land-limit.md).
+
+- **Automatically tested (Studio Solo, made-up rulers and the real player):** 42 checks, all passed. Limits on maps of 1 to 50 provinces; best land pays first; no gold lost over 1,000 payouts; the Director's example goes 39, 32, 34.5, 37.5; real payouts match the screen; capture, damaged farm, lost liege, title change, match end and restart; victory, title land, Prestige and army limit ignore the limit. Checked separately: a lord's share doesn't reach their liege's own liege.
+- **Studio tested:** Economy, Appoint, Build and lord Info panels at the largest font and UI scale.
+- **Not tested:** two real players, phone size, published server, balance over a full match. See [AI-MP-01](PLAYTEST_BACKLOG.md).
+- **Director acceptance:** pending.
+
 ## AI lords spend their own gold — 2026-12-15
 
 The last part of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md). About every 10 seconds each lord looks at the one thing they want next and buys it if they can pay. With another realm next door: repair, recruit, castle, town, farm. Otherwise: repair, farm, castle, recruit, town. They use the same prices, limits and code paths as players. Their liege sees what they are saving for in the province's Info panel. Changed: `LordConfig`, `LordPolicy`, `LordService`, `BuildingService`, `MapContextController`. [Plan](../docs/superpowers/plans/2026-12-15-lord-decisions.md).

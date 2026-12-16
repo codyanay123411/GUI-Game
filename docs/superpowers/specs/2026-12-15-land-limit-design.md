@@ -1,6 +1,8 @@
 # Land limit and lords' share
 
-Status: approved by the Director on 2026-12-15. Nothing here is built yet.
+Status: approved by the Director on 2026-12-15 and built. The numbers were softened the same day after a playtest; Director acceptance is pending.
+
+**Changed after the playtest (Director, 2026-12-15):** limits went from 2/3/7/15 to 4/6/10/16, the lord's share from a third to half, and the lord's starting gold from 0 to 30. Giving up a 14-gold province took a player from 39 gold a minute to 25 with nothing back, and the first limits would have made gold tighter still.
 
 ## Why
 
@@ -9,47 +11,46 @@ Handing land to an AI lord is usually worse than keeping it. The Director wants 
 ## Rules
 
 **Ruled**
-- Every ruler has a limit on the provinces they run themselves: 2 for a Lord, then 75% of the land their own title needs on that map. Land held by vassals doesn't use it. The same rule covers players and AI. (Approved earlier in the [expansion plan](../../../AI/POLITICAL_EXPANSION_PLAN.md#6-personal-domain-allowance-and-overextension).)
+- Every ruler has a limit on the provinces they run themselves: a fixed part of the map by title: 12.5% for a Lord, 18.75% for a Duke, 31.25% for a King and 50% for an Emperor. Land held by vassals doesn't use it. The same rule covers players and AI. (The idea was approved earlier in the [expansion plan](../../../AI/POLITICAL_EXPANSION_PLAN.md#6-personal-domain-allowance-and-overextension).)
 - Land over the limit earns no gold. (Director, 2026-12-15.)
 
 **Proposed: the limit**
-- Round down, so 32-province Vale gives Duke 3, King 7 and Emperor 15. The limit follows the title you hold and rises as soon as you claim a higher one. On small maps, a higher title never has a lower limit than the one before it.
+- Round up, and never below 2. 32-province Vale gives 4, 6, 10 and 16. The limit rises as soon as you claim a higher title.
 - Your best-paying provinces count first, farm included. This is automatic. If you lose one, the next best starts paying at the next payout.
 - Land over the limit keeps everything else: full value toward victory and titles, Prestige, buildings, army limit from Towns, recruiting and defense.
 - Nothing is taken away, and there are no other penalties. You can conquer and hold as much as you like.
 - Title gold bonuses apply to the land that pays.
 
 **Proposed: the lords' share**
-- An AI lord pays one third of their gold income, farm included, to their direct liege at every payout. They keep two thirds. No gold is created.
-- Exact thirds carry over between payouts, so nothing is lost to rounding.
+- An AI lord pays half of their gold income, farm included, to their direct liege at every payout. They keep the other half.
+- A new lord starts with 30 gold of their own. This is the only new gold.
+- Exact fractions carry over between payouts, so nothing is lost to rounding.
 - The share gets no title bonus and doesn't pass further up if the liege has a liege of their own.
 - It stops when the lord is gone or the match ends.
 - Player vassals pay nothing for now. That is decided with giving provinces to players.
 
 ## What it does
 
-Plain provinces at 5 gold a minute, for a Lord holding 4:
+A Lord earning 39 gold a minute from 4 provinces hands over the one earning 14, on safe land:
 
-| Choice | Gold a minute |
+| | Gold a minute |
 | --- | ---: |
-| Today, keep all 4 | 20 |
-| New, keep all 4 | 10 |
-| New, hand 2 to AI lords | 13.3 |
+| Before | 39 |
+| Right after | 32 |
+| The lord buys Farm 4 with their starting gold | 34.5 |
+| The lord buys Farm 5, about 4 minutes later | 37.5 |
 
-A lord with a full farm earns 25 and pays you 8.3.
+A plain province handed over soon pays 5 a minute, as much as it earned before. If it was over the limit, that is 5 you weren't getting.
 
-Keeping extra land still gives more Prestige and counts in full toward titles and victory. Handing it over gives gold, defenders and upkeep. That is the choice.
+Keeping extra land still gives more Prestige and counts in full toward titles and victory. Handing it over gives gold, defenders and upkeep.
 
-**Watch in playtests**
-- Early gold is tighter: a Lord stops at 2 paying provinces until Duke, which needs 4. Farms matter more.
-- A lord's first purchase takes about 3 minutes instead of 2, because they keep 3.3 gold a minute.
-- The limit, the share and the lord's starting gold are config values.
+**Watch in playtests:** whether gold is still tight, whether lords beside a rival (who recruit first) pay off, and whether 30 starting gold is too generous. All three numbers are config values.
 
 ## What players see
 
-- **Economy:** "Land you run: 4 of 2", and "From your lords: +3.3 per minute".
+- **Economy:** "Land you run: 5 of 4", and "From your lords: +2.5".
 - **Province info, over the limit:** "Over your limit: earns no gold".
-- **Appoint lord:** "Pays you 1.7 gold a minute".
+- **Appoint lord:** "Pays you 7 gold per minute", and the gold you really lose once your next best province starts paying.
 - **Lord's info:** the share they pay. Only their liege sees it.
 - The top bar's gold per minute shows the real total.
 
@@ -57,7 +58,7 @@ Keeping extra land still gives more Prestige and counts in full toward titles an
 
 - **Extra land earns nothing (chosen):** easy to read, and handing land over never costs gold.
 - **All income drops 10% per extra province:** by the numbers, a Lord still gains from each extra province up to 6, so it doesn't push anyone to delegate.
-- **Can't hold more than the limit:** forces a choice in the middle of a war and makes winning nearly impossible. An Emperor with 15 provinces and AI lords on the other 17 reaches 20.7 of the 23 needed.
+- **Can't hold more than the limit:** forces a choice in the middle of a war and makes winning nearly impossible. An Emperor with 16 provinces and AI lords on the other 16 reaches 21.3 of the 23 needed.
 
 ## Built for later
 
@@ -69,7 +70,7 @@ Keeping extra land still gives more Prestige and counts in full toward titles an
 
 - One pure shared function decides the limit and which provinces pay. The payout, the income shown and every screen use it, so they can't disagree.
 - `EconomyService` stays the owner of gold. The lord's payment and the liege's credit happen in the same payout step.
-- Title land requirements come from the map's resolved values. Don't hardcode Vale.
+- The limit comes from the map's province count. Don't hardcode Vale.
 - When this ships, update the Game Design rules that say a vassal's gold never reaches their liege and that all directly owned land pays.
 
 ## Not in this version

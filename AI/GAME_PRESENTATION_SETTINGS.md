@@ -187,6 +187,10 @@ Director request: a smaller province menu that stays on the map, and less text e
 
 Known and left for later: the notice banner can cover a side panel's title in small windows; pressing Map does not close an open Build panel (Back does); the battle panel background is darker than the other panels.
 
+### Land limit text — 2026-12-15
+
+Economy has a "Land limit" section with one row, such as "Land you run: 5 of 4", and a "From your lords" row when there is one. Info and Build say "Over your limit: earns no gold".
+
 ### Appoint lord panel — 2026-12-15
 
 Uses the province panel, its action buttons and the shared commitment bar with stops 0, 25, 50, 75 and 100%. Names of AI rulers end in "(AI)" on every screen. Checked at default and at the largest font and UI scale, and at window widths of about 1460 and 960 pixels.

@@ -79,7 +79,7 @@ A higher territorial title does not automatically give personal ownership of eve
 
 Purpose: encourage delegation and building tall. **Recommendation, not approved:** a soft allowance, with each excess province subtracting 10 percentage points from personal Gold income and adding 10 percentage points to recruitment cost, capped at −50%/+50%. Suggested Gold scope is base plus Farm income; suggested recruitment sequence is local Town price then surcharge. No troop disobedience, forced troop deletion, combat penalty or Prestige penalty is proposed.
 
-**Ruling (Director, 2026-12-15):** provinces over the allowance earn no Gold. This replaces the percentage penalties recommended above. [Approved design](../docs/superpowers/specs/2026-12-15-land-limit-design.md).
+**Ruling (Director, 2026-12-15):** provinces over the allowance earn no Gold. After a playtest the allowance became 4 / 6 / 10 / 16 on Vale32, by share of the map. Both replace the 2-province and 75% rules and the penalties above. Built: [design](../docs/superpowers/specs/2026-12-15-land-limit-design.md).
 
 **Decisions needed:** rounding/minimum, whether and when penalties apply, final amounts/caps, interaction/order with rank Gold bonuses and exact recruitment batches/affordability, rank-loss behavior and exemptions if any. Do not enable penalties before useful delegation exists in Solo/quiet servers. Limited personal land also makes the 1.5× requirement harder: a liege's large greater realm does not itself raise personal authority. Review this intended tension without changing the formula automatically.
 

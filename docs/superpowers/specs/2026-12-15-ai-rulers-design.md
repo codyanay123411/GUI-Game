@@ -28,7 +28,7 @@ AI lords must stay clearly worse than real players, so players still court each 
 - You must own the province directly and keep at least one other.
 - Not allowed on your Capital, on a province under attack (including ships on the way), or after the match ends.
 - Buildings and damage stay with the land.
-- The lord starts with **0 gold** and only the troops you leave: whole troops, at least 0, at most your available troops or the lord's army limit, whichever is lower. The troops leave your army. Nothing is created for free.
+- The lord starts with **30 gold** (raised from 0 on 2026-12-15, see the [land limit design](2026-12-15-land-limit-design.md)) and only the troops you leave: whole troops, at least 0, at most your available troops or the lord's army limit, whichever is lower. The troops leave your army. Nothing is created for free.
 - An AI lord's army limit is **one third of a player's**, rounded down to a batch of 10: 160 troops with no Town. This stops players parking full armies with lords.
 - Each appointment creates a new lord with one province. There is no separate limit on lords, because each can only defend its own province.
 - Appointing or removing an AI lord never cancels, voids or recalls any other battle, fleet or treaty request.

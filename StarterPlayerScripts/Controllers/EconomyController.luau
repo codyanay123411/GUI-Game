@@ -61,9 +61,13 @@ function EconomyController.Start()
 	local provinceLine = Widgets.Line(content, "Provinces", 4)
 	local farmLine = Widgets.Line(content, "Farms", 5)
 	local titleLine = Widgets.Line(content, "Title", 6)
-	local incomeLine = Widgets.Line(content, "Income", 7)
+	local lordLine = Widgets.Line(content, "Lords", 7)
+	local incomeLine = Widgets.Line(content, "Income", 8)
 	incomeLine.SetEmphasis(PrototypeGuiTheme.Colors.accentGold)
-	local hint = Widgets.Note(content, "Hint", 8)
+	local limitTitle = Widgets.Section(content, "LandLimit", 9)
+	limitTitle.Text = "Land limit"
+	local limitLine = Widgets.Line(content, "LandRun", 10)
+	local hint = Widgets.Note(content, "Hint", 11)
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("EconomyClientEvent") :: RemoteEvent
@@ -90,13 +94,19 @@ function EconomyController.Start()
 		local base = if state then tonumber(state.baseIncomeGoldPerMinute) or 0 else 0
 		local land = if state then tonumber(state.provinceIncomeGoldPerMinute) or base else 0
 		local bonus = if state then tonumber(state.rankBonusPercent) or 0 else 0
+		local titleGold = if state then tonumber(state.titleBonusGoldPerMinute) or 0 else 0
+		local lordGold = if state then tonumber(state.lordIncomeGoldPerMinute) or 0 else 0
 		local count = if state then tonumber(state.provinceCount) or 0 else 0
+		local limit = if state then tonumber(state.landLimit) or 0 else 0
+		local paying = if state then tonumber(state.payingCount) or 0 else 0
 		-- The top bar shows these same two values.
 		gui:SetAttribute("PersonalGold", if state then tonumber(state.gold) or 0 else nil)
 		gui:SetAttribute("PersonalGoldIncome", if state then income else nil)
 		gui:SetAttribute("GoldRankBonusPercent", if state then bonus else nil)
 		local live = state ~= nil and not ended
 		for _, item in { payout.Root, source, provinceLine.Root, farmLine.Root, incomeLine.Root } do item.Visible = live end
+		for _, item in { limitTitle, limitLine.Root } do item.Visible = live and limit > 0 end
+		lordLine.Root.Visible = live and state ~= nil and (tonumber(state.lordCount) or 0) > 0
 		titleLine.Root.Visible = live and bonus ~= 0
 		if not state then
 			total.Text = "Loading…"
@@ -108,11 +118,13 @@ function EconomyController.Start()
 			hint.Text = "The match is over. Income has stopped."
 			return
 		end
-		provinceLine.Set(string.format("%d %s", count, if count == 1 then "province" else "provinces"), "+" .. Widgets.Number(land))
+		provinceLine.Set(string.format("%d %s", paying, if paying == 1 then "province" else "provinces"), "+" .. Widgets.Number(land))
 		farmLine.Set("Farms", "+" .. Widgets.Number(base - land))
-		titleLine.Set(string.format("Title bonus (%g%%)", bonus), "+" .. Widgets.Number(income - base))
+		titleLine.Set(string.format("Title bonus (%g%%)", bonus), "+" .. Widgets.Number(titleGold))
+		lordLine.Set("From your lords", "+" .. Widgets.Number(lordGold))
+		limitLine.Set("Land you run", string.format("%d of %d", count, limit))
 		incomeLine.Set("Total", "+" .. Widgets.Number(income))
-		hint.Text = if count == 0 then "Hold a province of your own to earn gold." else "Build Farms to earn more."
+		hint.Text = if count == 0 then "Hold a province of your own to earn gold." elseif count > limit then "Extra land earns no gold. Appoint a lord to run it." else "Build Farms to earn more."
 		shownSeconds = -1
 		renderPayout()
 	end

@@ -71,13 +71,20 @@ function EconomyPayout.IncomeWithRank(baseIncome: number, rank: number): number
 	return baseIncome * (10000 + (EconomyConfig.RankBonusBasisPoints[rank] or 0)) / 10000
 end
 
--- Only personal province payouts call this. Grants/start/spending never enter it.
-function EconomyPayout.CreditWithRank(basePayout: number, rank: number, remainder: number): (number, number)
-	assert(basePayout >= 0 and basePayout < math.huge, "Invalid base payout")
-	assert(remainder >= 0 and remainder < 10000 and remainder % 1 == 0, "Invalid Gold remainder")
+-- One payout of province income, title bonus included, in 1/10000 Gold.
+function EconomyPayout.Units(goldPerMinute: number, rank: number): number
+	local basePayout = EconomyPayout.GoldPerTick(goldPerMinute)
+	assert(basePayout, "Invalid Gold per minute")
 	-- Whole Gold/minute, six-second ticks and configured basis points yield integer units; round binary noise only.
-	local units = math.round(basePayout * (10000 + (EconomyConfig.RankBonusBasisPoints[rank] or 0))) + remainder
-	return math.floor(units / 10000), units % 10000
+	return math.round(basePayout * (10000 + (EconomyConfig.RankBonusBasisPoints[rank] or 0)))
+end
+
+-- Only province payouts call this. `parts` are Units times LordShareDivisor, so a lord's share splits exactly.
+function EconomyPayout.Credit(parts: number, remainder: number): (number, number)
+	local whole = 10000 * EconomyConfig.LordShareDivisor
+	assert(parts >= 0 and parts < math.huge and parts % 1 == 0, "Invalid payout")
+	assert(remainder >= 0 and remainder < whole and remainder % 1 == 0, "Invalid Gold remainder")
+	return math.floor((parts + remainder) / whole), (parts + remainder) % whole
 end
 
 return EconomyPayout

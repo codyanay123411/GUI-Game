@@ -23,6 +23,8 @@ local FarmPolicy = require(ReplicatedStorage.Shared.Util.FarmPolicy)
 local BuildingConfig = require(ReplicatedStorage.Shared.Config.BuildingConfig)
 local BuildingPolicy = require(ReplicatedStorage.Shared.Util.BuildingPolicy)
 local LordPolicy = require(ReplicatedStorage.Shared.Util.LordPolicy)
+local LandLimit = require(ReplicatedStorage.Shared.Util.LandLimit)
+local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
 local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local TitleConfig = require(ReplicatedStorage.Shared.Config.TitleProgressionConfig)
 local Controller = {}
@@ -217,6 +219,7 @@ function Controller.Start()
 		local militia = context.province and context.province.neutralDefense
 		local militiaText = if typeof(militia) == "table" then tostring(militia.current) else "…"
 		local lines = {}
+		local overLimit = table.find(State.economy.unpaid or {}, selected) ~= nil
 		local tooFew = string.format("Too few troops for %d%%. Pick more.", selectedPercent)
 		-- The same three facts open every attack: who, what defends it, what you have.
 		local function attackFacts()
@@ -232,6 +235,7 @@ function Controller.Start()
 		end
 		if mode == "Build" then
 			lines = { "You have " .. tostring(State.economy.gold or "—") .. " gold" }
+			if overLimit then table.insert(lines, "Over your limit: earns no gold") end
 			if farmFeedback ~= "" then table.insert(lines, farmFeedback) end
 			local row = nil
 			for _, entry in State.buildings.provinces or {} do if entry.territoryId == selected then row = entry end end
@@ -313,10 +317,28 @@ function Controller.Start()
 					if entry.territoryId == State.buildings.capitalProvince and entry.damage and entry.damage.Capital then capitalLevel = 0 end
 				end
 				local _, _, capitalPrestige = BuildingPolicy.Capital(capitalLevel)
-				local gold = (context.definition.baseGoldIncome + FarmPolicy.Income(working("Farm"))) * (1 + (tonumber(State.economy.rankBonusPercent) or 0) / 100)
+				-- Your next best province starts paying, so the real loss can be less than this one earns.
+				local earns: { [string]: number } = {}
+				for _, t in mapDef.territories do earns[t.id] = t.baseGoldIncome end
+				for _, entry in State.buildings.provinces or {} do
+					if earns[entry.territoryId] and not (entry.damage and entry.damage.Farm) then earns[entry.territoryId] += FarmPolicy.Income(entry.farmLevel or 0) end
+				end
+				local now, after = {}, {}
+				for _, t in State.territory.territories do
+					if t.ownerRulerId == context.me.rulerId and earns[t.territoryId] then
+						local entry = { id = t.territoryId, gold = earns[t.territoryId] }
+						table.insert(now, entry)
+						if t.territoryId ~= selected then table.insert(after, entry) end
+					end
+				end
+				local limit = tonumber(State.economy.landLimit) or #now
+				local _, goldNow = LandLimit.Split(now, limit)
+				local _, goldAfter = LandLimit.Split(after, limit)
+				local loss = (goldNow - goldAfter) * (1 + (tonumber(State.economy.rankBonusPercent) or 0) / 100)
 				table.insert(lines, "An AI vassal will rule and defend it.")
+				table.insert(lines, string.format("Pays you %s gold per minute", RulerWeight.Text(earns[selected] / EconomyConfig.LordShareDivisor)))
 				note("You give up:")
-				table.insert(lines, string.format("• %s gold per minute", RulerWeight.Text(gold)))
+				if loss > 0 then table.insert(lines, string.format("• %s gold per minute", RulerWeight.Text(loss))) end
 				table.insert(lines, string.format("• %s prestige per minute", RulerWeight.Text(TitleConfig.PrestigePerPersonalProvincePerMinute * (1 + capitalPrestige))))
 				table.insert(lines, "• Two thirds of its land value")
 				table.insert(lines, "• The troops you leave")
@@ -441,12 +463,14 @@ function Controller.Start()
 				local liege = context.rulers[holder.liegeId]
 				local mine = context.me and holder.rulerId == context.me.rulerId
 				table.insert(lines, if mine then "Your land" else "Ruled by " .. holder.titleName .. " " .. holder.displayName)
+				if mine and overLimit then table.insert(lines, "Over your limit: earns no gold") end
 				if not mine then table.insert(lines, Resolver.ShortRelation(context.relation)) end
 				if liege and not (context.me and liege.rulerId == context.me.rulerId) then table.insert(lines, (if mine then "Your liege: " else "Their liege: ") .. liege.displayName) end
 				for _, lord in State.lords.lords or {} do
 					if lord.rulerId == holder.rulerId then
 						table.insert(lines, string.format("Troops: %d / %d", lord.troops, lord.limit))
 						table.insert(lines, string.format("Gold: %g · %s", lord.gold, lord.plan))
+						table.insert(lines, string.format("Pays you %s gold per minute", RulerWeight.Text(lord.share)))
 					end
 				end
 				table.insert(lines, string.format("%s: %d · Whole realm: %d", if mine then "Your provinces" else "Their provinces", personal, realm))

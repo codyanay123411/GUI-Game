@@ -95,7 +95,7 @@ function Service.Think(rulerId: string)
 	end
 end
 
--- A lord's troops, gold and plan are for their direct liege only.
+-- A lord's troops, gold, share and plan are for their direct liege only.
 function Service.GetForPlayer(player: Player): any
 	local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
 	local rows = {}
@@ -104,7 +104,7 @@ function Service.GetForPlayer(player: Player): any
 			local lord = lords[ruler.rulerId]
 			if lord and ruler.liegeId == rulerId then
 				table.insert(rows, { rulerId = ruler.rulerId, plan = Policy.GoalText(goalOf(ruler.rulerId, lord)), troops = Military.GetTotalTroops(ruler.rulerId),
-					limit = Buildings.GetArmyCap(ruler.rulerId), gold = Economy.GetBalance(ruler.rulerId) })
+					limit = Buildings.GetArmyCap(ruler.rulerId), gold = Economy.GetBalance(ruler.rulerId), share = Economy.GetShare(ruler.rulerId) })
 			end
 		end
 	end
@@ -149,7 +149,7 @@ function Service.Appoint(liegeId: string, territoryId: any, troops: any, revisio
 	local lordId = Hierarchy.StageLord(liegeId, name)
 	-- A random first thought keeps lords from all acting at once.
 	lords[lordId] = { loyalty = "Loyal", provinceId = territoryId, nextThoughtAt = os.clock() + math.random() * Config.ThinkSeconds }
-	Economy.AdmitLord(lordId)
+	Economy.AdmitLord(lordId, Config.StartingGold)
 	assert(Military.AdmitLord(liegeId, lordId, troops))
 	Hierarchy.PublishLord(lordId)
 	assert(Territory.SetOwner(territoryId, lordId))

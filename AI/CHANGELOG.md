@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Limit personal land and pay lieges
+
+Rulers earn gold from a limited number of provinces. AI lords pay half their gold to their liege and start with 30. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Let AI lords spend their gold
 
 AI lords repair, build and recruit on their own. Their liege can see what they are saving for. [Evidence](PROGRESS.md).
