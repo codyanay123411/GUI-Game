@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Slower opening
+
+Rulers start with 350 troops instead of 500, so the map fills more slowly. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Attack diagonally
 
 Provinces that touch at a corner count as neighbors again, so you can attack them by land. [Evidence](PROGRESS.md).

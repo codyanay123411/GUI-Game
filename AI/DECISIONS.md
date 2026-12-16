@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-15 — Balance is part of building
+
+The Director ruled that balance must be considered whenever something is implemented, because features have repeatedly needed rebalancing afterward. Changes that affect troops, gold, land or speed are measured against the current game before they are called finished. First use: starting troops went from 500 to 350, which supersedes the earlier approved 500. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Vassals defend their own land
 
 The Director ruled that player vassals can send their own troops when their own land is attacked, so AI lords are not better defenders than real players. This will replace the rule that only the two war rulers commit troops. Built the same day. [Design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md).

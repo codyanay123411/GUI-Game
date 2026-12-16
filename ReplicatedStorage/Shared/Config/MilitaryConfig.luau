@@ -11,7 +11,8 @@ local MilitaryConfig = {
 	NavalMapUnitsPerSecond = 25,
 	NavalMinTravelSeconds = 5,
 	NavalMaxTravelSeconds = 35,
-	StartingTroops = 500,
+	-- Opening speed: 350 against 300 militia holds about 3 provinces after a minute; 500 held 5 or 6.
+	StartingTroops = 350,
 	-- Recruitment uses BuildingConfig ten-Troop local prices; no legacy per-Gold conversion.
 	CommitWindowSeconds = 40,
 	HardTimeoutSeconds = 55,

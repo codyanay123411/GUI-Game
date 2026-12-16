@@ -1,5 +1,23 @@
 # Progress
 
+## Slower opening — 2026-12-15
+
+The Director reported that players start with too many troops and capture too much of the map at the start. Starting troops are now 350 instead of 500 (`MilitaryConfig`). The army limit stays 500, unclaimed provinces keep 300 militia, and starting gold stays 100.
+
+- **Cause:** 500 troops could chain attacks. Raising the most you can send from 75% to 100% the same day took the simulated first minute from 3.9 provinces to 5.5.
+- **Simulated (1,500 openings per option, the game's combat formulas, one attack at a time):** average provinces held, including the first.
+
+| Starting troops | 1 min | 5 min | 10 min | Wins a first attack made before recruiting |
+| --- | --- | --- | --- | --- |
+| 500 | 5.5 | 6.1 | 9.1 | about 100% |
+| 400 | 4.0 | 4.8 | 6.5 | about 100% |
+| **350** | **3.1** | **3.9** | **5.3** | **94%** |
+| 300 | 2.2 | 2.9 | 4.4 | 39% |
+
+- **Studio tested (Solo):** a scripted 60-second rush through the real services held 3 provinces with 321 troops left; a restarted match starts at 350.
+- **Not covered:** rival players, AI lords, sea attacks, several attacks at once. Later-match figures are rough.
+- **Director acceptance:** pending.
+
 ## Attack diagonally — 2026-12-15
 
 The Director asked to capture provinces that touch yours at a corner, such as Crownridge from Mistvale. Corners counted on the original 16-province Vale; the 32-province map was drawn without them. All 30 missing corner pairs are now listed as neighbors. Changed: `ValePrototypeMap`, `MapGeometry`, `WarfareService`.
