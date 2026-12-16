@@ -16,6 +16,7 @@ local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitF
 
 local Councils = require(script.Parent.PoliticalCouncilController)
 local Widgets = require(script.Parent.PanelWidgets)
+local RankRules = require(game:GetService("ReplicatedStorage").Shared.Util.PoliticalRankRules)
 local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 
 local player = Players.LocalPlayer
@@ -185,7 +186,7 @@ function PoliticalHierarchyController.Start()
 		local me = myRuler()
 		-- The top bar shows these.
 		gui:SetAttribute("RulerName", if me then me.displayName else nil)
-		gui:SetAttribute("RulerTitle", if me then me.titleName else nil)
+		gui:SetAttribute("RulerTitle", if me then me.titleName .. (if (me.placeName or "") ~= "" then " of " .. me.placeName else "") else nil)
 		for _, item in { liegeLine.Root, vassalLine.Root } do item.Visible = me ~= nil end
 		local vassalCount = if me then #me.vassalIds else 0
 		councilLine.Root.Visible = vassalCount > 0
@@ -219,7 +220,7 @@ function PoliticalHierarchyController.Start()
 				local tags = {}
 				if mine then table.insert(tags, "You") end
 				if seated[id] then table.insert(tags, "Council") end
-				table.insert(list, { text = (if depth > 0 then "└ " else "") .. ruler.titleName .. " " .. ruler.displayName,
+				table.insert(list, { text = (if depth > 0 then "└ " else "") .. RankRules.FullName(ruler),
 					tag = table.concat(tags, " · "), depth = depth, mine = mine })
 				for _, vassalId in ruler.vassalIds do walk(vassalId, depth + 1) end
 			end

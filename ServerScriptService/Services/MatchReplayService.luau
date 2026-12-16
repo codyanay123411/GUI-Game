@@ -40,6 +40,7 @@ local function restart(): boolean
 		reset("TitleProgressionService")
 		reset("BuildingService")
 		reset("TerritoryMapService")
+		reset("RegionService")
 		reset("EconomyService")
 		reset("MilitaryService")
 		reset("LordService")

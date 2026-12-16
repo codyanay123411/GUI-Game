@@ -25,6 +25,7 @@ type Ruler = {
 	player: Player?,
 	displayName: string,
 	titleRank: number,
+	placeName: string?, -- The region or island they're named after. RegionService decides it.
 	liegeId: string?,
 	vassalIds: { [string]: boolean },
 	isMock: boolean,
@@ -149,6 +150,7 @@ local function snapshotRuler(ruler: Ruler)
 		displayName = ruler.displayName,
 		titleRank = ruler.titleRank,
 		titleName = RankRules.Name(ruler.titleRank),
+		placeName = ruler.placeName or "",
 		liegeId = ruler.liegeId or "",
 		independent = ruler.liegeId == nil,
 		vassalIds = listKeys(ruler.vassalIds),
@@ -593,6 +595,18 @@ end
 
 function PoliticalHierarchyService.GetRulerIdForUserId(userId: number): string?
 	return rulerIdByUserId[userId]
+end
+
+-- Display only. Rulers left out lose their place name.
+function PoliticalHierarchyService.SetPlaceNames(names: { [string]: string })
+	local changed = false
+	for id, ruler in rulersById do
+		if ruler.placeName ~= names[id] then
+			ruler.placeName = names[id]
+			changed = true
+		end
+	end
+	if changed then pushState() end
 end
 
 -- Production rank mutation used by Title Progression after server revalidation.

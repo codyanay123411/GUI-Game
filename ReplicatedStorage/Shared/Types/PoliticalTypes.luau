@@ -14,6 +14,7 @@ export type RulerSnapshot = {
 	isLord: boolean,
 	titleRank: TitleRank,
 	titleName: string,
+	placeName: string, -- The region or island they're named after, or "".
 	liegeId: RulerId?,
 	independent: boolean,
 	vassalIds: { RulerId },

@@ -292,8 +292,8 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 ### REGION-MP-01 — Holding regions (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
-- **Steps:** Complete a region in battle, then lose a province. Complete one through a vassal, give them the last province, and buy it back.
-- **Expected:** Messages and gold match for everyone, the outline is easy to see, and players go after regions without matches ending too fast.
+- **Steps:** Complete a region in battle, then lose a province. Complete one through a vassal, give them the last province, and buy it back. Take a whole island.
+- **Expected:** Names, messages and gold match for everyone, the outline is easy to see, and players go after regions without matches ending too fast.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
 
 ### AIRULER-MP-01 — A match with AI rulers (two or more accounts)

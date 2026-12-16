@@ -189,7 +189,7 @@ function Controller.Start()
 			row.Identity.Text = data.displayName .. (if compact and alias ~= "" then "  " .. alias else "")
 			row.Identity.TextColor3 = if data.localPlayer then C.accentGold else C.textPrimary
 			row.Username.Text = alias
-			row.Politics.Text = if data.title == "Pending" then "—" else data.title
+			row.Politics.Text = if data.title == "Pending" then "—" else data.title .. (if data.place ~= "" then (if compact then " of " else "\nof ") .. data.place else "")
 			row.Realm.Text = allegianceText(data)
 			local personal, realm = tostring(data.personal or "—"), data.realm
 			row.Holdings.Text = if compact then personal .. (if personal == "1" then " province" else " provinces") else personal

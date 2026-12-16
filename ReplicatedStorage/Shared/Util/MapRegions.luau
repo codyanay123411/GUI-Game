@@ -31,6 +31,21 @@ function MapRegions.ForProvince(mapDef: any, provinceId: string): Region?
 	return nil
 end
 
+-- Every island as one big region. Whoever holds it is named after it, but it pays nothing.
+function MapRegions.Islands(mapDef: any): { Region }
+	local list, byName = {}, {}
+	for _, province in mapDef.territories do
+		local name = province.island
+		if not name then continue end
+		if not byName[name] then
+			byName[name] = { id = "island:" .. name, displayName = name, provinces = {} }
+			table.insert(list, byName[name])
+		end
+		table.insert(byName[name].provinces, province.id)
+	end
+	return list
+end
+
 local function parent(id: string, liegeOf: Lookup): string?
 	local liege = liegeOf(id)
 	return if liege == "" then nil else liege

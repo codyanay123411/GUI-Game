@@ -58,7 +58,7 @@ Exact authority/comparisons reveal military information and remain server-only u
 
 ## 5. Territorial titles inspired by CK3
 
-**Approved, 2026-12-16:** the [regions design](../docs/superpowers/specs/2026-12-16-regions-design.md). Step 1, land and gold, is built; step 2, names and islands, is next. It keeps the current ranks and adds named groups of land beside them.
+**Approved, 2026-12-16:** the [regions design](../docs/superpowers/specs/2026-12-16-regions-design.md). Both steps are built: land and gold, then names and islands. It keeps the current ranks and adds named groups of land beside them.
 
 **Direction:** explore land hierarchy and grants inspired by CK3. Keep these concepts distinct:
 

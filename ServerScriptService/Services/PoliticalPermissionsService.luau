@@ -56,7 +56,7 @@ function Service.GetForPlayer(player: Player): any
 			if ruler.liegeId == id and not ruler.isAI then
 				local grant = edge(ruler.rulerId, ruler)
 				local boundUntil = Hierarchy.GetBeaten(ruler.rulerId)
-				table.insert(subjects, { rulerId = ruler.rulerId, displayName = ruler.displayName, titleName = ruler.titleName,
+				table.insert(subjects, { rulerId = ruler.rulerId, displayName = ruler.displayName, titleName = ruler.titleName, placeName = ruler.placeName,
 					warGranted = grant.War or boundUntil ~= nil, diplomacyGranted = grant.Diplomacy, revision = grant.revision,
 					conquered = boundUntil ~= nil, boundUntil = boundUntil })
 			end

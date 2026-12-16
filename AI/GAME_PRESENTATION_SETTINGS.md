@@ -214,7 +214,7 @@ Uses the province panel and its action buttons, one button per player vassal. Th
 
 ### Regions — 2026-12-16
 
-Selecting a province outlines its whole region in near-white, a purposeful exception like the gold ring, and nothing is drawn when nothing is selected. The caption's first line and the Info panel say who holds it. Map layers need a clear height gap (the outline sits at twice the land's thickness), or they hide parts of each other from the map camera.
+Selecting a province outlines its whole region in near-white, a purposeful exception like the gold ring, and nothing is drawn when nothing is selected. The caption's first line and the Info panel say who holds it; Info also has a line for the island. Place names show in the top bar, province panel, Realm page and player list, where they go on a second line. Map layers need a clear height gap (the outline sits at twice the land's thickness), or they hide parts of each other from the map camera.
 
 ### Land limit text — 2026-12-15
 

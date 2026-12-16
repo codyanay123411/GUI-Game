@@ -1,5 +1,16 @@
 # Progress
 
+## Regions, step 2: names and islands — 2026-12-16
+
+A ruler who holds a whole region is named after it, "Lord Vee of Ashmark". Holding a whole island names them after that instead, and everyone is told. With several, the one held longest counts. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-regions-design.md). New: `RegionService`. Changed: `MapRegions`, `PoliticalRankRules` (`FullName`), `PoliticalTypes`, `PoliticalHierarchyService`, `EconomyService`, `PoliticalPermissionsService`, `MatchReplayService`, `ContextActionResolver`, `MapContextController`, `PoliticalHierarchyController`, `PoliticalPermissionsController`, `RealmOverviewView`, `RealmOverviewController` and the server bootstrap.
+
+- **Settled while building (agent additions):** your name also shows in the top bar, because a ruler without vassals would otherwise see it only in the player list. Info has one more line, "Westreach: you hold 4 of 12", because island names appeared nowhere. Losing a region and taking it back starts its time again. The old holder of an island is told they lost it; everyone else hears only who holds it now.
+- **Balance:** no gold, troop, land or speed number changes. The region payout moved files and still paid exactly 25 in a minute over ten payouts.
+- **Studio tested (Solo, made-up rulers):** 21 of 21: 3 of 4 gives no name; longest held; falling back when one is lost; a vassal holding it instead of their liege; split land; island before region; two islands; a rival's island; a title change; rulers leaving; a restart. The messages for gaining, losing and a rival's island were read as received.
+- **Screens (1111 and 937 wide, text and density 1.1):** top bar, message, Realm, player list, Info, with the longest title. No errors of ours.
+- **Not tested:** the Attack and Buy panels with a place name, windows under 720 wide, where long titles may be cut off in the player list, phone, real players, published server (REGION-MP-01).
+- **Director acceptance:** not yet.
+
 ## Observer moved into the admin Logs — 2026-12-16
 
 The observer screen is gone from Messages, which now shows only a player's own chats. An admin types `;observer on` or `;observer off` (or just `;observer` to switch), and every message in the server shows in the admin panel's Logs, such as `Player3: [Direct: Player2] hi (Lord, vassal of Player2)`. Asked for by the Director. New: `ObserverLog`. Changed: `CommunicationsService`, `CommunicationsPolicy`, `CommunicationsController`, `AdminBridge`, `AdminKohlAddon`, `ModerationKohlAddon`, `ContextActionResolver`, `PrototypeGuiTheme`. Studio only: `ObserverButton` and `MuteObserver` deleted from `CommunicationsPanel`.
@@ -23,7 +34,7 @@ The map is split into 8 named regions of 4 provinces. Holding all of one pays 5 
 - **Screens (937 wide, then 1111 at text and density 1.1):** caption, Info, Give, Buy, Economy, the outline and the "no longer hold" message, by real clicks. The outline first looked broken up inland and was raised. No script errors of ours.
 - **Not tested:** the "You hold all of" message on screen (same path as the other), a region changing hands in a real battle, real players, phone, published server (REGION-MP-01).
 - **Director acceptance:** not yet.
-- **Next:** step 2, names and islands.
+- **Next:** step 2, names and islands (built the same day).
 
 ## Council rule, step 2: buying land with a vote — 2026-12-16
 

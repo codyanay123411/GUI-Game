@@ -1,6 +1,6 @@
 # Regions: land worth holding together
 
-Status: **approved by the Director, 2026-12-16.** Step 1 is built; step 2 is next.
+Status: **approved by the Director, 2026-12-16.** Both steps are built. Names also show in the top bar, and Info has a line for the island.
 
 ## Why
 

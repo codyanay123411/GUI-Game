@@ -7,6 +7,7 @@ local HttpService = game:GetService("HttpService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local VassalCombat = require(ReplicatedStorage.Shared.Util.VassalCombat)
 local Widgets = require(script.Parent.PanelWidgets)
+local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
 local Controller = {}
 local started = false
 function Controller.Start()
@@ -53,7 +54,7 @@ function Controller.Start()
 		for _, row in subjectRows do
 			local subject = row.subject
 			local theirs = waitLeft(subject.boundUntil)
-			row.line.Set(subject.titleName .. " " .. subject.displayName,
+			row.line.Set(RankRules.FullName(subject),
 				if theirs and not state.frozen then "Yours for " .. theirs elseif subject.conquered then "Beaten by you" else "")
 		end
 	end

@@ -182,14 +182,18 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	elseif position and not trip and position.provinceId == territoryId then presence = "You are here" end
 	local canGo = position ~= nil and holder ~= nil and targetRoot == localRoot and not ended and presence == nil and not position.fighting
 		and not (trip and TravelPath.IsSailing(trip.points, now - trip.startedAt))
-	local region: any = nil
-	local regionDefinition = if mapDef and province then MapRegions.ForProvince(mapDef, territoryId) else nil
-	if regionDefinition then
+	local function heldBy(place: MapRegions.Region?): any
+		if not place then return nil end
 		local function ownerOf(id: string): string? return ownership[id] end
 		local function liegeOf(id: string): string? return if rulers[id] then rulers[id].liegeId else nil end
-		region = { definition = regionDefinition, ownerOf = ownerOf, liegeOf = liegeOf,
-			holder = rulers[MapRegions.Holder(regionDefinition, ownerOf, liegeOf) or ""],
-			count = if me then MapRegions.Count(regionDefinition, me.rulerId, ownerOf, liegeOf) else 0 }
+		return { definition = place, ownerOf = ownerOf, liegeOf = liegeOf,
+			holder = rulers[MapRegions.Holder(place, ownerOf, liegeOf) or ""],
+			count = if me then MapRegions.Count(place, me.rulerId, ownerOf, liegeOf) else 0 }
+	end
+	local region, island = nil, nil
+	if mapDef and province then
+		region = heldBy(MapRegions.ForProvince(mapDef, territoryId))
+		for _, place in MapRegions.Islands(mapDef) do if table.find(place.provinces, territoryId) then island = heldBy(place) end end
 	end
 	local actions = { { id = "Info", label = "Info" } }
 	if canGo then table.insert(actions, { id = "Go", label = "Go here" }) end
@@ -211,7 +215,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		war = war, warReason = reason, canDeclare = reason == nil and not betrayal, canBetray = reason == nil and betrayal == true, personalLands = personal, rulers = rulers,
 		diplomacyAllowed = me ~= nil and (me.independent or capabilities.diplomacy) and not ended,
 		diplomacyReason = if ended then "Match ended" elseif me and (me.independent or capabilities.diplomacy) then "Own domain diplomacy allowed" else capabilities.diplomacyReason or "Waiting for permissions",
-		presence = presence, lordReason = lordReason, purchase = purchase, region = region, playerVassals = playerVassals, navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
+		presence = presence, lordReason = lordReason, purchase = purchase, region = region, island = island, playerVassals = playerVassals, navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
 		available = tonumber(state.military.available) or 0 }
 end
 
@@ -246,13 +250,13 @@ function Resolver.ShortRelation(relation: string): string
 	return SHORT_RELATIONS[relation] or relation
 end
 
-function Resolver.RegionText(context: any): string?
-	local region = context.region
-	if not region then return nil end
-	local name, holder = region.definition.displayName, region.holder
+-- For `context.region` or `context.island`.
+function Resolver.PlaceText(context: any, place: any): string?
+	if not place then return nil end
+	local name, holder = place.definition.displayName, place.holder
 	if holder and context.me and holder.rulerId == context.me.rulerId then return "You hold all of " .. name end
 	if holder then return name .. ": held by " .. holder.displayName end
-	return string.format("%s: you hold %d of %d", name, region.count, #region.definition.provinces)
+	return string.format("%s: you hold %d of %d", name, place.count, #place.definition.provinces)
 end
 
 -- Public identity and a predicted action reason, never additional war intelligence.
@@ -260,7 +264,7 @@ function Resolver.SelectionText(context: any): string
 	local holder, root = context.holder, context.root
 	local mine = holder and context.me and holder.rulerId == context.me.rulerId
 	local subject = holder and root and holder.rulerId ~= root.rulerId
-	local region = Resolver.RegionText(context)
+	local region = Resolver.PlaceText(context, context.region)
 	local lines = { context.definition.displayName .. " · " .. Resolver.ShortRelation(context.relation) .. (if context.presence then " · " .. context.presence else "") .. (if region then " · " .. region else "") }
 	if holder and not mine then
 		table.insert(lines, "Ruled by " .. holder.displayName .. (if subject then " · Part of " .. (if context.me and root.rulerId == context.me.rulerId then "your realm" else root.displayName .. "'s realm, which defends it from outside attack") else ""))

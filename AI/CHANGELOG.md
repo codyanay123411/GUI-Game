@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Names from regions and islands
+
+Hold a whole region and you're "Lord of Ashmark". Hold a whole island and everyone hears about it. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Observer lives in the admin Logs
 
 `;observer on` shows every chat in the server in the admin panel's Logs, with the chat, title and relationship. The observer screen is gone. [Evidence](PROGRESS.md).

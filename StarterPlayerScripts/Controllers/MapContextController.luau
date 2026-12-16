@@ -28,6 +28,7 @@ local LandLimit = require(ReplicatedStorage.Shared.Util.LandLimit)
 local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
 local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
+local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
 local TitleConfig = require(ReplicatedStorage.Shared.Config.TitleProgressionConfig)
 local Controller = {}
 local started = false
@@ -327,7 +328,7 @@ function Controller.Start()
 		-- The same three facts open every attack: who, what defends it, what you have.
 		local function attackFacts()
 			if holder then
-				table.insert(lines, "Ruled by " .. holder.titleName .. " " .. holder.displayName)
+				table.insert(lines, "Ruled by " .. RankRules.FullName(holder))
 				if root and root.rulerId ~= holder.rulerId then table.insert(lines, "Defended by " .. root.displayName) end
 				table.insert(lines, defendersText)
 			else table.insert(lines, "Defenders: " .. militiaText .. " militia") end
@@ -490,7 +491,7 @@ function Controller.Start()
 			local shared = State.permissions.shared == true
 			local vote = nil
 			for _, entry in State.votes.votes or {} do if entry.rulerId == context.me.rulerId then vote = entry end end
-			table.insert(lines, "Ruled by " .. holder.titleName .. " " .. holder.displayName)
+			table.insert(lines, "Ruled by " .. RankRules.FullName(holder))
 			if vote and vote.topic.territoryId == selected then
 				table.insert(lines, string.format("Price: %d gold", vote.topic.price))
 				note("Your council is voting. " .. LandPurchasePolicy.Clock(vote.endsAt - workspace:GetServerTimeNow()) .. " left.")
@@ -616,7 +617,7 @@ function Controller.Start()
 				end
 				local liege = context.rulers[holder.liegeId]
 				local mine = context.me and holder.rulerId == context.me.rulerId
-				table.insert(lines, if mine then "Your land" else "Ruled by " .. holder.titleName .. " " .. holder.displayName)
+				table.insert(lines, if mine then "Your land" else "Ruled by " .. RankRules.FullName(holder))
 				if mine and overLimit then table.insert(lines, "Over your limit: earns no gold") end
 				-- Your own lord gets a shorter panel: how they feel first, then what they have.
 				local lord = nil
@@ -649,11 +650,13 @@ function Controller.Start()
 				table.insert(lines, "Unclaimed")
 				table.insert(lines, "Defenders: " .. militiaText .. " militia")
 			end
-			local regionText = Resolver.RegionText(context)
+			local regionText = Resolver.PlaceText(context, context.region)
 			if regionText then
 				note(regionText)
 				if not context.region.holder then table.insert(lines, string.format("Hold all %d: +%d gold per minute", #context.region.definition.provinces, EconomyConfig.RegionGoldPerMinute)) end
 			end
+			local islandText = Resolver.PlaceText(context, context.island)
+			if islandText then table.insert(lines, islandText) end
 			if context.war then note("There's a battle here.") end
 			for _, lord in State.lords.lords or {} do
 				if not holder or lord.rulerId ~= holder.rulerId then continue end

@@ -23,6 +23,12 @@ function PoliticalRankRules.Name(rank: number): string
 	return NAMES[rank] or "Unknown"
 end
 
+-- "Lord Akuma of Ashmark". Battle messages and chat keep the plain name.
+function PoliticalRankRules.FullName(ruler: any): string
+	local place = ruler.placeName or ""
+	return ruler.titleName .. " " .. ruler.displayName .. (if place ~= "" then " of " .. place else "")
+end
+
 function PoliticalRankRules.IsValidRank(rank: number): boolean
 	return rank == 1 or rank == 2 or rank == 3 or rank == 4
 end

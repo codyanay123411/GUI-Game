@@ -52,7 +52,7 @@ function View.Build(connected: { any }, localUserId: number, states: any, sortMo
 		local independent = ruler ~= nil and ruler.independent == true
 		table.insert(rows, {
 			userId = player.UserId, displayName = player.DisplayName, username = player.Name,
-			localPlayer = player.UserId == localUserId, title = if ruler then ruler.titleName else "Pending",
+			localPlayer = player.UserId == localUserId, title = if ruler then ruler.titleName else "Pending", place = if ruler then ruler.placeName or "" else "",
 			rank = if ruler then ruler.titleRank else 0, independent = independent,
 			status = if not ruler then "Awaiting ruler" elseif independent then "Independent" else "Subject",
 			liege = if ruler and ruler.liegeId and ruler.liegeId ~= "" then name(ruler.liegeId) else "None",
