@@ -57,7 +57,7 @@ These compare versions. They don't predict real matches. Simulated players never
 
 - **Needed land drops late (recommended):** one way to win for the whole match, a visible countdown, and a last scramble.
 - **Stop at 30:00 and the biggest realm wins:** simplest, and also always ends. But it adds a second way to win, runaway matches still drag on to the end, and the last seconds decide everything.
-- **Need less land from the start:** easy, but a third of matches still run past 30 minutes, and some end before 15.
+- **Need less land from the start:** easy, but 24 to 44% of matches still run past 30 minutes, and a few end before 15.
 
 ## Built for later
 
