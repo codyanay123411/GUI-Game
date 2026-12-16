@@ -71,10 +71,9 @@ local function evaluate()
 	if not Match.IsEnded() or Match.IsResetting() or not Votes.ShouldRestart(ledger) then return end
 	restart()
 end
--- Tester restart without a winner or a vote. Reached only through AdminBridge.
+-- Restart without a winner or a vote.
 -- An unfinished match is closed the way a victory closes it, so wars unwind before the reset.
-function Service.ForceRestart(): (boolean, string)
-	if Match.IsResetting() then return false, "An earlier restart failed. Start a new server." end
+local function closeAndRestart(): boolean
 	if not Match.IsEnded() then
 		local current = require(script.Parent.VictoryService).GetSnapshot()
 		-- Players see this card only if the reset below fails and the match stays frozen.
@@ -84,15 +83,30 @@ function Service.ForceRestart(): (boolean, string)
 		require(script.Parent.MilitaryService).FreezeMatch()
 		require(script.Parent.WarfareService).FreezeMatch()
 	end
-	if not restart() then return false, "Restart failed. Check the server output, then start a new server." end
+	return restart()
+end
+-- Tester restart. Reached only through AdminBridge.
+function Service.ForceRestart(): (boolean, string)
+	if Match.IsResetting() then return false, "An earlier restart failed. Start a new server." end
+	if not closeAndRestart() then return false, "Restart failed. Check the server output, then start a new server." end
 	print("[MatchRestart] forced by tester; generation", Match.GetGeneration())
 	return true, "Map restarted for everyone."
+end
+-- An empty server starts over, so whoever joins next gets a new match.
+-- Someone joining in the same moment is included in the new match.
+local function restartEmptied()
+	if Match.IsResetting() then return end
+	if closeAndRestart() then print("[MatchRestart] everyone left; generation", Match.GetGeneration()) end
 end
 function Service.Start(serverPush: RemoteEvent)
 	if started then return end
 	started = true;push = serverPush;membership()
 	Players.PlayerAdded:Connect(function() membership();publish();evaluate() end)
-	Players.PlayerRemoving:Connect(function(player) membership(player);publish();evaluate() end)
+	Players.PlayerRemoving:Connect(function(player)
+		membership(player);publish();evaluate()
+		-- Deferred so every other service finishes removing this player first.
+		if next(ledger.connected) == nil then task.defer(restartEmptied) end
+	end)
 end
 function Service.Request(player: Player)
 	if not Match.IsEnded() or Match.IsResetting() then Service.SendStatus(player);return end

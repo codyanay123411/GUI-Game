@@ -268,6 +268,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** The lord's troops join by themselves. Only the direct liege sees the lord's troops and gold; the attacker sees only the combined number at the reveal. If the liege leaves, the battle ends and the land becomes Unclaimed. Gold isn't too tight, and handing over land feels worth it. Over a full match, lords feel useful but clearly weaker than a player vassal.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-15.
 
+### EMPTY-MP-01 — Everyone leaves and someone joins (two accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Capture land with both players. One leaves, then the other. Rejoin the same server quickly, if Roblox still has it open.
+- **Expected:** Nothing resets while one player remains. After both leave, the rejoining player gets a new match with one province and starting troops and gold.
+- **Agent evidence:** The reset passed in Studio Solo on 2026-12-15; no real rejoin.
+
 ### LAND-MP-01 — Giving land between real players (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

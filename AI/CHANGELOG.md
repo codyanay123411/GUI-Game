@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Empty servers start a new match
+
+When everyone leaves, the server resets so the next player gets a new match. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Admin Players tabs
 
 The admin Players page can show just this server or all recorded players. [Evidence](PROGRESS.md).

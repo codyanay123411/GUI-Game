@@ -1,5 +1,14 @@
 # Progress
 
+## Empty servers start a new match — 2026-12-15
+
+When the last player leaves, the server resets to a fresh match, so whoever joins next starts new. The Director chose this over shutting the server down, to keep joining fast. Only `MatchReplayService` changed; it uses the same reset as a vote or the tester restart.
+
+- **Rules:** immediate, with no waiting period, from a match in progress or the victory screen. Someone joining in the same moment is included in the new match. A player who drops while alone does not get their old match back.
+- **Studio tested (Solo, the only player removed by script):** a match with a rival, an AI lord, five owned provinces, a farm, weakened militia and a battle in progress was fully cleared. It also resets from the victory screen, and a made-up newcomer then started with 350 troops and 100 gold. No errors.
+- **Not tested:** a real player joining the emptied server, one of several players leaving, published server.
+- **Director acceptance:** pending.
+
 ## Admin Players tabs — 2026-12-15
 
 The admin menu's Players page now has **This server** (shown first) and **All players**, using the same buttons as the report form. Changed: `ModerationController`, `ModerationService`, `ModerationStore`.
