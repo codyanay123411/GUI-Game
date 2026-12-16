@@ -260,14 +260,17 @@ function MilitaryController.Start()
 		if typeof(place) ~= "string" or place == "" then
 			place = "contested territory"
 		end
-		return table.concat({
+		local parts = {
 			(if result.won == true then "You won at " else "You lost at ") .. place,
 			string.format("You sent %d, lost %d", tonumber(result.committed) or 0, tonumber(result.casualties) or 0)
 				.. (if result.sideCommitted then string.format("\nYour side sent %d", result.sideCommitted) else ""),
-			string.format("They sent %d", tonumber(result.enemyCommitted) or 0),
-			string.format("Survivors: %d", tonumber(result.survivors) or 0),
-			if result.ownCastleStrength then string.format("Your Castle added %g defense. Its %d guards are safe.", result.ownCastleStrength, result.ownCastleSupport or 0) else "",
-		}, "\n")
+			if (tonumber(result.garrison) or 0) > 0 then string.format("Local fighters: %d", result.garrison) else "",
+			string.format("They had %d", tonumber(result.enemyCommitted) or 0),
+			if (tonumber(result.committed) or 0) > 0 then string.format("Survivors: %d", tonumber(result.survivors) or 0) else "",
+			if (tonumber(result.ownCastleStrength) or 0) > 0 then string.format("Your Castle added %g defense. Its %d guards are safe.", result.ownCastleStrength, result.ownCastleSupport or 0) else "",
+		}
+		for i = #parts, 1, -1 do if parts[i] == "" then table.remove(parts, i) end end
+		return table.concat(parts, "\n")
 	end
 
 	local function beginLastBattle(result: any)
@@ -445,7 +448,8 @@ function MilitaryController.Start()
 		local lines = {
 			(if war.role == "Defender" then "Defending " else "Attacking ") .. (war.targetDisplayName or war.targetTerritoryId),
 		}
-		if war.targetKind == "Unclaimed" then table.insert(lines, "Defenders: " .. tostring(war.neutralDefenders) .. " militia") end
+		if war.targetKind == "Unclaimed" then table.insert(lines, "Defenders: " .. tostring(war.neutralDefenders) .. " militia")
+		elseif war.role == "Attacker" and war.phase ~= "present" then table.insert(lines, string.format("Defenders: at least %d", MilitaryConfig.MinimumDefenders)) end
 		if war.role == "Defender" and war.ownCastleSupport and (war.ownCastleSupport > 0 or (war.ownCastleStrength or 0) > 0) then
 			table.insert(lines, if war.ownCastleStrength
 				then string.format("Castle: +%g defense. Its %d guards are safe.", war.ownCastleStrength, war.ownCastleSupport)
@@ -470,12 +474,17 @@ function MilitaryController.Start()
 			else
 				local edit = editFor(war.warId)
 				local hint = "Locking in is final."
+				local defenders = (war.intended or 0) + (if war.ally then war.ally.sent or 0 else 0)
+				-- A small force replaces local fighters instead of adding to them.
+				if war.role == "Defender" and defenders <= MilitaryConfig.MinimumDefenders then
+					hint = string.format("%d locals defend for free. Send over %d to help.", MilitaryConfig.MinimumDefenders, MilitaryConfig.MinimumDefenders)
+				end
 				if edit.percent then
 					local preview = CommitmentPolicy.Amount(maxCommitFor(war), edit.percent)
 					if edit.flight or edit.revision ~= edit.settledRevision then hint = "Updating…"
 					elseif edit.rejected then hint = if fieldStatus ~= "" then fieldStatus else "That didn't go through. Pick an amount again."
 					elseif preview ~= war.intended then hint = "Your army changed. Pick again to update."
-					elseif preview == 0 then hint = if war.ally then "0 troops: you send nobody." elseif war.role == "Defender" then "0 troops: nobody defends." else "0 troops cancels the attack." end
+					elseif preview == 0 then hint = if war.ally then "0 troops: you send nobody." elseif war.role == "Defender" then string.format("0 troops: %d locals defend alone.", MilitaryConfig.MinimumDefenders) else "0 troops cancels the attack." end
 				end
 				table.insert(lines, hint)
 			end
@@ -484,7 +493,8 @@ function MilitaryController.Start()
 				table.insert(lines, if war.visualResult.winner == war.role then "You won!" else "You lost.")
 			end
 			if typeof(war.attackerCommitted) == "number" and typeof(war.defenderCommitted) == "number" then
-				table.insert(lines, string.format("Attackers %d · Defenders %d", war.attackerCommitted, war.defenderCommitted))
+				table.insert(lines, string.format("Attackers %d · Defenders %d", war.attackerCommitted, war.defenderCommitted)
+					.. (if (tonumber(war.ownGarrison) or 0) > 0 then string.format(" (%d local)", war.ownGarrison) else ""))
 			end
 			if typeof(war.presentationEndsAt) == "number" then
 				table.insert(lines, "Survivors are free in " .. formatCountdown(war.presentationEndsAt))

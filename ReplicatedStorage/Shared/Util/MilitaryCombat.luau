@@ -55,6 +55,11 @@ function MilitaryCombat.FloorCasualties(committed: number, pct: number): number
 	return math.floor(committed * pct)
 end
 
+-- Local fighters who join when an owned province is defended by too few troops.
+function MilitaryCombat.Garrison(sent: number): number
+	return math.max(0, MilitaryConfig.MinimumDefenders - sent)
+end
+
 -- Two armies on one side share its losses by how many each sent. The parts always add up.
 function MilitaryCombat.SplitLosses(losses: number, first: number, second: number): (number, number)
 	local sent = first + second
@@ -143,6 +148,10 @@ function MilitaryCombat.SelfTest(): (boolean, string)
 	for _, case in { { 0, 5, 5, 0 }, { 33, 100, 200, 11 }, { 7, 0, 20, 0 }, { 7, 20, 0, 7 }, { 50, 50, 50, 25 }, { 0, 0, 0, 0 } } do
 		local first, second = MilitaryCombat.SplitLosses(case[1], case[2], case[3])
 		allOk = check(first == case[4] and first + second == case[1] and first <= case[2] and second <= case[3], "split losses " .. table.concat(case, "/")) and allOk
+	end
+
+	for _, case in { { 0, 100 }, { 1, 99 }, { 99, 1 }, { 100, 0 }, { 350, 0 } } do
+		allOk = check(MilitaryCombat.Garrison(case[1]) == case[2], "garrison for " .. case[1]) and allOk
 	end
 
 	local rng = Random.new(42)

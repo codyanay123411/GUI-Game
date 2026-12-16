@@ -117,7 +117,9 @@ All future **political hierarchy** mechanics must also respect this ~30-minute t
 
 Every ruler is somewhere on the map, shown to everyone as a crest. A ruler can go to any province in their realm. They ride across any land at 25 map units a second and sail between islands with the sea attack's travel times. They can turn around on land, but not at sea. If the province they are in leaves their realm, they move at once to their nearest province. AI lords stay home. Positions are public; troop counts are not.
 
-**Approved, not built yet:** every owned province has at least 100 defenders, and a ruler must be present to fight. Until then, battles ignore where rulers are. [Design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md).
+**Garrison (built):** every owned province always has at least 100 defenders. If fewer troops are sent, local fighters make up the difference. They don't add to an army of 100 or more, cost nothing, belong to no ruler's army, and are whole again for the next battle. They share losses with the troops beside them. Castles add on top. Unclaimed land keeps its own militia rules.
+
+**Approved, not built yet:** a ruler must be present to fight. Until then, battles ignore where rulers are. [Design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md).
 
 ## Multiplayer
 
@@ -838,6 +840,7 @@ Example: Bob personally owns Westmere; vassal Cody owns Northvale; Northvale bor
 - Combat effectiveness (hidden): each side Committed × random **0.90–1.10**. Defender also × independent random **1.00–1.05**. Apply [approved vassalage strength modifiers](#approved-vassalage-combat-modifiers--2026-10-13) at resolution. These rolls/modifiers do **not** add/remove soldiers. Players see actual committed counts, not Effective Strength.
 - Higher Effective Strength wins. **Exact ties favor defender** (treat as defender win when attacker Effective Strength is not greater).
 - Randomness must not rescue terrible numerical strategy.
+- **2026-12-15:** owned land always has at least [100 defenders](#ruler-travel--director-approved-2026-12-15), so a defender who sends 0 is no longer unopposed. Only Unclaimed land with no militia left can be.
 - **Unopposed** (attacker has valid committed force, defender commitment = 0): no effectiveness/defense/ratio/casualty rolls; attacker casualties 0; defender battle casualties 0.
 - Otherwise **Victory Ratio** = winner Effective ÷ loser Effective:
   - **CLOSE** ratio < 1.15: winner 20–25%, loser 25–35%

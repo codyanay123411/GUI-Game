@@ -275,6 +275,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Nothing resets while one player remains. After both leave, the rejoining player gets a new match with one province and starting troops and gold.
 - **Agent evidence:** The reset passed in Studio Solo on 2026-12-15; no real rejoin.
 
+### GARRISON-MP-01 — Garrisons between real players (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Attack a player who doesn't respond, one who sends fewer than 100, and one who sends more. Repeat by sea, by betrayal, against a castle, and against a vassal's land. Try to sweep through an absent player's realm.
+- **Expected:** At least 100 defenders every time. Only defenders see how many were locals. Nobody loses troops they didn't send. Sweeping feels costly but possible. Replaces the "defender 0 is unopposed" expectation for owned land in MIL-MP-11.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-15, except by sea and betrayal.
+
 ### TRAVEL-MP-01 — Ruler travel between real players (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

@@ -270,12 +270,14 @@ function Controller.Start()
 		local lines = {}
 		local overLimit = table.find(State.economy.unpaid or {}, selected) ~= nil
 		local tooFew = string.format("Too few troops for %d%%. Pick more.", selectedPercent)
+		local defendersText = string.format("Defenders: at least %d", MilitaryConfig.MinimumDefenders)
+		local likelyLoss = if holder and preview <= MilitaryConfig.MinimumDefenders then "Probably too few to win." else nil
 		-- The same three facts open every attack: who, what defends it, what you have.
 		local function attackFacts()
 			if holder then
 				table.insert(lines, "Ruled by " .. holder.titleName .. " " .. holder.displayName)
 				if root and root.rulerId ~= holder.rulerId then table.insert(lines, "Defended by " .. root.displayName) end
-				table.insert(lines, "Their army: hidden")
+				table.insert(lines, defendersText)
 			else table.insert(lines, "Defenders: " .. militiaText .. " militia") end
 			table.insert(lines, "Your army: " .. context.available .. " ready")
 		end
@@ -427,6 +429,7 @@ function Controller.Start()
 			note(if context.warReason then Resolver.PlainReason(context.warReason)
 				elseif pending then "Starting…"
 				elseif preview == 0 then tooFew
+				elseif likelyLoss then likelyLoss
 				else "War starts when you confirm. You can still change troops until you lock them in.")
 			action(string.format("Attack with %d troops", preview), function()
 				local latest = resolve()
@@ -454,6 +457,7 @@ function Controller.Start()
 				elseif pending then "Launching…"
 				elseif navalFeedback ~= "" then navalFeedback
 				elseif preview == 0 then tooFew
+				elseif likelyLoss then likelyLoss
 				else "Troops are locked in once they sail." .. (if holder then " The enemy can respond when they land." else ""))
 			action(string.format("Set sail with %d troops", preview), function()
 				local latest = resolve();if pending or not latest or not latest.canNaval then redraw();return end
@@ -469,6 +473,7 @@ function Controller.Start()
 			table.insert(lines, "You leave " .. liegeName .. " and attack " .. place .. ".")
 			table.insert(lines, "You keep your own vassals.")
 			table.insert(lines, liegeName .. " defends with their own army.")
+			table.insert(lines, defendersText)
 			if betrayalQuote then
 				note(string.format("Cost: %d troops go to %s (30%% of your army)", betrayalQuote.penalty, liegeName))
 				table.insert(lines, "Your army after: " .. betrayalQuote.availableAfter .. " ready")
@@ -524,6 +529,7 @@ function Controller.Start()
 				local mine = context.me and holder.rulerId == context.me.rulerId
 				table.insert(lines, if mine then "Your land" else "Ruled by " .. holder.titleName .. " " .. holder.displayName)
 				if mine and overLimit then table.insert(lines, "Over your limit: earns no gold") end
+				table.insert(lines, defendersText)
 				if not mine then table.insert(lines, Resolver.ShortRelation(context.relation)) end
 				if liege and not (context.me and liege.rulerId == context.me.rulerId) then table.insert(lines, (if mine then "Your liege: " else "Their liege: ") .. liege.displayName) end
 				for _, payment in State.economy.landPayments or {} do

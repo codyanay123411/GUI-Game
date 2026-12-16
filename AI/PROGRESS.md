@@ -1,5 +1,17 @@
 # Progress
 
+## Garrisons, step 2 of ruler travel — 2026-12-15
+
+Every owned province now fights with at least 100 defenders. Local fighters fill the gap when fewer troops are sent; they cost nothing, belong to no army and are whole again next battle. [Design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md), [plan](../docs/superpowers/plans/2026-12-15-garrisons-step-2.md). Changed: `MilitaryConfig`, `MilitaryCombat`, `MilitaryService`, `MilitaryController`, `MapContextController`.
+
+- **Screens:** attacks and Info say "Defenders: at least 100", and sending 100 or fewer warns "Probably too few to win." Defenders see that locals fight for free, and how many fought. The result no longer lists an empty castle or zero survivors.
+- **Balance, 10,000 simulated battles per case, defender without a Capital:** taking undefended land cost nothing before, even with 50 troops. Now 50 always lose, 100 win 63% of the time, and 130 always win and lose about 22. A level 1 Capital makes 130 win 95%. A level 5 castle with no army behind it beats 200 attackers 85% of the time, and 350 still win. Armies over 100 fight exactly as before. Unclaimed land is unchanged, so the opening is too.
+- **Still possible:** against a realm where nobody responds and there are no buildings, 350 troops can take about 9 to 12 provinces in a row (simulated). Castles, AI lords and recruiting are the counters.
+- **Studio tested (Solo, made-up rulers):** absent defenders, weak attacks, small and zero commitments, shared defense, silent allies, armies of 100 to 380, militia worn to 0, castles with and without guards, and AI lords with 40 and 130 troops. Totals always matched and nothing stayed reserved. 144 of 145 checks in the main run passed; the other was a test mistake (clearing a province refills its militia). By mouse: attack, lock in, win, and lose while not responding; largest text and a 963-wide window. No new errors.
+- **Not tested:** the sea attack and betrayal screens with the new line, sea landings against a garrison (same battle code), two real players, phone, published server (GARRISON-MP-01).
+- **Director acceptance:** pending.
+- **Next:** step 3, presence.
+
 ## Ruler travel, step 1 — 2026-12-15
 
 Every ruler now has a place on the map, shown as a crest, and players can send themselves to any province in their realm with **Go here**. The Director approved the [design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md); this is step 1 of 3 ([plan](../docs/superpowers/plans/2026-12-15-ruler-travel-step-1.md)). New: `TravelPath`, `TravelConfig`, `RulerTravelService`, `MapRulerCrests`. Also changed: the map, province menu, notices, restart, and admin commands (`;setposition`, and a position in `;inspectruler`).
@@ -9,7 +21,7 @@ Every ruler now has a place on the map, shown as a crest, and players can send t
 - **Studio tested (Solo, made-up rivals):** 40 server checks, including refused destinations, double clicks, turning around, no turning at sea, a destination lost on the way, capture while standing there, vassals in their liege's land, AI lords staying home, losing all land, and a restart during a trip. By mouse: Go here. On screen: countdown, capture notice, several crests in one province, crests beside alerts and attack signs, names on hover, 1.1 text and UI scale, and windows 1459 and 963 wide. No new errors.
 - **Not tested:** two real players seeing the same trip, leaving a realm by betrayal while in the liege's land, phone, published server (TRAVEL-MP-01).
 - **Director acceptance:** pending.
-- **Next:** step 2, garrisons.
+- **Next:** step 2, garrisons (built the same day).
 
 ## Screen fixes and the ruler travel design — 2026-12-15
 

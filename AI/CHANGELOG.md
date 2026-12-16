@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Garrisons
+
+Owned land always has at least 100 defenders, so undefended provinces are no longer free to take. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Ruler travel, step 1
 
 Rulers have a crest on the map and can ride or sail to any province in their realm. Battles don't use positions yet. [Evidence](PROGRESS.md).

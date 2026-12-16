@@ -47,6 +47,8 @@ type Engagement = {
 	-- The vassal who holds the land, when that is not the defending ruler.
 	holderId: string?,
 	holder: SideState?,
+	-- Local fighters who joined at resolution. Never part of any ruler's army.
+	garrison: number?,
 	mechanicallyResolved: boolean,
 	presentationUntil: number?,
 	battle: MilitaryCombat.BattleResult?,
@@ -281,6 +283,7 @@ local function playerPayload(rulerId: string)
 				ally = allyFor(eng, rulerId),
 				ownCastleSupport = if role == "Defender" then eng.castleSupport else nil,
 				ownCastleStrength = if role == "Defender" then eng.castleStrength else nil,
+				ownGarrison = if role == "Defender" then eng.garrison else nil,
 				ownResolvedStrengthMultiplier = if role == "Attacker" then eng.attackerStrengthMultiplier else eng.defenderStrengthMultiplier,
 				targetKind = eng.targetKind,
 				neutralDefenders = if eng.targetKind == "Unclaimed" then eng.defender.lockedAmount else nil,
@@ -408,8 +411,11 @@ end
 -- What each defender sent and lost: holder sent, holder lost, ruler sent, ruler lost.
 local function defenderShares(eng: Engagement, battle: MilitaryCombat.BattleResult): (number, number, number, number)
 	local holderSent = if eng.holder then eng.holder.lockedAmount or 0 else 0
-	local rulerSent = battle.defenderCommitted - holderSent
-	local holderLost, rulerLost = MilitaryCombat.SplitLosses(battle.defenderCasualties, holderSent, rulerSent)
+	local garrison = eng.garrison or 0
+	local rulerSent = battle.defenderCommitted - garrison - holderSent
+	-- Local fighters take their share of the losses first; armies pay only for their own.
+	local _, armyLost = MilitaryCombat.SplitLosses(battle.defenderCasualties, garrison, holderSent + rulerSent)
+	local holderLost, rulerLost = MilitaryCombat.SplitLosses(armyLost, holderSent, rulerSent)
 	return holderSent, holderLost, rulerSent, rulerLost
 end
 
@@ -495,7 +501,8 @@ local function concludeEngagement(eng: Engagement)
 		local function defenderResult(sent: number, lost: number)
 			local result: any = resultFor("Defender")
 			result.committed, result.casualties, result.survivors = sent, lost, sent - lost
-			if eng.holder then result.sideCommitted = battle.defenderCommitted end
+			result.garrison = eng.garrison
+			if eng.holder then result.sideCommitted = battle.defenderCommitted - (eng.garrison or 0) end
 			return result
 		end
 		pushBattleResult(eng.defenderRootId, defenderResult(rulerSent, rulerLost))
@@ -544,6 +551,10 @@ local function resolveBattle(eng: Engagement)
 	if not Warfare.IsTargetCurrent(eng.warId) or not Warfare.IsActorCurrent(eng.warId) then
 		cancelEngagement(eng, "stale target")
 		return
+	end
+	if eng.targetKind ~= "Unclaimed" then
+		eng.garrison = MilitaryCombat.Garrison(def)
+		def += eng.garrison
 	end
 	local rulers = Hierarchy.GetSnapshot().rulers
 	local attackerBonus = VassalCombat.Bonuses(eng.attackerRootId, rulers)
@@ -857,7 +868,7 @@ function MilitaryService.GetEngagementInspect(warId: string)
 		} else nil,
 		travel = eng.travel,
 		entry = eng.entry,
-		castleSupport = eng.castleSupport, castleStrength = eng.castleStrength,
+		castleSupport = eng.castleSupport, castleStrength = eng.castleStrength, garrison = eng.garrison,
 		mechanicallyResolved = eng.mechanicallyResolved,
 		presentationUntil = eng.presentationUntil,
 		battle = eng.battle,
