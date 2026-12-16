@@ -162,7 +162,7 @@ local function row(parent, person, mode, selectTarget, selected)
 	tooltip(id,"Copy UserId "..person.userId)
 	local count = UI.new "TextLabel" { Parent = base, LayoutOrder = 4, BackgroundTransparency = 1,
 		Size = function() return UDim2.new(0,UI.Theme.FontSize()*4,0,height()) end,
-		Text = if selecting then (if selected == person.userId then "Selected ✓" else "Select") else "Warn "..tostring(person.warningCount or 0),
+		Text = if selecting then (if selected == person.userId then "Selected ✓" else "Select") else "Warn "..tostring(person.warningCount or "–"),
 		FontFace = UI.Theme.Font, TextSize = UI.Theme.FontSizeSmall, TextColor3 = UI.Theme.PrimaryText, RichText = false, TextTruncate = Enum.TextTruncate.AtEnd }
 	if selecting then
 		local choose = button(base,if selected == person.userId then "✓" else "+",function() selectTarget(person) end)
@@ -177,6 +177,27 @@ local function row(parent, person, mode, selectTarget, selected)
 		tooltip(add,"Add warning — not a role")
 	end
 	return base
+end
+-- "This server" and "All players" buttons. This server is chosen first.
+local function scopeTabs(parent, name, order, onChoose)
+	local scopes=UI.new "Frame"{Parent=parent,Name=name,LayoutOrder=order,BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height())end}
+	UI.new "UIListLayout"{Parent=scopes,FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,Padding=UI.Theme.Padding,HorizontalFlex=Enum.UIFlexAlignment.Fill}
+	local scope,choices,shownScope="Server",{},UI.state("Server")
+	local function show(value)
+		scope=value;shownScope(value)
+		for key,choice in choices do
+			choice.Label((if key==value then"✓ "else"")..(if key=="Server"then"This server"else"All players"))
+		end
+	end
+	for index,key in{"Server","All"}do
+		local choice=button(scopes,"",function()if scope~=key then show(key);onChoose(key)end end,true,{Padding=UDim.new(),
+			-- Own value: the default is Kohl's shared theme state, so setting it restyles every control.
+			BackgroundTransparency=function()return if shownScope()==key then .6 else .9 end,
+			HoverTransparency=function()return if shownScope()==key then .55 else .75 end})
+		choice._instance.Name=name.."_"..key;choice._instance.LayoutOrder=index
+		UI.edit(choice,{Size=function()return UDim2.new(.5,0,0,height())end});choices[key]=choice
+	end
+	show("Server")
 end
 local function listPanel(parent, placeholder)
 	local frame = UI.new "Frame" { Parent = parent, BackgroundTransparency=1,Size=UDim2.fromScale(1,1) }
@@ -365,25 +386,10 @@ showReport=function()
 	end
 	-- This server is answered from the live player list; only All players asks the server.
 	list.header.LayoutOrder=0
-	local scopes=UI.new "Frame"{Parent=list.root,Name="ReportScope",LayoutOrder=1,BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height())end}
-	UI.new "UIListLayout"{Parent=scopes,FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,Padding=UI.Theme.Padding,HorizontalFlex=Enum.UIFlexAlignment.Fill}
-	local choices,shownScope={},UI.state("Server")
-	local function choose(value)
-		scope=value;shownScope(value)
-		for key,choice in choices do
-			local on=key==value
-			choice.Label((if on then"✓ "else"")..(if key=="Server"then"This server"else"All players"))
-		end
+	scopeTabs(list.root,"ReportScope",1,function(value)
+		scope=value
 		if scope=="All"and not searched and not busyLookup then form.lookup(nil)else render()end
-	end
-	for order,key in{"Server","All"}do
-		local choice=button(scopes,"",function()if scope~=key then choose(key)end end,true,{Padding=UDim.new(),
-			-- Own value: the default is Kohl's shared theme state, so setting it restyles every control.
-			BackgroundTransparency=function()return if shownScope()==key then .6 else .9 end,
-			HoverTransparency=function()return if shownScope()==key then .55 else .75 end})
-		choice._instance.Name="ReportScope_"..key;choice._instance.LayoutOrder=order
-		UI.edit(choice,{Size=function()return UDim2.new(.5,0,0,height())end});choices[key]=choice
-	end
+	end)
 	UI.edit(list.refresh,{Activated=function()if scope=="All"then form.lookup(nil)else render()end end});tooltip(list.refresh,"Search")
 	list.search._input:GetPropertyChangedSignal("Text"):Connect(function()
 		epoch+=1;nextCursor=nil;searched=nil;busyLookup=false;known=if form.selected then{[form.selected.userId]=form.selected}else{}
@@ -394,7 +400,7 @@ showReport=function()
 	local a=Players.PlayerAdded:Connect(function()render()end)
 	local b=Players.PlayerRemoving:Connect(function(p)known[p.UserId]={userId=p.UserId,username=p.Name,displayName=p.DisplayName};task.defer(render)end)
 	form.native._instance.Destroying:Once(function()a:Disconnect();b:Disconnect()end)
-	choose("Server")
+	render()
 end
 function Controller.Open()
 	if not K then return end
@@ -504,17 +510,55 @@ local function staffPage(name)
 		end
 		step()
 	end
+	-- This server is drawn from the live player list; only the warning counts come from the server.
+	local scope = if name=="Players" then "Server" else "All"
+	local counts, serverNote = {}, nil
+	local function renderServer()
+		if scope~="Server" or not permissions.read then return end
+		local query=string.lower(panel.search._input.Text:match("^%s*(.-)%s*$")or"")
+		local people={}
+		for _,p in Players:GetPlayers()do
+			if query==""or tostring(p.UserId)==query or string.find(string.lower(p.Name),query,1,true)or string.find(string.lower(p.DisplayName),query,1,true)then
+				table.insert(people,{userId=p.UserId,username=p.Name,displayName=p.DisplayName,warningCount=counts[p.UserId]})
+			end
+		end
+		table.sort(people,function(a,b)return string.lower(a.username)<string.lower(b.username)end)
+		local position=panel.rows.CanvasPosition
+		clear(panel.rows)
+		for index,person in people do row(panel.rows,person,"Player",nil,nil).LayoutOrder=index end
+		panel.rows.CanvasPosition=position
+		panel.status.Text=(if #people==0 then"No match here. Try All players."else #people..(if #people==1 then" player"else" players").." here")..(if serverNote then" · "..serverNote else"")
+	end
+	local function loadServer()
+		panel.epoch+=1;loading=false
+		local epoch=panel.epoch
+		serverNote="Loading warnings…";renderServer()
+		request("ServerWarnings",{},function(ok,result)
+			if epoch~=panel.epoch or not permissions.read then return end
+			counts={};serverNote=nil
+			if ok then for _,record in result.rows do counts[record.userId]=record.warningCount end end
+			for _,p in Players:GetPlayers()do if counts[p.UserId]==nil then serverNote="Some warnings didn't load. Press Go."end end
+			renderServer()
+		end)
+	end
+	if name=="Players"then
+		panel.status.LayoutOrder=3;panel.rows.LayoutOrder=4
+		scopeTabs(panel.root,"PlayerScope",2,function(value)scope=value;load(nil)end)
+		Players.PlayerAdded:Connect(function()if page.Visible and scope=="Server"then load(nil)end end)
+		Players.PlayerRemoving:Connect(function()task.defer(function()if page.Visible then renderServer()end end)end)
+	end
 	load=function(_cursor)
 		activeQuery=panel.search._input.Text
 		panel.epoch+=1;loading=false;pager=Pagination.Create(name)
 		panel.rows.CanvasPosition=Vector2.zero
 		if not permissions.read then clear(panel.rows);panel.status.Text="Staff permission required.";return end
-		fill()
+		if scope=="Server"then loadServer()else fill()end
 	end
 	-- Editing invalidates in-flight work immediately. Go/Enter deliberately starts the new search.
 	panel.search._input:GetPropertyChangedSignal("Text"):Connect(function()
 		if activeQuery==panel.search._input.Text then return end
 		activeQuery=panel.search._input.Text
+		if scope=="Server"then renderServer();return end
 		panel.epoch+=1;loading=false;pager=Pagination.Create(name);clear(panel.rows)
 		panel.status.Text="Search changed · press Go or Enter."
 	end)

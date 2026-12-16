@@ -325,6 +325,16 @@ local function handle(player, action, payload)
 		row=table.clone(row);row.original=publicEvent(row.original)
 		assert(Service.Can(player,"Read"),"Staff permission changed.");return row
 	elseif action == "Reports" or action == "Players" then return page(player,action,payload.query or "",payload.cursor)
+	elseif action == "ServerWarnings" then
+		-- Counts for players here now. One failed read leaves only that player's count unknown.
+		assert(Service.Can(player,"Read"),"Staff permission required.")
+		local rows = {}
+		for _,other in Players:GetPlayers() do
+			local ok,count = pcall(storage.WarningCount,other.UserId)
+			if ok then table.insert(rows,{ userId = other.UserId, warningCount = count }) end
+		end
+		assert(Service.Can(player,"Read"),"Staff permission changed.")
+		return { rows = rows }
 	elseif action == "ReportTargets" then
 		assert(os.clock()-(lookupRequests[player] or -math.huge)>=Config.LookupInterval,"Search is busy; wait a moment and retry.")
 		lookupRequests[player] = os.clock()
@@ -365,7 +375,7 @@ function Service.Attach(K)
 			for _,safe in {"Invalid removal. Refresh Reports.","Removal expired. Refresh Reports.","Report not found. Refresh Reports."}do
 				if tostring(result):find(safe,1,true)then message=safe;break end
 			end
-			local reading = action == "Players" or action == "Reports" or action == "ReportTargets" or action == "History" or action == "Audit"
+			local reading = action == "Players" or action == "ServerWarnings" or action == "Reports" or action == "ReportTargets" or action == "History" or action == "Audit"
 			message = message or (if reading then "Moderation search or text filtering unavailable. Retry shortly." else "Storage or text filtering unavailable. No save was confirmed. Retry the same submission.")
 			for _,safe in {"Invalid removal. Refresh history.","Removal expired. Refresh history.","Warning not found. Refresh history.","Warning is busy; retry the same removal.","Invalid audit ID.","Audit record unavailable.","Search is busy; wait a moment and retry.","Moderation permission required.","Staff permission required.","Select another current player.","Target left; select a current player.","Enter a valid reason of 10–500 characters.","Reason must be 10–500 characters (maximum 2,000 bytes).","Report rate limit; wait before submitting again","Request expired or invalid. Review the log before making a new submission.","Page expired; search again.","Settings permission or role invalid.","Player has not been recorded in the directory.","Too many unfinished requests; retry later.","Invalid search.","Select a real player account.","Invalid player.","Invalid history page.","Moderation search busy; retry shortly.","Moderation permission changed.","Staff permission changed."} do
 				if tostring(result):find(safe,1,true) then message = safe;break end

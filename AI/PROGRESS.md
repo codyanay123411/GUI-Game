@@ -1,5 +1,15 @@
 # Progress
 
+## Admin Players tabs — 2026-12-15
+
+The admin menu's Players page now has **This server** (shown first) and **All players**, using the same buttons as the report form. Changed: `ModerationController`, `ModerationService`, `ModerationStore`.
+
+- **This server** uses the live player list and filters as you type. Only warning counts come from the server, behind the existing staff Read permission. A count that fails to load shows "–" instead of 0.
+- **All players** is the earlier recorded list, unchanged.
+- **Studio tested (Solo, temporary in-memory records):** both tabs, search by part of a name and by UserId, no match, failed and recovered warning reads, the report form's tabs, and the Reports page.
+- **Not tested:** real players joining or leaving while the page is open, live saved records, phone.
+- **Director acceptance:** pending.
+
 ## Slower opening — 2026-12-15
 
 The Director reported that players start with too many troops and capture too much of the map at the start. Starting troops are now 350 instead of 500 (`MilitaryConfig`). The army limit stays 500, unclaimed provinces keep 300 militia, and starting gold stays 100.

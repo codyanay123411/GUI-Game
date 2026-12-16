@@ -158,11 +158,14 @@ function Store.Create(data: any, clock: () -> number, config: any): any
 		local head=data:GetAsync("wh/"..row.target.userId)
 		return if head and revision(head)>=row.revision then row else nil
 	end
+	function api.WarningCount(userId: number): number
+		local head = data:GetAsync("wh/" .. userId)
+		return if head then head.activeCount or head.count else 0
+	end
 	function api.Profile(userId: number): any
 		local row = data:GetAsync("u/" .. userId)
 		if not row then return nil end
-		local head = data:GetAsync("wh/" .. userId)
-		row.warningCount = if head then head.activeCount or head.count else 0
+		row.warningCount = api.WarningCount(userId)
 		return row
 	end
 	function api.Identity(userId: number): any

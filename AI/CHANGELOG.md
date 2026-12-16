@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Admin Players tabs
+
+The admin Players page can show just this server or all recorded players. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Slower opening
 
 Rulers start with 350 troops instead of 500, so the map fills more slowly. [Evidence](PROGRESS.md).

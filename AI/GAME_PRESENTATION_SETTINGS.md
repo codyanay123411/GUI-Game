@@ -105,7 +105,7 @@ Known and left for later steps: the radial menu covers the key/caption near map 
 
 ### Report player filter — 2026-12-15
 
-- The report form has two buttons under the search box: **This server** (shown first) and **All players**. The chosen one is lighter and has a check mark.
+- The report form and the admin Players page share one pair of buttons (`scopeTabs` in `ModerationController`): **This server** (shown first) and **All players**. The chosen one is lighter and has a check mark.
 - **This server** lists only players present now and searches locally. **All players** is the earlier list: present players plus recorded ones, searched on the server.
 - Switching keeps the picked player, the reason and the search text. A picked player who left can still be reported. Reporting rules, storage and staff pages are unchanged.
 - **Kohl styling rule:** a control's default property can be Kohl's shared theme state. Never set it through the control (`button.BackgroundTransparency(value)`); that restyles every Kohl control. Pass the control its own value or function when creating it.
