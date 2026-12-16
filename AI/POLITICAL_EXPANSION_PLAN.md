@@ -14,6 +14,8 @@ Current contracts: [authority, council and permissions](GAME_DESIGN.md#approved-
 
 ## 1. Defeat becomes forced vassalage
 
+**Settled and step 1 built, 2026-12-16:** see the approved [design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md). The text below is the earlier planning record.
+
 **Direction:** a defeated ruler becomes a subject of the ruler who defeated them and continues playing. This supersedes elimination as the intended future outcome; it does not yet replace live code.
 
 **Recommendation, unapproved:** transfer the attacked Capital province normally, retain the defeated ruler's other personal provinces, surviving troops and remaining buildings, and replace mass surrender/elimination with forced vassalage. Buildings on the captured province follow that province; other buildings remain with their land. Resolve ordinary capture damage separately, without inventing damage on retained holdings.

@@ -964,21 +964,6 @@ local function stillOpen(eng: Engagement): boolean
 	return engagements[eng.warId] == eng and not eng.concluded and not eng.mechanicallyResolved
 end
 
-local retired: { [string]: number } = {}
-function MilitaryService.GetRetiredTroops(id: string): number return retired[id] or 0 end
-function MilitaryService.RetireEliminated(id: string)
-	if retired[id] ~= nil then return end
-	local snapshot = {};for _, eng in engagements do table.insert(snapshot, eng) end
-	for _, eng in snapshot do
-		if eng.attackerRootId == id or eng.defenderRootId == id then
-			if eng.mechanicallyResolved then returnSurvivors(eng)
-			else cancelEngagement(eng, "Capital owner eliminated") end
-		end
-	end
-	retired[id] = totalByRuler[id] or 0
-	-- Removal from the active pool follows hierarchy lifecycle; retirement preserves surviving units.
-end
-
 -- A defender riding in or out changes who can guard the Castle and what each side sees.
 local function syncPresence(eng: Engagement)
 	if eng.targetKind == "Unclaimed" then return end
@@ -1306,7 +1291,7 @@ function MilitaryService.PublishMatch() pushAllPlayers() end
 
 function MilitaryService.ResetMatch()
 	assert(MatchState.IsResetting())
-	totalByRuler, reserved, supports, engagements, lastRecruitReceipt = {}, {}, {}, {}, {};retired = {}
+	totalByRuler, reserved, supports, engagements, lastRecruitReceipt = {}, {}, {}, {}, {}
 	rngSeed, diagEnabled = nil, false
 	for _, ruler in Hierarchy.GetSnapshot().rulers do ensurePool(ruler.rulerId) end
 end

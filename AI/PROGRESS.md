@@ -1,5 +1,16 @@
 # Progress
 
+## Beaten players serve the winner, step 1 — 2026-12-16
+
+A player whose Capital is captured, or who loses the battle for their last province, now becomes the winner's vassal and keeps playing. They keep their other land, gold, Prestige, title, troops and AI lords; a last province stays theirs, undamaged. Their player vassals become independent. They can always attack outside the realm, and can't betray or change lieges for 5 minutes. Director-approved [design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md), [plan](../docs/superpowers/plans/2026-12-16-beaten-players-step-1.md). Changed: `WarfareService`, `PoliticalHierarchyService`, `BuildingService`, `MilitaryService`, `PoliticalPermissionPolicy`, `PoliticalPermissionsService`, `BetrayalService`, `PoliticalAuthorityConfig`, `ContextActionResolver`, and three controllers. The eliminated state, its spectator text and the retired-troop ledger are gone.
+
+- **Settled while building:** vassals can already swear to another ruler who accepts, which would have dodged the 5 minutes, so that is blocked too.
+- **Balance:** worked out on paper in the design, not measured in matches. The winner's gold and realm size barely differ from before; their troop limit grows less. A direct vassal also gets the existing combat bonus, 10% or more, so a beaten player fights slightly better than alone.
+- **Studio tested (Solo, made-up rulers):** beaten by Capital and by last province; a lower-titled winner; a winner who serves someone; a loser who served someone; beaten twice; the winner beaten in turn or leaving; a betrayal that beats the old liege; a battle and a fleet called off with every troop back; beaten by sea; two captures in one moment; a defeat that wins the match at exactly 23; refusals after the end; a restart. 74 of 78 checks passed in the two main runs. The other four were wrong expectations in the test: the timer read 5:00, not 4:59; one battle and one fleet had already fought before the defeat. The fleet case was rerun alone: at sea all 300 troops came back; already landed, the survivors came back within 5 seconds. On screen at 963 wide: the loser's message, map, Realm page and the Conquer button. No new errors.
+- **Not tested:** the winner's and onlookers' messages on screen, betraying after the wait by mouse, largest text, two real players, phone, published server (BEATEN-MP-01).
+- **Director acceptance:** pending.
+- **Next:** step 2, the screens: who you serve, the countdown, and the winner's view.
+
 ## Lords break away, step 2 — 2026-12-16
 
 An AI lord at 0 loyalty warns their liege for 60 seconds, then leaves with their province, buildings, gold and troops. A visit, a gift or help in a fight keeps them. A free lord stays home, builds and defends with everyone they have, and anyone can conquer them. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md) ([plan](../docs/superpowers/plans/2026-12-16-lord-loyalty-step-2.md)). Changed: `LordConfig`, `LordService`, `PoliticalHierarchyService`, `MilitaryService`, `DiplomacyService`, `ContextActionResolver`, `MapAttentionController`, `MapContextController`, `WarfareController`, and the tester command `;setloyalty <territoryId> <0..100>` in `AdminBridge` and `AdminKohlAddon`.

@@ -1,6 +1,6 @@
 # Beaten players serve the winner
 
-Status: **draft, waiting for the Director's approval, 2026-12-16.** The Director ruled that a beaten player becomes the winner's subject and keeps playing (2026-10-15), and chose that they keep their land (2026-12-16). The other rules below are proposals. Nothing is built.
+Status: **approved by the Director, 2026-12-16.** Step 1 is built; step 2, the screens, is not. The Director ruled that a beaten player becomes the winner's subject and keeps playing (2026-10-15), and chose that they keep their land (2026-12-16).
 
 ## What it is and why
 
@@ -42,7 +42,7 @@ A beaten player's realm page shows who they serve and how to get free:
 
 **Breaking free**
 - The betrayal that exists today: you must be stronger than your liege, and you pay them 30% of your troops.
-- **Not in the first 5 minutes after being beaten.** Being beaten again starts the 5 minutes again.
+- **Not in the first 5 minutes after being beaten.** Being beaten again starts the 5 minutes again. During that time you also can't swear to another ruler. (Found while building: a friend could have accepted you at once.)
 - Strength is unchanged: 100 for each province you own, plus 1 for every 10 troops.
 
 ## Balance, worked out before building

@@ -21,6 +21,8 @@ local function preflight(actor: string, target: string): (boolean, any)
 	local ruler = Domain.Index(rows)[actor]
 	if not ruler or ruler.liegeId == "" then return false, "Betrayal requires a current direct liege." end
 	local liegeId = ruler.liegeId
+	local wait = (Hierarchy.GetBeaten(actor) or 0) - workspace:GetServerTimeNow()
+	if wait > 0 then return false, string.format("You were beaten. You can betray in %d:%02d.", math.ceil(wait) // 60, math.ceil(wait) % 60) end
 	local own, liege = Authority.GetAuthority(actor), Authority.GetAuthority(liegeId)
 	if not own or not liege or own <= liege then return false, "Betrayal requires authority strictly greater than your direct liege." end
 	if Warfare.HasBetrayalConflict(actor, liegeId) then return false, "Betrayal unavailable while participants or the departing domain have an active war/result." end

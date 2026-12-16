@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Beaten players keep playing
+
+Losing your Capital or your last province makes you the winner's vassal instead of a spectator. You keep your other land and can break free after 5 minutes if you're stronger. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Lords can break away
 
 A neglected AI lord warns you, then leaves with their land. You can win them back in time, or conquer them afterward. [Evidence](PROGRESS.md).

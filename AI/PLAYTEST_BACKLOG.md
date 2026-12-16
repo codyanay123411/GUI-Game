@@ -275,6 +275,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Nothing resets while one player remains. After both leave, the rejoining player gets a new match with one province and starting troops and gold.
 - **Agent evidence:** The reset passed in Studio Solo on 2026-12-15; no real rejoin.
 
+### BEATEN-MP-01 — Being beaten by a real player (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Take a player's Capital while they have other land, then another player's only province. Let the beaten player attack free land, try to betray at once, then again after 5 minutes. Beat someone who has a player vassal. Have the winner leave.
+- **Expected:** Everyone sees who was beaten and by whom. The loser keeps playing and it feels worth it. The freed vassal knows they're independent. 5 minutes feels right, and one-province players aren't too safe.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
+
 ### LOYALTY-MP-01 — Lord loyalty with real players (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

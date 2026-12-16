@@ -226,8 +226,7 @@ function Controller.Start()
 		top.Troops.Text = stat("Troops", tostring(gui:GetAttribute("MilitaryAvailable") or "—"),
 			if committed == 0 then "All ready" else tostring(committed) .. (if gui:GetAttribute("MilitaryPresenting") then " finishing battle" else " more in battle"))
 		local rulerName, rulerTitle = gui:GetAttribute("RulerName"), gui:GetAttribute("RulerTitle")
-		top.Ruler.Text = if gui:GetAttribute("Eliminated") then "Eliminated  ·  Spectating"
-			elseif ended and not rulerName then "Spectator  ·  Match ended"
+		top.Ruler.Text = if ended and not rulerName then "Spectator  ·  Match ended"
 			else (rulerTitle or "Ruler") .. "  ·  " .. (rulerName or "Connecting")
 		local controlled = top:GetAttribute("DominationControlled")
 		local provinces = (if controlled then RulerWeight.Text(controlled) else "—") .. " of " .. tostring(top:GetAttribute("DominationRequired") or "—")
@@ -235,7 +234,6 @@ function Controller.Start()
 
 	end
 	gui:GetAttributeChangedSignal("MatchEnded"):Connect(summaries)
-	gui:GetAttributeChangedSignal("Eliminated"):Connect(summaries)
 	for _, attribute in { "DominationControlled", "DominationRequired" } do top:GetAttributeChangedSignal(attribute):Connect(summaries) end
 	for _, attribute in { "PersonalGold", "PersonalGoldIncome", "RulerName", "RulerTitle" } do gui:GetAttributeChangedSignal(attribute):Connect(summaries) end
 	local function style(inst: Instance)

@@ -10,4 +10,6 @@ return table.freeze({
 	EvaluationIntervalSeconds = 1,
 	BetrayalTransferFraction = 0.30,
 	BetrayalReviewSeconds = 30,
+	-- A beaten ruler can't betray or change lieges for this long.
+	BeatenWaitSeconds = 300,
 })

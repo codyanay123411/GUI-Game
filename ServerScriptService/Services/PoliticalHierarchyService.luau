@@ -29,6 +29,9 @@ type Ruler = {
 	vassalIds: { [string]: boolean },
 	isMock: boolean,
 	isAI: boolean,
+	-- Who last beat them, and when they may break free. Only counts while that ruler is their liege.
+	beatenBy: string?,
+	boundUntil: number?,
 }
 
 type FealtyRequest = {
@@ -338,6 +341,11 @@ local function createRuler(props: {
 	return ruler
 end
 
+function PoliticalHierarchyService.GetBeaten(rulerId: string): number?
+	local ruler = rulersById[rulerId]
+	return if ruler and ruler.liegeId and ruler.beatenBy == ruler.liegeId then ruler.boundUntil else nil
+end
+
 local function validateFealty(fromRulerId: string, toRulerId: string): (boolean, string)
 	if fromRulerId == toRulerId then
 		return false, "Cannot offer vassalage to yourself."
@@ -352,6 +360,9 @@ local function validateFealty(fromRulerId: string, toRulerId: string): (boolean,
 	end
 	if toRuler.isAI then
 		return false, "AI lords can't have vassals."
+	end
+	if (PoliticalHierarchyService.GetBeaten(fromRulerId) or 0) > workspace:GetServerTimeNow() then
+		return false, "You were just beaten. You can't change lieges yet."
 	end
 	if not RankRules.CanBecomeVassalOf(fromRuler.titleRank, toRuler.titleRank) then
 		return false, "Cannot become the vassal of a lower-ranked ruler."
@@ -453,6 +464,7 @@ function PoliticalHierarchyService.AcceptFealty(requestId: string, actorRulerId:
 		return false, "Ruler no longer exists."
 	end
 	attachVassal(toRuler, fromRuler)
+	fromRuler.beatenBy, fromRuler.boundUntil = nil, nil
 	removeRequest(requestId)
 	pushState()
 	noticeRuler(toRuler, "Vassalage accepted.")
@@ -480,6 +492,35 @@ function PoliticalHierarchyService.RestoreBetrayalDetach(id: string, expectedLie
 end
 function PoliticalHierarchyService.PublishBetrayal()
 	pushState()
+end
+
+-- A beaten ruler joins the winner whatever their titles. Their player vassals go free; their AI lords stay.
+-- The ruler is never removed, so their gold, troops and Prestige stay where they are. Returns who was freed.
+function PoliticalHierarchyService.Subjugate(rulerId: string, winnerId: string, waitSeconds: number): (boolean, { string })
+	local ruler, winner = rulersById[rulerId], rulersById[winnerId]
+	if MatchState.IsEnded() or not ruler or not winner or ruler.isAI or winner.isAI or isInSubtree(rulerId, winnerId) then return false, {} end
+	local freed = {}
+	for vassalId in table.clone(ruler.vassalIds) do
+		local vassal = rulersById[vassalId]
+		if vassal and not vassal.isAI then detachFromLiege(vassal); table.insert(freed, vassalId) end
+	end
+	for requestId, request in table.clone(requestsById) do
+		if request.fromRulerId == rulerId then removeRequest(requestId) end
+	end
+	attachVassal(winner, ruler)
+	local boundUntil = workspace:GetServerTimeNow() + waitSeconds
+	ruler.beatenBy, ruler.boundUntil = winnerId, boundUntil
+	pushState()
+	-- Nothing else changes when the wait ends, so tell their screen.
+	task.delay(waitSeconds + 0.1, function()
+		if rulersById[rulerId] == ruler and ruler.boundUntil == boundUntil and permissionsRefresh then permissionsRefresh() end
+	end)
+	return true, freed
+end
+-- Tests only, and never reachable from a client.
+function PoliticalHierarchyService.DebugEndBeatenWait(rulerId: string)
+	local ruler = rulersById[rulerId]
+	if ruler and ruler.boundUntil then ruler.boundUntil = workspace:GetServerTimeNow(); pushState() end
 end
 
 function PoliticalHierarchyService.IsAI(rulerId: string): boolean
@@ -619,17 +660,8 @@ local function onClientIntent(player: Player, action: any, a: any, b: any)
 	notice(player, "Unknown action.")
 end
 
-local eliminatedUsers: { [number]: boolean } = {}
-function PoliticalHierarchyService.IsEliminated(userId: number): boolean return eliminatedUsers[userId] == true end
-function PoliticalHierarchyService.Eliminate(id: string)
-	local ruler = rulersById[id]
-	if not ruler then return end
-	if ruler.userId then eliminatedUsers[ruler.userId] = true end
-	removeRulerInternal(id);pushState()
-end
-
 local function onPlayerAdded(player: Player)
-	if MatchState.IsEnded() or eliminatedUsers[player.UserId] then pushState(player); return end
+	if MatchState.IsEnded() then pushState(player); return end
 	local existing = rulerIdByUserId[player.UserId]
 	if existing then
 		removeRulerInternal(existing)
@@ -724,7 +756,7 @@ function PoliticalHierarchyService.PublishMatch() pushState() end
 function PoliticalHierarchyService.ResetMatch()
 	assert(MatchState.IsResetting())
 	for _, request in requestsById do cancelExpire(request) end
-	rulersById, rulerIdByUserId, requestsById = {}, {}, {}; eliminatedUsers = {}
+	rulersById, rulerIdByUserId, requestsById = {}, {}, {}
 	for _, player in MatchState.GetConnectedPlayers() do
 		createRuler({ rulerId = "Player_" .. tostring(player.UserId) .. "_M" .. tostring(MatchState.GetGeneration()),
 			userId = player.UserId, player = player, displayName = player.DisplayName, titleRank = RankRules.Lord, isMock = false }, true)

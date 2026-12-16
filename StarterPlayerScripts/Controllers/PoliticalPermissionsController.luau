@@ -80,7 +80,8 @@ function Controller.Start()
 		own.Visible = limited
 		warLine.Set("Start wars", if effective.war then "Allowed" else "Not allowed")
 		treatyLine.Set("Make treaties", if effective.diplomacy then "Allowed" else "Not allowed")
-		ownNote.Text = if effective.autonomy then "You're stronger than your liege, so you decide." else "Your liege decides this."
+		ownNote.Text = if effective.autonomy then "You're stronger than your liege, so you decide."
+			elseif effective.conquered then "You can always attack outside the realm. Your liege decides on treaties." else "Your liege decides this."
 
 		local present: { [string]: boolean } = {}
 		local enabled = not state.frozen and pending == nil

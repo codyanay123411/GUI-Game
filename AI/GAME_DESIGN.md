@@ -10,6 +10,8 @@ Director-approved: Farm/Town/Castle individual transitions10/15/20/30/40 Gold (1
 
 ## Final building stage — 2026-10-14
 
+**Capital elimination and personal surrender are superseded since 2026-12-16** by [being beaten](#being-beaten--director-approved-2026-12-16).
+
 Director-approved Capital effects/prices, match-long foreign-border/naval-landing placement restriction, independent40–60% capture damage, exact half-price Repair, Capital elimination/personal surrender and restart clearing are implemented. Server Building/Economy/Military/Title/Territory/Hierarchy retain ownership; existing Build drawer owns presentation. Existing chat eligibility refresh is reused; no communications code change. Domination waits for ordered due captures; defeated troops have an explicit retired ledger. [Authoritative current rules/evidence and limitations](BUILDINGS_BALANCE_PROPOSAL.md#final-building-stage--capital-damagerepair-and-elimination--2026-10-14). Agent checks do not imply Director acceptance. Prior speculative relocation/damage-count/whole-Gold-repair/elimination suggestions are superseded.
 
 
@@ -360,6 +362,12 @@ Future independent **roots** may delegate specific greater-realm powers to subje
 ### Compatibility with future war
 
 Future warfare may alter hierarchy rather than removing defeated players (for example a defeated independent ruler potentially becoming subordinate to the victor). **Exact war mechanics and outcomes are unspecified and not authorized for implementation.** This only preserves compatibility with the broader vision.
+
+## Being beaten — Director-approved 2026-12-16
+
+A player is beaten when their Capital is captured in battle or they lose the battle for their last province. They become the direct vassal of whoever beat them, whatever their titles, and leave any old liege. The winner takes a captured Capital's province; a last province stays with the loser, undamaged. A Capital there becomes a ruin either way. The loser keeps their other land, gold, Prestige, title, surviving troops and AI lords. Their player vassals become independent. Their treaties end and their unfinished battles are called off.
+
+A beaten ruler can always attack outside the realm, and their liege can't forbid it. Treaties still need permission. For 5 minutes they can't betray or change lieges; then the ordinary betrayal rules apply. AI lords are not beaten: they are gone when their province falls. Land changed by an admin, or a player leaving the match, doesn't count as a defeat. [Design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md).
 
 ## Subordination Is Gameplay, Not Elimination
 
@@ -741,7 +749,7 @@ War is important and must stay compatible with GUI-first design.
 
 The game does **not** require 3D player-controlled armies. Long-term military conflict can be represented through strategic interfaces, territory state, armies as data, commanders, combat calculations, progress, and visual feedback.
 
-War should have clear political objectives. Losing a war does **not** necessarily mean elimination. Conquest must **not necessarily** eliminate players. Hierarchy-changing war outcomes (forced vassalage, independence, political concessions) remain unspecified beyond Warfare / Conquest V0.1.
+War should have clear political objectives. Losing a war does **not** necessarily mean elimination. Conquest must **not necessarily** eliminate players. Being beaten is specified [above](#being-beaten--director-approved-2026-12-16); other hierarchy-changing war outcomes (independence, political concessions) remain unspecified.
 
 ### Warfare / Conquest V0.1
 

@@ -29,7 +29,11 @@ function Service.GetEffective(id: string): any
 	local Authority = require(script.Parent.PoliticalCouncilService)
 	local own = Authority.GetAuthority(id)
 	local liege = if ruler and ruler.liegeId ~= "" then Authority.GetAuthority(ruler.liegeId) else nil
-	return Policy.Effective(ruler, own, liege, row, Match.IsEnded())
+	local boundUntil = Hierarchy.GetBeaten(id)
+	local effective = Policy.Effective(ruler, own, liege, row, Match.IsEnded(),
+		if boundUntil then { bound = workspace:GetServerTimeNow() < boundUntil } else nil)
+	effective.conquered, effective.boundUntil = boundUntil ~= nil, boundUntil
+	return effective
 end
 function Service.Can(id: string, permission: string): (boolean, string)
 	local effective = Service.GetEffective(id)
@@ -50,7 +54,7 @@ function Service.GetForPlayer(player: Player): any
 			if ruler.liegeId == id and not ruler.isAI then
 				local grant = edge(ruler.rulerId, ruler)
 				table.insert(subjects, { rulerId = ruler.rulerId, displayName = ruler.displayName, titleName = ruler.titleName,
-					warGranted = grant.War, diplomacyGranted = grant.Diplomacy, revision = grant.revision })
+					warGranted = grant.War or Hierarchy.GetBeaten(ruler.rulerId) ~= nil, diplomacyGranted = grant.Diplomacy, revision = grant.revision })
 			end
 		end
 	end
@@ -74,6 +78,7 @@ function Service.Set(liegeId: string, subjectId: string, permission: string, ena
 	if subject.isAI then return false, "AI lords don't need permissions." end
 	if permission ~= "War" and permission ~= "Diplomacy" then return false, "Unknown permission." end
 	if typeof(enabled) ~= "boolean" then return false, "Invalid permission value." end
+	if permission == "War" and Hierarchy.GetBeaten(subjectId) then return false, "You beat them, so they can always attack." end
 	local row = edge(subjectId, subject)
 	if revision ~= row.revision then return false, "This just changed. Check it and try again." end
 	row[permission] = enabled

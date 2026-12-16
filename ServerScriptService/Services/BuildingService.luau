@@ -69,23 +69,22 @@ local function refreshEffects(rulerId: string?)
 	if rulerId then require(script.Parent.TitleProgressionService).RefreshCapital(rulerId) end
 	changed:Fire(); Economy.PublishMatch(); Service.PublishMatch()
 end
-function Service.AcceptBattleCapture(receipt: string, id: string, previous: string?, attacker: string)
+-- `spared`: a beaten ruler keeps this province, so only a Capital here is lost.
+function Service.AcceptBattleCapture(receipt: string, id: string, previous: string?, spared: boolean?)
 	if captures[receipt] then return end
 	captures[receipt] = true
 	local capitalOwner = nil
 	for owner, province in capitals do if province == id then capitalOwner = owner end end
-	local probability = Buildings.CaptureProbability(rng:NextNumber())
-	damage[id] = damage[id] or {}
-	for _, kind in {"Farm", "Town", "Castle", "Capital"} do
-		if not (kind == "Capital" and ruins[id]) and Service.GetLevel(id, kind) > 0 and not Service.IsDamaged(id, kind) and rng:NextNumber() < probability then damage[id][kind] = true end
+	if not spared then
+		local probability = Buildings.CaptureProbability(rng:NextNumber())
+		damage[id] = damage[id] or {}
+		for _, kind in {"Farm", "Town", "Castle", "Capital"} do
+			if not (kind == "Capital" and ruins[id]) and Service.GetLevel(id, kind) > 0 and not Service.IsDamaged(id, kind) and rng:NextNumber() < probability then damage[id][kind] = true end
+		end
 	end
 	if capitalOwner then
 		local boundary = settleCapital(capitalOwner);capitals[capitalOwner] = nil;ruins[id] = true
 		require(script.Parent.TitleProgressionService).RefreshCapital(capitalOwner, boundary)
-		require(script.Parent.MilitaryService).RetireEliminated(capitalOwner)
-		local holdings = table.clone(Territory.GetOwnedTerritoryIds(capitalOwner))
-		for _, province in holdings do assert(Territory.SetOwner(province, attacker)) end
-		Hierarchy.Eliminate(capitalOwner)
 	end
 	refreshEffects(previous)
 end
@@ -122,8 +121,7 @@ function Service.PublishMatch()
 		state.capitalProvince = if ruler then capitals[ruler] else nil
 		state.capitalRevision = if ruler then capitalRevision[ruler] or 0 else 0
 		state.capitalLevel = if ruler and capitals[ruler] then Service.GetLevel(capitals[ruler], "Capital") else 0
-		state.placementReason = if ruler then Service.GetPlacementReason(ruler) else "Eliminated or no active ruler."
-		state.eliminated = Hierarchy.IsEliminated(player.UserId)
+		state.placementReason = if ruler then Service.GetPlacementReason(ruler) else "No active ruler."
 		Match.Send(push, player, "State", HttpService:JSONEncode(state))
 	end
 end

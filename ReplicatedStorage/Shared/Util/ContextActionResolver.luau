@@ -136,7 +136,8 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 			if cursor.rulerId == me.rulerId then cycle = true; break end
 			cursor = rulers[cursor.liegeId]
 		end
-		if me.liegeId ~= holder.rulerId and not cycle and holder.hasUser
+		-- A ruler who was just beaten can't change lieges yet.
+		if me.liegeId ~= holder.rulerId and not cycle and holder.hasUser and (tonumber(capabilities.boundUntil) or 0) <= now
 			and Rank.CanBecomeVassalOf(me.titleRank, holder.titleRank) then
 			table.insert(diplomacy, { label = "Offer to be their vassal", action = "Offer", target = tonumber(holder.userId), system = "Hierarchy" })
 		end

@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Beaten players keep their land and serve the winner
+
+The Director chose that a beaten player keeps their land, and approved the [design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md): player vassals of a beaten ruler go free, beaten rulers can always attack outside the realm, and they can't break free for 5 minutes. This supersedes Capital elimination, personal surrender and spectating (2026-10-14). "Subordinate trees stay attached" still holds for rulers who join a realm by choice.
+
 ## 2026-12-16 — AI lords can break away
 
 The Director chose that a disloyal AI lord breaks away and keeps their land, rather than switching sides or attacking, and approved the [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md). Loyalty is built first, then leaving. This supersedes "always loyal" in the first AI lord version.

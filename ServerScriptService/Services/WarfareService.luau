@@ -27,6 +27,7 @@ local Geometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local MilitaryConfig = require(ReplicatedStorage.Shared.Config.MilitaryConfig)
 local Permissions = require(script.Parent.PoliticalPermissionsService)
 local Travel = require(script.Parent.RulerTravelService)
+local AuthorityConfig = require(script.Parent.PoliticalAuthorityConfig)
 local WarfareService = {}
 
 type War = {
@@ -496,6 +497,34 @@ function WarfareService.CancelWar(warId: string, reason: string)
 	noticeRulerId(holderOf(war.targetTerritoryId, defender), "War cancelled (" .. reason .. ").")
 end
 
+-- Losing a Capital or a last province beats a ruler. Returns who, and whether they keep this province.
+-- AI lords hold one province and are simply gone when it falls.
+local function beatenAt(targetId: string, attackerId: string): (string?, boolean)
+	local ownerId = Territory.GetOwnerRulerId(targetId)
+	local owner = if ownerId then findRuler(ownerId) else nil
+	if not ownerId or not owner or owner.isAI then return nil, false end
+	local last = #Territory.GetOwnedTerritoryIds(ownerId) == 1
+	if not last and require(script.Parent.BuildingService).GetCapital(ownerId) ~= targetId then return nil, false end
+	if Domain.Contains(Hierarchy.GetSnapshot().rulers, ownerId, attackerId) then
+		warn("[Warfare] winner serves the ruler they beat; capturing normally", ownerId, attackerId)
+		return nil, false
+	end
+	return ownerId, last
+end
+
+local function announceDefeat(loserId: string, winnerId: string, freed: { string })
+	local loser, winner = findRuler(loserId), findRuler(winnerId)
+	if not loser or not winner then return end
+	local lands = #Territory.GetOwnedTerritoryIds(loserId)
+	for _, ruler in Hierarchy.GetSnapshot().rulers do
+		if not ruler.hasUser then continue end
+		noticeRulerId(ruler.rulerId, if ruler.rulerId == loserId then string.format("You were beaten. You now serve %s and keep %d province%s.", winner.displayName, lands, if lands == 1 then "" else "s")
+			elseif ruler.rulerId == winnerId then string.format("You beat %s! They now serve you.", loser.displayName)
+			elseif table.find(freed, ruler.rulerId) then string.format("%s was beaten. You're independent now.", loser.displayName)
+			else string.format("%s was beaten and now serves %s.", loser.displayName, winner.displayName))
+	end
+end
+
 function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (boolean, string)
 	if MatchState.IsEnded() then return false, "Match ended." end
 	local war = warsById[warId]
@@ -535,15 +564,21 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 	end
 	endWar(war, "attacker victory", true)
 	local holderId = holderOf(targetId, defenderId)
-	local Buildings = require(script.Parent.BuildingService)
-	Buildings.AcceptBattleCapture(warId, targetId, Territory.GetOwnerRulerId(targetId), attackerId)
-	local ok, err = Territory.SetOwner(targetId, attackerId)
+	local loserId, spared = beatenAt(targetId, attackerId)
+	local Victory = require(script.Parent.VictoryService)
+	-- The realm is counted once, after the land and the loser have both moved.
+	Victory.BeginCaptureBatch()
+	require(script.Parent.BuildingService).AcceptBattleCapture(warId, targetId, Territory.GetOwnerRulerId(targetId), spared)
+	local ok, err = true, ""
+	if not spared then ok, err = Territory.SetOwner(targetId, attackerId) end
+	local joined, freed = false, {}
+	if ok and loserId then joined, freed = Hierarchy.Subjugate(loserId, attackerId, AuthorityConfig.BeatenWaitSeconds) end
 	Travel.EndBattle(attackerId, warId, if ok then targetId else nil)
-	if not ok then
-		pushState()
-		return false, err
-	end
 	pushState()
+	if joined and loserId then announceDefeat(loserId, attackerId, freed) end
+	Victory.EndCaptureBatch()
+	if not ok then return false, err end
+	if joined then return true, "Attacker victory; defender now serves them." end
 	noticeRulerId(attackerId, "You captured " .. placeName(targetId) .. "!")
 	noticeRulerId(defenderId, "Your realm lost " .. placeName(targetId) .. ".")
 	noticeRulerId(holderId, "You lost " .. placeName(targetId) .. ".")
