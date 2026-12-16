@@ -20,6 +20,8 @@ Current contracts: [authority, council and permissions](GAME_DESIGN.md#approved-
 
 **Decisions needed:** define the exact defeat trigger (Capital capture, final land, another condition); provide meaningful play after losing the last province; decide who receives overlordship when the winner is itself a subject. Specify defeats of existing subjects/ancestors and nested lieges without hierarchy cycles, treatment of existing descendants, active Capital versus ruins/replacement restrictions, engagements/transports/reservations and already mechanically resolved results. Define reconnect state and how old eliminated/spectator records migrate or reset. If territorial rank restrictions are adopted, define same-rank forced relationships rather than silently rejecting defeat.
 
+**Code check, 2026-12-16:** an independent ruler without a Capital who loses their last province stays in the match but can't earn, recruit, travel or attack, so this needs an answer too. Keeping that last province as the winner's vassal would avoid a landless state (agent recommendation, unapproved).
+
 Forced vassalage can immediately raise root-plus-descendant control to Domination. Victory evaluation order/freeze must remain deliberate; changing its threshold or excluding forced subjects is not approved.
 
 ## 2. Province grants
