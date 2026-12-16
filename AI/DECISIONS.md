@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-15 — Vassals defend their own land
+
+The Director ruled that player vassals can send their own troops when their own land is attacked, so AI lords are not better defenders than real players. This will replace the rule that only the two war rulers commit troops. Not built yet; current battles are unchanged. [Design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md).
+
 ## 2026-12-15 — Ruler location matters
 
 The Director ruled that where a ruler is on the future campaign map affects the game, rather than being only visual. The Director then ruled that a ruler must be present to fight a battle, because a medieval ruler could not command remotely. This replaced a same-day answer allowing remote command without a bonus. If land is attacked while its ruler is away, its garrison defends. Garrison size and strength are undecided, and implementation is not authorized. [Roadmap](ROADMAP.md).

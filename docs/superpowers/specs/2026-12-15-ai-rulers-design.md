@@ -1,6 +1,6 @@
 # AI lords: first version
 
-Status: **draft; one Director decision open (see Open decision), then approval.** Nothing here is built. "Ruled" marks a Director decision; "proposed" marks the agent's call, which the Director can change.
+Status: **complete draft, awaiting Director approval.** Nothing here is built. "Ruled" marks a Director decision; "proposed" marks the agent's call, which the Director can change.
 
 ## What it is and why
 
@@ -21,6 +21,7 @@ AI lords must stay clearly worse than real players, so players still court each 
 **Ruled**
 - An AI vassal is worth about one third of a player vassal to its liege.
 - Its land counts one third toward victory and toward land totals for titles.
+- Player vassals can send their own troops when their own land is attacked.
 - Future rule: a ruler must be present to fight, and a garrison defends while they are away.
 
 **Proposed: appointing**
@@ -48,7 +49,15 @@ AI lords must stay clearly worse than real players, so players still court each 
 - Both groups fight as one force using the defending ruler's bonuses, exactly as vassal land is defended today. The lord adds no bonuses of their own. Losses are split in proportion to troops sent, and the total always matches.
 - The lord's direct liege can always see their troops and gold. The defending ruler sees the troops in that battle. Nobody else sees either until the battle is revealed, when the attacker sees one combined number.
 - If the province falls, the attacker owns it as today. The lord is removed, along with any surviving troops.
-- This is an exception to Game Design's "Subjects do not auto-contribute", which needs the Director's approval.
+
+**Proposed: player vassals defending**
+- When a player vassal's own province is attacked, they get the same battle panel as the defending ruler and choose how many troops to send. Their normal full army limit applies.
+- Only the province's holder and the war's defending ruler can send troops, not other rulers in the realm.
+- Nothing is sent without a choice, as for rulers today. Automatic defense stays AI-only until garrisons arrive with travel.
+- The battle starts early only when the attacker and both defenders are ready. Otherwise today's time limits apply, so a slow vassal cannot stall it.
+- The two defenders can see what each other has sent. The attacker sees one combined number at the reveal.
+- The castle, shared bonuses and split losses work as they do for AI lords. The holder's troops man the castle first.
+- Rulers defending land they hold themselves see no change.
 
 **Proposed: behavior**
 - Simple rules, no outside AI service. Each lord thinks about every 10 seconds, spread out so they do not all act at once.
@@ -60,13 +69,6 @@ AI lords must stay clearly worse than real players, so players still court each 
 - If their direct liege leaves or is eliminated, the lord is removed and the land becomes Unclaimed with its normal militia, as a departing player's land does today.
 - If their liege becomes someone's vassal, or betrays a liege, the lord stays with them.
 - Lords stop at match end, stay visible in the final results, and are cleared on restart.
-
-## Open decision
-
-**Should player vassals' troops defend their own land too?** Today they do not: only the defending ruler's troops fight. If AI lords defend and player vassals do not, an AI lord is better at holding land than a real player, against the "players are worth more" ruling.
-
-- **Yes (recommended):** player vassals can add troops when their own land is attacked, with their normal, larger army. This changes current battles and makes the first version bigger.
-- **Not yet:** AI lords ship first with the gap, and player vassals follow with the garrison work.
 
 ## Approaches
 
@@ -103,6 +105,14 @@ AI lords must stay clearly worse than real players, so players still court each 
 - The GUI follows `AI/GAME_PRESENTATION_SETTINGS.md`.
 - Exact timing, names and priorities are tuning values in config.
 
+## Build order
+
+1. **Shared defense:** player vassals can help defend their own land. Useful and testable alone.
+2. **One-third counting:** victory, title land and bonuses. Nothing changes until an AI lord exists.
+3. **AI lords:** appointing, automatic defense and their decisions.
+
+When a step ships, update the matching Game Design rules, including "Subjects do not auto-contribute" and "Only the two war root rulers commit".
+
 ## Not in this version
 
 Giving provinces to existing rulers, independent AI lords, AI attacks and diplomacy, betrayal, ruler travel, the presence rule, garrisons for player land, and 3D.
@@ -117,4 +127,5 @@ Suggested order afterwards: giving provinces to existing rulers; ruler travel on
 - Rejected cases are tested: last province, Capital, province under attack, someone else's land, too many troops, repeated request, ended match.
 - Two players see the same result, and an AI lord's troop count and gold stay hidden from rivals.
 - Appointing or losing a lord leaves every other battle and fleet untouched.
-- Matches with no AI lords play as they do today, apart from any change approved under Open decision.
+- Matches with no AI lords play as they do today, except that player vassals can defend their own land.
+- With three players, a vassal and their liege defend together, losses match what each sent, and neither can stall the battle or use the same troops twice.
