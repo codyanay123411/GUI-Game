@@ -116,7 +116,7 @@ Presentation pass on existing systems; not a license to add skipped gameplay.
 
 Post-core expansions. Do not start these while earlier phases are undefined or unimplemented.
 
-**Public product match entry (future):** lobby / hub or menu; select available world/map as appropriate; join/queue; matchmaking / queue population; enter the selected match/server; start when required conditions are met. **Not** current work. **Not** Military / Armies V0.1. **Not** required for the first published playtest (a simple single published map/server remains allowed). Do not implement matchmaking, queue service, lobby, world selector, or multi-map server browser unless the Director authorizes that work.
+**Public product match entry (future):** players choose the match length in the lobby, such as 30 minutes or an hour (Director, 2026-12-16; [earlier sketch](../docs/superpowers/specs/2026-12-16-match-ending-design.md)); lobby / hub or menu; select available world/map as appropriate; join/queue; matchmaking / queue population; enter the selected match/server; start when required conditions are met. **Not** current work. **Not** Military / Armies V0.1. **Not** required for the first published playtest (a simple single published map/server remains allowed). Do not implement matchmaking, queue service, lobby, world selector, or multi-map server browser unless the Director authorizes that work.
 
 **Public product Settings / Controls (future):** view and rebind supported gameplay and GUI logical actions. Extends the existing centralized (currently unassigned) keybind architecture. **Not** current work. **Not** Military / Armies V0.1. **Not** automatically required for the first published playtest.
 

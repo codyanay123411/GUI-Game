@@ -107,6 +107,8 @@ Further pillars specified by directors:
 
 ## Match Structure
 
+**Ruling (Director, 2026-12-16):** matches have no time limit for now. Once the lobby exists, players choose the length there, such as 30 minutes or an hour. This replaces the fixed 30-minute maximum below.
+
 Target **maximum match duration: approximately 30 minutes**. A normal match should reach a meaningful conclusion in that window.
 
 This requirement must influence future balancing of political progression, territorial expansion, wars, alliances, dynasty generations, succession, economy, religion, political actions, and victory progress.

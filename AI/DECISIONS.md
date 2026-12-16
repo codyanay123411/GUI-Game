@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — No time limit on matches until there is a lobby
+
+The Director turned down a [match ending design](../docs/superpowers/specs/2026-12-16-match-ending-design.md) built around 30 minutes, because it limits players. Once the lobby exists, players choose the length there, such as 30 minutes or an hour. This supersedes the fixed 30-minute maximum in Game Design.
+
 ## 2026-12-16 — Observer moves into the admin panel
 
 The Director removed the observer screen and moved all it did into the admin Logs, turned on with a command. Messages shows ordinary chats only. Turning observer off replaces the mute button. This supersedes the separate observer transcript (2026-10-09).
