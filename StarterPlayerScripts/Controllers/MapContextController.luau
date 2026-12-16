@@ -168,6 +168,10 @@ function Controller.Start()
 	function Controller.OpenWorkflow(kind: string)
 		context = resolve()
 		if not context or priority() then return end
+		if kind == "Go" then
+			MatchIntent.Send(remotes.TravelClientEvent :: RemoteEvent, "Go", selected)
+			hide(); return
+		end
 		if kind == "Battle" then
 			local canCommit = false
 			for _, war in State.military.wars or {} do if war.targetTerritoryId == selected then canCommit = true end end

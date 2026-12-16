@@ -275,6 +275,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Nothing resets while one player remains. After both leave, the rejoining player gets a new match with one province and starting troops and gold.
 - **Agent evidence:** The reset passed in Studio Solo on 2026-12-15; no real rejoin.
 
+### TRAVEL-MP-01 — Ruler travel between real players (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Both players travel by land and by sea while watching each other. Turn around on the way. Capture the province a player is standing in, and one they are riding to. Have a vassal betray while standing in their liege's land. Join during a trip.
+- **Expected:** Both screens show the same places and arrival times. Nobody gets stuck or stands outside their realm. No screen shows another ruler's troops because of a crest.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-15, except betrayal.
+
 ### LAND-MP-01 — Giving land between real players (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

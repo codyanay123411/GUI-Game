@@ -1,5 +1,16 @@
 # Progress
 
+## Ruler travel, step 1 — 2026-12-15
+
+Every ruler now has a place on the map, shown as a crest, and players can send themselves to any province in their realm with **Go here**. The Director approved the [design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md); this is step 1 of 3 ([plan](../docs/superpowers/plans/2026-12-15-ruler-travel-step-1.md)). New: `TravelPath`, `TravelConfig`, `RulerTravelService`, `MapRulerCrests`. Also changed: the map, province menu, notices, restart, and admin commands (`;setposition`, and a position in `;inspectruler`).
+
+- **Balance:** no battle, troop, gold or land rule reads a position yet, so nothing about pace changes in this step. Trips take 2.7 to 6.1 seconds to a neighbor (4.5 typical), at most 21.7 across an island and 40.2 for the longest trip on the map.
+- **Automatically tested:** 5,329 route checks: every province reaches every other, both directions take the same time, sea legs match the sea attack's time, and turning around costs only the distance ridden.
+- **Studio tested (Solo, made-up rivals):** 40 server checks, including refused destinations, double clicks, turning around, no turning at sea, a destination lost on the way, capture while standing there, vassals in their liege's land, AI lords staying home, losing all land, and a restart during a trip. By mouse: Go here. On screen: countdown, capture notice, several crests in one province, crests beside alerts and attack signs, names on hover, 1.1 text and UI scale, and windows 1459 and 963 wide. No new errors.
+- **Not tested:** two real players seeing the same trip, leaving a realm by betrayal while in the liege's land, phone, published server (TRAVEL-MP-01).
+- **Director acceptance:** pending.
+- **Next:** step 2, garrisons.
+
 ## Screen fixes and the ruler travel design — 2026-12-15
 
 Four known screen problems are fixed. Changed: `StrategyPresentationController`, `MapContextController`, `AdminFeedbackController`, `PrototypeGuiTheme`.
@@ -12,7 +23,7 @@ Four known screen problems are fixed. Changed: `StrategyPresentationController`,
 - **Not tested:** phone, published server.
 - **Director acceptance:** pending.
 
-**Proposed, not built:** [ruler travel and garrisons](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md), with simulated balance numbers. Next step: the Director's decision on the design.
+The [ruler travel and garrisons](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md) design was proposed here and approved the same day.
 
 ## Empty servers start a new match — 2026-12-15
 

@@ -19,6 +19,7 @@ local Warfare = require(script.Parent.WarfareService)
 local Economy = require(script.Parent.EconomyService)
 local Military = require(script.Parent.MilitaryService)
 local Communications = require(script.Parent.CommunicationsService)
+local Travel = require(script.Parent.RulerTravelService)
 
 local MatchState = require(script.Parent.MatchState)
 local AdminBridge = {}
@@ -47,6 +48,7 @@ function AdminBridge.HelpText(): string
 		";inspectwars",
 		";inspectterritory <territoryId>",
 		";inspectruler <player|rulerId>",
+		";setposition <player|rulerId> <territoryId>",
 		";setowner <territoryId> <player|rulerId|unclaimed>",
 		";setprestige <player|rulerId> <number>",
 		";inspectgold <player|rulerId>",
@@ -219,10 +221,19 @@ local function inspectRuler(ref: any): (boolean, string)
 	end
 	for _, ruler in Hierarchy.GetSnapshot().rulers do
 		if ruler.rulerId == rulerId then
-			return true, HttpService:JSONEncode(ruler)
+			local row = table.clone(ruler)
+			row.position = Travel.GetPosition(rulerId)
+			return true, HttpService:JSONEncode(row)
 		end
 	end
 	return fail("Ruler not found.")
+end
+
+local function setPosition(ref: any, territoryId: any): (boolean, string)
+	local rulerId, err = AdminBridge.ResolveRulerId(ref)
+	if not rulerId then return fail(err or "Ruler not found.") end
+	if typeof(territoryId) ~= "string" then return fail("Need territoryId.") end
+	return Travel.DebugPlace(rulerId, string.lower(territoryId))
 end
 
 local function setOwner(territoryId: string, ownerRef: any): (boolean, string)
@@ -503,7 +514,7 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		return done(fail("Need operation."))
 	end
 	local op = operation
-	if MatchState.IsEnded() and ({ SetOwner = true, SetPrestige = true, SetGold = true, AddGold = true, SpendGold = true, SetTroops = true, AddTroops = true, ResolveWar = true, SetNeutralDefense = true, SeedBattle = true })[op] then return done(false, "Match ended.") end
+	if MatchState.IsEnded() and ({ SetOwner = true, SetPosition = true, SetPrestige = true, SetGold = true, AddGold = true, SpendGold = true, SetTroops = true, AddTroops = true, ResolveWar = true, SetNeutralDefense = true, SeedBattle = true })[op] then return done(false, "Match ended.") end
 	print("[Admin] Execute", actorUserId or "studio", op, a, b, c)
 	if op == "Help" then
 		return done(true, AdminBridge.HelpText())
@@ -537,6 +548,8 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		return done(inspectTerritory(a))
 	elseif op == "InspectRuler" then
 		return done(inspectRuler(a))
+	elseif op == "SetPosition" then
+		return done(setPosition(a, b))
 	elseif op == "SetOwner" then
 		return done(setOwner(a, b))
 	elseif op == "SetPrestige" then

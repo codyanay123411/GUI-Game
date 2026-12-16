@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-15 — Ruler travel and garrisons approved
+
+The Director approved the [design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md): the whole army travels with its ruler, a ruler leads one battle at a time, and every owned province has at least 100 defenders. It is built in three steps: travel, garrisons, then presence. This settles the garrison size and authorization left open below.
+
 ## 2026-12-15 — Balance is part of building
 
 The Director ruled that balance must be considered whenever something is implemented, because features have repeatedly needed rebalancing afterward. Changes that affect troops, gold, land or speed are measured against the current game before they are called finished. First use: starting troops went from 500 to 350, which supersedes the earlier approved 500. [Evidence](PROGRESS.md).

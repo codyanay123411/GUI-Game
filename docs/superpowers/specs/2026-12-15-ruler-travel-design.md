@@ -1,6 +1,6 @@
 # Ruler travel and garrisons
 
-Status: **proposed 2026-12-15, waiting for the Director.** Nothing is built. "Ruled" marks a Director decision; everything else is a proposal.
+Status: **approved by the Director 2026-12-15.** Step 1 (travel) is built; garrisons and presence are not. "Ruled" marks rules the Director set before this design.
 
 ## What it is and why
 
@@ -22,7 +22,7 @@ You are somewhere on the map, and your army is with you. To fight, you have to b
 - If land is attacked while its ruler is away, its garrison defends.
 
 **Travel**
-- Speed is 25 map units a second, the same as ships: about 5 seconds to a neighbor and 17 across an island.
+- Speed is 25 map units a second, the same as ships: about 5 seconds to a neighbor, and at most 22 across an island.
 - You can cross any land, but only stop in your own realm. Nobody can get stuck behind a border.
 - Between islands you sail along the sea routes that exist today, with the same travel times.
 - You can change your mind on land and turn toward another province. You can't turn a ship around.
@@ -49,7 +49,7 @@ You are somewhere on the map, and your army is with you. To fight, you have to b
 | Question | Result |
 | --- | --- |
 | Does riding slow the opening? | No. Adding 4 to 10 seconds per attack left the simulated opening at 3.1 provinces after a minute and 5.7 after ten. Troops are the limit. |
-| Can a defender arrive in time? | On the same island, yes: 17 seconds at most against 40. Across the sea, often not. |
+| Can a defender arrive in time? | On the same island, yes: 22 seconds at most against 40. Across the sea, only by leaving quickly: the longest trip on the map is 40 seconds. (Corrected from 17 when step 1 was built: rides go from province to province, not in a straight line.) |
 | What does taking an ungarrisoned province cost? | Nothing today, if nobody responds. |
 | What does a garrison of 100 cost the attacker? | About 130 troops sent and 23 lost. At 200 it is about 47 lost, close to the 70 for unclaimed land. |
 | Why a minimum instead of extra troops? | Equal armies of 350 give the attacker a 38% chance today. Adding 50 fighters drops it to 2%, and 100 to 0%, so wars would stall. A minimum leaves fights between armies unchanged. |
@@ -82,7 +82,7 @@ Not measured: several rival players, sea raids, and late matches with many castl
 
 ## Build order
 
-1. **Travel:** crests, Go here, riding and sailing. No battle rules change, so it can be tried safely.
+1. **Travel (built 2026-12-15):** crests, Go here, riding and sailing. No battle rules change, so it can be tried safely.
 2. **Garrisons:** the minimum of 100 defenders.
 3. **Presence:** attacks begin on arrival, and only rulers who are there can send troops.
 

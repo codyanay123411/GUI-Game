@@ -3,7 +3,7 @@ local MatchIntent = require(game:GetService("ReplicatedStorage").Shared.Util.Mat
 -- Read-only presentation mirrors. Services remain the owners of every rule/state.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
-local State = { lords = { lords = {} }, grants = { requests = {} }, buildings = { provinces = {} }, economy = {}, hierarchy = { rulers = {}, requests = {} }, territory = { territories = {} },
+local State = { travel = { rulers = {} }, lords = { lords = {} }, grants = { requests = {} }, buildings = { provinces = {} }, economy = {}, hierarchy = { rulers = {}, requests = {} }, territory = { territories = {} },
 	diplomacy = { agreements = {}, requests = {} }, warfare = { wars = {}, cooldowns = {} },
 	permissions = { self = {}, subjects = {} }, military = { wars = {} }, communications = { contexts = {}, contacts = {} } } :: any
 State.Changed = Instance.new("BindableEvent")
@@ -21,11 +21,12 @@ function State.Start()
 		State.diplomacy = { agreements = {}, requests = {} };State.warfare = { wars = {}, cooldowns = {} }
 		State.military = { wars = {} };State.permissions = { self = {}, subjects = {} }
 		State.communications = { contexts = {}, contacts = {} };State.lords = { lords = {} };State.grants = { requests = {} }
+		State.travel = { rulers = {} }
 		State.Changed:Fire("match", "Reset")
 	end)
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	for key, prefix in { buildings = "Buildings", economy = "Economy", hierarchy = "Hierarchy", territory = "Territory", diplomacy = "Diplomacy",
-		warfare = "Warfare", military = "Military", communications = "Communications", permissions = "Permissions", lords = "Lords", grants = "Grants" } do
+		warfare = "Warfare", military = "Military", communications = "Communications", permissions = "Permissions", lords = "Lords", grants = "Grants", travel = "Travel" } do
 		local push = remotes:WaitForChild(prefix .. "ServerEvent") :: RemoteEvent
 		MatchIntent.ConnectPush(push, function(kind, payload)
 			local data = payload

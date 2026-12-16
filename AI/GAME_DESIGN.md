@@ -113,6 +113,12 @@ The game must not require multi-hour sessions to experience its major systems. F
 
 All future **political hierarchy** mechanics must also respect this ~30-minute target. Political structures need enough time to form, grow, merge, fracture, compete, and potentially contribute toward victory — without multi-hour sessions. This does not authorize any specific balancing numbers.
 
+## Ruler travel — Director-approved 2026-12-15
+
+Every ruler is somewhere on the map, shown to everyone as a crest. A ruler can go to any province in their realm. They ride across any land at 25 map units a second and sail between islands with the sea attack's travel times. They can turn around on land, but not at sea. If the province they are in leaves their realm, they move at once to their nearest province. AI lords stay home. Positions are public; troop counts are not.
+
+**Approved, not built yet:** every owned province has at least 100 defenders, and a ruler must be present to fight. Until then, battles ignore where rulers are. [Design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md).
+
 ## Multiplayer
 
 Target **maximum server population: approximately 50 players**.

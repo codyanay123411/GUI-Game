@@ -237,6 +237,18 @@ return function(_K)
 	})
 
 	register({
+		name = "setposition",
+		description = "Move a ruler at once to a province in their realm.",
+		args = {
+			{ type = "adminRulerToken", name = "who", description = "Player or rulerId" },
+			{ type = "rawString", name = "territoryId", description = "Territory id" },
+		},
+		run = function(context, who, territoryId)
+			runOp(context, "SetPosition", who, territoryId)
+		end,
+	})
+
+	register({
 		name = "setowner",
 		description = "Set territory owner via TerritoryMapService.",
 		args = {

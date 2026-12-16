@@ -149,6 +149,12 @@ function TerritoryMapController.Start()
 	borderSwatch.BackgroundTransparency = 1
 	local borderStroke = Instance.new("UIStroke"); borderStroke.Thickness = 2; borderStroke.Parent = borderSwatch
 	borderSwatch.Size = UDim2.fromOffset(10, 10)
+	-- The same gold ring as your crest.
+	local crestSwatch = swatch(legendItem(5, "YourCrest", "You"))
+	crestSwatch.BackgroundTransparency = 1; crestSwatch.Size = UDim2.fromOffset(11, 11)
+	local crestRound = crestSwatch:FindFirstChildWhichIsA("UICorner") :: UICorner
+	crestRound.CornerRadius = UDim.new(0.5, 0)
+	local crestStroke = Instance.new("UIStroke"); crestStroke.Thickness = 2; crestStroke.Color = Theme.Colors.accentGold; crestStroke.Parent = crestSwatch
 	local decision = caption("ProvinceDecision")
 	decision.Position = UDim2.new(0, 8, 1, -92); decision.Size = UDim2.new(1, -16, 0, 88)
 	decision.TextSize = 12; decision.Text = "Select a province to see who rules it and what you can do."
@@ -429,6 +435,7 @@ function TerritoryMapController.Start()
 		return viewport.AbsolutePosition-mapStage.AbsolutePosition + Vector2.new((.5+(x-lookX)/(2*halfX))*size.X,(.5+(y-lookZ)/(2*halfZ))*size.Y)
 	end
 	require(script.Parent.MapBuildingMarkers).Start(mapStage,mapDef,gui,TerritoryMapController.ProjectMapPoint,TerritoryMapController.CameraChanged)
+	require(script.Parent.MapRulerCrests).Start(mapStage, gui, TerritoryMapController.ProjectMapPoint, TerritoryMapController.CameraChanged, ownerColor)
 	function TerritoryMapController.Focus(territoryId: string): boolean
 		local definition = byId[territoryId]
 		if not definition then return false end

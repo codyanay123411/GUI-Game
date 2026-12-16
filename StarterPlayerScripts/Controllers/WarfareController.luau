@@ -13,8 +13,7 @@ function WarfareController.Start()
 	local label = toast:WaitForChild("Label") :: TextLabel
 	local token = 0
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
-	local push = remotes:WaitForChild("WarfareServerEvent") :: RemoteEvent
-	MatchIntent.ConnectPush(push, function(kind, payload)
+	local function onNotice(kind: any, payload: any)
 		if kind ~= "Notice" or typeof(payload) ~= "string" then return end
 		token += 1
 		local current = token
@@ -22,6 +21,9 @@ function WarfareController.Start()
 		toast.Visible = true
 		local generation = MatchIntent.GetGeneration()
 		task.delay(6, function() if generation == MatchIntent.GetGeneration() and current == token then toast.Visible = false end end)
-	end)
+	end
+	for _, name in { "WarfareServerEvent", "TravelServerEvent" } do
+		MatchIntent.ConnectPush(remotes:WaitForChild(name) :: RemoteEvent, onNotice)
+	end
 end
 return WarfareController
