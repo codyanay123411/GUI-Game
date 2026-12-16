@@ -195,20 +195,6 @@ function TerritoryMapService.GetMapDefinition()
 	return mapDef
 end
 
-function TerritoryMapService.CountOwnedByRulers(rulerIds: { string }): number
-	local want = {}
-	for _, id in rulerIds do
-		want[id] = true
-	end
-	local n = 0
-	for _, owner in ownerByTerritory do
-		if want[owner] then
-			n += 1
-		end
-	end
-	return n
-end
-
 function TerritoryMapService.GetOwnerRulerId(territoryId: string): string?
 	return ownerByTerritory[territoryId]
 end

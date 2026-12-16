@@ -1,5 +1,6 @@
 --!strict
 -- Pure public-count calculation; no match authority or private statistics.
+local RulerWeight = require(script.Parent.RulerWeight)
 local Domination = {}
 
 function Domination.Evaluate(map: any, rulers: { any }, ownership: { any }): any
@@ -12,13 +13,14 @@ function Domination.Evaluate(map: any, rulers: { any }, ownership: { any }): any
 		if territory.conquerable ~= false then conquerable[territory.id] = true; total += 1 end
 	end
 	assert(total > 0, "Map needs conquerable territory")
-	local byId, counts = {}, {}
+	local byId, thirds, counts = {}, {}, {}
 	for _, ruler in rulers do byId[ruler.rulerId] = ruler end
 	for _, land in ownership do
 		local owner = byId[land.ownerRulerId]
 		local root = owner and byId[owner.rootRulerId]
-		if conquerable[land.territoryId] and root and root.independent then counts[root.rulerId] = (counts[root.rulerId] or 0) + 1 end
+		if conquerable[land.territoryId] and root and root.independent then thirds[root.rulerId] = (thirds[root.rulerId] or 0) + RulerWeight.Thirds(owner) end
 	end
+	for id, sum in thirds do counts[id] = RulerWeight.FromThirds(sum) end
 	local required = math.ceil(total * percent)
 	local candidates = {}
 	for id, count in counts do

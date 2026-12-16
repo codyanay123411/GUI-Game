@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config.TitleProgressionConfig)
 local Accrual = require(ReplicatedStorage.Shared.Util.PrestigeAccrual)
 local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
+local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local TitleRequirements = require(ReplicatedStorage.Shared.Util.TitleRequirements)
 local Hierarchy = require(ServerScriptService.Services.PoliticalHierarchyService)
 local Territory = require(ServerScriptService.Services.TerritoryMapService)
@@ -48,18 +49,22 @@ local function findRuler(rulerId: string): any?
 	return nil
 end
 
+-- Land held by a ruler and everyone below them. An AI lord's land counts one third.
 local function realmControl(rulerId: string): number
-	local ruler = findRuler(rulerId)
-	if not ruler then
-		return 0
-	end
-	local ids = { ruler.rulerId }
-	if typeof(ruler.descendantIds) == "table" then
-		for _, id in ruler.descendantIds do
-			table.insert(ids, id)
+	local rulers = Hierarchy.GetSnapshot().rulers
+	local members = { [rulerId] = true }
+	for _, ruler in rulers do
+		if ruler.rulerId == rulerId then
+			for _, id in ruler.descendantIds do members[id] = true end
 		end
 	end
-	return Territory.CountOwnedByRulers(ids)
+	local thirds = 0
+	for _, ruler in rulers do
+		if members[ruler.rulerId] then
+			thirds += RulerWeight.Thirds(ruler) * #Territory.GetOwnedTerritoryIds(ruler.rulerId)
+		end
+	end
+	return RulerWeight.FromThirds(thirds)
 end
 
 local function getPrestige(rulerId: string): number

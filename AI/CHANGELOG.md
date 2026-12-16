@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Count AI land as one third
+
+AI lords will count one third of a player toward victory, titles and vassal bonuses. No AI lords exist yet. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Let vassals defend their own land
 
 A vassal can send their own troops when their province is attacked, beside their ruler. [Evidence](PROGRESS.md).

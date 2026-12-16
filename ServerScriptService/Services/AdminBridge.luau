@@ -399,8 +399,8 @@ local function inspectRealm(ref: any): (boolean, string)
 	table.sort(members)
 	local victory = require(script.Parent.VictoryService).GetSnapshot()
 	local progress = require(ReplicatedStorage.Shared.Util.Domination).Evaluate(Territory.GetMapDefinition(), rulers, Territory.GetSnapshot().territories)
-	return true, string.format("Realm root: %s\nRequested ruler: %s\nMembers: %d; all holdings: %d\nDomination conquerable holdings: %d / %d required (%d total)\nMatch: %s\n%s",
-		rulerLabel(rootId), rulerLabel(rulerId), #members, holdings, progress.counts[rootId] or 0, progress.required, progress.total,
+	return true, string.format("Realm root: %s\nRequested ruler: %s\nMembers: %d; all holdings: %d\nDomination conquerable holdings: %s / %d required (%d total)\nMatch: %s\n%s",
+		rulerLabel(rootId), rulerLabel(rulerId), #members, holdings, require(ReplicatedStorage.Shared.Util.RulerWeight).Text(progress.counts[rootId] or 0), progress.required, progress.total,
 		if victory.ended then "ENDED — final result frozen" else "ACTIVE", table.concat(members, "\n"))
 end
 

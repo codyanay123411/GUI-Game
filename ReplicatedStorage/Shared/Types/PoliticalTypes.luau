@@ -10,6 +10,7 @@ export type RulerSnapshot = {
 	rulerId: RulerId,
 	userId: number?,
 	displayName: string,
+	isAI: boolean,
 	titleRank: TitleRank,
 	titleName: string,
 	liegeId: RulerId?,

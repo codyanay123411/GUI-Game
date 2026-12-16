@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 local TextService = game:GetService("TextService")
 local Bindings = require(ReplicatedStorage.Shared.Config.PresentationBindings)
 local Overview = require(script.Parent.RealmOverviewController)
+local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
 local Map = require(script.Parent.TerritoryMapController)
@@ -201,7 +202,8 @@ function Controller.Start()
 		top.Ruler.Text = if gui:GetAttribute("Eliminated") then "Eliminated  ·  Spectating"
 			elseif ended and not rulerName then "Spectator  ·  Match ended"
 			else (rulerTitle or "Ruler") .. "  ·  " .. (rulerName or "Connecting")
-		local provinces = tostring(top:GetAttribute("DominationControlled") or "—") .. " of " .. tostring(top:GetAttribute("DominationRequired") or "—")
+		local controlled = top:GetAttribute("DominationControlled")
+		local provinces = (if controlled then RulerWeight.Text(controlled) else "—") .. " of " .. tostring(top:GetAttribute("DominationRequired") or "—")
 		top.Brand.Text = if ended then "Final realm: " .. provinces .. " provinces" else provinces .. " provinces to win"
 
 	end

@@ -183,7 +183,7 @@ Political Hierarchy V0.1 remains the source of liege/vassal/root-ruler truth. Ma
 ## Title progression (V0.1 — accepted / complete)
 
 - **Config:** `TitleRequirements = f(MapConfiguration)` via `Shared/Util/TitleRequirements.luau`; TerritoryMapService resolves/validates/freezes once, and TitleProgressionService reads that set for eligibility and client rows (Vale: Duke 2/100, King 5/250, Emperor 10/500). Optional `mapDef.titleRequirements` supplies deliberate per-rank overrides. Sequential next rank only (`PoliticalRankRules.NextRank`).
-- **Server:** `TitleProgressionService` revalidates ruler, current rank, next rank, greater-realm territory count (`CountOwnedByRulers` over ruler + `descendantIds`), and test Prestige (threshold, not spent), then `SetTitleRank`. Temporary server-side test Prestige only (default 0). `TitleClientEvent` accepts Ready / Establish only. Do not trust the client.
+- **Server:** `TitleProgressionService` revalidates ruler, current rank, next rank, greater-realm territory count (weighted by `RulerWeight`: an AI lord counts one third over ruler + `descendantIds`), and test Prestige (threshold, not spent), then `SetTitleRank`. Temporary server-side test Prestige only (default 0). `TitleClientEvent` accepts Ready / Establish only. Do not trust the client.
 - **Client:** `TitleProgressionController` + `TitlePanel`: eligibility display and Establish request. Hierarchy/map show the new rank from hierarchy snapshots after grant.
 - **Must not:** own or mutate territory; auto-promote; auto-demote; duplicate hierarchy authority; implement a real Prestige economy.
 - **Dependencies:** Title → Hierarchy + Territory. Hierarchy and Territory do not require Title. Change events: `StateChanged`, `OwnershipChanged`.

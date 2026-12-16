@@ -13,6 +13,7 @@ local HttpService = game:GetService("HttpService")
 local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("PrototypeGuiTheme"))
 
 local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
+local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local Widgets = require(script.Parent.PanelWidgets)
 
 local player = Players.LocalPlayer
@@ -114,9 +115,9 @@ function TitleProgressionController.Start()
 		local landDone = row.realmControl >= row.realmRequired
 		local prestigeDone = row.prestige >= row.prestigeRequired
 		nextTitle.Text = "Next title: " .. row.nextTitleName
-		provinces.Set("Realm provinces", string.format("%d of %d", row.realmControl, row.realmRequired),
+		provinces.Set("Realm provinces", string.format("%s of %d", RulerWeight.Text(row.realmControl), row.realmRequired),
 			row.realmControl / math.max(1, row.realmRequired), landDone,
-			if landDone or ended then nil else string.format("%d more to go · vassals' land counts", row.realmRequired - row.realmControl))
+			if landDone or ended then nil else string.format("%s more to go · vassals' land counts", RulerWeight.Text(row.realmRequired - row.realmControl)))
 		local wait: string? = nil
 		if not prestigeDone and not ended then
 			-- An estimate at today's rate; the server still decides when the title is ready.

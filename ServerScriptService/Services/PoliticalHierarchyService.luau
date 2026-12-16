@@ -28,6 +28,7 @@ type Ruler = {
 	liegeId: string?,
 	vassalIds: { [string]: boolean },
 	isMock: boolean,
+	isAI: boolean,
 }
 
 type FealtyRequest = {
@@ -138,6 +139,7 @@ local function snapshotRuler(ruler: Ruler)
 		rulerId = ruler.rulerId,
 		userId = ruler.userId or 0,
 		hasUser = ruler.userId ~= nil,
+		isAI = ruler.isAI,
 		displayName = ruler.displayName,
 		titleRank = ruler.titleRank,
 		titleName = RankRules.Name(ruler.titleRank),
@@ -308,6 +310,7 @@ local function createRuler(props: {
 	displayName: string,
 	titleRank: number,
 	isMock: boolean,
+	isAI: boolean?,
 }, quiet: boolean?): Ruler
 	local ruler: Ruler = {
 		rulerId = props.rulerId,
@@ -318,6 +321,7 @@ local function createRuler(props: {
 		liegeId = nil,
 		vassalIds = {},
 		isMock = props.isMock,
+		isAI = props.isAI == true,
 	}
 	rulersById[ruler.rulerId] = ruler
 	if ruler.userId then
@@ -494,13 +498,14 @@ function PoliticalHierarchyService.SetTitleRank(rulerId: string, titleRank: numb
 	return true, "Rank updated."
 end
 
-function PoliticalHierarchyService.DebugCreateMockRuler(displayName: string, titleRank: number): string
+function PoliticalHierarchyService.DebugCreateMockRuler(displayName: string, titleRank: number, isAI: boolean?): string
 	assert(RankRules.IsValidRank(titleRank), "Invalid rank")
 	local ruler = createRuler({
 		rulerId = "Mock_" .. HttpService:GenerateGUID(false),
 		displayName = displayName,
 		titleRank = titleRank,
 		isMock = true,
+		isAI = isAI,
 	})
 	pushState()
 	return ruler.rulerId

@@ -1,7 +1,21 @@
 --!strict
 -- Pure hierarchy modifiers. Call with authoritative relationships at resolution.
 local Config = require(script.Parent.Parent.Config.MilitaryConfig)
+local RulerWeight = require(script.Parent.RulerWeight)
 local VassalCombat = {}
+
+-- Vassals counted in players: an AI lord is one third.
+local function weigh(vassalIds: { string }, rulers: { any }): number
+	local byId, thirds = {}, 0
+	for _, ruler in rulers do byId[ruler.rulerId] = ruler end
+	for _, id in vassalIds do thirds += RulerWeight.Thirds(byId[id]) end
+	return RulerWeight.FromThirds(thirds)
+end
+
+-- Two decimals only when needed: "10" or "9.33".
+local function percent(value: number): string
+	return (string.gsub(string.format("%.2f", value * 100), "%.?0+$", ""))
+end
 
 function VassalCombat.Bonuses(rulerId: string, rulers: { any }): any
 	local me, liege = nil, nil
@@ -13,9 +27,9 @@ function VassalCombat.Bonuses(rulerId: string, rulers: { any }): any
 			if ruler.rulerId == me.liegeId then liege = ruler; break end
 		end
 	end
-	local ownCount = if me then #me.vassalIds else 0
+	local ownCount = if me then weigh(me.vassalIds, rulers) else 0
 	return {
-		subjectBonus = if liege then Config.SubjectCombatBase + Config.SubjectCombatPerLiegeSubject * #liege.vassalIds else 0,
+		subjectBonus = if liege then Config.SubjectCombatBase + Config.SubjectCombatPerLiegeSubject * weigh(liege.vassalIds, rulers) else 0,
 		personalDefenseBonus = Config.PersonalDefensePerSubject * ownCount,
 	}
 end
@@ -26,8 +40,8 @@ end
 
 function VassalCombat.Describe(bonuses: any): string
 	local lines = {}
-	if bonuses.subjectBonus ~= 0 then table.insert(lines, string.format("Vassal bonus: +%g%% combat", bonuses.subjectBonus * 100)) end
-	if bonuses.personalDefenseBonus ~= 0 then table.insert(lines, string.format("Defending your own land: +%g%%", bonuses.personalDefenseBonus * 100)) end
+	if bonuses.subjectBonus ~= 0 then table.insert(lines, "Vassal bonus: +" .. percent(bonuses.subjectBonus) .. "% combat") end
+	if bonuses.personalDefenseBonus ~= 0 then table.insert(lines, "Defending your own land: +" .. percent(bonuses.personalDefenseBonus) .. "%") end
 	return table.concat(lines, "\n")
 end
 

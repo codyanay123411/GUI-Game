@@ -1,5 +1,17 @@
 # Progress
 
+## AI land counts one third — 2026-12-15
+
+Step 2 of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md) is built. One new module, `RulerWeight`, makes an AI lord worth one third of a player for victory land, title land and both vassal combat bonuses, at every level of the realm. Sums use whole thirds. Public ruler data gains `isAI`, false for every current ruler, so today's matches count as before. Only server test hooks can create an AI ruler.
+
+- **Automatically tested (Studio Solo, made-up rulers):** every split of land on the 32-province map wins at 69 thirds and not below; 8 own plus 15 AI counts as 13; an AI lord under a vassal counts for the top ruler; 3.7 of 4 provinces is refused for Duke and exactly 4 passes the land check; bonuses with players only are unchanged; a resolved battle used the one-third bonus; `;inspectrealm`'s server operation shows 22.7 / 23; restart clears AI rulers.
+- **Studio tested:** top bar, title panel and victory card with fractions ("2.3 of 4", "23.3 / 32").
+- **Not tested:** two real players, phone size, published server.
+- **Open for step 3:** the Players list still shows a realm's actual number of provinces, not the one-third count.
+- **Director acceptance:** pending.
+
+Next: step 3, AI lords.
+
 ## Vassals defend their own land — 2026-12-15
 
 Step 1 of the approved [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md) is built. When a vassal's own province is attacked, the vassal and the war's defending ruler each choose and lock in troops, fight as one force and split the losses. Changed: `MilitaryCombat`, `MilitaryService`, `WarfareService`, `MilitaryController`. [Plan](../docs/superpowers/plans/2026-12-15-shared-defense.md).
@@ -9,7 +21,7 @@ Step 1 of the approved [AI lord design](../docs/superpowers/specs/2026-12-15-ai-
 - **Not tested:** real accounts, phone size, published server. See [MIL-MP-12](PLAYTEST_BACKLOG.md).
 - **Director acceptance:** pending.
 
-Next: step 2, one-third counting for AI-held land.
+Next: step 2, above.
 
 ## Save point — 2026-12-15
 

@@ -7,6 +7,7 @@ local TextService = game:GetService("TextService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local State = require(script.Parent.MapContextState)
 local Domination = require(ReplicatedStorage.Shared.Util.Domination)
+local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 local View = require(ReplicatedStorage.Shared.Util.PlayerRelevantView)
 local Controller = {}
@@ -176,7 +177,7 @@ function Controller.Start()
 		for _, ruler in state.members or {} do if ruler.userId == player.UserId then member = true end end
 		panel.Heading.Text = if state.winnerUserId == player.UserId then "VICTORY" elseif member then "REALM VICTORY" else "DEFEAT"
 		panel.Winner.Text = state.winnerTitle .. " " .. state.winnerName
-		body.Text = state.realmName .. "\n\n" .. string.format("%d / %d territories  ·  %.1f%% controlled", state.controlled, state.total, state.controlPercent * 100)
+		body.Text = state.realmName .. "\n\n" .. string.format("%s / %d territories  ·  %.1f%% controlled", RulerWeight.Text(state.controlled), state.total, state.controlPercent * 100)
 			.. "\n\nThe match is over. You can still look around and chat."
 		if not shown then overlay.Visible = true; shown = true end
 		layout()
