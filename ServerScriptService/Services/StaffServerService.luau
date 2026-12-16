@@ -1,5 +1,5 @@
 --!strict
--- Staff routing only. No GameTester/admin mutations; access codes never reach clients/logs.
+-- Staff routing, plus the GameTester-only fresh server. No match mutations; access codes never reach clients/logs.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local MemoryStoreService = game:GetService("MemoryStoreService")
@@ -14,6 +14,8 @@ local registry = MemoryStoreService:GetSortedMap("StrategyActiveServers_v1_" .. 
 local credentials = MemoryStoreService:GetHashMap("StrategyReservedCredentials_v1_" .. tostring(game.GameId))
 local flights: { [Player]: any } = {}
 local lastRequest: { [Player]: number } = {}
+-- Kept until the requester leaves: retrying after a failed transfer must not split a group across two servers.
+local newServerIds: { [Player]: string } = {}
 local function notify(player: Player, message: string)
 	local k = shared._K_INTERFACE
 	if k and k.Remote and k.Remote.Notify then k.Remote.Notify:Fire(player, { Text = message }) end
@@ -81,6 +83,51 @@ function Service.Join(player: Player, id: string): (boolean, string)
 	end)
 	return true, "Join requested. Closed public instances may cause Roblox to select a replacement. Reserved routing follows Roblox's platform partition; private credentials/access cannot be bypassed."
 end
+-- Opens a brand-new reserved server of this place for the requester and any guests they named.
+-- Reached only through AdminBridge; the server makes the ID and it is never sent to clients.
+function Service.CreateAndJoin(player: Player, guests: { Player }?): (boolean, string)
+	if player.Parent ~= Players or not Auth.IsGameTester(player.UserId) then return false, "Not a GameTester." end
+	if flights[player] then return false, "You are already joining a server." end
+	local travelers = { player }
+	for _, guest in guests or {} do
+		if table.find(travelers, guest) then continue end
+		if guest.Parent ~= Players then return false, "Someone you named just left. Nobody was moved." end
+		if flights[guest] then return false, guest.Name .. " is already joining a server. Nobody was moved." end
+		table.insert(travelers, guest)
+	end
+	if os.clock() - (lastRequest[player] or -math.huge) < 3 then return false, "Wait a few seconds, then try again." end
+	lastRequest[player] = os.clock()
+	local token = HttpService:GenerateGUID(false)
+	local options = Instance.new("TeleportOptions")
+	newServerIds[player] = newServerIds[player] or HttpService:GenerateGUID(false)
+	options.ReservedServerId = newServerIds[player]
+	options:SetTeleportData({ staffJoinToken = token }) -- Correlation only, never a credential or permission.
+	for _, traveler in travelers do
+		flights[traveler] = { token = token, options = options, placeId = game.PlaceId,
+			failed = if traveler == player then "The new server didn't open. You are still here. Try again." else "You couldn't join the new server. You are still here." }
+	end
+	local sent, err = pcall(function() TeleportService:TeleportAsync(game.PlaceId, travelers, options) end)
+	if not sent then
+		for _, traveler in travelers do
+			if flights[traveler] and flights[traveler].token == token then flights[traveler] = nil end
+		end
+		warn("[StaffServers] new server failed:", err)
+		return false, "Roblox couldn't open a new server. Try again."
+	end
+	for _, traveler in travelers do
+		if traveler ~= player then notify(traveler, player.DisplayName .. " is taking you to a new server.") end
+	end
+	task.delay(60, function()
+		for _, traveler in travelers do
+			local current = flights[traveler]
+			if current and current.token == token and traveler.Parent == Players then
+				flights[traveler] = nil
+				notify(traveler, current.failed)
+			end
+		end
+	end)
+	return true, if #travelers == 1 then "Opening a new server and taking you there." else string.format("Opening a new server and taking %d players there.", #travelers)
+end
 local function heartbeat()
 	if RunService:IsStudio() or game.JobId == "" then return end
 	local kind = Policy.Kind(game.PrivateServerId, game.PrivateServerOwnerId)
@@ -98,15 +145,21 @@ function Service.Start()
 	game:GetService("ReplicatedStorage"):SetAttribute("_CurrentServerStudio", RunService:IsStudio())
 	game:GetService("ReplicatedStorage"):SetAttribute("_CurrentServerKind", Policy.Kind(game.PrivateServerId, game.PrivateServerOwnerId))
 	game:GetService("ReplicatedStorage"):SetAttribute("_CurrentServerStartedAt", os.time() - math.floor(workspace.DistributedGameTime))
-	TeleportService.TeleportInitFailed:Connect(function(player, _, _, placeId, options)
+	TeleportService.TeleportInitFailed:Connect(function(player, result, _, placeId, options)
 		local flight = flights[player]
 		if not flight or placeId ~= flight.placeId or not options then return end
 		local ok, data = pcall(function() return options:GetTeleportData() end)
 		if ok and typeof(data) == "table" and data.staffJoinToken == flight.token then
-			flights[player] = nil;notify(player, "Server join failed: destination closed, full or inaccessible. Refresh strategyservers and retry.")
+			-- Kohl's SafeTeleport retries every failed teleport except these two results, so a new-server
+			-- request stays pending until it works or times out.
+			if flight.failed and result ~= Enum.TeleportResult.GameNotFound and result ~= Enum.TeleportResult.Unauthorized then
+				if not flight.warned then flight.warned = true;notify(player, "Roblox is having trouble opening the new server. Still trying.") end
+				return
+			end
+			flights[player] = nil;notify(player, flight.failed or "Server join failed: destination closed, full or inaccessible. Refresh strategyservers and retry.")
 		end
 	end)
-	Players.PlayerRemoving:Connect(function(player) flights[player] = nil;lastRequest[player] = nil end)
+	Players.PlayerRemoving:Connect(function(player) flights[player] = nil;lastRequest[player] = nil;newServerIds[player] = nil end)
 	task.spawn(function() while started do heartbeat();task.wait(Policy.HeartbeatSeconds) end end)
 	game:BindToClose(function() started = false;if not RunService:IsStudio() and game.JobId ~= "" then pcall(function() registry:RemoveAsync(game.JobId) end) end end)
 end

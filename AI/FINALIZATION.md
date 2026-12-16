@@ -1,5 +1,13 @@
 # Project finalization
 
+## 2026-12-15 — GUI polish and tester tools
+
+Standing Director permission covers this normal commit and push to `main`. Entry `main` and fetched `origin/main` both `ffb644b`. Included: GUI polish steps 1–7, `;restartmap`, `;newserver`, Studio-only test chat, blocked-chat notice, report player filter, Kohl version notes and the AI vassal direction.
+
+Checks: 36 changed or new production sources compile with `luau-compile --null` and match stopped Studio by length and fingerprint; changed files were scanned for credentials, private details and test leftovers; `git diff --check` is clean. System evidence and limits stay in the linked reports; no new Director acceptance is claimed.
+
+Excluded and kept locally, as in the 2026-10-14 finalization: untracked `docs/verification` fixtures and adapters, `.rbxl` snapshots, `tmp/` and generated Kohl modules. Git is not a full copy of the place; GUI objects and settings live in Studio.
+
 ## 2026-10-14 — Completed local implementation finalization
 
 Director authorizes normal commit/push to main, no Roblox publication. Entry main and fetched origin/main both c8393af173ee9fc7056eb7686b7143309bab5f95; index empty, no conflicts. Preserve that moderation documentation commit. Finalization adds completed local production work, not just planning: Vale32/three islands/authored adjacency/automatic naval transports and cosmetic fronts; generation-isolated same-server restart; Farm/Town/Castle/Capital Build/Upgrade/Max, relocation/effects, capture damage/exact paid Repair and exactly-once elimination/surrender/spectator/reset; passive province building markers; updated purchase prices; staff server discovery/routing and native Current server row; tracked Shift Lock default and early application. Existing prior Prestige/rank/political rules are preserved. The old requester-only teleport ReplayRequests module deletion is intentional, superseded by RestartVotes; its recovery copy remains local. /report, Players directory and warnings are planned only.

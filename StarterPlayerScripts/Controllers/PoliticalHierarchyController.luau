@@ -14,6 +14,9 @@ local StarterGui = game:GetService("StarterGui")
 local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
 local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("PrototypeGuiTheme"))
 
+local Councils = require(script.Parent.PoliticalCouncilController)
+local Widgets = require(script.Parent.PanelWidgets)
+
 local player = Players.LocalPlayer
 local PoliticalHierarchyController = {}
 
@@ -80,8 +83,28 @@ function PoliticalHierarchyController.Start()
 	end)
 
 	local main = gui:WaitForChild("Main")
-	local selfInfo = main:WaitForChild("SelfInfo") :: TextLabel
-	local treeView = main:WaitForChild("TreeScroll"):WaitForChild("TreeView") :: TextLabel
+	local title = main:WaitForChild("Title") :: TextLabel
+	title.Text = "Realm"
+	-- One shared list replaces the old separate boxes, which repeated the same names.
+	for _, name in { "SelfHeader", "SelfInfo", "TreeHeader", "TreeScroll" } do
+		local old = main:WaitForChild(name) :: GuiObject
+		old.Visible = false
+	end
+	local oldLayout = main:FindFirstChildOfClass("UIListLayout")
+	if oldLayout then oldLayout:Destroy() end
+	if main:IsA("ScrollingFrame") then
+		main.AutomaticCanvasSize = Enum.AutomaticSize.None
+		main.CanvasSize = UDim2.new()
+	end
+	local content = Widgets.Content(main :: any)
+	local status = Widgets.Note(content, "Status", 1)
+	local liegeLine = Widgets.Line(content, "Liege", 2)
+	local vassalLine = Widgets.Line(content, "Vassals", 3)
+	local councilLine = Widgets.Line(content, "Council", 4)
+	-- PoliticalPermissionsController fills order 5 and everything after the tree.
+	local treeTitle = Widgets.Section(content, "TreeTitle", 6)
+	local tree = Widgets.Stack(content, "Tree", 7, 6)
+	local treeRows: { any } = {}
 	local resultToast = gui:WaitForChild("ResultToast") :: Frame
 	local resultToastLabel = resultToast:WaitForChild("Label") :: TextLabel
 	local offerCardTemplate = gui:WaitForChild("Templates"):WaitForChild("OfferCard")
@@ -141,61 +164,69 @@ function PoliticalHierarchyController.Start()
 		end
 	end
 
-	local function formatTree(): string
-		local lines = {}
-		local byId = {}
-		for _, ruler in snapshot.rulers do
-			byId[ruler.rulerId] = ruler
-		end
-		local function walk(id: string, linePrefix: string, childPrefix: string)
-			local ruler = byId[id]
-			if not ruler then
-				return
-			end
-			table.insert(lines, linePrefix .. ruler.titleName .. " " .. ruler.displayName)
-			for index, vassalId in ruler.vassalIds do
-				local isLast = index == #ruler.vassalIds
-				local branch = if isLast then "└── " else "├── "
-				local nextChild = childPrefix .. (if isLast then "    " else "│   ")
-				walk(vassalId, childPrefix .. branch, nextChild)
-			end
-		end
+	local function renderRealm()
 		local me = myRuler()
-		if me then walk(me.rootRulerId or me.rulerId, "", "") end
-		if not receivedState then
-			return "Waiting for server state..."
+		-- The top bar shows these.
+		gui:SetAttribute("RulerName", if me then me.displayName else nil)
+		gui:SetAttribute("RulerTitle", if me then me.titleName else nil)
+		for _, item in { liegeLine.Root, vassalLine.Root } do item.Visible = me ~= nil end
+		local vassalCount = if me then #me.vassalIds else 0
+		councilLine.Root.Visible = vassalCount > 0
+		local list: { { text: string, tag: string, depth: number, mine: boolean } } = {}
+		if me then
+			local liege = if me.liegeId and me.liegeId ~= "" then rulerById(me.liegeId) else nil
+			liegeLine.Set("Your liege", if me.independent then "None" elseif liege then liege.displayName else "—")
+			vassalLine.Set("Your vassals", tostring(vassalCount))
+			local seated: { [string]: boolean } = {}
+			local filled = 0
+			for _, council in Councils.Councils do
+				if council.rulerId == me.rulerId then filled = #council.members end
+				for _, member in council.members do seated[member.rulerId] = true end
+			end
+			councilLine.Set("Your council", string.format("%d of %d seats", filled, Councils.SeatLimit))
+			local visited: { [string]: boolean } = {}
+			local function walk(id: string, depth: number)
+				local ruler = rulerById(id)
+				if not ruler or visited[id] then return end
+				visited[id] = true
+				local mine = id == me.rulerId
+				local tags = {}
+				if mine then table.insert(tags, "You") end
+				if seated[id] then table.insert(tags, "Council") end
+				table.insert(list, { text = (if depth > 0 then "└ " else "") .. ruler.titleName .. " " .. ruler.displayName,
+					tag = table.concat(tags, " · "), depth = depth, mine = mine })
+				for _, vassalId in ruler.vassalIds do walk(vassalId, depth + 1) end
+			end
+			walk(me.rootRulerId or me.rulerId, 0)
+			local root = rulerById(me.rootRulerId or me.rulerId)
+			treeTitle.Text = if me.independent or not root then "Your realm" else root.displayName .. "'s realm"
 		end
-		if #lines == 0 then
-			return "(no rulers)"
+		-- A realm of one has nothing to show beyond the lines above.
+		local alone = #list <= 1
+		treeTitle.Visible = not alone
+		tree.Visible = not alone
+		status.Visible = alone
+		status.LayoutOrder = if me then 4 else 1
+		status.Text = if me then "Other rulers can offer to become your vassal."
+			elseif receivedState then "You don't rule any land yet." else "Loading…"
+		for index, item in list do
+			local row = treeRows[index]
+			if not row then
+				row = Widgets.Line(tree, "Ruler" .. index, index)
+				treeRows[index] = row
+			end
+			row.Root.Visible = true
+			row.Set(item.text, item.tag)
+			row.SetIndent(14 * math.clamp(item.depth - 1, 0, 5))
+			row.SetEmphasis(if item.mine then PrototypeGuiTheme.Colors.accentGold else PrototypeGuiTheme.Colors.textMuted)
 		end
-		return table.concat(lines, "\n")
+		for index = #list + 1, #treeRows do treeRows[index].Root.Visible = false end
 	end
+	Councils.Changed.Event:Connect(renderRealm)
 
 	local function refresh()
+		renderRealm()
 		local me = myRuler()
-		if me then
-			local liegeName = "none"
-			if me.liegeId and me.liegeId ~= "" then
-				local liege = rulerById(me.liegeId)
-				liegeName = if liege then liege.displayName else me.liegeId
-			end
-			local vassalNames = {}
-			for _, id in me.vassalIds do
-				local v = rulerById(id)
-				table.insert(vassalNames, if v then v.displayName else id)
-			end
-			selfInfo.Text = string.format(
-				"Name: %s\nRank: %s\nStatus: %s\nDirect liege: %s\nDirect vassals: %s",
-				me.displayName,
-				me.titleName,
-				if me.independent then "Independent" else "Subject",
-				liegeName,
-				if #vassalNames > 0 then table.concat(vassalNames, ", ") else "none"
-			)
-		else
-			selfInfo.Text = if receivedState then "No ruler record yet." else "Waiting for server state..."
-		end
-		treeView.Text = formatTree()
 
 		local layoutOrder = 0
 		clearFrameChildren(overlayExtra)
@@ -214,7 +245,7 @@ function PoliticalHierarchyController.Start()
 				card.LayoutOrder = layoutOrder
 				card.Parent = overlayExtra
 				local label = card:WaitForChild("Label") :: TextLabel
-				label.Text = string.format("%s offers to become your vassal.", fromName)
+				label.Text = string.format("%s wants to be your vassal.", fromName)
 				local accept = card:FindFirstChild("AcceptButton", true) :: TextButton
 				local decline = card:FindFirstChild("DeclineButton", true) :: TextButton
 				accept.Visible = true

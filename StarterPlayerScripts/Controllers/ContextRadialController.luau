@@ -2,49 +2,44 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
+local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
+local Map = require(script.Parent.TerritoryMapController)
 local Radial = {}
 local panel: CanvasGroup
 local heading: TextLabel
 local buttons: { TextButton } = {}
 local anchor = Vector2.zero
+local territoryId: string? = nil
+local shownActions = ""
 local gui: ScreenGui
 local actions = {}
-local shortRelations = {
-	["Your personal holding"] = "Yours",
-	["Your direct subject"] = "Subject",
-	["Your liege"] = "Liege",
-	["Your greater realm"] = "Your realm",
-	["Unrelated ruler"] = "Unrelated",
-	["Non-Aggression Pact"] = "NAP",
-	["Current enemy"] = "Enemy",
-}
-
 function Radial.Layout()
 	if not panel or not Transitions.IsOpen(panel) then return end
-	local size = gui.AbsoluteSize
 	local scale = Theme.Presentation.UIScale
-	local compact = size.X < 760 or size.Y < 520
-	local width = if compact then math.min(240 * scale, size.X - 24) else 320 * scale
-	local height = if compact then (56 + #buttons * 39) * scale else 320 * scale
-	height = math.min(height, size.Y - 92)
-	local minX, minY = 12, 76
+	local pad, gap = 8, 6
+	local buttonWidth, buttonHeight = 92 * scale, 30 * scale
+	local headingHeight = math.ceil(heading.TextSize * 2.5)
+	local rows = math.ceil(#buttons / 2)
+	local width = pad * 2 + buttonWidth * 2 + gap
+	local height = pad * 2 + headingHeight + rows * (buttonHeight + gap)
+	local area = gui.MapStage:FindFirstChildWhichIsA("ViewportFrame") or gui.MapStage
+	local low = area.AbsolutePosition - gui.AbsolutePosition + Vector2.new(6, 6)
+	local high = low + area.AbsoluteSize - Vector2.new(12 + width, 12 + height)
+	local center = (if territoryId then Map.Project(territoryId) else nil) or anchor
+	local clearance = 44
+	local x = center.X + clearance
+	if x > high.X then x = center.X - clearance - width end
 	panel.Size = UDim2.fromOffset(width, height)
-	local corner = panel:FindFirstChildWhichIsA("UICorner")
-	if corner then corner.CornerRadius = if compact then UDim.new(0, 12) else UDim.new(0.5, 0) end
-	panel.Position = UDim2.fromOffset(math.clamp(anchor.X - width / 2, minX, math.max(minX, size.X - width - 12)),
-		math.clamp(anchor.Y - height / 2, minY, math.max(minY, size.Y - height - 12)))
-	heading.Position = if compact then UDim2.fromOffset(8, 4 * scale) else UDim2.fromOffset(width / 2 - 42 * scale, height / 2 - 30 * scale)
-	heading.Size = if compact then UDim2.fromOffset(width - 16, 48 * scale) else UDim2.fromOffset(84 * scale, 60 * scale)
+	panel.Position = UDim2.fromOffset(math.clamp(x, low.X, math.max(low.X, high.X)),
+		math.clamp(center.Y - height / 2, low.Y, math.max(low.Y, high.Y)))
+	heading.Position = UDim2.fromOffset(pad, pad)
+	heading.Size = UDim2.fromOffset(width - pad * 2, headingHeight)
 	for index, button in buttons do
-		if compact then
-			button.Size = UDim2.fromOffset(width - 16, math.max(25, (height - 56 * scale) / math.max(1, #buttons) - 4))
-			button.Position = UDim2.fromOffset(8, 56 * scale + (index - 1) * (height - 56 * scale) / math.max(1, #buttons))
-		else
-			local angle = -math.pi / 2 + (index - 1) * math.pi * 2 / math.max(1, #buttons)
-			button.Size = UDim2.fromOffset(104 * scale, 44 * scale)
-			button.Position = UDim2.fromOffset(width / 2 + math.cos(angle) * 101 * scale - 56 * scale,
-				height / 2 + math.sin(angle) * 108 * scale - 22 * scale)
-		end
+		local row = math.floor((index - 1) / 2)
+		local last = index == #buttons and index % 2 == 1
+		button.Size = UDim2.fromOffset(if last then buttonWidth * 2 + gap else buttonWidth, buttonHeight)
+		button.Position = UDim2.fromOffset(pad + (if index % 2 == 0 then buttonWidth + gap else 0),
+			pad + headingHeight + gap + row * (buttonHeight + gap))
 	end
 end
 
@@ -52,12 +47,21 @@ function Radial.Start(screen: ScreenGui, activate: (string) -> ())
 	gui = screen
 	panel = gui:WaitForChild("ContextRadialPanel") :: CanvasGroup
 	heading = panel:WaitForChild("Heading") :: TextLabel
-	-- Keep descendants interactive while the decorative background passes map input.
-	panel:SetAttribute("MapInputThroughBackground", true)
-	panel:SetAttribute("BlocksMapInput", false)
-	panel.Active = false
+	-- The card is small and solid, so a click on it never selects land underneath.
+	panel:SetAttribute("MapInputThroughBackground", false)
 	heading.Active = false
+	local corner = panel:FindFirstChildWhichIsA("UICorner")
+	if corner then corner.CornerRadius = UDim.new(0, 10) end
+	local backing = Instance.new("Frame")
+	backing.Name = "Backing"; backing.Active = false; backing.BorderSizePixel = 0
+	backing.BackgroundColor3 = Theme.Colors.panel; backing.BackgroundTransparency = 0
+	backing.Size = UDim2.fromScale(1, 1); backing.ZIndex = 80
+	local backingCorner = Instance.new("UICorner"); backingCorner.CornerRadius = UDim.new(0, 10); backingCorner.Parent = backing
+	backing.Parent = panel
+	heading.ZIndex = 81
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(Radial.Layout)
+	heading:GetPropertyChangedSignal("TextSize"):Connect(Radial.Layout)
+	Map.CameraChanged.Event:Connect(Radial.Layout)
 	Theme.PresentationChanged.Event:Connect(Radial.Layout)
 	Radial.Activate = activate
 end
@@ -66,12 +70,20 @@ function Radial.Hide()
 end
 function Radial.Show(context: any, position: Vector2)
 	anchor = position
-	for _, button in buttons do button:Destroy() end
-	buttons = {}
+	territoryId = context.territoryId
 	actions = context.actions
-	local relation = shortRelations[context.relation] or context.relation
+	local relation = Resolver.ShortRelation(context.relation)
 	heading.Text = context.definition.displayName .. "\n" .. relation
-	for _, action in actions do
+	-- State arrives every few seconds. Keep unchanged buttons so a click is never lost mid-press.
+	local signature = context.territoryId
+	for _, action in actions do signature ..= "|" .. action.id .. "=" .. action.label end
+	local rebuild = signature ~= shownActions
+	shownActions = signature
+	if rebuild then
+		for _, button in buttons do button:Destroy() end
+		buttons = {}
+	end
+	for _, action in if rebuild then actions else {} do
 		local button = Instance.new("TextButton")
 		button.Name = action.id
 		button.Text = action.label
@@ -79,7 +91,7 @@ function Radial.Show(context: any, position: Vector2)
 		button.Font = Enum.Font.Gotham
 		button.TextSize = 13
 		button.BorderSizePixel = 0
-		button.ZIndex = 82
+		button.ZIndex = 82; button.TextTruncate = Enum.TextTruncate.AtEnd
 		button.Active = true
 		button:SetAttribute("BlocksMapInput", true)
 		Theme.applyPrimaryButton(button, true)

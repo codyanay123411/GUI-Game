@@ -607,13 +607,13 @@ function MilitaryService.Recruit(rulerId: string, troopAmount: any, provinceId: 
 	local town = Buildings.GetEffectiveLevel(provinceId, "Town")
 	if expectedTown ~= nil and expectedTown ~= town then return false, "Local Town price changed. Review again." end
 	local cap = Buildings.GetArmyCap(rulerId)
-	if troopAmount > math.max(0, cap - totalByRuler[rulerId]) then return false, "Insufficient army capacity; existing over-cap troops are retained." end
+	if troopAmount > math.max(0, cap - totalByRuler[rulerId]) then return false, "Your army is full." end
 	local goldCost = troopAmount / BuildingConfig.RecruitBatchTroops * Buildings.GetRecruitPriceTenths(provinceId) / 10
 	local ok, err = Economy.TrySpend(rulerId, goldCost)
 	if not ok then return false, err end
 	totalByRuler[rulerId] += troopAmount
 	notifyTotal(rulerId); pushAllPlayers()
-	return true, string.format("Recruited %d Troops for %g Gold through %s.", troopAmount, goldCost, territoryName(provinceId))
+	return true, string.format("Recruited %d troops for %g gold.", troopAmount, goldCost)
 end
 
 function MilitaryService.RecruitMax(rulerId: string, provinceId: any?): (boolean, string)
@@ -852,7 +852,7 @@ local function tickEngagements()
 				allocateCastleSupport(eng)
 				Buildings.NavalLanded(eng.targetTerritoryId)
 				Warfare.TransportArrived(eng.warId)
-				noticeRulerId(eng.defenderRootId, "Transport arrived. Your normal defense decision window starts now.")
+				noticeRulerId(eng.defenderRootId, "Enemy ships landed at " .. territoryName(eng.targetTerritoryId) .. "! Choose your troops.")
 				if eng.defender.locked then resolveBattle(eng) else pushAllPlayers() end
 				continue
 			end

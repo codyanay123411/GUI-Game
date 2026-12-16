@@ -114,7 +114,8 @@ function MilitaryController.Start()
 	local lastBattleByTerritory: { [string]: any } = {}
 	local lastBattleTokenByTerritory: { [string]: number } = {}
 
-	lockButton.Text = "Ready · Lock accepted troops"
+	lockButton.Text = "Lock in";
+	(panel:WaitForChild("BackButton") :: TextButton).Text = "Back"
 
 	local function showNotice(message: string)
 		noticeToken += 1
@@ -133,19 +134,19 @@ function MilitaryController.Start()
 		local cost, amount = RecruitmentPolicy.Preview(spendableGold or 0, recruitPercent, total, cap, if province then province.townLevel else 0)
 		local ended = gui:GetAttribute("MatchEnded") == true
 		local canEdit = hasState and spendableGold ~= nil and not ended and recruitFlight == nil and province ~= nil
-		recruitBar.Set(recruitPercent, string.format("%d%% affordable recruitment", recruitPercent), canEdit)
-		local lines = { string.format("Preview: %d Troops / %g Gold", amount, cost) }
-		if ended then table.insert(lines, "Recruitment frozen - Match ended.")
-		elseif recruitFlight then table.insert(lines, string.format("Submitting %d Troops for %g Gold...", recruitFlight.amount, recruitFlight.cost))
-		elseif not hasState or spendableGold == nil then table.insert(lines, "Waiting for your Gold and troop state.")
-		elseif not province then table.insert(lines, "Select a personally owned recruitment province.")
-		elseif total >= cap then table.insert(lines, if total > cap then "Over cap: existing troops retained. Recruitment blocked." else "Army full: build or upgrade a Town for room.")
-		elseif cost == 0 then table.insert(lines, "Zero whole batches at this stop: choose higher or obtain Gold/army room.")
+		recruitBar.Set(recruitPercent, string.format("%d troops for %g gold", amount, cost), canEdit)
+		local lines = {}
+		if ended then table.insert(lines, "The match is over.")
+		elseif recruitFlight then table.insert(lines, "Recruiting…")
+		elseif not hasState or spendableGold == nil then table.insert(lines, "Loading…")
+		elseif not province then table.insert(lines, "Pick one of your own provinces to recruit.")
+		elseif total >= cap then table.insert(lines, "Army full. Build a Town to raise your limit.")
+		elseif cost == 0 then table.insert(lines, "Not enough gold or army room for 10 troops.")
 		end
-		if province then table.insert(lines, string.format("Town L%d · %g Gold/10 Troops · %d room", province.townLevel, province.priceTenths / 10, math.max(0, cap - total))) end
+		if province then table.insert(lines, string.format("%g gold per 10 troops · Room for %d", province.priceTenths / 10, math.max(0, cap - total))) end
 		if recruitStatus ~= "" then table.insert(lines, recruitStatus) end
 		costLabel.Text = table.concat(lines, "\n")
-		recruitButton.Text = if recruitFlight then "Recruiting..." else "Recruit"
+		recruitButton.Text = if recruitFlight then "Recruiting…" elseif amount > 0 then string.format("Recruit %d troops", amount) else "Recruit"
 		recruitButton.Active = canEdit and cost >= 1
 		PrototypeGuiTheme.applyPrimaryButton(recruitButton, recruitButton.Active)
 	end
@@ -259,17 +260,12 @@ function MilitaryController.Start()
 		if typeof(place) ~= "string" or place == "" then
 			place = "contested territory"
 		end
-		local outcome = if result.won == true then "VICTORY" else "DEFEAT"
 		return table.concat({
-			"Last Battle — " .. place,
-			"",
-			outcome,
-			"",
-			"Your committed: " .. tostring(tonumber(result.committed) or 0),
-			"Enemy committed: " .. tostring(tonumber(result.enemyCommitted) or 0),
-			"Your casualties: " .. tostring(tonumber(result.casualties) or 0),
-			"Your survivors: " .. tostring(tonumber(result.survivors) or 0),
-			if result.ownCastleStrength then string.format("Your Castle: %g defensive strength · %d backing returned unharmed", result.ownCastleStrength, result.ownCastleSupport or 0) else "",
+			(if result.won == true then "You won at " else "You lost at ") .. place,
+			string.format("You sent %d, lost %d", tonumber(result.committed) or 0, tonumber(result.casualties) or 0),
+			string.format("They sent %d", tonumber(result.enemyCommitted) or 0),
+			string.format("Survivors: %d", tonumber(result.survivors) or 0),
+			if result.ownCastleStrength then string.format("Your Castle added %g defense. Its %d guards are safe.", result.ownCastleStrength, result.ownCastleSupport or 0) else "",
 		}, "\n")
 	end
 
@@ -319,7 +315,7 @@ function MilitaryController.Start()
 		task.delay(8, function()
 			if edit.flight == flight then
 				edit.flight = nil; edit.rejected = true
-				if boundSessionWarId == warId then fieldStatus = "Acceptance unavailable. Choose a stop to retry." end
+				if boundSessionWarId == warId then fieldStatus = "That took too long. Pick an amount again." end
 				render()
 			end
 		end)
@@ -359,13 +355,13 @@ function MilitaryController.Start()
 		gui:SetAttribute("MilitaryAvailable", if hasState then available else nil)
 		gui:SetAttribute("MilitaryCommitted", if hasState then committed else nil)
 		local recruiting = gui:GetAttribute("MilitaryContextMode") == "Recruit"
-		(panel.Header :: TextLabel).Text = (if recruiting then "Recruit" else "Military") .. " - " .. (territoryNames[selectedValue.Value] or selectedValue.Value)
+		(panel.Header :: TextLabel).Text = (if recruiting then "Recruit" else "Battle") .. (if selectedValue.Value == "" then "" else " · " .. (territoryNames[selectedValue.Value] or selectedValue.Value))
 		for _, item in { recruitBar.Root, recruitButton, costLabel } do item.Visible = recruiting end
 		updateCost()
 		gui:SetAttribute("MilitaryPresenting", false)
 		if not hasState then
-			stats.Text = "Total: —\nAvailable: —\nCommitted: —"
-			commitBody.Text = "No active war commitment."
+			stats.Text = "Loading…"
+			commitBody.Text = ""
 			bar.Root.Visible = false
 			lockButton.Visible = false
 			battleBanner.Visible = false
@@ -376,16 +372,18 @@ function MilitaryController.Start()
 		local presenting = false
 		for _, active in wars do if active.phase == "present" then presenting = true end end
 		gui:SetAttribute("MilitaryPresenting", presenting)
-		stats.Text = string.format("Total / cap: %d / %d\nAvailable: %d\n%s: %d", total, cap, available,
-			if presenting then "Held (incl. survivors)" else "Reserved across wars", committed)
-		stats.Text ..= string.format("\nCastle support held: %d · Recruitment room: %d", castleSupport, math.max(0, cap - total))
-		if total > cap then stats.Text ..= "\nOver cap · Existing troops retained" end
-		if combatBonuses then stats.Text ..= "\n" .. VassalCombat.Describe(combatBonuses) end
+		local summary = { string.format("Army: %d of %d", total, cap),
+			"Ready: " .. available .. (if committed > 0 then (if presenting then " · Finishing battle: " else " · In battle: ") .. committed else "") }
+		if castleSupport > 0 then table.insert(summary, "Guarding a Castle: " .. castleSupport) end
+		if total > cap then table.insert(summary, "Over your limit, so you can't recruit.") end
+		local bonusText = if combatBonuses then VassalCombat.Describe(combatBonuses) else ""
+		if bonusText ~= "" then table.insert(summary, bonusText) end
 		for _, active in wars do
-			if active.phase == "present" and active.ownResolvedStrengthMultiplier then
-				stats.Text ..= string.format("\nYour resolved modifier (%s): x%g", active.targetDisplayName, active.ownResolvedStrengthMultiplier)
+			if active.phase == "present" and active.ownResolvedStrengthMultiplier and active.ownResolvedStrengthMultiplier ~= 1 then
+				table.insert(summary, string.format("Your strength at %s: x%g", active.targetDisplayName, active.ownResolvedStrengthMultiplier))
 			end
 		end
+		stats.Text = table.concat(summary, "\n")
 		updateCost()
 
 		local function showLastBattleUi(result: any)
@@ -427,7 +425,7 @@ function MilitaryController.Start()
 				return
 			end
 			if #liveWars() > 0 then
-				showIdleCommitment("No commitment for this territory.\nSelect a contested territory.")
+				showIdleCommitment(if recruiting then "" else "No battle here. Select the province you're fighting over.")
 				return
 			end
 			if selected == "" then
@@ -437,61 +435,51 @@ function MilitaryController.Start()
 					return
 				end
 			end
-			showIdleCommitment("No active war commitment.")
+			showIdleCommitment(if recruiting then "" else "No battle right now.")
 			return
 		end
 
 		local lines = {
-			string.format("%s — %s", war.role or "?", war.targetDisplayName or war.targetTerritoryId),
+			(if war.role == "Defender" then "Defending " else "Attacking ") .. (war.targetDisplayName or war.targetTerritoryId),
 		}
-		if war.targetKind == "Unclaimed" then table.insert(lines, "Unclaimed militia: " .. tostring(war.neutralDefenders) .. " defenders") end
-		if war.role == "Defender" and war.ownCastleSupport then
-			table.insert(lines, string.format("Castle backing held: %d real troops · no backing casualties", war.ownCastleSupport))
-			if war.ownCastleStrength then table.insert(lines, string.format("Your Castle contribution: %g defensive strength (not troops)", war.ownCastleStrength)) end
+		if war.targetKind == "Unclaimed" then table.insert(lines, "Defenders: " .. tostring(war.neutralDefenders) .. " militia") end
+		if war.role == "Defender" and war.ownCastleSupport and (war.ownCastleSupport > 0 or (war.ownCastleStrength or 0) > 0) then
+			table.insert(lines, if war.ownCastleStrength
+				then string.format("Castle: +%g defense. Its %d guards are safe.", war.ownCastleStrength, war.ownCastleSupport)
+				else string.format("Castle: %d guards helping. They're safe.", war.ownCastleSupport))
 		end
 		if war.phase == "travel" then
-			table.insert(lines,"Transport travelling - troop amount locked at launch.")
-			table.insert(lines,"Arrival in " .. formatCountdown(war.travel.arrivesAt) .. ". Defender decision window starts on arrival.")
-			if war.role == "Attacker" then table.insert(lines,"Server-accepted locked force: " .. tostring(war.intended or 0)) end
+			table.insert(lines, "Ships land in " .. formatCountdown(war.travel.arrivesAt))
+			table.insert(lines, if war.role == "Attacker" then "On board: " .. tostring(war.intended or 0) .. " troops" else "You can send defenders when they land.")
 		end
 		if war.phase == "commit" then
-			table.insert(lines, (if war.locked then "Locked force: " else "Server-accepted reservation: ") .. tostring(war.intended or "none"))
-			if not war.locked then
+			local verb = if war.locked then "Locked in: " elseif war.role == "Defender" then "Defending with: " else "Sending: "
+			table.insert(lines, if war.intended then verb .. tostring(war.intended) .. " troops" else "Choose how many troops to send.")
+			local ends = if (tonumber(war.windowEndsAt) or 0) > workspace:GetServerTimeNow() then war.windowEndsAt else war.hardEndsAt
+			table.insert(lines, "Time left: " .. formatCountdown(ends))
+			if war.locked then
+				table.insert(lines, "Waiting for the enemy…")
+			else
 				local edit = editFor(war.warId)
+				local hint = "Locking in is final."
 				if edit.percent then
 					local preview = CommitmentPolicy.Amount(maxCommitFor(war), edit.percent)
-					table.insert(lines, string.format("Preview: %d%% · %d troops from pool %d", edit.percent, preview, maxCommitFor(war)))
-					if preview == 0 then table.insert(lines, "Small pool: selection rounds down to zero. Zero attackers cancel; zero defenders field no troops.") end
-					if edit.flight or edit.revision ~= edit.settledRevision then
-						table.insert(lines, "Latest edit pending acceptance; Ready unavailable.")
-					elseif edit.rejected then table.insert(lines, "Latest edit rejected. Choose a stop to retry; Ready unavailable.")
-					elseif preview ~= war.intended then table.insert(lines, "Forces changed: preview only. Choose again to update; Ready locks the accepted amount.") end
-				else table.insert(lines, "Accepted amount shown exactly. Choose a stop to replace it; no automatic change.") end
-				table.insert(lines, "Ready locks your accepted force; no changes afterward.")
-			end
-		end
-		if fieldStatus ~= "" and war.phase == "commit" and war.locked ~= true then
-			table.insert(lines, fieldStatus)
-		end
-		if war.phase == "commit" then
-			if (tonumber(war.windowEndsAt) or 0) > workspace:GetServerTimeNow() then
-				table.insert(lines, "Decision: " .. formatCountdown(war.windowEndsAt))
-			else
-				table.insert(lines, "Hard timeout: " .. formatCountdown(war.hardEndsAt))
-			end
-			if war.locked then
-				table.insert(lines, war.opponentState or "Waiting for opponent")
-			else
-				table.insert(lines, war.opponentState or "Opponent preparing forces")
+					if edit.flight or edit.revision ~= edit.settledRevision then hint = "Updating…"
+					elseif edit.rejected then hint = if fieldStatus ~= "" then fieldStatus else "That didn't go through. Pick an amount again."
+					elseif preview ~= war.intended then hint = "Your army changed. Pick again to update."
+					elseif preview == 0 then hint = if war.role == "Defender" then "0 troops: nobody defends." else "0 troops cancels the attack." end
+				end
+				table.insert(lines, hint)
 			end
 		elseif war.phase == "present" then
-			table.insert(lines, "Combat calculated · Result presentation")
-			table.insert(lines, "Troop totals already reflect casualties. Survivors remain held until completion; province transfer is pending.")
+			if war.visualResult and war.visualResult.winner then
+				table.insert(lines, if war.visualResult.winner == war.role then "You won!" else "You lost.")
+			end
 			if typeof(war.attackerCommitted) == "number" and typeof(war.defenderCommitted) == "number" then
-				table.insert(lines, string.format("Fielded: attacker %d / defender %d", war.attackerCommitted, war.defenderCommitted))
+				table.insert(lines, string.format("Attackers %d · Defenders %d", war.attackerCommitted, war.defenderCommitted))
 			end
 			if typeof(war.presentationEndsAt) == "number" then
-				table.insert(lines, "Result completes in " .. formatCountdown(war.presentationEndsAt))
+				table.insert(lines, "Survivors are free in " .. formatCountdown(war.presentationEndsAt))
 			end
 		end
 		if war.result then
@@ -499,7 +487,7 @@ function MilitaryController.Start()
 			table.insert(
 				lines,
 				string.format(
-					"Committed %d / Casualties %d / Survivors %d",
+					"Sent %d · Lost %d · Survived %d",
 					war.result.committed,
 					war.result.casualties,
 					war.result.survivors
@@ -512,7 +500,8 @@ function MilitaryController.Start()
 		local edit = editFor(war.warId)
 		local canLock = canEdit and CommitmentPolicy.CanReady(edit, war.intended)
 		bar.Root.Visible = war.phase == "commit"
-		bar.Set(if canEdit then edit.percent else nil, if war.locked then "Locked: " .. tostring(war.intended or 0) .. " troops" elseif not canEdit then "Editing frozen" elseif edit.percent then string.format("%d%% · %d troops · Preview", edit.percent, CommitmentPolicy.Amount(maxCommitFor(war), edit.percent)) else "Choose a stop to edit accepted troops", canEdit)
+		bar.Set(if canEdit then edit.percent else nil, if war.locked then "Locked in" elseif not canEdit then "" elseif edit.percent then string.format("%d troops (%d%%)", CommitmentPolicy.Amount(maxCommitFor(war), edit.percent), edit.percent) else "Choose how many to send", canEdit)
+		lockButton.Text = if war.intended then string.format("Lock in %d troops", war.intended) else "Lock in"
 		lockButton.Visible = war.phase == "commit"
 		lockButton.Active = canLock
 		PrototypeGuiTheme.applyPrimaryButton(lockButton, canLock)
@@ -520,7 +509,7 @@ function MilitaryController.Start()
 		local showBattle = war.phase == "present"
 		battleBanner.Visible = showBattle and not shell.Visible
 		if showBattle then
-			battleBanner.Text = (if war.visualResult and war.visualResult.winner == "Defender" then "Attack repelled - ownership unchanged - " else "Combat decided - cosmetic front; ownership pending - ") .. (war.targetDisplayName or "contested territory")
+			battleBanner.Text = (war.targetDisplayName or "Battle") .. ": " .. (if war.visualResult and war.visualResult.winner == "Defender" then "attack beaten back" else "attackers won")
 		end
 	end
 
@@ -583,7 +572,7 @@ function MilitaryController.Start()
 			local result = decodeState(payload)
 			if result and typeof(result.title) == "string" then
 				showNotice(string.format(
-					"%s  Committed %d / Casualties %d / Survivors %d",
+					"%s\nSent %d · Lost %d · Survived %d",
 					result.title,
 					tonumber(result.committed) or 0,
 					tonumber(result.casualties) or 0,
@@ -612,7 +601,7 @@ function MilitaryController.Start()
 			local current = activeCommitWar()
 			if current and editFor(current.warId).rejected and (string.find(payload, "Not enough", 1, true) or string.find(payload, "Commitment", 1, true)) then
 				if string.find(payload, "Not enough", 1, true) then
-					fieldStatus = "Invalid: over Available"
+					fieldStatus = "You don't have that many troops ready."
 				elseif string.find(payload, "whole number", 1, true) or string.find(payload, "negative", 1, true) then
 					fieldStatus = "Invalid amount"
 				end

@@ -2,6 +2,8 @@
 
 ## 2026-10-11 — Radial background passes map input
 
+Superseded 2026-12-15: the radial is now a small solid card that blocks map clicks. [Current behavior](GAME_PRESENTATION_SETTINGS.md#province-menu-and-short-text--2026-12-15).
+
 Input-only correction: the radial CanvasGroup declares MapInputThroughBackground; ContextTransitions keeps that root Active=false and BlocksMapInput=false while leaving descendant interaction enabled. The decorative heading is inactive. Each generated action button remains active and carries BlocksMapInput=true, so the existing map guard protects only button bounds. Drawers/offers retain their existing blocking behavior. Appearance, animation timing, opacity and gameplay are unchanged.
 
 Studio HD720 Play verification: three runtime audits passed across open/hide/reopen; no active decorative descendants or full-area button/hitbox exists. Native empty-circle click selected Westmere beneath Northvale's radial; later empty-side click selected Northvale. Province info, Conquer, Military and Realm info each emitted MouseEnter and Activated and opened the expected view without selecting a province under the button. Conquer review was cancelled without declaration. Wheel zoom and drag beginning through the center/heading moved the map; drag retained selection. Final two changed sources matched Studio, temporary tests were removed, and compile/whitespace checks passed. Output: docs/verification/radial-input-output-2026-10-11.txt. Agent verification is separate from Director acceptance.

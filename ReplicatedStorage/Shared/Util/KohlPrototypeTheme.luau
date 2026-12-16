@@ -3,6 +3,7 @@
 -- Director-authorized Kohl-only appearance, captured 2026-10-21T20:38:54Z.
 -- Exact source preset: docs/verification/kohl-default-appearance-2026-10-21/preset.json.
 -- Set base fields only; native Theme computes derived values. Audio retained unchanged.
+-- Transparency differs from that preset (0.2): Director approved more solid windows 2026-12-15.
 return {
 	BackgroundGradient = Color3.new(0.24705882370471954, 0, 0.12156862765550613),
 	BackgroundGradientAngle = 45,
@@ -58,7 +59,7 @@ return {
 	ScrollMidImage = "rbxassetid://18370268668",
 	StrokeEnabled = false,
 	TextStrokeTransparency = 0.875,
-	Transparency = 0.2,
+	Transparency = 0.04,
 	TweenIn = TweenInfo.new(0.30000001192092896, Enum.EasingStyle.Cubic, Enum.EasingDirection.In, 0, false, 0),
 	TweenInOut = TweenInfo.new(0.30000001192092896, Enum.EasingStyle.Cubic, Enum.EasingDirection.InOut, 0, false, 0),
 	TweenOut = TweenInfo.new(0.30000001192092896, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out, 0, false, 0),

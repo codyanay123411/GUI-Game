@@ -1,5 +1,7 @@
 # Roadmap
 
+**Future direction, not authorized for implementation (Director, 2026-12-15):** polish the existing GUI first, in small steps. Later, explore a hybrid where players alternate between the GUI map and a regular 3D Roblox world, with Blender-made assets. Game Design remains GUI-first until the Director changes it.
+
 ## Political/AI expansion dependencies — 2026-10-15 (planning only)
 
 [Authoritative expansion plan](POLITICAL_EXPANSION_PLAN.md#dependencies-and-recommended-delivery): resolve defeat/grants/identity → AI foundation and usable province delegation → forced-vassalage lifecycle → domain penalties only after Solo delegation works → compensated acquisition and actual democracy rules → territorial titles/random AI events. Recommended sequencing, not frozen delivery or implementation approval. Existing gameplay stays active; unresolved voting/lifecycle/balance decisions are listed once in the plan.

@@ -13,6 +13,8 @@ local RunService = game:GetService("RunService")
 
 local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("PrototypeGuiTheme"))
 
+local Widgets = require(script.Parent.PanelWidgets)
+
 local player = Players.LocalPlayer
 local EconomyController = {}
 
@@ -33,11 +35,6 @@ local function decodeState(payload: any): any?
 	return nil
 end
 
-local function formatCountdown(remaining: number): string
-	local secs = math.max(0, math.ceil(remaining))
-	return string.format("0:%02d", secs)
-end
-
 function EconomyController.Start()
 	if started or _G.__EconomyV01Started == true then
 		return
@@ -54,65 +51,86 @@ function EconomyController.Start()
 	end
 
 	local panel = gui:WaitForChild("EconomyPanel") :: Frame
-	local body = panel:WaitForChild("Body") :: TextLabel
+	for _, name in { "Body", "Context" } do (panel:WaitForChild(name) :: TextLabel).Visible = false end
+	local content = Widgets.Content(panel)
+	local total = Widgets.Big(content, "Gold", 1)
+	total.TextColor3 = PrototypeGuiTheme.Colors.accentGold
+	local payout = Widgets.Progress(content, "Payout", 2)
+	local source = Widgets.Section(content, "Source", 3)
+	source.Text = "Gold per minute"
+	local provinceLine = Widgets.Line(content, "Provinces", 4)
+	local farmLine = Widgets.Line(content, "Farms", 5)
+	local titleLine = Widgets.Line(content, "Title", 6)
+	local incomeLine = Widgets.Line(content, "Income", 7)
+	incomeLine.SetEmphasis(PrototypeGuiTheme.Colors.accentGold)
+	local hint = Widgets.Note(content, "Hint", 8)
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("EconomyClientEvent") :: RemoteEvent
 	local push = remotes:WaitForChild("EconomyServerEvent") :: RemoteEvent
 
-	local gold = 0
-	local income = 0
-	local baseIncome = 0
-	local rankBonus = 0
-	local nextPayoutAt = 0
-	local hasState = false
+	local state: any = nil
+	local shownSeconds = -1
 
-	local function render(remainingOverride: number?)
-		gui:SetAttribute("PersonalGoldIncome", if hasState then income else nil)
-		gui:SetAttribute("GoldRankBonusPercent", if hasState then rankBonus else nil)
-		if not hasState then
-			body.Text = "Gold: —\nIncome: —\nNext payout: —"
+	local function renderPayout()
+		if not state or gui:GetAttribute("MatchEnded") == true then return end
+		local interval = math.max(1, tonumber(state.payoutIntervalSeconds) or 1)
+		local remaining = math.clamp((tonumber(state.nextPayoutAt) or 0) - workspace:GetServerTimeNow(), 0, interval)
+		local seconds = math.ceil(remaining)
+		if seconds ~= shownSeconds then
+			shownSeconds = seconds
+			payout.Set("Next payout", seconds .. "s", 1 - seconds / interval, false)
+		end
+		if PrototypeGuiTheme.Presentation.AnimationsEnabled then payout.SetFraction(1 - remaining / interval) end
+	end
+
+	local function render()
+		local ended = gui:GetAttribute("MatchEnded") == true
+		local income = if state then tonumber(state.incomeGoldPerMinute) or 0 else 0
+		local base = if state then tonumber(state.baseIncomeGoldPerMinute) or 0 else 0
+		local land = if state then tonumber(state.provinceIncomeGoldPerMinute) or base else 0
+		local bonus = if state then tonumber(state.rankBonusPercent) or 0 else 0
+		local count = if state then tonumber(state.provinceCount) or 0 else 0
+		-- The top bar shows these same two values.
+		gui:SetAttribute("PersonalGold", if state then tonumber(state.gold) or 0 else nil)
+		gui:SetAttribute("PersonalGoldIncome", if state then income else nil)
+		gui:SetAttribute("GoldRankBonusPercent", if state then bonus else nil)
+		local live = state ~= nil and not ended
+		for _, item in { payout.Root, source, provinceLine.Root, farmLine.Root, incomeLine.Root } do item.Visible = live end
+		titleLine.Root.Visible = live and bonus ~= 0
+		if not state then
+			total.Text = "Loading…"
+			hint.Text = ""
 			return
 		end
-		if gui:GetAttribute("MatchEnded") == true then
-			body.Text = string.format("Gold: %g\nIncome: frozen · Match ended\nNo further payouts.", gold)
+		total.Text = Widgets.Number(tonumber(state.gold) or 0) .. " gold"
+		if ended then
+			hint.Text = "The match is over. Income has stopped."
 			return
 		end
-		local remaining = remainingOverride
-		if remaining == nil then
-			remaining = nextPayoutAt - workspace:GetServerTimeNow()
-		end
-		body.Text = string.format(
-			"Gold: %g\nIncome: +%g Gold/min\nPersonal base: %g/min · Rank +%g%%\nSubject income excluded.\nFractional bonuses carry forward.\nNext payout: %s",
-			gold,
-			income,
-			baseIncome,
-			rankBonus,
-			formatCountdown(remaining)
-		)
+		provinceLine.Set(string.format("%d %s", count, if count == 1 then "province" else "provinces"), "+" .. Widgets.Number(land))
+		farmLine.Set("Farms", "+" .. Widgets.Number(base - land))
+		titleLine.Set(string.format("Title bonus (%g%%)", bonus), "+" .. Widgets.Number(income - base))
+		incomeLine.Set("Total", "+" .. Widgets.Number(income))
+		hint.Text = if count == 0 then "Hold a province of your own to earn gold." else "Build Farms to earn more."
+		shownSeconds = -1
+		renderPayout()
 	end
 
 	gui:GetAttributeChangedSignal("MatchEnded"):Connect(function() render() end)
 	MatchIntent.ConnectPush(push, function(kind: any, payload: any)
 		if kind == "State" then
-			local state = decodeState(payload)
-			if not state then
+			local data = decodeState(payload)
+			if not data then
 				return
 			end
-			gold = tonumber(state.gold) or 0
-			income = tonumber(state.incomeGoldPerMinute) or 0
-			baseIncome = tonumber(state.baseIncomeGoldPerMinute) or 0
-			rankBonus = tonumber(state.rankBonusPercent) or 0
-			nextPayoutAt = tonumber(state.nextPayoutAt) or 0
-			hasState = true
+			state = data
 			render()
 		end
 	end)
 
 	RunService.Heartbeat:Connect(function()
-		if hasState then
-			render()
-		end
+		if panel.Visible then renderPayout() end
 	end)
 
 	PrototypeGuiTheme.ApplyScreen(gui)

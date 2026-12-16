@@ -156,3 +156,19 @@ Approve proposed permission defaults (especially admin-only warning issuance), s
 Platform constraints: [DataStores/UpdateAsync](https://create.roblox.com/docs/cloud-services/data-stores), [write failures and limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits). Current environment has no new cloud/runtime verification. Next step: decide the policy defaults, then inspect only installed command/settings/dashboard/log hooks and implement stage 1 under separate authorization.
 
 Final review refinement (2026-10-15): same-action report retries now explicitly return replayed and say the original removal is confirmed, with no new removal/audit. The strengthened 20-check storage fixture and affected compilation passed; two affected sources were guarded-integrated at 08:44:14.189. This final feedback wording was not separately runtime-retested. All previous UI evidence remains scoped to the tested versions.
+
+## Kohl version regression and moderation retest — 2026-12-15
+
+**Cause:** with `AutoUpdate=true`, Solo Play loaded Kohl 0.21.0. Errors: AdminKohlThemeClient:41 (missing `Connect`), ModerationController:360 (nil call in `staffPage`), GamePresentationKohlClient:20 (nil call), plus unsupported-handle warnings from KohlAppearanceSession and CurrentServerKohlClient. With `AutoUpdate=false` the same fixture loaded 0.17.0 and none of these appeared. After the test the attribute was restored, then set to false on Director approval. Play was not rerun after that final change.
+
+**Studio tested (one Solo creator account, 0.17.0, synthetic storage and pass-through filter):** short reason blocked; report saved with staff notice; Reports list, detail and confirmed removal; Players list and counts; warning add with one injected storage failure, where Retry gave one warning; individual warning removal. Export Appearance matched the saved preset across 60 fields (326 flattened values, numbers compared to three decimals).
+
+**Open defects**
+
+- **Reasons withheld after the author leaves (not fixed).** `publicEvent` refilters as the author, but server `FilterStringAsync` for an absent UserId returned "The sender must be connected to the current server". The code path then shows "Reason withheld"; that message was not itself observed because the fixture bypasses filtering. Stored reasons are already broadcast-filtered at submission. Showing them would change the current no-fallback rule, so it needs a decision.
+- Kohl's "40% OFF" advert still opens on join; `Config.Settings` has `getKohlsAdminPopup = true` and the project override did not stop it. Cause not traced.
+- Tooltips stay on screen after their control is destroyed (Remove warning; also Director-reported on selecting a report target). Cause: Kohl shares one label, and a control destroyed under the pointer never receives InputEnded, while its own listener is cleaned up. **Fix implemented** in ModerationController `tooltip`: watch the shown control and release the label when it is destroyed or hidden. **Studio tested** on 0.17.0, Solo, synthetic storage: label cleared after selecting two report targets in turn, after Remove warning, and after hiding the menu while hovering. Director retest pending.
+- `Client.UI:252: attempt to call a table value`: same cause. Kohl kept the destroyed button's hover state, so every later hover failed (36 errors in one session). **Fixed** by releasing it in the `button` helper on Destroying; the same checks then logged zero.
+- One `About passed to PageLayout JumpTo` error at startup on 0.17.0; not traced.
+
+**Not tested:** report rate limit, lower staff ranks, multiple clients, real moderation records. No Director acceptance. Temporary fixture removed; 114 Studio scripts matched the earlier disk-equal fingerprint afterwards.

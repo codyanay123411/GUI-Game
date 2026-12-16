@@ -63,3 +63,25 @@ Recovered active sources have been replaced with one implementation; archived co
 Follow-up GUI/lifecycle check: Player2 Direct contacts offered adjacent liege Player1 and excluded non-adjacent subject Player3; opening Player1 showed Direct and both Councils. Moving Player2’s personal land away made Direct unavailable, no ordinary Direct members and all native sources CanSend=false, while Council memberships remained valid. Screenshots/output: communications-direct-same-root-gui.jpg, communications-direct-border-loss-gui.jpg and communications-direct-border-loss-output.txt. One isolated CommandBar require used a separate uninitialized module context and failed; rerun in a disposable server Script used the live gameplay authority and passed.
 
 Latest local ignored place snapshot after the Direct ruling: docs/verification/communications-direct-clarified-2026-10-09.rbxl. Earlier snapshots retained unchanged. Edit-mode Policy source compared to disk: DIRECT_POLICY_DISK_MATCH=true. Disposable targeted server/clients ended; no diagnostic scripts integrated into the main place.
+
+## Private chat silently dropped — 2026-12-15
+
+**Found in the Director's running 3-client Local Server:** server `CanUsersDirectChatAsync(-1, {-3, -2})` returned an empty list and `CanUsersChatAsync(-1, -3)` returned false, while game policy allowed both pairs. A Direct `SendAsync` returned `Sending` and no receipt followed, so neither side showed text. A Diplomatic send returned a normal sender receipt. A real Return key press sent the typed text. The send, receive and Enter code was the same before the GUI polish.
+
+**Changed:** `OpenDirect` now asks `CanUsersDirectChatAsync` and adds `platformBlocked` to that context's State row. The client shows "Roblox doesn't let you two chat." and closes that chat's input; `/report` still works. Reopening the chat checks again. The flag only explains; the native channel still decides delivery. The undelivered warning now appears after 6 seconds instead of 15.
+
+**Studio tested (Solo, agent):** Enter sent a Diplomatic message that appeared; the blocked notice was shown using a synthetic State push. No project script errors. Sources compile and disk matches Studio.
+
+**Not tested:** the new server check with several clients, and delivery between real accounts (COM-MP-01).
+
+## Studio test chat — 2026-12-15
+
+**Why:** Roblox never delivers chat between Studio's fake players, so chat could not be tried in Local Server.
+
+**How:** the server marks fake accounts (`RunService:IsStudio()` and negative UserId) with `testChat`. Their client sends `TestMessage` instead of using the native channel. The server checks sender, chat membership and length (1–200), then uses the same `CommunicationsPolicy` audience and labels as native delivery. The input reads "Test message". Text is not filtered. For these accounts this replaces native sending and the "Roblox doesn't let you two chat." check.
+
+**Multiplayer tested (agent, 3 synthetic Local Server clients):** Player1 sent a private message with Enter; bordering Player3 got the map bubble, a "1 new" row and the text, then replied with Send and Player1 received it. Distant Player2 saw neither message. Player2's forged private message, unknown chat, 201-character text and non-text payload were refused. Player2's public message reached only Player2 as an ordinary reader. No project script errors.
+
+**Studio tested (Solo, real account):** native public chat still worked through the shared label code; a forced `TestMessage` was refused.
+
+**Not tested:** Council and Allies test messages, the live "Roblox doesn't let you two chat." check with real accounts, and native peer delivery, filtering and privacy (COM-MP-01). Test chat is not evidence for those.

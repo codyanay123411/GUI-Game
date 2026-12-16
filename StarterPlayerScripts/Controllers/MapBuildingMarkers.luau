@@ -79,7 +79,7 @@ function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,num
 			local row=rows[id];local anchor=anchors[id]
 			local name=stage:FindFirstChild("ProvinceName_"..id) :: TextLabel
 			local namePoint=project(anchor.cx,anchor.cy)
-			if namePoint then name.Position=UDim2.fromOffset(namePoint.X,namePoint.Y) end
+			if namePoint then name.Position=UDim2.fromOffset(namePoint.X,namePoint.Y+((name:GetAttribute("OffsetY") :: number?) or 0)) end
 			local occupied=false
 			if row then for _,kind in kinds do if (row[string.lower(kind).."Level"] or 0)>0 or row.ruin then occupied=true end end end
 			local center=project(anchor.x,anchor.y);local extent=project(anchor.x+anchor.unit,anchor.y)

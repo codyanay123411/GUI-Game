@@ -61,6 +61,6 @@ Reference logs/reports instead of duplicating diffs or lengthy Output. Preserve 
 
 ## Permission and handoff
 
-Do not commit or push unless requested. Do not infer publication or unrelated feature authorization from a development task. Preserve recovery assets and unrelated work; unresolved evidence conflicts belong in the record, not an invented resolution.
+The Director gave standing permission (2026-12-15) for the agent to choose save points, then commit and push to `main` without asking. Use it when the work is checked and the Director has discussed it, reported good results, or moved on to the next thing. Before each one: review what would go public, confirm Studio and disk match, and compile. Never force-push or rewrite history. Say afterward what was saved. Publishing to Roblox still needs a direct request. Do not infer publication or unrelated feature authorization from a development task. Preserve recovery assets and unrelated work; unresolved evidence conflicts belong in the record, not an invented resolution.
 
 Use imperative commit subjects. PRs describe scope, affected systems, verification and outstanding cases; include GUI screenshots where relevant. Report results and limitations without turning agent verification into Director acceptance.

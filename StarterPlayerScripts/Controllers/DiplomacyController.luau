@@ -129,7 +129,7 @@ function DiplomacyController.Start()
 					local effective = require(script.Parent.MapContextState).permissions.self or {}
 					local canRespond = effective.diplomacy == true and gui:GetAttribute("MatchEnded") ~= true
 					accept.Active = canRespond; decline.Active = canRespond
-					if not canRespond then label.Text ..= "\n" .. (effective.diplomacyReason or "Waiting for permissions") end
+					if not canRespond then label.Text ..= "\n" .. "Your liege hasn't allowed you to make treaties." end
 					PrototypeGuiTheme.applyPrimaryButton(accept, canRespond)
 					PrototypeGuiTheme.applyDangerButton(decline)
 					local requestId = request.requestId

@@ -25,6 +25,7 @@ Actual server DataStoreService read/write, fresh-session persistence and exact d
 | MOD-WARN-AUDIT | Store30/log-policy8 synthetic checks; native Solo add/remove/failure/retry/count/color/Logs and ordinary denials ([evidence](MODERATION_PLAN.md#warning-removal-and-audit--2026-10-15)) | NOT TESTABLE IN CURRENT ENVIRONMENT — published concurrent staff/server writers, durable rejoin, real filtering and cross-server invalidation; native dispatch remains best-effort. DIRECTOR VERIFICATION REQUIRED — real staff UX/permission lifecycle. No Director acceptance. |
 | MOD-CLOUD | Store101/read-filter5 synthetic checks; local three-client repair flow and final lookup10 checks ([evidence](MODERATION_PLAN.md#moderation-repair--2026-10-15)); actual DataStore denied by Studio API setting | NOT TESTABLE IN CURRENT ENVIRONMENT — published persistence/rejoin, simultaneous writers, real filtering, cross-server notices/settings and discovery/Join. Required before operational rollout; not a cloud pass. |
 | MOD-UX | Repaired native tabs, normal/compact/theme, search/copy/history/departure/error/retry inspected using synthetic records; no human acceptance | DIRECTOR VERIFICATION REQUIRED — real-account flow, readability, OS clipboard paste and published role revocation. |
+| MOD-FILTER-ABSENT | Server FilterStringAsync rejected an absent author in Solo Studio ([evidence](MODERATION_PLAN.md#kohl-version-regression-and-moderation-retest--2026-12-15)) | **BLOCKING DEFECT** — staff cannot rely on reading reasons after the author leaves; needs a decision, fix and retest with a departed author. |
 
 [Scope/evidence](MODERATION_PLAN.md#implemented-moderation--2026-10-14).
 
@@ -282,6 +283,7 @@ Agent verification is not Director acceptance. Existing MIL rows are unchanged. 
 
 - **Status:** NOT VERIFIED; environment-limited.
 - **Performed:** three synthetic Local Server clients; political distance/Council/Allies/Direct authority checks, native sender receipts and denied stale Council send. Synthetic CanUsersChatAsync returned false; peer native Success absent, correctly no custom rendering.
+- **Director report (2026-12-15):** chat works between real accounts across repeated published playtests with friends. Individual paths and the privacy cases below were not itemized.
 - **Remaining:** consenting real-account multi-client session, all four paths, permitted and blocked account/privacy combinations, platform filtering. No production privacy/filtering pass claimed.
 - **Priority:** High before Communications acceptance.
 
@@ -402,3 +404,5 @@ Current [evidence](CONQUEST_VICTORY.md#vale32-automatic-naval-and-shared-restart
 
 - **FARM-UX — DIRECTOR VERIFICATION REQUIRED:** normal/compact Build/Upgrade/Max readability, disabled reasons and low-income pacing. Agent native walkthrough and Solo synthetic authority checks passed; [current evidence](BUILDINGS_BALANCE_PROPOSAL.md#farm-stage-one--2026-10-14-implementation), not human acceptance.
 - **FARM-NET — NOT TESTABLE IN CURRENT ENVIRONMENT:** published-account latency/disconnect/reconnect and touch. Farm retention follows unchanged unclaim lifecycle; actual disconnect/multi-client Farm receipt delivery was not exercised here. Next: real owner leaves developed land, another owner receives intact Farm income, retry/stale purchase rejects without charges. No full-match rerun needed.
+
+- **NEWSERVER-PROD — NOT TESTABLE IN CURRENT ENVIRONMENT:** needs publication. `;newserver` from the published client: a different JobId, a Reserved kind, the requester alone, then with a named second account arriving together, the old match still running, and the guest's message. [Scope](ADMIN_PERMISSIONS.md#new-server-command--2026-12-15).

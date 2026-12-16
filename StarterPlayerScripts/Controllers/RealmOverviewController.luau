@@ -27,13 +27,34 @@ function Controller.Start()
 	local root = overlay :: Frame
 	local panel = root:WaitForChild("Panel") :: Frame
 	local list = panel:WaitForChild("List") :: ScrollingFrame
+	-- Every fact the old footer repeated now sits in the row itself.
 	local detail = panel:WaitForChild("Detail") :: TextLabel
+	detail.Visible = false
+	local header = panel:WaitForChild("Header") :: TextLabel
+	header.Text = "Players"
+	header.TextColor3 = Theme.Colors.textPrimary
+	local sorts = panel:WaitForChild("Sorts")
+	local sortLabel = Instance.new("TextLabel")
+	sortLabel.Name = "SortLabel"
+	sortLabel.Text = "Sort by"
+	sortLabel.BackgroundTransparency = 1
+	sortLabel.AutomaticSize = Enum.AutomaticSize.X
+	sortLabel.Size = UDim2.new(0, 0, 1, 0)
+	sortLabel.LayoutOrder = 0
+	Theme.applyText(sortLabel, "Caption")
+	sortLabel.Parent = sorts;
+	(sorts:WaitForChild("Territory") :: TextButton).Text = "Provinces"
+	for name, text in { RULER = "Ruler", ["TITLE / STATUS"] = "Title", ["REALM / LIEGE"] = "Allegiance", LAND = "Provinces", ["TO YOU"] = "To you" } do
+		local column = panel.Columns:WaitForChild(name) :: TextLabel
+		column.Text = text
+		Theme.applyText(column, "Caption")
+		column.TextXAlignment = Enum.TextXAlignment.Left
+	end
 	local template = gui.Templates:WaitForChild("RealmOverviewRow") :: TextButton
 	local C = Theme.Colors
 	local states: any = {}
 	local rows: { [number]: TextButton } = {}
 	local excluded: { [number]: boolean } = {}
-	local selected: number? = nil
 	local sortMode = "Realm"
 	local pending = false
 	local compact = false
@@ -56,39 +77,93 @@ function Controller.Start()
 		pending = true
 		task.defer(function() pending = false; refresh() end)
 	end
+	-- Left edge and width of each column, shared by the headings and every row.
+	local columns = {
+		{ "Identity", "RULER", 0, 0.27 }, { "Politics", "TITLE / STATUS", 0.27, 0.13 }, { "Realm", "REALM / LIEGE", 0.40, 0.27 },
+		{ "Holdings", "LAND", 0.67, 0.15 }, { "Relation", "TO YOU", 0.82, 0.18 },
+	}
+	local function cell(item: any, x: number, width: number, y: number, height: number, middle: boolean)
+		item.Position = UDim2.new(x, 14, 0, y)
+		item.Size = UDim2.new(width, -20, 0, height)
+		item.TextYAlignment = if middle then Enum.TextYAlignment.Center else Enum.TextYAlignment.Top
+		item.TextTruncate = Enum.TextTruncate.AtEnd
+	end
 	local function layout()
 		local size = gui.AbsoluteSize
-		local w, h = math.min(1120, size.X - 32), math.max(200, size.Y - 32)
+		local scale = Theme.Presentation.UIScale
+		local w = math.min(1120, size.X - 32)
 		compact = w < 720
+		local control = math.ceil(30 * scale)
+		local sortY = 42 + math.ceil(22 * scale)
+		local top = sortY + control + 12 + (if compact then 0 else math.ceil(22 * scale))
+		local rowHeight = math.ceil((if compact then 84 else 52) * scale)
+		local count = 0
+		for _ in rows do count += 1 end
+		-- The window is only as tall as its players need.
+		local h = math.clamp(top + count * (rowHeight + 8) + 16, math.min(260, size.Y - 32), math.max(200, size.Y - 32))
 		panel.Size = UDim2.fromOffset(w, h)
-		local footer = if selected then (if compact then 110 else 90) else 30
-		list.Position = UDim2.fromOffset(16, if compact then 114 else 134)
-		list.Size = UDim2.new(1, -32, 1, -(if compact then 130 else 150) - footer)
+		panel.Subtitle.Position = UDim2.fromOffset(16, 42)
+		sorts.Position = UDim2.fromOffset(16, sortY)
+		sorts.Size = UDim2.new(1, -32, 0, control)
+		for _, button in sorts:GetChildren() do
+			if button:IsA("TextButton") then button.Size = UDim2.fromOffset(math.ceil(80 * scale), control) end
+		end
 		panel.Columns.Visible = not compact
-		detail.Size = UDim2.new(1, -32, 0, footer)
-		detail.Position = UDim2.new(0, 16, 1, -footer - 12)
-		detail.TextSize = if compact then 12 else 13
+		panel.Columns.Position = UDim2.fromOffset(16, sortY + control + 12)
+		panel.Columns.Size = UDim2.new(1, -40, 0, math.ceil(18 * scale))
+		for _, column in columns do
+			local heading = panel.Columns[column[2]] :: TextLabel
+			heading.Position = UDim2.new(column[3], 14, 0, 0)
+			heading.Size = UDim2.new(column[4], -20, 1, 0)
+		end
+		list.Position = UDim2.fromOffset(16, top)
+		list.Size = UDim2.new(1, -32, 1, -top - 16)
 		for _, row in rows do
-			row.Size = UDim2.new(1, -8, 0, (if compact then 94 else 74) * Theme.Presentation.UIScale)
-			row.Identity.Position = UDim2.fromOffset(14, 10)
-			row.Identity.Size = if compact then UDim2.new(0.60, -18, 0, 24) else UDim2.new(0.25, -18, 0, 24)
-			row.Username.Position = UDim2.fromOffset(14, 36)
-			row.Username.Size = row.Identity.Size
-			row.Politics.Position = if compact then UDim2.new(0.60, 0, 0, 10) else UDim2.new(0.25, 0, 0, 10)
-			row.Politics.Size = if compact then UDim2.new(0.40, -14, 0, 46) else UDim2.new(0.18, -8, 0, 52)
-			row.Realm.Position = if compact then UDim2.fromOffset(14, 62) else UDim2.new(0.43, 0, 0, 10)
-			row.Realm.Size = if compact then UDim2.new(0.60, -20, 0, 24) else UDim2.new(0.27, -12, 0, 52)
-			row.Holdings.Position = if compact then UDim2.new(0.60, 0, 0, 62) else UDim2.new(0.70, 0, 0, 10)
-			row.Holdings.Size = if compact then UDim2.new(0.40, -14, 0, 24) else UDim2.new(0.12, -8, 0, 52)
-			row.Relation.Visible = not compact
+			row.Size = UDim2.new(1, -8, 0, rowHeight)
+			row.Username.Visible = not compact and row.Username.Text ~= ""
+			if compact then
+				local line = math.ceil(22 * scale)
+				local first = math.ceil(8 * scale)
+				cell(row.Identity, 0, 0.6, first, line, true)
+				cell(row.Politics, 0.6, 0.4, first, line, true)
+				cell(row.Realm, 0, 0.6, first + line, line * 2, false)
+				cell(row.Holdings, 0.6, 0.4, first + line, line, false)
+				cell(row.Relation, 0.6, 0.4, first + line * 2, line, false)
+			else
+				for _, column in columns do cell(row[column[1]], column[3], column[4], 0, rowHeight, true) end
+				if row.Username.Visible then
+					cell(row.Identity, 0, 0.27, math.floor(rowHeight * 0.12), math.floor(rowHeight * 0.42), true)
+					cell(row.Username, 0, 0.27, math.floor(rowHeight * 0.52), math.floor(rowHeight * 0.34), true)
+				end
+			end
 		end
 	end
+	-- Plain words for the projected relationship; a pact and an alliance can both apply.
+	local function relationText(data: any): string
+		if data.localPlayer then return "You" end
+		if data.relation == "Your subject" then return "Your vassal" end
+		if data.relation == "Your realm" then return "Same realm" end
+		if data.relation == "Your liege" then return data.relation end
+		local ties = {}
+		if data.war then table.insert(ties, "At war") end
+		if data.allied then table.insert(ties, "Ally") end
+		if data.nap then table.insert(ties, if compact then "Pact" else "Non-aggression pact") end
+		return if #ties > 0 then table.concat(ties, if compact then ", " else "\n") else "—"
+	end
+	local function allegianceText(data: any): string
+		if data.status == "Awaiting ruler" then return "—" end
+		local vassals = if data.subjectCount == 1 then "1 vassal" else data.subjectCount .. " vassals"
+		if data.independent then return if data.subjectCount > 0 then "Independent, " .. vassals else "Independent" end
+		local text = "Vassal of " .. data.liege
+		if data.root ~= data.liege then text ..= "\n" .. data.root .. "'s realm" end
+		return if data.subjectCount > 0 then text .. "\nHas " .. vassals else text
+	end
 	refresh = function()
-		layout()
 		local connected = {}
 		for _, current in Players:GetPlayers() do if not excluded[current.UserId] then table.insert(connected, current) end end
 		local projected = View.Build(connected, player.UserId, states, sortMode)
-		local alive, chosen = {}, nil
+		local alive = {}
+		compact = math.min(1120, gui.AbsoluteSize.X - 32) < 720
 		for order, data in projected do
 			local id = data.userId
 			alive[id] = true
@@ -99,34 +174,31 @@ function Controller.Start()
 				row.Visible = true
 				row.Parent = list
 				rows[id] = row
-				row.Activated:Connect(function() selected = if selected == id then nil else id; schedule() end)
+				row.Active = false
+				row.AutoButtonColor = false
 			end
 			row.LayoutOrder = order
 			row:SetAttribute("UserId", id)
 			row:SetAttribute("PersonalHoldings", data.personal)
 			row:SetAttribute("RealmHoldings", data.realm)
 			row:SetAttribute("Relationship", data.relation)
-			row.BackgroundColor3 = if selected == id then C.row elseif data.localPlayer then C.well else C.panel
+			row.BackgroundColor3 = if data.localPlayer then C.row else C.well
 			row.Accent.BackgroundColor3 = if data.localPlayer then C.accentGold elseif data.war then C.danger elseif data.allied then C.section else C.stroke
-			row.Identity.Text = data.displayName .. (if data.localPlayer then "  ·  YOU" else "")
+			local alias = if data.username ~= data.displayName then "@" .. data.username else ""
+			row.Identity.Text = data.displayName .. (if compact and alias ~= "" then "  " .. alias else "")
 			row.Identity.TextColor3 = if data.localPlayer then C.accentGold else C.textPrimary
-			row.Username.Text = "@" .. data.username .. (if compact then "  ·  " .. data.relation else "")
-			row.Politics.Text = data.title .. "\n" .. data.status .. (if data.subjectCount > 0 then " · Liege" else "")
-			row.Realm.Text = "Realm: " .. data.root .. (if data.status == "Subject" then "\nLiege: " .. data.liege else "")
-			row.Holdings.Text = if compact then tostring(data.personal or "—") .. " / " .. tostring(data.realm or "—") .. " land" else tostring(data.personal or "—") .. " personal\n" .. tostring(data.realm or "—") .. " realm"
-			row.Relation.Text = data.relation
-			row.Relation.TextColor3 = if data.war then Color3.fromRGB(238, 135, 128) else C.section
-			if selected == id then chosen = data end
+			row.Username.Text = alias
+			row.Politics.Text = if data.title == "Pending" then "—" else data.title
+			row.Realm.Text = allegianceText(data)
+			local personal, realm = tostring(data.personal or "—"), data.realm
+			row.Holdings.Text = if compact then personal .. (if personal == "1" then " province" else " provinces") else personal
+			if realm and data.personal and realm > data.personal then row.Holdings.Text ..= (if compact then ", " else "\n") .. realm .. " in realm" end
+			local relation = relationText(data)
+			row.Relation.Text = relation
+			row.Relation.TextColor3 = if data.war then Color3.fromRGB(238, 135, 128) elseif relation == "—" then C.textMuted else C.section
 		end
 		for id, row in rows do if not alive[id] then row:Destroy(); rows[id] = nil end end
-		if selected and not chosen then selected = nil end
-		panel.Subtitle.Text = "Players — " .. #projected .. "   ·   Hold Tab to view"
-		if chosen then
-			detail.Text = chosen.title .. " " .. chosen.displayName .. "  ·  " .. chosen.status .. "  ·  " .. chosen.relation
-				.. "\nRoot: " .. chosen.root .. "  ·  Liege: " .. chosen.liege .. "  ·  Holdings: " .. tostring(chosen.personal or "—") .. " personal / " .. tostring(chosen.realm or "—") .. " realm"
-				.. "\nAlliance: " .. (if chosen.allied then "Yes" else "No") .. "  ·  NAP: " .. (if chosen.nap then "Yes" else "No") .. "  ·  War: " .. (if chosen.war then "Yes" else "No")
-				.. "  ·  Direct: " .. chosen.direct .. "  ·  " .. chosen.diplomacy
-		else detail.Text = "Select a ruler for details.  ·  Holdings: personal / greater realm." end
+		panel.Subtitle.Text = (if #projected == 1 then "1 player" else #projected .. " players") .. "  ·  Hold Tab to view"
 		layout()
 	end
 	for _, button in panel.Sorts:GetChildren() do

@@ -12,6 +12,9 @@ local HttpService = game:GetService("HttpService")
 
 local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("PrototypeGuiTheme"))
 
+local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
+local Widgets = require(script.Parent.PanelWidgets)
+
 local player = Players.LocalPlayer
 local TitleProgressionController = {}
 
@@ -49,8 +52,19 @@ function TitleProgressionController.Start()
 
 	local panel = gui:WaitForChild("TitlePanel") :: ScrollingFrame
 	panel.Header.Text = "Titles"
-	local body = panel:WaitForChild("Body") :: TextLabel
+	local oldBody = panel:WaitForChild("Body") :: TextLabel
+	oldBody.Visible = false
 	local establish = panel:WaitForChild("EstablishButton") :: TextButton
+	local content = Widgets.Content(panel)
+	local ladder = Widgets.Ladder(content, "Ladder", 1, { RankRules.Name(1), RankRules.Name(2), RankRules.Name(3), RankRules.Name(4) })
+	local nextTitle = Widgets.Section(content, "NextTitle", 3)
+	local provinces = Widgets.Progress(content, "Provinces", 4)
+	local prestige = Widgets.Progress(content, "Prestige", 5)
+	establish.AnchorPoint = Vector2.zero
+	establish.Size = UDim2.new(1, 0, 0, 36)
+	establish.LayoutOrder = 6
+	establish.Parent = content
+	local hint = Widgets.Note(content, "Hint", 7)
 	local resultToast = gui:WaitForChild("ResultToast") :: Frame
 	local resultToastLabel = resultToast:WaitForChild("Label") :: TextLabel
 
@@ -79,51 +93,47 @@ function TitleProgressionController.Start()
 		myRow = row
 		gui:SetAttribute("PersonalPrestige", if row then math.floor(row.prestige) else nil)
 		gui:SetAttribute("PrestigePerMinute", if row then row.prestigePerMinute else nil)
-		-- Keep the Establish slot reserved so TitlePanel geometry does not reflow.
-		establish.Visible = true
+		local hasNext = row ~= nil and row.hasNext == true
+		for _, item in { provinces.Root, prestige.Root, establish } do item.Visible = hasNext end
+		ladder.Root.Visible = row ~= nil
 		if not row then
-			body.Text = "Current title: —\nNext title: —\nRealm control: —\nPrestige: —\nStatus: Waiting for server state..."
-			establish.Text = "Establish"
+			nextTitle.Text = "Loading…"
+			hint.Text = ""
 			establish.Active = false
-			PrototypeGuiTheme.applyPrimaryButton(establish, false)
 			return
 		end
-		local nextLabel = if row.hasNext == true and row.nextTitleName ~= "" then row.nextTitleName else "—"
-		local realm = if row.hasNext == true
-			then string.format("%d / %d", row.realmControl, row.realmRequired)
-			else string.format("%d", row.realmControl)
-		local prestige = if row.hasNext == true
-			then string.format("%s / %g", if row.prestigeRequired % 1 == 0 then tostring(math.floor(row.prestige)) else string.format("%g", row.prestige), row.prestigeRequired)
-			else string.format("%d", math.floor(row.prestige))
-		body.Text = string.format(
-			"Current title: %s\nNext title: %s\nRealm control: %s\nPrestige: %s\nStatus: %s",
-			row.currentTitleName,
-			nextLabel,
-			realm,
-			prestige,
-			row.statusText
-		)
-		body.Text ..= string.format("\nIncome: %g Prestige/min · %d personal provinces\n\nPersonal conquerable holdings earn Prestige over time. Subject land earns for its direct owner. Realm control includes your descendants.\n\nPrestige is retained when establishing a title or losing land.%s", row.prestigePerMinute or 0, row.personalHoldings or 0,
-			if row.matchEnded then " Match ended: earning frozen." else "")
-		local goldIncome = gui:GetAttribute("PersonalGoldIncome")
-		local goldBonus = gui:GetAttribute("GoldRankBonusPercent")
-		body.Text ..= "\nPersonal Gold: " .. (if row.matchEnded then "frozen" elseif goldIncome then string.format("+%g/min", goldIncome) else "—")
-			.. (if goldBonus then string.format(" · Rank +%g%%", goldBonus) else "")
-		if row.hasNext == true then
-			establish.Text = row.establishLabel
-			local can = row.eligible == true and row.matchEnded ~= true
-			establish.Active = can
-			PrototypeGuiTheme.applyPrimaryButton(establish, can)
-		else
-			establish.Text = "No further title"
+		ladder.Set(row.currentRank)
+		if not hasNext then
+			nextTitle.Text = "That's the highest title."
+			hint.Text = ""
 			establish.Active = false
-			PrototypeGuiTheme.applyPrimaryButton(establish, false)
+			return
 		end
+		local ended = row.matchEnded == true
+		local rate = row.prestigePerMinute or 0
+		local landDone = row.realmControl >= row.realmRequired
+		local prestigeDone = row.prestige >= row.prestigeRequired
+		nextTitle.Text = "Next title: " .. row.nextTitleName
+		provinces.Set("Realm provinces", string.format("%d of %d", row.realmControl, row.realmRequired),
+			row.realmControl / math.max(1, row.realmRequired), landDone,
+			if landDone or ended then nil else string.format("%d more to go · vassals' land counts", row.realmRequired - row.realmControl))
+		local wait: string? = nil
+		if not prestigeDone and not ended then
+			-- An estimate at today's rate; the server still decides when the title is ready.
+			local minutes = if rate > 0 then math.ceil((row.prestigeRequired - row.prestige) / rate) else nil
+			wait = if not minutes then "Hold a province of your own to earn prestige."
+				else string.format("+%s per minute · about %d min left", Widgets.Number(rate), minutes)
+		end
+		-- Round down so the count never claims a goal before the server does.
+		prestige.Set("Prestige", Widgets.Number(math.floor(row.prestige)) .. " of " .. Widgets.Number(row.prestigeRequired),
+			row.prestige / math.max(1, row.prestigeRequired), prestigeDone, wait)
+		local can = row.eligible == true and not ended
+		establish.Text = row.establishLabel
+		establish.Active = can
+		PrototypeGuiTheme.applyPrimaryButton(establish, can)
+		hint.Text = if ended then "The match is over." elseif can then "You're ready! This doesn't use up prestige." else "Titles don't use up prestige."
 	end
 
-	for _, attribute in { "PersonalGoldIncome", "GoldRankBonusPercent" } do
-		gui:GetAttributeChangedSignal(attribute):Connect(function() applyRow(myRow) end)
-	end
 	MatchIntent.ConnectPush(titlePush, function(kind: any, payload: any)
 		if kind == "Notice" and typeof(payload) == "string" then
 			showNotice(payload)

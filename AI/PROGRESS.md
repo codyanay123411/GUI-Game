@@ -1,5 +1,93 @@
 # Progress
 
+## Save point — 2026-12-15
+
+GUI polish steps 1–7, tester commands, Studio test chat, the report filter and the AI vassal direction are saved to `main`. "Not committed" in the entries below describes when each was written. All 36 changed sources compile and match open Studio. Not published to Roblox by the agent. [What is included](FINALIZATION.md#2026-12-15--gui-polish-and-tester-tools).
+
+## Real playtests and next feature — 2026-12-15
+
+The Director reports four or five full published matches with friends, played to a winner, and says chat works between real accounts. This is the Director's report, not an agent check; blocked-account, privacy and observer cases were not mentioned and stay in the backlog.
+
+Next: settle the AI ruler decisions with the Director, then write the design for approval. No AI ruler code is authorized. [Plan](POLITICAL_EXPANSION_PLAN.md#7-ai-rulers-and-quiet-server-events).
+
+## Report player filter — 2026-12-15
+
+The report form can list players in **This server** (shown first) or **All players**. Only `ModerationController` changed. Agent Solo Studio checks passed with made-up players; multiplayer untested; not committed or published. [Scope, checks and limits](GAME_PRESENTATION_SETTINGS.md#report-player-filter--2026-12-15).
+
+Next: the Director tries it in Studio; then check a player leaving while the form is open.
+
+## New server command — 2026-12-15
+
+`;newserver` makes a new private server of this place and takes the GameTester who typed it, plus any players they name (`;newserver Name1,Name2`). Agent Solo Studio test teleported for real; bringing others needs the live game, because Studio refuses multi-client teleports. The destination runs the version saved on Roblox, not unsaved Studio edits. Not committed or published. [Scope, checks and limits](ADMIN_PERMISSIONS.md#new-server-command--2026-12-15).
+
+Next: the Director saves and, when ready, publishes; then live `;newserver` checks alone and with a second account.
+
+## Tester restart command — 2026-12-15
+
+`;restartmap` restarts the match for everyone in the server at any time, using the existing same-server reset. Agent 3-client test passed mid-war and after a win. A lobby is still future work. [Scope, checks and limits](CONQUEST_VICTORY.md#tester-restart-command--2026-12-15).
+
+Next: the Director tries `;restartmap` in Studio.
+
+## Studio test chat — 2026-12-15
+
+Studio's fake players can now message each other through a Studio-only test chat the Director asked for. Agent 3-client test passed both ways. Real accounts still use Roblox chat only. [Scope, checks and limits](COMMUNICATIONS_IMPLEMENTATION.md#studio-test-chat--2026-12-15).
+
+Next: the Director restarts their 3-client test and tries it; real delivery still needs two real accounts.
+
+## Private chat silently dropped — 2026-12-15
+
+The Director reported messages not arriving in a 3-client Studio test. Cause: Roblox does not let its fake Studio players chat with each other, and the game showed nothing. Opening a private chat now says so at once. Public chat and the Enter key work. [Evidence and limits](COMMUNICATIONS_IMPLEMENTATION.md#private-chat-silently-dropped--2026-12-15).
+
+Next: restart the 3-client test to see the new notice from a real server check; peer delivery still needs two real accounts.
+
+## GUI polish step 7: admin and report windows — 2026-12-15
+
+Admin and report windows are now nearly solid (Kohl `Transparency` 0.2 to 0.04, approved by the Director), and the report form's wording is shorter. Disk and Studio sources match for the affected files. Agent Solo Studio checks only; Director review pending; not committed or published. [Scope, checks and limits](GAME_PRESENTATION_SETTINGS.md#admin-and-report-windows--2026-12-15).
+
+This was the last planned polish step. Next: the Director saves the place and looks over all seven steps; then the items still listed for a second player.
+
+## GUI polish step 6: Messages and Players — 2026-12-15
+
+Messages has left-aligned conversation rows, a larger chat box and tidier controls. Players has aligned columns, shorter rows and no repeated footer. Disk and Studio sources match for the affected files. Agent Solo Studio checks only, with made-up players and conversations; multiplayer untested; Director review pending; not committed or published. [Scope, checks and limits](GAME_PRESENTATION_SETTINGS.md#messages-and-players--2026-12-15).
+
+The Director approved step 7.
+
+## GUI polish step 5: Realm menu — 2026-12-15
+
+The Realm menu is now one list: liege, vassals and council seats, then the realm tree, then permissions. Disk and Studio sources match for the affected files. Agent Solo Studio checks only, with made-up vassals and liege; multiplayer untested; Director review pending; not committed or published. [Scope, checks and limits](GAME_PRESENTATION_SETTINGS.md#realm-menu--2026-12-15).
+
+The Director approved moving on to step 6.
+
+## GUI polish step 4: Titles and Economy — 2026-12-15
+
+Titles shows the title ladder and a progress bar for each requirement; Economy shows gold, the payout timer and where income comes from. Disk and Studio sources match for the affected files. Agent Solo Studio checks only, including a real Lord to Duke run; multiplayer untested; Director review pending; not committed or published. [Scope, checks and limits](GAME_PRESENTATION_SETTINGS.md#titles-and-economy--2026-12-15).
+
+The Director approved moving on to step 5.
+
+## GUI polish step 3: province menu and short text — 2026-12-15
+
+The province radial is now a small card beside the province, and wording is shortened across the game menus and the war, building and army notices. Disk and Studio sources match for the affected files. Agent Solo Studio checks only; multiplayer untested; Director review pending; not committed or published. [Scope, checks and limits](GAME_PRESENTATION_SETTINGS.md#province-menu-and-short-text--2026-12-15).
+
+The Director approved moving on to step 4.
+
+## GUI polish step 2: map look — 2026-12-15
+
+Map lighting, sea, realm palette, holder borders and province names improved (TerritoryMap and MapBuildingMarkers controllers, RealmColors, PrototypeGuiTheme). Disk and Studio sources match for the affected files. Agent Studio checks only; Director review pending; not committed or published. [Scope, checks and limits](GAME_PRESENTATION_SETTINGS.md#map-look--2026-12-15).
+
+The Director approved moving on to step 3.
+
+## GUI polish step 1: main map text — 2026-12-15
+
+Top bar, map key and province caption reworded and laid out again (StrategyPresentation, TerritoryMap, GameSettings controllers; ContextActionResolver text). Disk and Studio sources match for the affected files. Agent Studio checks only; Director review pending; not committed or published. [Scope, checks and limits](GAME_PRESENTATION_SETTINGS.md#main-map-text-pass--2026-12-15).
+
+The Director approved moving on to step 2.
+
+## Kohl pinned to local 0.17.0; moderation retested — 2026-12-15
+
+Kohl auto-update had delivered 0.21.0, which breaks the project addons (moderation staff pages, saved appearance, presentation settings, current-server row). Director approved turning it off: live Studio attribute `ServerScriptService.Kohl's Admin.Config.AutoUpdate` changed true → false; the bundled MainModule is 0.17.0. The setting is Studio-only, not in Git, and needs a place save. No source change or publication. [Evidence, defects and limits](MODERATION_PLAN.md#kohl-version-regression-and-moderation-retest--2026-12-15).
+
+Next: decide how staff should see reasons whose author has left, then fix it; the Kohl advert follows. The lingering-tooltip and dead-hover defects are fixed in ModerationController and Studio tested; Director retest pending. All main screens were reviewed for GUI polish; the proposed first step is the main map screen.
+
 ## Project default Kohl appearance — 2026-10-21
 
 Applied the Director's exported preset through KohlPrototypeTheme/AdminKohlThemeClient/AdminService plus a bounded, once-per-session appearance helper. All 60 exported fields matched in fresh Solo sessions with float tolerance; native derivations retained, audio excluded from the new visual Default, and old profile/delayed Settings precedence tested. Manual edits survive reopening/generated windows; fresh sessions restore the preset. Native normal/compact menus, unsubmitted Warning form and Export inspected. [Preset, implementation and actual evidence/limits](GAME_PRESENTATION_SETTINGS.md#project-default-kohl-appearance--2026-10-21). Asset URI/preload failures remain recorded; no substitutions, cloud record erasure, gameplay recoloring or Director UX acceptance. Prior local work/recovery preserved; no commit/push/publication. Next: Director checks the appearance in the intended published environment and resolves any asset-access discrepancy.

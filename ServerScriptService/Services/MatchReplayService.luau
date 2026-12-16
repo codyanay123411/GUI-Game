@@ -28,10 +28,9 @@ end
 function Service.GetSnapshot(player: Player?): any
 	return Votes.Snapshot(ledger, if player then player.UserId else nil)
 end
-local function evaluate()
-	if not Match.IsEnded() or Match.IsResetting() or not Votes.ShouldRestart(ledger) then return end
+local function restart(): boolean
 	ledger.restarting = true;publish()
-	if not Match.BeginReset() then return end
+	if not Match.BeginReset() then return false end
 	-- No yields: observers/requests cannot enter a partially reset match.
 	local ok, err = pcall(function()
 		local function reset(name: string) require(script.Parent[name]).ResetMatch() end
@@ -51,7 +50,7 @@ local function evaluate()
 		-- Do not resume a partially reset match or claim another vote can repair it.
 		local final = table.clone(Match.GetFinal());final.generation = Match.GetGeneration()
 		push:FireAllClients("State", HttpService:JSONEncode(final), Match.GetGeneration())
-		publish();return
+		publish();return false
 	end
 	ledger = Votes.New();membership();failure = nil
 	Match.FinishReset()
@@ -64,6 +63,28 @@ local function evaluate()
 	require(script.Parent.PoliticalPermissionsService).Refresh()
 	require(script.Parent.VictoryService).Restarted()
 	publish()
+	return true
+end
+local function evaluate()
+	if not Match.IsEnded() or Match.IsResetting() or not Votes.ShouldRestart(ledger) then return end
+	restart()
+end
+-- Tester restart without a winner or a vote. Reached only through AdminBridge.
+-- An unfinished match is closed the way a victory closes it, so wars unwind before the reset.
+function Service.ForceRestart(): (boolean, string)
+	if Match.IsResetting() then return false, "An earlier restart failed. Start a new server." end
+	if not Match.IsEnded() then
+		local current = require(script.Parent.VictoryService).GetSnapshot()
+		-- Players see this card only if the reset below fails and the match stays frozen.
+		Match.End({ ended = true, type = "Restart", winnerRootId = "", winnerUserId = 0, winnerName = "failed",
+			winnerTitle = "Restart", realmName = "No winner", controlled = 0, total = current.total, required = current.required,
+			threshold = current.threshold, controlPercent = 0, members = {}, endedAt = workspace:GetServerTimeNow(), durationSeconds = 0 })
+		require(script.Parent.MilitaryService).FreezeMatch()
+		require(script.Parent.WarfareService).FreezeMatch()
+	end
+	if not restart() then return false, "Restart failed. Check the server output, then start a new server." end
+	print("[MatchRestart] forced by tester; generation", Match.GetGeneration())
+	return true, "Map restarted for everyone."
 end
 function Service.Start(serverPush: RemoteEvent)
 	if started then return end

@@ -88,7 +88,9 @@ function Controller.Start()
 		local innerW, innerH = w-left-right, h-top-bottom
 		local width = math.max(1, innerW-48)
 		local function height(label: TextLabel, minimum: number, lineWidth: number): number
-			return math.max(minimum, TextService:GetTextSize(label.Text,label.TextSize,label.Font,Vector2.new(lineWidth,100000)).Y+12)
+			-- Some weights have no legacy Font name, and measuring with Unknown throws.
+			local font = if label.Font == Enum.Font.Unknown then Enum.Font.Roboto else label.Font
+			return math.max(minimum, TextService:GetTextSize(label.Text,label.TextSize,font,Vector2.new(lineWidth,100000)).Y+12)
 		end
 		local headingH = height(panel.Heading,38,width)
 		local winnerH = height(panel.Winner,40,width)
@@ -175,8 +177,7 @@ function Controller.Start()
 		panel.Heading.Text = if state.winnerUserId == player.UserId then "VICTORY" elseif member then "REALM VICTORY" else "DEFEAT"
 		panel.Winner.Text = state.winnerTitle .. " " .. state.winnerName
 		body.Text = state.realmName .. "\n\n" .. string.format("%d / %d territories  ·  %.1f%% controlled", state.controlled, state.total, state.controlPercent * 100)
-			.. "\nDomination achieved  ·  " .. string.format("%.0f%% required", state.threshold * 100)
-			.. "\n\nThe match has ended. Competitive actions are frozen.\nInspect the map, view Players or continue communicating."
+			.. "\n\nThe match is over. You can still look around and chat."
 		if not shown then overlay.Visible = true; shown = true end
 		layout()
 	end)

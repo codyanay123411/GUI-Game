@@ -62,6 +62,10 @@ local function button(parent, label, callback, enabled, properties)
 	for key, value in properties or {} do options[key] = value end
 	result = UI.new "Button"(options)
 	result._instance:SetAttribute("BlocksMapInput",true)
+	-- Kohl keeps the last hovered state; a destroyed one breaks every later hover.
+	result._instance.Destroying:Once(function()
+		if UI._activeState.hover == result._hovering then UI._activeState.hover = nil end
+	end)
 	active(result,enabled ~= false)
 	return result
 end
@@ -100,8 +104,40 @@ function Controller.Copy(label, value)
 	field._input:CaptureFocus();field._input.CursorPosition = #value+1;field._input.SelectionStart = 1
 	button(copyWindow.content,"Close",function() copyWindow.native._instance.Visible = false end)
 end
+local shownTip: any
+local function onScreen(instance: any): boolean
+	if not instance:IsDescendantOf(game) then return false end
+	local node = instance
+	while node do
+		if node:IsA("GuiObject") and not node.Visible then return false end
+		if node:IsA("LayerCollector") then return node.Enabled end
+		node = node.Parent
+	end
+	return false
+end
+-- Kohl shares one label between all tooltips. A control destroyed or hidden under the
+-- pointer never receives InputEnded, so watch the shown control and release the label.
 local function tooltip(native, value)
-	UI.new "Tooltip" { Parent = native, Text = value, Hovering = native._hovering }
+	local tip = UI.new "Tooltip" { Parent = native, Text = value, Hovering = native._hovering }
+	tip.Visible:Connect(function(visible)
+		if not visible then
+			if shownTip == tip then shownTip = nil end
+			return
+		end
+		if not onScreen(native._instance) then return end
+		shownTip = tip
+		task.spawn(function()
+			while shownTip == tip and onScreen(native._instance) do task.wait(.1) end
+			if shownTip ~= tip then return end
+			shownTip = nil
+			if native._instance:IsDescendantOf(game) then
+				UI.deactivateState(native._hovering, "hover")
+			else
+				local label = UI.LayerTop:FindFirstChild("Tooltip")
+				if label then label.Visible = false end
+			end
+		end)
+	end)
 end
 local function row(parent, person, mode, selectTarget, selected)
 	local selecting = mode == "Target"
@@ -287,10 +323,10 @@ showReport=function()
 	if report then report.native._instance:Destroy()end
 	local form=newForm("Report a player","Report",nil);report=form
 	form.native._instance.Name="StrategyReportWindow"
-	local holder=UI.new "Frame"{Parent=form.content,LayoutOrder=-1,BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height()*7)end}
-	local list=listPanel(holder,"Search current / recorded players, or UserId")
-	list.status.Text="Current server players · search also checks recorded visitors."
-	local selectedLabel=text(form.content,"Select a player (including yourself).",true);selectedLabel.LayoutOrder=-1
+	local holder=UI.new "Frame"{Parent=form.content,LayoutOrder=-1,BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height()*8)end}
+	local list=listPanel(holder,"Search a name or UserId")
+	local scope, searched, allStatus = "Server",nil,"Includes players who left."
+	local selectedLabel=text(form.content,"Pick a player to report.",true);selectedLabel.LayoutOrder=-1
 	local known, nextCursor, epoch, busyLookup = {},nil,0,false
 	local render: any
 	local function selectTarget(person)
@@ -305,35 +341,60 @@ showReport=function()
 		local query=string.lower(list.search._input.Text:match("^%s*(.-)%s*$")or"")
 		for _,p in Players:GetPlayers()do known[p.UserId]={userId=p.UserId,username=p.Name,displayName=p.DisplayName}end
 		local rows={}
-		for _,person in known do if query==""or tostring(person.userId)==query or string.find(string.lower(person.username),query,1,true)or string.find(string.lower(person.displayName),query,1,true)then table.insert(rows,person)end end
+		for _,person in known do
+			if scope=="Server"and not Players:GetPlayerByUserId(person.userId)then continue end
+			if query==""or tostring(person.userId)==query or string.find(string.lower(person.username),query,1,true)or string.find(string.lower(person.displayName),query,1,true)then table.insert(rows,person)end
+		end
 		table.sort(rows,function(a,b)local ac,bc=Players:GetPlayerByUserId(a.userId)~=nil,Players:GetPlayerByUserId(b.userId)~=nil;if ac~=bc then return ac end;return a.username<b.username end)
 		for i,person in rows do if i>200 then break end;row(list.rows,person,"Target",selectTarget,form.selected and form.selected.userId)end
 
-		if nextCursor then local more;more=button(list.rows,"Next recorded players",function()more._instance:Destroy();form.lookup(nextCursor)end);more._instance.LayoutOrder=1000 end
+		if scope=="All"and nextCursor then local more;more=button(list.rows,"Next recorded players",function()more._instance:Destroy();form.lookup(nextCursor)end);more._instance.LayoutOrder=1000 end
 		if form.selected then selectedLabel.Text="Selected: "..form.selected.username.." ["..form.selected.userId.."]"..(if Players:GetPlayerByUserId(form.selected.userId)then" · In server"else" · Recorded / left server")end
-		return #rows
+		list.status.Text=if scope=="Server"then(if #rows==0 then"No match here. Try All players."else"Someone left? Use All players.")
+			elseif #rows==0 and searched and allStatus=="Includes players who left."then"No players found."else allStatus
 	end
 	form.lookup=function(cursor)
-		epoch+=1;local version=epoch;busyLookup=true;list.status.Text="Searching recorded players… Current players remain selectable."
+		epoch+=1;local version=epoch;busyLookup=true;allStatus="Searching…";list.status.Text=allStatus
 		request("ReportTargets",{query=list.search._input.Text,cursor=cursor},function(ok,result)
 			if not holder.Parent or version~=epoch then return end
 			busyLookup=false
-			if ok then known=if form.selected then{[form.selected.userId]=form.selected}else{};for _,person in result.rows do known[person.userId]=person end;nextCursor=result.next end
-			list.status.Text=if ok then result.warning or "Current / recorded players · select a row; IDs are copyable."else result.message.." Current players remain selectable."
-			local count=render()
-			if ok and count==0 and not result.warning then list.status.Text="No matching current/recorded players on this page." end
+			if ok then known=if form.selected then{[form.selected.userId]=form.selected}else{};for _,person in result.rows do known[person.userId]=person end;nextCursor=result.next;searched=true end
+			allStatus=if ok then result.warning or "Includes players who left."else result.message.." You can still pick players in this server."
+			render()
 		end)
 	end
-	UI.edit(list.refresh,{Activated=function()form.lookup(nil)end});tooltip(list.refresh,"Search recorded players")
+	-- This server is answered from the live player list; only All players asks the server.
+	list.header.LayoutOrder=0
+	local scopes=UI.new "Frame"{Parent=list.root,Name="ReportScope",LayoutOrder=1,BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height())end}
+	UI.new "UIListLayout"{Parent=scopes,FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,Padding=UI.Theme.Padding,HorizontalFlex=Enum.UIFlexAlignment.Fill}
+	local choices,shownScope={},UI.state("Server")
+	local function choose(value)
+		scope=value;shownScope(value)
+		for key,choice in choices do
+			local on=key==value
+			choice.Label((if on then"✓ "else"")..(if key=="Server"then"This server"else"All players"))
+		end
+		if scope=="All"and not searched and not busyLookup then form.lookup(nil)else render()end
+	end
+	for order,key in{"Server","All"}do
+		local choice=button(scopes,"",function()if scope~=key then choose(key)end end,true,{Padding=UDim.new(),
+			-- Own value: the default is Kohl's shared theme state, so setting it restyles every control.
+			BackgroundTransparency=function()return if shownScope()==key then .6 else .9 end,
+			HoverTransparency=function()return if shownScope()==key then .55 else .75 end})
+		choice._instance.Name="ReportScope_"..key;choice._instance.LayoutOrder=order
+		UI.edit(choice,{Size=function()return UDim2.new(.5,0,0,height())end});choices[key]=choice
+	end
+	UI.edit(list.refresh,{Activated=function()if scope=="All"then form.lookup(nil)else render()end end});tooltip(list.refresh,"Search")
 	list.search._input:GetPropertyChangedSignal("Text"):Connect(function()
-		epoch+=1;nextCursor=nil;known=if form.selected then{[form.selected.userId]=form.selected}else{}
+		epoch+=1;nextCursor=nil;searched=nil;busyLookup=false;known=if form.selected then{[form.selected.userId]=form.selected}else{}
+		if scope=="All"then allStatus="Searching…"end
 		render();local version=epoch
-		task.delay(.5,function()if holder.Parent and version==epoch then form.lookup(nil)end end)
+		task.delay(.5,function()if holder.Parent and version==epoch and scope=="All"then form.lookup(nil)end end)
 	end)
 	local a=Players.PlayerAdded:Connect(function()render()end)
 	local b=Players.PlayerRemoving:Connect(function(p)known[p.UserId]={userId=p.UserId,username=p.Name,displayName=p.DisplayName};task.defer(render)end)
 	form.native._instance.Destroying:Once(function()a:Disconnect();b:Disconnect()end)
-	render();task.defer(function()if holder.Parent then form.lookup(nil)end end)
+	choose("Server")
 end
 function Controller.Open()
 	if not K then return end

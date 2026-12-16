@@ -19,6 +19,12 @@ function PrototypeGuiTheme.PanelTransparency(base: number): number
 	return 1 - (1 - base) * PrototypeGuiTheme.Presentation.PanelOpacity
 end
 
+-- Final text size for an authored base; use it to measure before the theme applies it.
+function PrototypeGuiTheme.AppliedTextSize(base: number): number
+	local settings = PrototypeGuiTheme.Presentation
+	return math.round(math.clamp(base * settings.FontScale * settings.UIScale, 10, 42))
+end
+
 -- Apply current semantic tokens while preserving authored typography and spacing hierarchy.
 function PrototypeGuiTheme.ApplyPresentation(item: Instance, base: any)
 	local settings = PrototypeGuiTheme.Presentation
@@ -28,7 +34,7 @@ function PrototypeGuiTheme.ApplyPresentation(item: Instance, base: any)
 		local family = if settings.Font == "GothamSSm" then "rbxasset://fonts/families/GothamSSm.json" else Font.fromEnum(fonts[settings.Font]).Family
 		local face = base.FontFace
 		item.FontFace = Font.new(family, face.Weight, face.Style)
-		item.TextSize = math.round(math.clamp(base.TextSize * settings.FontScale * scale, 10, 42))
+		item.TextSize = PrototypeGuiTheme.AppliedTextSize(base.TextSize)
 	elseif item:IsA("UICorner") and base.CornerRadius.Scale == 0 then
 		item.CornerRadius = UDim.new(0, math.round(settings.CornerRadius * scale))
 	elseif item:IsA("UIPadding") then

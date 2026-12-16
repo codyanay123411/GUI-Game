@@ -31,6 +31,7 @@ local MAX_ZOOM = 2.8
 local FOV = 25
 local THICK = 6
 local SELECT_COLOR = Color3.fromRGB(255, 214, 64)
+local SEA_COLOR = Color3.fromRGB(22, 61, 78)
 
 local started = false
 
@@ -84,14 +85,16 @@ function TerritoryMapController.Start()
 		end
 		viewport = Instance.new("ViewportFrame")
 		viewport.Name = "MapView"
-		viewport.BackgroundColor3 = Color3.fromRGB(28, 34, 42)
+		-- The backdrop is the open sea, so wide windows have no empty bars beside the map.
+		viewport.BackgroundColor3 = SEA_COLOR
+		viewport:SetAttribute("SemanticColor", true)
 		viewport.BorderSizePixel = 0
 		viewport.Size = UDim2.fromScale(1, 1)
 		viewport.ZIndex = 1
 		viewport.Active = false
-		viewport.Ambient = Color3.fromRGB(210, 210, 210)
-		viewport.LightColor = Color3.fromRGB(255, 255, 255)
-		viewport.LightDirection = Vector3.new(0, -1, 0)
+		-- Flat light: a directional light glares into the top-down camera and washes out realm colors.
+		viewport.Ambient = Color3.new(1, 1, 1)
+		viewport.LightColor = Color3.new(0, 0, 0)
 		viewport.Parent = mapStage
 	end
 	viewport.Active = false
@@ -106,12 +109,49 @@ function TerritoryMapController.Start()
 		label.Parent = mapStage
 		return label
 	end
-	local legend = caption("OwnershipLegend")
-	legend.Position = UDim2.fromOffset(8, 4); legend.Size = UDim2.new(1, -94, 0, 44)
-	legend.Text = "Fill: realm - Rim: direct owner\n+: eligible - Blue: water\nFronts are cosmetic; owner updates after result"
+	local legend = Instance.new("Frame")
+	legend.Name = "OwnershipLegend"; legend.Active = false; legend.BackgroundTransparency = 1; legend.ZIndex = 3
+	legend.Position = UDim2.fromOffset(10, 10); legend.Size = UDim2.new(1, -104, 0, 24)
+	legend.Parent = mapStage
+	local legendLayout = Instance.new("UIListLayout")
+	legendLayout.FillDirection = Enum.FillDirection.Horizontal; legendLayout.Wraps = true
+	legendLayout.SortOrder = Enum.SortOrder.LayoutOrder; legendLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+	legendLayout.Padding = UDim.new(0, 12); legendLayout.Parent = legend
+	local function legendItem(order: number, name: string, text: string): Frame
+		local item = Instance.new("Frame")
+		item.Name = name; item.LayoutOrder = order; item.BackgroundTransparency = 1; item.Active = false
+		item.AutomaticSize = Enum.AutomaticSize.XY; item.ZIndex = 3; item.Parent = legend
+		local row = Instance.new("UIListLayout")
+		row.FillDirection = Enum.FillDirection.Horizontal; row.VerticalAlignment = Enum.VerticalAlignment.Center
+		row.SortOrder = Enum.SortOrder.LayoutOrder; row.Padding = UDim.new(0, 6); row.Parent = item
+		local label = caption("Label")
+		label.LayoutOrder = 2; label.TextSize = 12; label.TextWrapped = false
+		label.AutomaticSize = Enum.AutomaticSize.XY; label.Size = UDim2.fromOffset(0, 18)
+		label.TextYAlignment = Enum.TextYAlignment.Center; label.Text = text; label.Parent = item
+		return item
+	end
+	local function swatch(item: Frame): Frame
+		local chip = Instance.new("Frame")
+		chip.Name = "Swatch"; chip.LayoutOrder = 1; chip.Size = UDim2.fromOffset(14, 14); chip.BorderSizePixel = 0
+		chip.Active = false; chip.ZIndex = 3; chip:SetAttribute("SemanticColor", true)
+		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0.2, 0); corner.Parent = chip
+		chip.Parent = item
+		return chip
+	end
+	local realmSwatch = swatch(legendItem(1, "YourRealm", "Your realm"))
+	local unclaimedSwatch = swatch(legendItem(2, "Unclaimed", "Unclaimed"))
+	local attackCue = caption("Cue")
+	attackCue.LayoutOrder = 1; attackCue.Text = "+"; attackCue.TextSize = 16; attackCue.Size = UDim2.fromOffset(14, 18)
+	attackCue.TextXAlignment = Enum.TextXAlignment.Center; attackCue.TextYAlignment = Enum.TextYAlignment.Center
+	attackCue.TextColor3 = Color3.fromRGB(123, 245, 174)
+	attackCue.Parent = legendItem(3, "CanAttack", "Can attack")
+	local borderSwatch = swatch(legendItem(4, "BorderOwner", "Border: who holds it"))
+	borderSwatch.BackgroundTransparency = 1
+	local borderStroke = Instance.new("UIStroke"); borderStroke.Thickness = 2; borderStroke.Parent = borderSwatch
+	borderSwatch.Size = UDim2.fromOffset(10, 10)
 	local decision = caption("ProvinceDecision")
 	decision.Position = UDim2.new(0, 8, 1, -92); decision.Size = UDim2.new(1, -16, 0, 88)
-	decision.Text = "Select a province for its owner, realm and action reason."
+	decision.TextSize = 12; decision.Text = "Select a province to see who rules it and what you can do."
 	-- Caption height follows supported font/scale settings and the drawer's width.
 	-- Keep this space outside the map viewport so text never becomes a map hitbox.
 	local function layoutCaptions()
@@ -121,19 +161,21 @@ function TerritoryMapController.Start()
 			return math.max(minimum, TextService:GetTextSize(label.Text, label.TextSize, label.Font,
 				Vector2.new(math.max(1, width - inset), 100000)).Y + 4)
 		end
-		local legendHeight = height(legend, 94, 44)
-		local decisionHeight = height(decision, 16, 88)
-		legend.Size = UDim2.new(1, -94, 0, legendHeight)
+		local legendHeight = math.max(24, math.ceil(legendLayout.AbsoluteContentSize.Y))
+		-- Reserve three lines so ordinary selections never resize the map under the pointer.
+		local reserved = TextService:GetTextSize("A\nA\nA", decision.TextSize, decision.Font, Vector2.new(1000, 1000)).Y + 4
+		local decisionHeight = height(decision, 16, reserved)
+		legend.Size = UDim2.new(1, -104, 0, legendHeight)
 		decision.Position = UDim2.new(0, 8, 1, -decisionHeight - 4)
 		decision.Size = UDim2.new(1, -16, 0, decisionHeight)
-		viewport.Position = UDim2.fromOffset(0, legendHeight + 8)
-		viewport.Size = UDim2.new(1, 0, 1, -legendHeight - decisionHeight - 20)
+		local mapTop = legendHeight + 20
+		viewport.Position = UDim2.fromOffset(0, mapTop)
+		viewport.Size = UDim2.new(1, 0, 1, -mapTop - decisionHeight - 12)
 	end
 	mapStage:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutCaptions)
-	for _, label in { legend, decision } do
-		for _, property in { "Text", "TextSize", "FontFace" } do
-			label:GetPropertyChangedSignal(property):Connect(layoutCaptions)
-		end
+	legendLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(layoutCaptions)
+	for _, property in { "Text", "TextSize", "FontFace" } do
+		decision:GetPropertyChangedSignal(property):Connect(layoutCaptions)
 	end
 	task.defer(layoutCaptions)
 	local recenter = Instance.new("TextButton")
@@ -176,10 +218,6 @@ function TerritoryMapController.Start()
 
 	local world = Instance.new("WorldModel")
 	world.Parent = viewport
-	local sea = Instance.new("Part")
-	sea.Name = "AuthoredWater";sea.Anchored = true;sea.CanCollide = false;sea.CanQuery = false;sea.CanTouch = false;sea.CastShadow = false
-	sea.Size = Vector3.new(spanX + 80,2,spanY + 80);sea.Position = Vector3.new(midX,-8,midY)
-	sea.Color = Color3.fromRGB(22,61,78);sea.Material = Enum.Material.SmoothPlastic;sea.Parent = world
 	require(script.Parent.MapGeography).Start(world,mapDef)
 	local folder = Instance.new("Folder")
 	folder.Name = "Territories"
@@ -240,9 +278,9 @@ function TerritoryMapController.Start()
 		label.Text = t.displayName
 		label.Font = Enum.Font.GothamMedium
 		label.TextSize = 12
-		label.TextColor3 = Color3.fromRGB(25, 34, 42)
-		label.TextStrokeColor3 = Color3.fromRGB(235, 231, 219)
-		label.TextStrokeTransparency = 0.65
+		label.TextColor3 = Theme.Colors.textPrimary
+		label.TextStrokeColor3 = Theme.Colors.mapStage
+		label.TextStrokeTransparency = 0.1
 		label.Active = false
 		label.ZIndex = 2
 		label.Parent = mapStage
@@ -269,10 +307,14 @@ function TerritoryMapController.Start()
 		end
 		return RealmColors.ByIndex(1)
 	end
+	-- A darker shade of the holder's color keeps neighboring lands of one realm visibly separate.
+	local function borderColor(holderId: string): Color3
+		return ownerColor(holderId):Lerp(Color3.new(0, 0, 0), 0.35)
+	end
 
 	require(script.Parent.MapBattleEffects).Start(world,mapDef,gui,function(id)
 		local ruler = rulerOf(id)
-		return ownerColor(id), ownerColor(if ruler then ruler.rootRulerId else id)
+		return borderColor(id), ownerColor(if ruler then ruler.rootRulerId else id)
 	end)
 
 	local function cameraHeight(): number
@@ -282,9 +324,68 @@ function TerritoryMapController.Start()
 		return half / math.tan(math.rad(FOV * 0.5))
 	end
 
+	local nameWidths: { [string]: number } = {}
+	local function nameWidth(label: TextLabel, textSize: number): number
+		local font = if label.Font == Enum.Font.Unknown then Enum.Font.GothamMedium else label.Font
+		local key = label.Text .. "|" .. font.Name .. "|" .. textSize
+		local width = nameWidths[key]
+		if not width then
+			width = TextService:GetTextSize(label.Text, textSize, font, Vector2.new(1000, 1000)).X
+			nameWidths[key] = width
+		end
+		return width
+	end
+	local function landWidth(t: any, size: Vector2, halfX: number): number
+		local x1, _, x2 = MapGeometry.PolygonBounds(t.polygon)
+		return (x2 - x1) / (2 * halfX) * size.X
+	end
+	-- One size for the whole map. A crowded name shifts down or up, and hides only if it would still collide.
+	local function layoutNames(size: Vector2, mapTop: number, halfX: number, halfZ: number)
+		local placed: { Rect } = {}
+		local base = 12
+		for _, t in mapDef.territories do
+			if nameWidth(provinceLabels[t.id], Theme.AppliedTextSize(12)) > landWidth(t, size, halfX) then base = 10; break end
+		end
+		local applied = Theme.AppliedTextSize(base)
+		local function isFree(rect: Rect): boolean
+			if rect.Min.X <= 0 or rect.Min.Y <= 0 or rect.Max.X >= size.X or rect.Max.Y >= size.Y then return false end
+			for _, other in placed do
+				if rect.Min.X < other.Max.X and rect.Max.X > other.Min.X and rect.Min.Y < other.Max.Y and rect.Max.Y > other.Min.Y then return false end
+			end
+			return true
+		end
+		local function place(t: any)
+			local label = provinceLabels[t.id]
+			local cx, cy = MapGeometry.Centroid(t.polygon)
+			local px = (0.5 + (cx - lookX) / (2 * halfX)) * size.X
+			local py = (0.5 + (cy - lookZ) / (2 * halfZ)) * size.Y
+			local width = nameWidth(label, applied)
+			local visible, offset = false, 0
+			if Theme.Presentation.ProvinceLabelsEnabled and (width <= landWidth(t, size, halfX) * 1.35 or selectedId == t.id) then
+				for _, shift in { 0, applied, -applied } do
+					local rect = Rect.new(px - width / 2 - 1, py + shift - applied / 2, px + width / 2 + 1, py + shift + applied / 2)
+					if isFree(rect) then
+						visible, offset = true, shift
+						table.insert(placed, rect)
+						break
+					end
+				end
+			end
+			-- Building markers re-center names on the same event, so they read this shift too.
+			label:SetAttribute("OffsetY", offset)
+			label.Position = UDim2.fromOffset(px, py + mapTop + offset)
+			label.Size = UDim2.fromOffset(width + 4, 24)
+			label.TextSize = base
+			label.Visible = visible
+		end
+		if selectedId and byId[selectedId] then place(byId[selectedId]) end
+		for _, t in mapDef.territories do if t.id ~= selectedId then place(t) end end
+	end
+
 	local function applyCamera()
 		local h = cameraHeight()
 		local size = viewport.AbsoluteSize
+		local mapTop = viewport.Position.Y.Offset
 		local aspect = if size.Y > 0 then size.X / size.Y else 1
 		local halfZ = h * math.tan(math.rad(FOV * 0.5))
 		local halfX = halfZ * aspect
@@ -306,19 +407,13 @@ function TerritoryMapController.Start()
 		camera.CFrame = CFrame.lookAt(Vector3.new(lookX, h, lookZ), Vector3.new(lookX, 0, lookZ), Vector3.new(0, 0, -1))
 		for _, t in mapDef.territories do
 			local cx, cy = MapGeometry.Centroid(t.polygon)
-			local label = provinceLabels[t.id]
 			local px = (0.5 + (cx - lookX) / (2 * halfX)) * size.X
 			local py = (0.5 + (cy - lookZ) / (2 * halfZ)) * size.Y
-			local x1, _, x2 = MapGeometry.PolygonBounds(t.polygon)
-			local width = (x2 - x1) / (2 * halfX) * size.X * 0.85
-			label.Position = UDim2.fromOffset(px, py + 48)
-			label.Size = UDim2.fromOffset(width, 24)
-			label.TextSize = if width < 90 then 10 else 12
-			label.Visible = Theme.Presentation.ProvinceLabelsEnabled and width >= 54 and px > 0 and py > 0 and px < size.X and py < size.Y
 			local cue = eligibilityLabels[t.id]
-			cue.Position = UDim2.fromOffset(px, py + 40)
+			cue.Position = UDim2.fromOffset(px, py + mapTop - 8)
 			cue.Visible = cue:GetAttribute("Eligible") == true and px > 10 and py > 20 and px < size.X - 10 and py < size.Y - 10
 		end
+		layoutNames(size, mapTop, halfX, halfZ)
 		TerritoryMapController.CameraChanged:Fire()
 	end
 	function TerritoryMapController.Project(territoryId: string): Vector2?
@@ -378,7 +473,21 @@ function TerritoryMapController.Start()
 		return nil
 	end
 
+	local function colorLegend()
+		local me = rulerOf(tostring(player.UserId))
+		for _, ruler in hierarchyById do if tonumber(ruler.userId) == player.UserId then me = ruler end end
+		local item = realmSwatch.Parent :: Frame
+		item.Visible = me ~= nil
+		if me then
+			local rootId = if typeof(me.rootRulerId) == "string" and me.rootRulerId ~= "" then me.rootRulerId else me.rulerId
+			realmSwatch.BackgroundColor3 = ownerColor(rootId)
+		end
+		unclaimedSwatch.BackgroundColor3 = RealmColors.Unclaimed
+		borderStroke.Color = if me then borderColor(me.rulerId) else Theme.Colors.textSecondary
+	end
+
 	local function colorize()
+		colorLegend()
 		for _, t in mapDef.territories do
 			local ownerId = ownership[t.id]
 			local fill = RealmColors.Unclaimed
@@ -387,7 +496,7 @@ function TerritoryMapController.Start()
 				local owner = rulerOf(ownerId)
 				local rootId = if owner and typeof(owner.rootRulerId) == "string" and owner.rootRulerId ~= "" then owner.rootRulerId else ownerId
 				fill = ownerColor(rootId)
-				rim = ownerColor(ownerId)
+				rim = borderColor(ownerId)
 			end
 			for _, p in fillParts[t.id] do
 				p.Color = fill
@@ -416,7 +525,7 @@ function TerritoryMapController.Start()
 			eligibilityLabels[definition.id]:SetAttribute("Eligible", context and (context.canDeclare == true or context.canNaval == true))
 		end
 		local context = selectedId and Resolver.Resolve(State, mapDef.territories, selectedId, player.UserId, ended, now, mapDef)
-		decision.Text = if context then Resolver.SelectionText(context) else (if ended then "Match ended · Select a province to inspect final ownership." else "Select a province for its owner, realm and action reason.")
+		decision.Text = if context then Resolver.SelectionText(context) else (if ended then "Match ended · Select a province to see who held it." else "Select a province to see who rules it and what you can do.")
 		applyCamera()
 	end
 	State.Changed.Event:Connect(function(_, kind) if kind == "State" then updateDecision() end end)

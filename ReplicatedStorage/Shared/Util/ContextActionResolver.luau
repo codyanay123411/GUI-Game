@@ -119,7 +119,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 					if r.agreementType == kind and ((r.fromRulerId == me.rulerId and r.toRulerId == diplomacyTarget)
 						or (r.toRulerId == me.rulerId and r.fromRulerId == diplomacyTarget)) then pending = true end
 				end
-				if exists or (targetRoot ~= localRoot and not pending) then table.insert(diplomacy, { label = (if exists then "Break " else "Offer ") .. kind,
+				if exists or (targetRoot ~= localRoot and not pending) then table.insert(diplomacy, { label = (if exists then "Break " else "Offer ") .. (if kind == "NAP" then "Non-Aggression Pact" else kind),
 					action = (if exists then "Break" else "Offer") .. kind, target = diplomacyTarget, system = "Diplomacy" }) end
 			end
 		end
@@ -132,38 +132,78 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		end
 		if me.liegeId ~= holder.rulerId and not cycle and tonumber(holder.userId)
 			and Rank.CanBecomeVassalOf(me.titleRank, holder.titleRank) then
-			table.insert(diplomacy, { label = "Offer Vassalage", action = "Offer", target = tonumber(holder.userId), system = "Hierarchy" })
+			table.insert(diplomacy, { label = "Offer to be their vassal", action = "Offer", target = tonumber(holder.userId), system = "Hierarchy" })
 		end
 	end
-	local actions = { { id = "Info", label = "Province info" } }
+	local actions = { { id = "Info", label = "Info" } }
 	if holder and me and holder.rulerId == me.rulerId then table.insert(actions, { id = "Build", label = "Build" }) end
-	if war and not ended then table.insert(actions, { id = "Battle", label = "War / battle" })
-	elseif not reason then table.insert(actions, { id = if betrayal then "Betrayal" else "War", label = if betrayal then "Betray liege" elseif holder then "War review" else "Conquer" }) end
-	if not navalReason then table.insert(actions, { id = "Naval", label = "Naval attack" }) end
+	if war and not ended then table.insert(actions, { id = "Battle", label = "Battle" })
+	elseif not reason then table.insert(actions, { id = if betrayal then "Betrayal" else "War", label = if betrayal then "Betray" elseif holder then "Declare war" else "Conquer" }) end
+	if not navalReason then table.insert(actions, { id = "Naval", label = "Sea attack" }) end
 	if #diplomacy > 0 then table.insert(actions, { id = "Diplomacy", label = "Diplomacy" }) end
 	if #communication > 0 then table.insert(actions, { id = "Message", label = "Message" }) end
-	if holder then table.insert(actions, { id = "Realm", label = "Realm info" }) end
-	if me and holder and holder.rulerId == me.rulerId and not ended then table.insert(actions, { id = "Military", label = "Military" }) end
+	if me and holder and holder.rulerId == me.rulerId and not ended then table.insert(actions, { id = "Military", label = "Recruit" }) end
 	return { territoryId = territoryId, definition = target, province = province, holder = holder, root = root,
 		me = me, relation = relation, actions = actions, communication = communication, diplomacy = diplomacy,
 		war = war, warReason = reason, canDeclare = reason == nil and not betrayal, canBetray = reason == nil and betrayal == true, personalLands = personal, rulers = rulers,
+		diplomacyAllowed = me ~= nil and (me.independent or capabilities.diplomacy) and not ended,
 		diplomacyReason = if ended then "Match ended" elseif me and (me.independent or capabilities.diplomacy) then "Own domain diplomacy allowed" else capabilities.diplomacyReason or "Waiting for permissions",
 		navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
 		available = tonumber(state.military.available) or 0 }
 end
 
+-- Plain wording for the map caption; unlisted reasons already read naturally.
+local SELECTION_REASONS = {
+	["Post-war cooldown"] = "A battle just ended here. Wait a moment before attacking again.",
+	["No border with your own territorial domain"] = "Out of reach. Attack land next to yours or across open water.",
+	["Target belongs to your realm"] = "This province is already part of your realm.",
+	["Province is already contested"] = "Another battle is already happening here.",
+	["Non-Aggression Pact blocks war"] = "A Non-Aggression Pact blocks attacks here.",
+	["Waiting for authoritative state"] = "Loading…",
+	["Waiting for militia state"] = "Loading…",
+	["Waiting for your liege permissions"] = "Loading…",
+	["Land access takes priority"] = "You share a border. Attack by land instead.",
+	["No personally owned coast with a clear water route"] = "None of your coasts can reach this by sea.",
+	["Denied by your direct liege; stronger-subject autonomy unavailable"] = "Your liege hasn't allowed you to start wars.",
+}
+
+function Resolver.PlainReason(reason: string): string
+	return SELECTION_REASONS[reason] or reason
+end
+
+-- Player-facing wording for a relation; `context.relation` itself stays the stable rule label.
+local SHORT_RELATIONS: { [string]: string } = {
+	["Your personal holding"] = "Yours",
+	["Your direct subject"] = "Your vassal",
+	["Your greater realm"] = "Your realm",
+	["Unrelated ruler"] = "No ties",
+	["Current enemy"] = "Enemy",
+}
+function Resolver.ShortRelation(relation: string): string
+	return SHORT_RELATIONS[relation] or relation
+end
+
 -- Public identity and a predicted action reason, never additional war intelligence.
 function Resolver.SelectionText(context: any): string
 	local holder, root = context.holder, context.root
-	local identity = if holder then "Owner: " .. holder.displayName .. " · Realm: " .. (if root then root.displayName else holder.displayName) else "Owner: Unclaimed · No realm"
-	local authority = if holder and root and holder.rulerId ~= root.rulerId then "Ordinary external defense: root " .. root.displayName .. "; subject-initiated wars use personal forces" else nil
-	local status = if context.warReason == "Match ended" then "Match ended · Inspection only"
-		elseif context.war then "Your realm's conflict · Open War / battle"
-		elseif context.canBetray then "Betrayal review available - independence and troop transfer require confirmation"
-		elseif context.canNaval and not context.canDeclare then "Naval eligible - automatic coastal departure; server rechecks"
-		elseif context.canDeclare then (if holder then "War eligible" else "Conquest eligible") .. " · Server rechecks"
-		else context.warReason or "Waiting for state"
-	return context.definition.displayName .. " · " .. context.relation .. "\n" .. identity .. "\n"
-		.. (if authority then authority .. "\n" else "") .. status .. "\n" .. context.diplomacyReason
+	local mine = holder and context.me and holder.rulerId == context.me.rulerId
+	local subject = holder and root and holder.rulerId ~= root.rulerId
+	local lines = { context.definition.displayName .. " · " .. Resolver.ShortRelation(context.relation) }
+	if holder and not mine then
+		table.insert(lines, "Ruled by " .. holder.displayName .. (if subject then " · Part of " .. (if context.me and root.rulerId == context.me.rulerId then "your realm" else root.displayName .. "'s realm, which defends it from outside attack") else ""))
+	end
+	table.insert(lines, if context.warReason == "Match ended" then "The match is over. You can still look around."
+		elseif context.war then "Your realm is fighting here. The province only changes hands when the battle ends."
+		elseif context.canBetray then "You can betray your liege here. You'll see the cost first."
+		elseif context.canNaval and not context.canDeclare then "You can attack by sea. Troops leave from your nearest coast."
+		elseif context.canDeclare then (if holder then "You can declare war here." else "You can conquer this province.")
+		elseif mine then "You can build here or manage your troops."
+		else SELECTION_REASONS[context.warReason] or context.warReason or "Loading…")
+	-- Say nothing when diplomacy is available; the province menu already offers it.
+	if holder and context.me and not mine and not context.diplomacyAllowed and context.warReason ~= "Match ended" then
+		table.insert(lines, if string.find(context.diplomacyReason, "Denied by your direct liege", 1, true)
+			then "Your liege hasn't allowed you to make treaties." else "Diplomacy: " .. context.diplomacyReason)
+	end
+	return table.concat(lines, "\n")
 end
 return Resolver

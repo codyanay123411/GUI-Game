@@ -25,8 +25,10 @@ function VassalCombat.Multiplier(bonuses: any, defending: boolean, personallyOwn
 end
 
 function VassalCombat.Describe(bonuses: any): string
-	return string.format("Subject combat: +%g%%\nPersonal-land defense: +%g%%", bonuses.subjectBonus * 100, bonuses.personalDefenseBonus * 100)
-		.. "\nDefense applies only when you defend your own province. Bonuses multiply; checked at resolution."
+	local lines = {}
+	if bonuses.subjectBonus ~= 0 then table.insert(lines, string.format("Vassal bonus: +%g%% combat", bonuses.subjectBonus * 100)) end
+	if bonuses.personalDefenseBonus ~= 0 then table.insert(lines, string.format("Defending your own land: +%g%%", bonuses.personalDefenseBonus * 100)) end
+	return table.concat(lines, "\n")
 end
 
 return VassalCombat

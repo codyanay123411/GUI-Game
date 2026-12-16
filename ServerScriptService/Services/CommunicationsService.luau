@@ -1,7 +1,9 @@
 --!strict
 
 -- Player text never passes through these remotes. TextChannel owns delivery.
+-- Sole exception: sendTest, between Studio's fake accounts, which Roblox never lets chat.
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
 local HttpService = game:GetService("HttpService")
@@ -16,6 +18,7 @@ local Service = {}
 type Context = {
 	id: string, kind: string, label: string, owner: string?, instanceId: string?,
 	left: number?, right: number?, channel: TextChannel?, adding: { [number]: boolean },
+	platformBlocked: boolean?,
 }
 local contexts: { [string]: Context } = {}
 local started = false
@@ -56,6 +59,46 @@ local function relationContext(w: any, context: Context): string
 	return context.label
 end
 
+-- Nil when this recipient may not see the message. Never yields or uses cached membership.
+local function identityFor(context: Context, from: Player, to: Player, messageId: string): any
+	local w = world()
+	local ordinary = Policy.Deliver(w, context, from.UserId, to.UserId, false)
+	local observing = observer(to) and Policy.Deliver(w, context, from.UserId, to.UserId, true)
+	if not ordinary and not observing then return nil end
+	return {
+		messageId = messageId, contextId = context.id, kind = context.kind,
+		label = context.label, ordinary = ordinary, observing = observing,
+		prefix = Policy.Prefix(w, context, from.UserId, to.UserId, false),
+		observerPrefix = "[" .. relationContext(w, context) .. "] " .. Policy.Prefix(w, context, from.UserId, to.UserId, true),
+	}
+end
+
+-- Studio gives Local Server clients negative UserIds; real accounts never have them.
+local function testAccount(player: Player): boolean
+	return RunService:IsStudio() and player.UserId < 0
+end
+
+local function sendTest(player: Player, data: any): (boolean, string)
+	if not testAccount(player) or typeof(data) ~= "table" or typeof(data.text) ~= "string"
+		or typeof(data.contextId) ~= "string" then
+		return false, "Unsupported Communications intent."
+	end
+	local length = utf8.len(data.text)
+	if not length or length < 1 or length > 200 then return false, "Keep messages under 200 characters." end
+	local context = contexts[data.contextId]
+	if not context or not eligible(world(), context, player) then return false, "This chat is closed." end
+	local messageId = "test:" .. HttpService:GenerateGUID(false)
+	for _, target in Players:GetPlayers() do
+		if not testAccount(target) or excluded[target.UserId] then continue end
+		local meta = identityFor(context, player, target, messageId)
+		if meta then
+			meta.text, meta.userId = data.text, player.UserId
+			MatchState.Send(push, target, "TestMessage", meta)
+		end
+	end
+	return true, messageId
+end
+
 local function canDeliver(context: Context, message: TextChatMessage, target: TextSource): boolean
 	if contexts[context.id] ~= context then return false end
 	local source = message.TextSource
@@ -67,19 +110,10 @@ local function canDeliver(context: Context, message: TextChatMessage, target: Te
 		return false
 	end
 	-- No yielding permission calls or cached membership in this callback.
-	local w = world()
-	local ordinary = Policy.Deliver(w, context, from.UserId, to.UserId, false)
-	local observing = observer(to) and Policy.Deliver(w, context, from.UserId, to.UserId, true)
-	if not ordinary and not observing then
-		return false
-	end
+	local meta = identityFor(context, from, to, message.MessageId)
+	if not meta then return false end
 	-- Labels alone cannot display text: client joins this envelope to native Success receipt.
-	MatchState.Send(push, to, "Identity", {
-		messageId = message.MessageId, contextId = context.id, kind = context.kind,
-		label = context.label, ordinary = ordinary, observing = observing,
-		prefix = Policy.Prefix(w, context, from.UserId, to.UserId, false),
-		observerPrefix = "[" .. relationContext(w, context) .. "] " .. Policy.Prefix(w, context, from.UserId, to.UserId, true),
-	})
+	MatchState.Send(push, to, "Identity", meta)
 	return true
 end
 
@@ -112,7 +146,8 @@ local function stateFor(player: Player, w: any): any
 		local member = eligible(w, context, player)
 		if member or observer(player) then
 			table.insert(rows, { id = context.id, kind = context.kind, label = context.label,
-				channelName = context.channel and context.channel.Name or "", canSend = member, observerOnly = not member })
+				channelName = context.channel and context.channel.Name or "", canSend = member, observerOnly = not member,
+				platformBlocked = context.platformBlocked == true })
 		end
 	end
 	local me = w.users[player.UserId]
@@ -123,7 +158,7 @@ local function stateFor(player: Player, w: any): any
 	end
 	table.sort(rows, function(a, b) return a.id < b.id end)
 	table.sort(contacts, function(a, b) return a.name < b.name end)
-	return { contexts = rows, contacts = contacts, isAdmin = observer(player) }
+	return { contexts = rows, contacts = contacts, isAdmin = observer(player), testChat = testAccount(player) }
 end
 
 local function sync()
@@ -196,6 +231,22 @@ local function queueSync()
 	task.defer(function() if generation ~= MatchState.GetGeneration() then return end; queued = false; sync() end)
 end
 
+-- Roblox silently drops Direct messages between accounts it does not let chat.
+-- This only explains that outcome to the pair; the native channel still decides delivery.
+local function checkPlatform(context: Context, player: Player, targetId: number)
+	if testAccount(player) then return end -- Test chat replaces native delivery here.
+	task.spawn(function()
+		local ok, allowed = pcall(function()
+			return TextChatService:CanUsersDirectChatAsync(player.UserId, { targetId })
+		end)
+		if not ok or contexts[context.id] ~= context then return end
+		local blocked = table.find(allowed, targetId) == nil
+		if (context.platformBlocked == true) == blocked then return end
+		context.platformBlocked = blocked
+		queueSync()
+	end)
+end
+
 function Service.OpenDirect(player: Player, targetId: any): (boolean, string)
 	if typeof(targetId) ~= "number" or targetId % 1 ~= 0 or targetId == player.UserId then
 		return false, "Invalid contact."
@@ -219,6 +270,7 @@ function Service.OpenDirect(player: Player, targetId: any): (boolean, string)
 	end
 	sync()
 	MatchState.Send(push, player, "Opened", id)
+	checkPlatform(context, player, targetId)
 	return true, id
 end
 
@@ -280,6 +332,9 @@ function Service.Start()
 			MatchState.Send(push, player, "State", stateFor(player, world()))
 		elseif action == "OpenDirect" then
 			local ok, message = Service.OpenDirect(player, arg)
+			if not ok then MatchState.Send(push, player, "Notice", message) end
+		elseif action == "TestMessage" then
+			local ok, message = sendTest(player, arg)
 			if not ok then MatchState.Send(push, player, "Notice", message) end
 		else
 			MatchState.Send(push, player, "Notice", "Unsupported Communications intent.")

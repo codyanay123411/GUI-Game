@@ -72,19 +72,27 @@ function EconomyService.GetBalance(rulerId: string): number
 	return 0
 end
 
-local function baseIncome(rulerId: string): number
+-- Income before the title bonus, split into land and buildings.
+local function incomeParts(rulerId: string): (number, number, number)
 	if goldByRuler[rulerId] == nil then
-		return 0
+		return 0, 0, 0
 	end
 	local byId = definitionById()
-	local total = 0
+	local land, buildings, count = 0, 0, 0
 	for _, territoryId in Territory.GetOwnedTerritoryIds(rulerId) do
 		local def = byId[territoryId]
 		if def and typeof(def.baseGoldIncome) == "number" then
-			total += def.baseGoldIncome + (if buildingIncome then buildingIncome(territoryId) else 0)
+			land += def.baseGoldIncome
+			buildings += if buildingIncome then buildingIncome(territoryId) else 0
+			count += 1
 		end
 	end
-	return total
+	return land, buildings, count
+end
+
+local function baseIncome(rulerId: string): number
+	local land, buildings = incomeParts(rulerId)
+	return land + buildings
 end
 
 local function rankFor(rulerId: string): number
@@ -97,7 +105,10 @@ function EconomyService.GetIncomeGoldPerMinute(rulerId: string): number
 end
 
 local function playerSnapshot(rulerId: string)
+	local land, _, count = incomeParts(rulerId)
 	return {
+		provinceCount = count,
+		provinceIncomeGoldPerMinute = land,
 		gold = EconomyService.GetBalance(rulerId),
 		incomeGoldPerMinute = EconomyService.GetIncomeGoldPerMinute(rulerId),
 		baseIncomeGoldPerMinute = baseIncome(rulerId),

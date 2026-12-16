@@ -63,7 +63,9 @@ function AdminBridge.HelpText(): string
 		";inspectrealm <player|rulerId> — read realm membership, personal land and victory progress",
 		";checkledgers — read troop reservations and territory-index invariants; no mutation",
 		";seedbattle <integer 0..2147483647|clear> — DEBUG future battle RNG; clear restores normal randomness",
-		"All inspections are admin-only and remain available after match end. Mutations are blocked after match end.",
+		";restartmap — DEBUG restart the match for everyone in this server; no vote or winner needed",
+		";newserver [names] — make a new private server and go there, alone or with players you name (Name1,Name2); this match keeps running",
+		"All inspections are admin-only and remain available after match end. Mutations except restartmap are blocked after match end.",
 		"DEBUG setowner bypasses conquest and can trigger final victory; setgold/settroops/setprestige replace test values.",
 		"DEBUG resolvewar overrides combat only before mechanical resolution; commitments unwind with zero casualties.",
 		"checkvictory evaluates normal rules and may end/freeze the match; it never forces a winner.",
@@ -141,6 +143,26 @@ function AdminBridge.ResolveRulerId(ref: any): (string?, string?)
 		end
 	end
 	return nil, "Could not resolve ruler: " .. s
+end
+
+-- Whole names only, separated by commas. Any bad name fails the whole list, so nobody is moved by a typo.
+local function resolvePlayers(value: any): ({ Player }?, string)
+	local found: { Player } = {}
+	for _, part in string.split(if value == nil then "" else tostring(value), ",") do
+		local name = string.lower(string.match(part, "^%s*(.-)%s*$") :: string)
+		if name == "" then continue end
+		local match, shared: Player?, boolean = nil, false
+		for _, p in Players:GetPlayers() do
+			if string.lower(p.Name) == name then match, shared = p, false; break end
+			if string.lower(p.DisplayName) == name then
+				if match then shared = true else match = p end
+			end
+		end
+		if not match then return nil, "No player here named " .. name .. ". Nobody was moved." end
+		if shared then return nil, "More than one player is called " .. name .. ". Use the username." end
+		table.insert(found, match :: Player)
+	end
+	return found, ""
 end
 
 local function inspectWars(): (boolean, string)
@@ -489,6 +511,14 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		return done(inspectRealm(a))
 	elseif op == "CheckLedgers" then
 		return done(checkLedgers())
+	elseif op == "RestartMap" then
+		return done(require(script.Parent.MatchReplayService).ForceRestart())
+	elseif op == "NewServer" then
+		local player = if actorUserId ~= nil then Players:GetPlayerByUserId(actorUserId) else nil
+		if not player then return done(false, "Run this as a player in the game.") end
+		local guests, problem = resolvePlayers(a)
+		if not guests then return done(false, problem) end
+		return done(require(script.Parent.StaffServerService).CreateAndJoin(player, guests))
 	elseif op == "SeedBattle" then
 		return done(seedBattle(a))
 	elseif op == "InspectVictory" then

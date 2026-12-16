@@ -71,6 +71,8 @@ return function(_K)
 		{ { "unclaimed" }, "unclaimed" },
 	})
 
+	registerRawTargetType("adminPlayerNames", "player names", nil)
+
 	local function runOp(context, operation: string, a: any, b: any)
 		if not RunService:IsServer() then
 			return
@@ -389,5 +391,7 @@ return function(_K)
 	register({ name = "setneutraldefense", description = "Set uncontested neutral defense within maximum.", args = { { type = "rawString", name = "territoryId" }, { type = "number", name = "defenders" } }, run = function(context, id, amount) runOp(context, "SetNeutralDefense", id, amount) end })
 	register({ name = "inspectrealm", description = "Read personal vs greater-realm holdings, members and Domination progress; no mutation.", args = { { type = "adminRulerToken", name = "who", description = "Player or rulerId; resolves their greater realm" } }, run = function(context, who) runOp(context, "InspectRealm", who) end })
 	register({ name = "checkledgers", description = "Read-only troop reservation and territory-index invariants for all current rulers; reports concrete failures.", args = {}, run = function(context) runOp(context, "CheckLedgers") end })
+	register({ name = "restartmap", aliases = { "restartmatch" }, description = "DEBUG: restart the match for everyone in this server. Ends wars and clears all progress; no vote needed.", args = {}, run = function(context) runOp(context, "RestartMap") end })
+	register({ name = "newserver", description = "Make a new private server and go there. Add names to bring players. This match keeps running.", args = { { type = "adminPlayerNames", name = "bring", description = "Players to bring: Name1,Name2. Leave empty to go alone.", optional = true } }, run = function(context, names) runOp(context, "NewServer", names) end })
 	register({ name = "seedbattle", description = "DEBUG: deterministic Military battle seed (integer 0..2147483647 or clear). Future rolls only; match end blocks changes.", args = { { type = "rawString", name = "seed", description = "Integer 0..2147483647 or clear to restore normal randomness" } }, run = function(context, seed) runOp(context, "SeedBattle", seed) end })
 end

@@ -1,5 +1,33 @@
 # Decisions
 
+## 2026-12-15 — Agent chooses save points
+
+The Director does not want to manage commits. The agent may commit and push to `main` at sensible points, under the conditions in [Repository Guidelines](../AGENTS.md#permission-and-handoff). Roblox publication, force-push and history rewrites are not included.
+
+## 2026-12-15 — AI vassals are worth about one third
+
+The Director named AI rulers as the next major feature and wants an AI vassal to benefit its liege about one third as much as a player vassal, to keep players courting real players. Which benefits this covers is undecided. Design only. [Plan](POLITICAL_EXPANSION_PLAN.md#7-ai-rulers-and-quiet-server-events).
+
+## 2026-12-15 — Report player filter
+
+The Director asked for a report filter between players in this server and the whole player list. Agent default, told to the Director: This server shows first.
+
+## New server command — 2026-12-15
+
+The Director asked for an admin command that makes a new server and teleports the admin to it, then approved bringing named players along. Named players are moved without being asked; one bad name moves nobody. Agent defaults: the same GameTester gate as the other debug commands, the person who typed it moves, and the server is a Roblox reserved server, since Roblox cannot create an empty public server on request. [Scope](ADMIN_PERMISSIONS.md#new-server-command--2026-12-15).
+
+## 2026-12-15 — Tester restart without a vote
+
+The Director asked for a debug restart because there is no lobby yet. GameTesters can restart the match at any time with `;restartmap`. Ordinary players still use the approved half-of-players vote after a match ends.
+
+## 2026-12-15 — Studio-only test chat
+
+The Director approved a test chat between Studio's fake players, because Roblox does not let them chat. It is the one exception to "no player text in Communications remotes". The server requires Studio and negative UserIds for the sender and every recipient; real accounts always use TextChatService.
+
+## 2026-12-15 — More solid admin windows
+
+The Director approved changing the saved admin look so admin and report windows are less see-through. The default Kohl `Transparency` is now 0.04. This supersedes only that field of the 2026-10-21 preset; all other preset values and the original preset file are kept.
+
 ## Political/AI expansion direction — 2026-10-15
 
 Record Director directions and approval boundaries in the [single political expansion plan](POLITICAL_EXPANSION_PLAN.md). Forced-vassalage defeat replaces elimination in future intent; grants, compensated acquisition, automatic 1.5× government transitions and personal allowances need the plan's unresolved lifecycle/approval rules before implementation. AI delegation must precede domain penalties. Existing authority, council seat powers (none), title progression and current gameplay remain unchanged. Proposed valuation, rounding, penalties, direct-subject government comparison and AI appointment/events are not blanket-approved. Documentation only; no new implementation acceptance.
@@ -312,3 +340,7 @@ Director replaced the earlier combined task:32 conquerable provinces on exactly 
 ## Moderation planning direction — 2026-10-14
 
 Director authorizes planning for ordinary-player /report, staff-only durable reports/notifications, JobId/UserId copy interaction, and a persistent Players directory with warning history alongside Members. Reports/warning counts never automatically punish. [Moderation plan](MODERATION_PLAN.md) records the approved direction separately from proposed limits, rank defaults, storage/search and retention decisions. No implementation, acceptance or expanded permission is established by this planning entry.
+
+## 2026-12-15 — Pin Kohl's Admin version
+
+The Director approved turning Kohl auto-update off. Project addons depend on undocumented 0.17.0 UI handles, and 0.21.0 removed or changed them. Trade-off: no automatic vendor fixes; take a newer version only with an addon compatibility pass. Supersedes the earlier auto-update configuration.

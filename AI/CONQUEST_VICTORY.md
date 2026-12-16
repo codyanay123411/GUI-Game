@@ -142,3 +142,11 @@ Local-only snapshot: `docs/verification/vale32-final-2026-10-13.rbxl`, saved by 
 - Revised pooled-front defender repulsion and disabled-animation branches lack a new targeted runtime pass; prior dated evidence is historical. Reset failure feedback and final notice-expiry guards were compiled and source-compared, not fault-injected. Touch remains outside this desktop milestone.
 
 Walkthrough: select a land neighbor to review ordinary conquest; select a reachable coastal target without land adjacency to see the automatic departure, choose a commitment stop and Confirm. Inspect locked travel, arrival defense and decided cosmetic result. At 23/32, inspect the final map, reopen the result and vote; half the connected players restart together. Staff can discover registered instances with the two commands above, subject to published routing limitations.
+
+## Tester restart command — 2026-12-15
+
+**What:** `;restartmap` (also `;restartmatch`, or `AdminDebug.Invoke` with `RestartMap`) restarts the match for everyone. It uses the normal GameTester gate and works during or after a match. An unfinished match is first closed like a victory, without a winner or a result card, so wars and reserved troops unwind; then the existing reset runs. If a reset fails, the match stays frozen and the command asks for a new server.
+
+**Multiplayer tested (agent, 3 synthetic Local Server clients):** typed in Kohl's command bar during an active war with 500 locked troops, changed land, gold, Prestige and troops, and a pending Alliance offer. Everyone returned to one province, 100 Gold, 0 Prestige and 500 troops; wars and offers were gone and ledgers agreed. In the new match, income, chat, a war and a conquest worked. A Domination win followed by a second `;restartmap` cleared the result screen and started a third match. No project script errors.
+
+**Not tested:** the failed-reset path, players joining or leaving during a restart, a published server, and real accounts. The GameTester gate itself is unchanged; it was not re-tested with a live non-tester.

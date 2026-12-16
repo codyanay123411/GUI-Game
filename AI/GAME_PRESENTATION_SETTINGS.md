@@ -63,6 +63,8 @@ Current game visual language: slate panels/wells, warm primary text, muted suppo
 | Action / destructive action | `applyPrimaryButton(button, enabled)` / `applyDangerButton(button)` | Gold/red versus disabled tokens, wrapped text; caller owns Active/validation. |
 | Navigation / Back / Help / close | `applySecondaryButton(button, enabled)` | Well/text tokens; selection/relationship rows keep their semantic controller colors. |
 | Input | `applyInput(textBox)` | Well, readable text/placeholder, border/corner; caller owns TextEditable and validation. |
+| Game wording | Short lines, one fact each; `Resolver.ShortRelation` / `Resolver.PlainReason` | No paragraphs. Costs, locks and irreversible results stay visible. |
+| Progress / value rows | `PanelWidgets.Progress`, `Line`, `Section`, `Note`, `Number` | Shared bars and number rows; callers pass server-supplied values only. |
 | Scroll / text | `applyScroll(scroll)` / `applyText(label, Heading/Body/Caption)` | Shared scrollbar and text hierarchy; caller owns measured content/canvas geometry. |
 | Dynamic admission | `StyleControl(instance)` through Strategy/GameSettings descendant hooks | Inputs, scrollbars and tagged/named buttons follow the same component style before settings capture base values. Templates stay unscaled; clones receive current presentation. |
 
@@ -71,6 +73,131 @@ Use `ThemeRole` for component semantics, not authorization. Preserve useful stat
 Verify changed surfaces beside established screens at normal/compact desktop sizes, including dynamic rows, reopened workflows, empty/disabled/error states and current supported settings. Measure/reflow long text and make controls scroll reachable. Do not hardcode applied font/density values back into base settings or scale templates twice. GothamSSm means `rbxasset://fonts/families/GothamSSm.json`; do not silently substitute a different default family. Static style/compilation checks supplement runtime/visual evidence.
 
 Moderation Players/Reports/report forms deliberately use native Kohl Members-style components and its existing shared-theme mapping, rather than game gold action buttons or presentation-root recoloring. Native fonts, spacing and opacity remain reactive through Kohl UI.Theme; this is the existing vendor integration boundary. [Repair evidence and tested settings](MODERATION_PLAN.md#moderation-repair--2026-10-15).
+
+Set the `SemanticColor` attribute before parenting a color-key chip. GameSettings then skips it, so Panel Opacity cannot fade it away from the color it explains.
+
+### Main map text pass — 2026-12-15
+
+First step of the Director-requested GUI polish. Presentation only; no rule, remote or server change.
+
+- Top bar: Gold, Prestige and Troops each have a column (bold value, secondary-color rate/state). "P n · +x/m" and "REALM n/m · Domination" became "Prestige n" and "n of m provinces to win". Prestige is a runtime clone of the authored Gold label.
+- Map key: `OwnershipLegend` is now a wrapping row (your realm, unclaimed, can attack, border holder). The water and "fronts are cosmetic" lines were removed; the battle caption now says the province changes hands only when the battle ends.
+- Province caption: reserves three lines instead of a fixed 88 pixels, and grows when needed. `Resolver.SelectionText` uses plain wording; `diplomacyAllowed` was added so the caption can omit diplomacy when available. Eligibility logic is unchanged.
+- Province names and attack marks now follow the measured map offset instead of a fixed 48 pixels.
+
+Automatically tested: 17 synthetic caption contexts read as intended. Studio tested (Solo, in-memory moderation storage): 1280x719, 1459x652 and 900x600 windows; all four fonts at 1280; 1.1 font/UI scale with 0.8 opacity, with and without the Economy drawer; own land, naval target, one real naval battle through cooldown. No measured top-bar or caption text was clipped. Match-ended text was checked by setting the local attribute only, not by a real match end. The final two wording edits (troop battle wording, liege denial) were checked synthetically; the troop wording was later seen in the live battle recorded below. The liege wording has not been seen with a real liege. Multiplayer and Director acceptance: not done.
+
+Known and left for later steps: the radial menu covers the key/caption near map edges; Kohl popups cover the lower right on join.
+
+### Admin and report windows — 2026-12-15
+
+- **Look:** `KohlPrototypeTheme.Transparency` is 0.04 instead of the preset's 0.2, with the Director's approval. Every Kohl window, dialog and the command bar uses it; Kohl derives its lighter fills from it. All other preset fields are unchanged, and the original `preset.json` is kept as the dated record.
+- **Why not 0:** some Kohl dropdown styling checks for a value above zero.
+- **Report form:** shorter hints ("Search a name or UserId", "Includes players who left.", "Pick a player to report."). Reporting rules are unchanged.
+
+**Studio tested (Solo, agent):** every Kohl window in the top layer read 0.04 after joining. Report form, Commands, Settings and Reports pages viewed at 1459×652 over the map, Messages and other windows. One self-report was picked, submitted and listed under Reports using temporary in-memory storage. No project script errors; the known Kohl `JumpTo` error remains.
+
+**Automatically tested:** edited sources compile; disk and Studio fingerprints match; `git diff --check` is clean.
+
+**Not tested:** a published server, non-staff accounts, small windows, and reports with real storage. Dated fixtures that expect 0.2 or the old wording were not rerun or updated.
+
+**Noticed, not changed:** in the report list the word "Select" looks like a button but only the name and "+" respond.
+
+### Report player filter — 2026-12-15
+
+- The report form has two buttons under the search box: **This server** (shown first) and **All players**. The chosen one is lighter and has a check mark.
+- **This server** lists only players present now and searches locally. **All players** is the earlier list: present players plus recorded ones, searched on the server.
+- Switching keeps the picked player, the reason and the search text. A picked player who left can still be reported. Reporting rules, storage and staff pages are unchanged.
+- **Kohl styling rule:** a control's default property can be Kohl's shared theme state. Never set it through the control (`button.BackgroundTransparency(value)`); that restyles every Kohl control. Pass the control its own value or function when creating it.
+
+**Automatically tested:** source compiles; disk and Studio fingerprints match; `git diff --check` is clean.
+
+**Studio tested (Solo, agent):** temporary in-memory storage with two made-up players who had left. Checked at 963×652 and 1459×652: default view, fast switching, a name with no match in this server, the same name found under All players, selection kept, and a saved report about a player who left. Other controls kept their theme values (0.88). No project script errors.
+
+**Not tested:** a player leaving or joining with the form open (the existing handlers refresh the list), more than one page of recorded players, phone-size windows, real storage and a published server. Not Director-accepted.
+
+## Messages and Players — 2026-12-15
+
+**Messages**
+
+- `CommunicationsController` now lays out its own panel; `StrategyPresentationController` only sizes the drawer. The chat box takes whatever space the conversation list leaves.
+- Conversations are left-aligned rows ordered Diplomatic, Council, Allies, Direct, then ended chats. The open one is gold; others show "2 new" when unread. Rows stay in place between updates. They own their colors, so `ThemeRole` is cleared on them.
+- Direct rows show only the other player's name. Ended chats keep their name instead of showing an internal ID.
+- The line repeating the open chat's name is gone. Notices ("No neighbors to message yet.") clear after six seconds.
+- Help moved beside the title. The `[SYSTEM]` channel explanation and `help` command are unchanged, as the design requires.
+
+**Players**
+
+- Columns are Ruler, Title, Allegiance, Provinces and To you; headings and rows share one set of positions. Below 720 pixels each row becomes a short card.
+- Each row now holds everything the old footer repeated, so the footer and row selection are removed. The `@username` shows only when it differs from the display name; on small screens a long one can be cut short.
+- The window is only as tall as its players need. `RealmOverviewView` (data and sorting) is unchanged.
+
+**Studio tested (Solo, agent):** a real message typed into the box by script, sent by clicking Send and received through native chat; Help, neighbor list, empty-neighbor notice, Observer, ended chat, sort by Name and Close by clicking. Busy lists used synthetic conversations and a temporary Studio-only stand-in for the player data, since removed. Viewed at 1459×652 and 963×652, and at 700×500 with 1.1 text and UI scale and 0.8 opacity. No clipped text in any of the four fonts with one real player listed. No project script errors; the known Kohl `JumpTo` error remains.
+
+**Automatically tested:** edited sources compile; disk and Studio fingerprints match; `git diff --check` is clean.
+
+**Not tested:** real messages between players, the unread count, real multi-player lists, blocked or failed sends, and touch input. The "Chat closed. /report works" hint is cut short on the smallest window. Dated fixtures that read the old layout were not rerun or updated.
+
+## Realm menu — 2026-12-15
+
+- **Layout:** `Main` now uses `PanelWidgets.Content`. Order: liege, vassals, council seats, combat bonuses, realm tree, "What you may do", "What your vassals may do". Sections with nothing to say are hidden, so a ruler on their own sees three lines.
+- **Realm tree:** marks "You" and "Council" beside names, replacing the separate council member list.
+- **Vassal permissions:** each vassal has two side-by-side buttons that show the current state ("Wars: allowed", gold; "Treaties: blocked", plain). Buttons stay in place between updates. A refusal shows for six seconds; an accepted change shows on the button only. The server still decides every change.
+- **Ownership:** `PoliticalHierarchyController` draws the list and tree, `PoliticalPermissionsController` the permissions. `PoliticalCouncilController` now only receives council data and fires `Changed`.
+- **Top bar:** reads `RulerName` and `RulerTitle` attributes instead of parsing Realm text. The old Studio labels (`SelfHeader`, `SelfInfo`, `TreeHeader`, `TreeScroll`) are hidden, not deleted.
+- **Server:** two refusal messages in `PoliticalPermissionsService` are shorter. Rules are unchanged.
+
+**Studio tested (Solo, agent):** the real lone-ruler view; liege, two vassals, a sub-vassal and councils with synthetic payloads; one real click on a treaties button sent exactly one correct request, and the server refused it because the vassal was not real; the refusal cleared by itself; match-over state greyed the buttons. No clipped text in any of the four fonts at 963 width or at 1.1 text and UI scale with 0.8 opacity; also viewed at 900×600. No project script errors; the known Kohl `JumpTo` error remains.
+
+**Automatically tested:** edited sources compile; disk and Studio fingerprints match; `git diff --check` is clean.
+
+**Not tested:** an accepted permission change with a real vassal, multiple clients, a real match end or eliminated spectator, and touch input. Dated fixtures that read the old labels or messages were not rerun or updated.
+
+## Titles and Economy — 2026-12-15
+
+- **`PanelWidgets`** (new client module) supplies shared section names, label/value lines, progress bars, the title ladder and number formatting (thousands separators, at most two decimals). Bars carry `SemanticColor`, so panel opacity does not fade them. Finished bars use `accentGold`; unfinished ones use `action`.
+- **Titles:** ladder of the four titles, realm provinces and Prestige bars, what is left, and an estimated wait at the current rate. The server still decides eligibility. `EstablishButton` now sits inside the panel's `Content` frame.
+- **Economy:** gold, payout timer, then income from provinces, Farms and title bonus. The payout bar steps once a second when animations are off.
+- **Server:** the player's own Economy snapshot adds `provinceCount` and `provinceIncomeGoldPerMinute`. Income calculation and payouts are unchanged.
+- **Top bar:** reads `PersonalGold` and `PersonalGoldIncome` attributes instead of parsing Economy panel text. The old Studio labels (`TitlePanel.Body`, `EconomyPanel.Body`, `EconomyPanel.Context`) are hidden, not deleted.
+- **Match end:** `VictoryController` measured some Roboto weights with `Enum.Font.Unknown`, which threw an error. It now falls back to Roboto.
+
+**Studio tested (Solo, agent):** a real run to four provinces and 201 Prestige, a Farm built, Duchy established by clicking the button, next title and 0.5% bonus shown, income lines adding up to the total (20 + 2 + 0.11). Conquests and recruiting in that run were sent as normal client requests, not clicks. Viewed at 963×652, at 1.1 text and UI scale with 0.8 opacity, and at 700×500. No clipped text in any of the four fonts at the 963 width. The highest title used a synthetic payload; match over used a client attribute. After the font fix, no project script errors remain; the known Kohl `JumpTo` error does.
+
+**Automatically tested:** edited sources compile; disk and Studio fingerprints match; `git diff --check` is clean.
+
+**Not tested:** multiple clients, vassal land in the province count, a real match end, and touch input. Dated fixtures that read the old labels were not rerun or updated.
+
+## Province menu and short text — 2026-12-15
+
+Director request: a smaller province menu that stays on the map, and less text everywhere, with the point still clear.
+
+**Rules going forward:** one fact per line; no paragraphs in game menus; a button states what it does and its amount. Costs, locks and consequences that cannot be undone always stay visible.
+
+- **Province menu:** `ContextRadialController` draws a solid two-column card (92×30 buttons × UIScale) beside the province, flipped or clamped to stay inside the map, following zoom and pan. The card now blocks map clicks (`MapInputThroughBackground=false`), superseding the 2026-10-11 click-through background. The duplicate Realm action is merged into Info.
+- **Wording:** context panels, Military, Titles, Economy, Realm, Councils, permissions, Diplomacy, Messages, Players and Victory; WarfareService, BuildingService and MilitaryService messages (text only; war notices now use province display names). `Resolver.ShortRelation` gives the display wording; `context.relation` labels are unchanged.
+- **Button stability:** menu and panel buttons are reused while the same content refreshes. They were previously destroyed and rebuilt on every state update, which could lose a click. One missed Build click was seen before this change; that cause is inferred, not proven.
+- **Build cards** measure their height at the applied text size.
+
+**Studio tested (Solo, agent):** own and unclaimed menus, Info, Build, Recruit, Titles, Realm, Economy, Messages and Players viewed at 1459×652 or 963×652; real construction; real land conquest (375 against 300) and real sea attack (329 against 300) through to capture. Rival, liege, vassal, council and betrayal views used synthetic display payloads, not real rulers. At 900×600 with 1.1 text, 1.1 UI scale and 0.8 opacity: menu flip and zoom, Build, battle, sea attack and Realm; the Build panel reported no clipped text in SourceSansPro, Roboto or Arial. No project script errors; the known Kohl `JumpTo` error remains.
+
+**Automatically tested:** edited sources compile; disk and Studio fingerprints match; `git diff --check` is clean.
+
+**Not tested:** multiple clients or accounts, real treaties, vassals or betrayal, the repair and Capital-move building states, a real match end, and touch input. Dated fixtures that expect the old wording or radial size were not rerun or updated.
+
+Known and left for later: the notice banner can cover a side panel's title in small windows; pressing Map does not close an open Build panel (Back does); the battle panel background is darker than the other panels.
+
+## Map look — 2026-12-15
+
+Second polish step. Presentation only; ownership, selection, eligibility and geometry rules are unchanged. Unclaimed land stays neutral gray as Game Design requires.
+
+- Light: the viewport used a directional light pointing straight down, which glared into the top-down camera and added about 35% white to every color. It is now flat ambient light, so parts and key chips show their configured colors.
+- Sea: the backdrop is the sea color and is opacity-exempt. The smaller `AuthoredWater` plane was removed; routes use polygons and water definitions, not that part.
+- Palette: the 16 automatic realm colors were retuned for separation. Before, the closest pair differed by 6.5 (CIEDE2000) and several were near-twins.
+- Borders: a holder's rim is a 35% darker shade of the holder's color, so neighboring lands of one realm stay visible. The battle front uses the same shade.
+- Names: one size for the whole map, measured against the land. A crowded name shifts by one line, then hides only if it still collides. The selected province has priority. `Theme.AppliedTextSize` supplies the measured size; MapBuildingMarkers respects the shift.
+
+Studio tested (Solo, in-memory moderation storage): 32/32 names at 1459x652 and 963x652; 29/32 at 900x600; 21/32 there with 1.1 font and UI scale, and 30/32 at 1459x652 with maximum text. All four fonts: no overlap. Zoom, recenter, selection outline, 0.8 opacity, name toggle and one real land conquest (front, transfer, new border) passed. All 16 colors and a realm/subject layout were viewed using display-only synthetic client payloads, not real players. Not tested: names beside built structures, multiple clients, color-vision deficiencies. Director acceptance pending.
 
 ## Authority, replication and persistence (service contract)
 

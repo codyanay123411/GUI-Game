@@ -4,9 +4,9 @@ local MatchIntent = require(game:GetService("ReplicatedStorage").Shared.Util.Mat
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
-local TextService = game:GetService("TextService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local VassalCombat = require(ReplicatedStorage.Shared.Util.VassalCombat)
+local Widgets = require(script.Parent.PanelWidgets)
 local Controller = {}
 local started = false
 function Controller.Start()
@@ -14,10 +14,19 @@ function Controller.Start()
 	started = true
 	local gui = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("HierarchyPrototypeGui")
 	local main = gui.Main
-	main.TreeHeader.LayoutOrder = 7; main.TreeScroll.LayoutOrder = 8
-	local section = Instance.new("Frame")
-	section.Name = "PermissionsSection"; section.BackgroundTransparency = 1
-	section.LayoutOrder = 6; section.Size = UDim2.new(1, 0, 0, 100); section.Parent = main
+	local content = main:WaitForChild("Content")
+	local bonus = Widgets.Note(content, "CombatBonuses", 5)
+	local ownTitle = Widgets.Section(content, "OwnTitle", 8)
+	ownTitle.Text = "What you may do"
+	local own = Widgets.Stack(content, "OwnPermissions", 9, 6)
+	local warLine = Widgets.Line(own, "War", 1)
+	local treatyLine = Widgets.Line(own, "Treaties", 2)
+	local ownNote = Widgets.Note(own, "Note", 3)
+	local vassalTitle = Widgets.Section(content, "VassalTitle", 10)
+	vassalTitle.Text = "What your vassals may do"
+	local vassals = Widgets.Stack(content, "VassalPermissions", 11, 8)
+	local feedback = Widgets.Note(vassals, "Feedback", 10000)
+	local subjectRows: { [string]: any } = {}
 	local state: any = { self = {}, subjects = {} }
 	local combatBonuses: any = nil
 	local pending: any = nil
@@ -25,89 +34,106 @@ function Controller.Start()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("PermissionsClientEvent") :: RemoteEvent
 	local render: () -> ()
-	local measured: { any } = {}
-	local reflowQueued = false
-	local function queueReflow()
-		if reflowQueued then return end
-		reflowQueued = true
-		task.defer(function()
-			reflowQueued = false
-			local y, width = 0, section.Size.X.Offset
-			for _, row in measured do
-				local item = row.item
-				if not item.Parent then continue end
-				local textHeight = TextService:GetTextSize(item.Text, item.TextSize, item.Font, Vector2.new(math.max(1, width - (if row.button then 24 else 0)), 100000)).Y
-				local height = if row.button then math.max(36, textHeight + 24) else textHeight + 12
-				item.Position = UDim2.fromOffset(0, y); item.Size = UDim2.fromOffset(width, height)
-				y += height + (if row.button then 8 else 0)
-			end
-			section.Size = UDim2.fromOffset(width, y)
-		end)
-	end
-	local function measure(item: any, button: boolean)
-		table.insert(measured, { item = item, button = button })
-		item:GetPropertyChangedSignal("TextSize"):Connect(queueReflow)
-		item:GetPropertyChangedSignal("FontFace"):Connect(queueReflow)
-	end
-	local function label(name: string, text: string, y: number, width: number, role: string): number
-		local item = Instance.new("TextLabel")
-		item.Name = name; item.BackgroundTransparency = 1; item.TextWrapped = true
-		item.TextXAlignment = Enum.TextXAlignment.Left; item.TextYAlignment = Enum.TextYAlignment.Top
-		item.Text = text; item.ZIndex = main.SelfInfo.ZIndex
-		Theme.applyText(item, role :: any)
-		local height = TextService:GetTextSize(text, item.TextSize, item.Font, Vector2.new(width, 100000)).Y + 12
-		item.Position = UDim2.fromOffset(0, y); item.Size = UDim2.fromOffset(width, height); item.Parent = section
-		measure(item, false)
-		return height
+	-- Rows stay in place between updates so a click is never lost mid-press.
+	local function createRow(subjectId: string): any
+		local root = Widgets.Stack(vassals, "Subject_" .. subjectId, 1, 4)
+		local line = Widgets.Line(root, "Name", 1)
+		local bar = Instance.new("Frame")
+		bar.Name = "Choices"
+		bar.BackgroundTransparency = 1
+		bar.BorderSizePixel = 0
+		bar.LayoutOrder = 2
+		bar.ZIndex = 21
+		bar.Parent = root
+		local row: any = { root = root, line = line, bar = bar, buttons = {}, shown = {}, subject = nil }
+		for index, permission in { "War", "Diplomacy" } do
+			local button = Instance.new("TextButton")
+			button.Name = permission
+			button.Text = ""
+			button.ZIndex = 21
+			button.Position = if index == 1 then UDim2.new() else UDim2.new(0.5, 3, 0, 0)
+			button.Size = UDim2.new(0.5, -3, 1, 0)
+			button:SetAttribute("BlocksMapInput", true)
+			Theme.applySecondaryButton(button, true)
+			button.Parent = bar
+			button.Activated:Connect(function()
+				local subject = row.subject
+				if not subject or pending or state.frozen then return end
+				local granted = if permission == "War" then subject.warGranted else subject.diplomacyGranted
+				pending = { subject = subject.rulerId, permission = permission, revision = subject.revision }
+				message = "Saving…"; render()
+				MatchIntent.Send(intent, "Set", subject.rulerId, permission, not granted, subject.revision)
+			end)
+			row.buttons[permission] = button
+		end
+		return row
 	end
 	render = function()
-		for _, child in section:GetChildren() do child:Destroy() end
-		measured = {}
-		local padding = main:FindFirstChildOfClass("UIPadding")
-		local inset = if padding then padding.PaddingLeft.Offset + padding.PaddingRight.Offset else 0
-		local width = math.max(1, main.AbsoluteSize.X - inset - main.ScrollBarThickness - 24)
-		local y = label("Header", "Liege permissions", 0, width, "Caption")
 		local effective = state.self
-		local summary = "External war/conquest: " .. (effective.warReason or "Waiting for server")
-			.. "\nExternal diplomacy: " .. (effective.diplomacyReason or "Waiting for server")
-			.. "\n" .. (if effective.independent then "Independent rulers do not need liege grants." elseif effective.autonomy then "Stronger-subject autonomy available; vassalage remains intact." else "Stronger-subject autonomy unavailable.")
-		y += label("Effective", summary, y, width, "Body")
-		if combatBonuses then y += label("CombatBonuses", VassalCombat.Describe(combatBonuses), y, width, "Caption") end
-		if message ~= "" then y += label("Feedback", message, y, width, "Caption") end
-		for _, subject in state.subjects do
-			y += label("Subject_" .. subject.rulerId, subject.titleName .. " " .. subject.displayName, y, width, "Body")
-			for _, permission in { "War", "Diplomacy" } do
+		local ready = effective.warReason ~= nil
+		-- An independent ruler decides everything, so there is nothing to explain.
+		local limited = ready and not state.frozen and not effective.independent
+		local bonusText = if combatBonuses then VassalCombat.Describe(combatBonuses) else ""
+		bonus.Text = bonusText
+		bonus.Visible = bonusText ~= ""
+		ownTitle.Visible = limited
+		own.Visible = limited
+		warLine.Set("Start wars", if effective.war then "Allowed" else "Not allowed")
+		treatyLine.Set("Make treaties", if effective.diplomacy then "Allowed" else "Not allowed")
+		ownNote.Text = if effective.autonomy then "You're stronger than your liege, so you decide." else "Your liege decides this."
+
+		local present: { [string]: boolean } = {}
+		local enabled = not state.frozen and pending == nil
+		for index, subject in state.subjects do
+			local id = subject.rulerId
+			present[id] = true
+			local row = subjectRows[id]
+			if not row then
+				row = createRow(id)
+				subjectRows[id] = row
+			end
+			row.subject = subject
+			row.root.LayoutOrder = index
+			row.line.Set(subject.titleName .. " " .. subject.displayName, "")
+			row.bar.Size = UDim2.new(1, 0, 0, 36 * Theme.Presentation.UIScale)
+			for permission, button in row.buttons do
 				local granted = if permission == "War" then subject.warGranted else subject.diplomacyGranted
-				local button = Instance.new("TextButton")
-				button.Name = permission .. "_" .. subject.rulerId
-				button.Text = (if granted then "Revoke " else "Grant ") .. (if permission == "War" then "external war / conquest" else "external diplomacy")
-				button.ZIndex = main.SelfInfo.ZIndex + 1
-				local enabled = not state.frozen and pending == nil
-				button.Active = enabled; Theme.applySecondaryButton(button, enabled)
-				local height = math.max(36, button.TextSize * 2.6)
-				button.Position = UDim2.fromOffset(0, y); button.Size = UDim2.fromOffset(width, height)
-				button:SetAttribute("BlocksMapInput", true); button.Parent = section
-				measure(button, true)
-				button.Activated:Connect(function()
-					if pending or state.frozen then return end
-					pending = { subject = subject.rulerId, permission = permission, revision = subject.revision }
-					message = "Saving permission..."; render()
-					MatchIntent.Send(intent, "Set", subject.rulerId, permission, not granted, subject.revision)
-				end)
-				y += height + 8
+				local text = (if permission == "War" then "Wars" else "Treaties") .. (if granted then ": allowed" else ": blocked")
+				local key = text .. tostring(enabled)
+				if row.shown[permission] ~= key then
+					row.shown[permission] = key
+					button.Text = text
+					button.Active = enabled
+					if granted then Theme.applyPrimaryButton(button, enabled) else Theme.applySecondaryButton(button, enabled) end
+				end
 			end
 		end
-		if #state.subjects == 0 then y += label("Empty", "No direct subjects to manage.", y, width, "Caption") end
-		y += label("Limits", "Grants apply to direct subjects. Stronger subjects can bypass denials. Council seats grant no powers.", y, width, "Caption")
-		section.Size = UDim2.fromOffset(width, y)
-		queueReflow()
+		for id, row in subjectRows do
+			if not present[id] then
+				row.root:Destroy()
+				subjectRows[id] = nil
+			end
+		end
+		local any = #state.subjects > 0
+		vassalTitle.Visible = any
+		vassals.Visible = any
+		feedback.Text = if state.frozen then "The match is over." elseif message ~= "" then message
+			else "Press to change. A vassal stronger than you can ignore these."
 	end
 	(remotes:WaitForChild("PermissionsServerEvent") :: RemoteEvent).OnClientEvent:Connect(function(kind, payload)
 		local ok, data = pcall(HttpService.JSONDecode, HttpService, payload)
 		if not ok or typeof(data) ~= "table" then return end
 		if kind == "State" then state = data; render()
 		elseif kind == "PermissionResult" and pending and data.subject == pending.subject and data.permission == pending.permission and data.revision == pending.revision then
-			pending = nil; message = data.message; render()
+			pending = nil
+			-- The button already shows an accepted change; only a refusal needs words.
+			local shown = if data.accepted then "" else data.message
+			message = shown; render()
+			if shown ~= "" then
+				task.delay(6, function()
+					if message == shown then message = ""; render() end
+				end)
+			end
 		end
 	end)
 	local militaryPush = remotes:WaitForChild("MilitaryServerEvent") :: RemoteEvent
@@ -116,7 +142,6 @@ function Controller.Start()
 		local ok, data = pcall(HttpService.JSONDecode, HttpService, payload)
 		if ok and typeof(data) == "table" then combatBonuses = data.combatBonuses; render() end
 	end)
-	main:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)
 	Theme.PresentationChanged.Event:Connect(render)
 	MatchIntent.OnChanged(function() pending = nil;message = "";state = { self = {}, subjects = {} };combatBonuses = nil;render() end)
 	MatchIntent.Send(intent, "Ready"); render()

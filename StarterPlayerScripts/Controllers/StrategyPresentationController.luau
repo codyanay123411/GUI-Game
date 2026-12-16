@@ -11,6 +11,7 @@ local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
 local Map = require(script.Parent.TerritoryMapController)
 local Controller = {}
 local started = false
+local Widgets = require(script.Parent.PanelWidgets)
 local panels = { Realm = "Main", Titles = "TitlePanel", Military = "MilitaryWorkflowPanel", Economy = "EconomyPanel", Communications = "CommunicationsPanel" }
 function Controller.Start()
 	if started then return end
@@ -23,6 +24,18 @@ function Controller.Start()
 	local map = gui:WaitForChild("MapStage") :: Frame
 	local selected = "Map"
 	local C = Theme.Colors
+	-- Gold and Prestige are separate resources; give each its own authored-style column.
+	if not top:FindFirstChild("Prestige") then
+		local prestige = top.Gold:Clone()
+		prestige.Name = "Prestige"
+		prestige.TextColor3 = C.textPrimary
+		prestige.Parent = top
+	end
+	for _, name in { "Gold", "Prestige", "Troops" } do top[name].RichText = true end
+	-- Numbers and fixed copy only; never pass player-entered text through this markup.
+	local function stat(title: string, value: string, detail: string): string
+		return string.format('<b>%s  %s</b>\n<font color="#%s">%s</font>', title, value, C.textSecondary:ToHex(), detail)
+	end
 	local commsPanel = gui.CommunicationsPanel
 	Theme.applyPanel(commsPanel)
 	for _, item in commsPanel:GetDescendants() do
@@ -89,63 +102,24 @@ function Controller.Start()
 		end
 		nav.RequestNotice.Position = UDim2.fromOffset(4, navY)
 		nav.CanvasSize = UDim2.fromOffset(0, navY + (if nav.RequestNotice.Visible then 52 else 0))
-		position(top.Gold,math.floor(w*0.42),8,math.floor(w*0.28)-20,52)
-		position(top.Troops,math.floor(w*0.72),8,math.floor(w*0.28)-24,48)
-		top.Gold.TextSize = if w < 760 then 12 else 14
-		top.Troops.TextSize = if w < 760 then 12 else 14
-		top.Ruler.Size = UDim2.fromOffset(math.max(120,math.floor(w*0.42)-32),22)
+		local columnStart = math.floor(w*0.36)
+		local column = math.floor((w-16-columnStart)/3)
+		for index, name in { "Gold", "Prestige", "Troops" } do
+			position(top[name],columnStart+(index-1)*column,8,column-8,48)
+			top[name].TextSize = if w < 760 then 12 else 14
+		end
+		top.Ruler.Size = UDim2.fromOffset(math.max(120,columnStart-28),22)
 		top.Brand.Size = top.Ruler.Size
 		top.Brand.TextSize = if w < 760 then 12 else 16
 		position(map,left,76,mapWidth,math.max(160,h-108))
 		position(hint,left,h-26,mapWidth,20)
-		hint.Text = if gui:GetAttribute("MatchEnded") then "MATCH ENDED · Inspect map / Match result" else "Drag to pan · Wheel to zoom"
+		hint.Text = if gui:GetAttribute("MatchEnded") then "MATCH ENDED · Inspect map / Match result" else "Drag to move · Scroll to zoom"
 		hint.TextSize = 11
 		for _, name in panels do
 			local panel = gui:FindFirstChild(name) :: GuiObject
 			position(panel,w-drawer-12,76,drawer,math.max(180,h-108))
 			layer(panel,20)
 		end
-		local realm = gui.Main
-		local realmPadding = realm:FindFirstChildOfClass("UIPadding")
-		local realmInset = if realmPadding then realmPadding.PaddingLeft.Offset + realmPadding.PaddingRight.Offset else 0
-		local realmWidth = math.max(1, drawer - 24 - realmInset - (if realm:IsA("ScrollingFrame") then realm.ScrollBarThickness else 0))
-		local function realmTextHeight(label: TextLabel, minimum: number): number
-			return math.max(minimum, TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(realmWidth,100000)).Y + 12)
-		end
-		local selfHeight = realmTextHeight(realm.SelfInfo,90)
-		realm.SelfInfo.Size = UDim2.fromOffset(realmWidth,selfHeight)
-		local council = realm:FindFirstChild("CouncilBody")
-		local councilHeight = 0
-		if council then
-			councilHeight = realmTextHeight(council,40)
-			council.Size = UDim2.fromOffset(realmWidth,councilHeight)
-			realm.CouncilHeader.Size = UDim2.fromOffset(realmWidth,24)
-		end
-		realm.TreeScroll.Size = UDim2.fromOffset(realmWidth,math.max(110,h-280-(selfHeight-90)-councilHeight-32))
-		local comms = gui.CommunicationsPanel
-		local cw,ch = drawer,math.max(400,h-108)
-		comms.CanvasSize = UDim2.fromOffset(0,ch)
-		position(comms.Header,12,10,cw-114,24)
-		position(comms.MuteObserver,cw-88,10,76,24)
-		position(comms.Status,12,40,cw-24,32)
-		position(comms.ConvList,12,80,cw-24,72)
-		position(comms.Transcript,12,164,cw-24,ch-260)
-		position(comms.ContactList,12,164,cw-24,ch-260)
-		position(comms.Input,12,ch-86,cw-140,32)
-		position(comms.SendButton,cw-120,ch-86,50,32)
-		position(comms.HelpButton,cw-64,ch-86,52,32)
-		position(comms.DirectButton,12,ch-46,cw-134,32)
-		position(comms.ObserverButton,cw-114,ch-46,102,32)
-		local title = gui.TitlePanel
-		local titlePadding = title:FindFirstChildOfClass("UIPadding")
-		local titleInset = if titlePadding then titlePadding.PaddingLeft.Offset + titlePadding.PaddingRight.Offset else 0
-		local titleWidth = math.max(1, drawer - 24 - titleInset - title.ScrollBarThickness)
-		position(title.Header,12,10,titleWidth,28)
-		local titleHeight = math.max(90, TextService:GetTextSize(title.Body.Text, title.Body.TextSize, title.Body.Font,
-			Vector2.new(titleWidth,100000)).Y + 12)
-		position(title.Body,12,44,titleWidth,titleHeight)
-		position(title.EstablishButton,12,56+titleHeight,titleWidth,36)
-		if title:IsA("ScrollingFrame") then title.CanvasSize = UDim2.fromOffset(0,104+titleHeight) end
 		local military = gui.MilitaryWorkflowPanel.Content
 		local function textHeight(label: TextLabel, minimum: number): number
 			return math.max(minimum, TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(math.max(1, drawer - 44), 100000)).Y + 12)
@@ -163,7 +137,7 @@ function Controller.Start()
 			y += 48
 		end
 		position(military.CommitBody,12,y,drawer-44,textHeight(military.CommitBody,36))
-		y += military.CommitBody.Size.Y.Offset + 12
+		if military.CommitBody.Text ~= "" then y += military.CommitBody.Size.Y.Offset + 12 end
 		local bar = military:FindFirstChild("CommitmentBar")
 		if bar then
 			position(bar,12,y,drawer-44,96)
@@ -212,34 +186,31 @@ function Controller.Start()
 		end
 	end
 	local function summaries()
-		local economy = gui.EconomyPanel.Body.Text
-		local gold = string.match(economy,"Gold: ([^\n]+)") or "—"
-		local income = if gui:GetAttribute("MatchEnded") then "Income frozen · Match ended" else (string.match(economy,"Income: ([^\n]+)") or "Loading treasury")
+		local ended = gui:GetAttribute("MatchEnded")
+		local gold, goldRate = gui:GetAttribute("PersonalGold"), gui:GetAttribute("PersonalGoldIncome")
 		local prestige = gui:GetAttribute("PersonalPrestige")
 		local prestigeRate = gui:GetAttribute("PrestigePerMinute") or 0
-		local prestigeText = if prestige == nil then "P —" else "P " .. tostring(prestige)
-			.. (if gui:GetAttribute("MatchEnded") then " · frozen" else " · +" .. tostring(prestigeRate) .. "/m")
-		top.Gold.Text = "GOLD  "..gold.."\n"..income.."\n"..prestigeText
-		top.Troops.Text = "TROOPS  " .. tostring(gui:GetAttribute("MilitaryAvailable") or "—") .. " available\n" .. tostring(gui:GetAttribute("MilitaryCommitted") or "0") .. (if gui:GetAttribute("MilitaryPresenting") then " held" else " reserved")
-		local self = gui.Main.SelfInfo.Text
-		top.Ruler.Text = if gui:GetAttribute("Eliminated") then "Eliminated  ·  Spectating" elseif gui:GetAttribute("MatchEnded") and not string.match(self,"Name: ([^\n]+)") then "Spectator  ·  Match ended" else (string.match(self,"Rank: ([^\n]+)") or "Ruler").."  ·  "..(string.match(self,"Name: ([^\n]+)") or "Connecting")
-		top.Brand.Text = (if gui:GetAttribute("MatchEnded") then "FINAL REALM" else "REALM") .. "  "
-			.. tostring(top:GetAttribute("DominationControlled") or "—") .. "/" .. tostring(top:GetAttribute("DominationRequired") or "—")
-			.. " · Domination"
+		top.Gold.Text = stat("Gold", if gold == nil then "—" else Widgets.Number(gold),
+			if ended then "Income stopped" elseif goldRate == nil then "Loading…" else "+" .. Widgets.Number(goldRate) .. " per minute")
+		top.Prestige.Text = stat("Prestige", if prestige == nil then "—" else Widgets.Number(prestige),
+			if ended then "Income stopped" elseif prestige == nil then "Loading…" else "+" .. Widgets.Number(prestigeRate) .. " per minute")
+		local committed = tonumber(gui:GetAttribute("MilitaryCommitted")) or 0
+		top.Troops.Text = stat("Troops", tostring(gui:GetAttribute("MilitaryAvailable") or "—"),
+			if committed == 0 then "All ready" else tostring(committed) .. (if gui:GetAttribute("MilitaryPresenting") then " finishing battle" else " more in battle"))
+		local rulerName, rulerTitle = gui:GetAttribute("RulerName"), gui:GetAttribute("RulerTitle")
+		top.Ruler.Text = if gui:GetAttribute("Eliminated") then "Eliminated  ·  Spectating"
+			elseif ended and not rulerName then "Spectator  ·  Match ended"
+			else (rulerTitle or "Ruler") .. "  ·  " .. (rulerName or "Connecting")
+		local provinces = tostring(top:GetAttribute("DominationControlled") or "—") .. " of " .. tostring(top:GetAttribute("DominationRequired") or "—")
+		top.Brand.Text = if ended then "Final realm: " .. provinces .. " provinces" else provinces .. " provinces to win"
 
 	end
 	gui:GetAttributeChangedSignal("MatchEnded"):Connect(summaries)
 	gui:GetAttributeChangedSignal("Eliminated"):Connect(summaries)
 	for _, attribute in { "DominationControlled", "DominationRequired" } do top:GetAttributeChangedSignal(attribute):Connect(summaries) end
-	for _, label in {gui.EconomyPanel.Body,gui.Main.SelfInfo} do
-		label:GetPropertyChangedSignal("Text"):Connect(summaries)
-	end
+	for _, attribute in { "PersonalGold", "PersonalGoldIncome", "RulerName", "RulerTitle" } do gui:GetAttributeChangedSignal(attribute):Connect(summaries) end
 	local function style(inst: Instance)
 		Theme.StyleControl(inst)
-		if (inst.Name == "CouncilBody" or inst.Name == "SelfInfo") and inst:IsA("TextLabel") then
-			for _, property in { "Text", "TextSize", "FontFace" } do inst:GetPropertyChangedSignal(property):Connect(layout) end
-			task.defer(layout)
-		end
 		if inst.Name == "CommitmentBar" and inst:IsA("GuiObject") then
 			inst:GetPropertyChangedSignal("Visible"):Connect(layout)
 			task.defer(layout)
@@ -251,7 +222,6 @@ function Controller.Start()
 	Theme.PresentationChanged.Event:Connect(layout)
 	gui:GetAttributeChangedSignal("MilitaryContextMode"):Connect(layout)
 	gui.ContextWorkflowPanel:GetAttributeChangedSignal("ContextOpen"):Connect(layout)
-	for _, property in { "Text", "TextSize", "FontFace" } do gui.TitlePanel.Body:GetPropertyChangedSignal(property):Connect(layout) end
 	for _, label in { gui.MilitaryWorkflowPanel.Content.Stats, gui.MilitaryWorkflowPanel.Content.CommitBody, gui.MilitaryWorkflowPanel.Content.CostLabel } do
 		for _, property in { "Text", "TextSize", "FontFace" } do label:GetPropertyChangedSignal(property):Connect(layout) end
 	end

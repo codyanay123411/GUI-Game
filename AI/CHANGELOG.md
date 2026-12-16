@@ -1,5 +1,61 @@
 # Changelog
 
+## 2026-12-15 — Add a player filter to the report form
+
+Choose between players in this server and all players. [Evidence](GAME_PRESENTATION_SETTINGS.md#report-player-filter--2026-12-15).
+
+## 2026-12-15 — Add a new-server command for testers
+
+Add `;newserver` for GameTesters: make a new private server and go there, alone or with named players. [Evidence](ADMIN_PERMISSIONS.md#new-server-command--2026-12-15).
+
+## 2026-12-15 — Add a restart command for testers
+
+Add `;restartmap` (also `;restartmatch`) for GameTesters. No vote or winner needed. [Evidence](CONQUEST_VICTORY.md#tester-restart-command--2026-12-15).
+
+## 2026-12-15 — Add a Studio-only test chat
+
+Let Studio's fake Local Server players message each other under the normal audience rules. Refused for real accounts and outside Studio. [Evidence](COMMUNICATIONS_IMPLEMENTATION.md#studio-test-chat--2026-12-15).
+
+## 2026-12-15 — Explain private chats Roblox will not deliver
+
+Check Roblox's permission when a private chat opens, show "Roblox doesn't let you two chat." and close its input. Shorten the undelivered-message warning from 15 to 6 seconds. [Evidence](COMMUNICATIONS_IMPLEMENTATION.md#private-chat-silently-dropped--2026-12-15).
+
+## 2026-12-15 — Make admin and report windows easier to read
+
+Lower the default Kohl window transparency from 0.2 to 0.04 and shorten the report form's wording. Moderation rules are unchanged. [Evidence](GAME_PRESENTATION_SETTINGS.md#admin-and-report-windows--2026-12-15).
+
+## 2026-12-15 — Tidy Messages and Players
+
+Line up conversation rows, chat controls and the player table, show each player fact once, and replace technical wording. Channel help, chat rules and sorting are unchanged. [Evidence](GAME_PRESENTATION_SETTINGS.md#messages-and-players--2026-12-15).
+
+## 2026-12-15 — Tidy the Realm menu
+
+Merge the You, Councils, Wars and treaties, and Realm tree blocks into one list without repeated names, and replace stacked vassal permission buttons with paired ones. Shorten two permission refusal messages. No mechanics change. [Evidence](GAME_PRESENTATION_SETTINGS.md#realm-menu--2026-12-15).
+
+## 2026-12-15 — Add progress bars to Titles and Economy
+
+Show title requirements as progress bars with a time estimate, break gold income into provinces, Farms and title bonus, and format large numbers consistently. Also fix match-end text measuring with the Roboto font. No mechanics change. [Evidence](GAME_PRESENTATION_SETTINGS.md#titles-and-economy--2026-12-15).
+
+## 2026-12-15 — Shrink the province menu and shorten game text
+
+Replace the large radial with a small card beside the selected province, shorten wording in every game menu and in war, building and army notices, and keep menu buttons in place during state updates. No mechanics change. [Evidence](GAME_PRESENTATION_SETTINGS.md#province-menu-and-short-text--2026-12-15).
+
+## 2026-12-15 — Enrich the map look
+
+Remove the glare that washed out realm colors, retune the 16-color palette, continue the sea to the window edges, darken holder borders and show more province names. [Evidence](GAME_PRESENTATION_SETTINGS.md#map-look--2026-12-15).
+
+## 2026-12-15 — Clarify the main map text
+
+Separate Gold, Prestige and Troops in the top bar, replace the text map key with color chips, shrink the area under the map and use plain wording for province status. [Evidence](GAME_PRESENTATION_SETTINGS.md#main-map-text-pass--2026-12-15).
+
+## 2026-12-15 — Release moderation tooltips and hover state
+
+Clear Kohl's shared tooltip and last-hover state when a moderation control is destroyed or hidden. Fixes the label left on screen after selecting a report target, and hover failing across the panel afterwards. [Evidence](MODERATION_PLAN.md#kohl-version-regression-and-moderation-retest--2026-12-15).
+
+## 2026-12-15 — Pin Kohl's Admin to the bundled 0.17.0
+
+Turn off Kohl auto-update in the live Studio place (Director-approved) after 0.21.0 broke project addons. Studio attribute only; no source change. Vendor updates now need a deliberate compatibility pass. [Evidence](MODERATION_PLAN.md#kohl-version-regression-and-moderation-retest--2026-12-15).
+
 ## 2026-10-21 — Apply exported project Kohl appearance
 
 Use the Director's captured preset as the fresh-session admin default, retaining native calculations, session adjustments, audio and existing moderation/export windows. Prevent old saved themes and delayed profile reloads from replacing visuals without erasing stored records or changing gameplay styling. [Preset, implementation, actual checks and asset limitations](GAME_PRESENTATION_SETTINGS.md#project-default-kohl-appearance--2026-10-21). Agent-verified; Director UX acceptance remains pending.

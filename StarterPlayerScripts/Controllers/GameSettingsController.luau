@@ -103,6 +103,8 @@ function Controller.Start()
 	end
 	local function watch(item: Instance)
 		if records[item] then return end
+		-- Color keys must keep matching what they describe, whatever the panel opacity.
+		if item:GetAttribute("SemanticColor") then return end
 		local templates = gui:FindFirstChild("Templates")
 		if templates and item:IsDescendantOf(templates) then return end
 		Theme.StyleControl(item)

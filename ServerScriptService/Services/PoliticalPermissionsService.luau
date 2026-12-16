@@ -70,11 +70,11 @@ end
 function Service.Set(liegeId: string, subjectId: string, permission: string, enabled: boolean, revision: number): (boolean, string)
 	if Match.IsEnded() then return false, "Match ended." end
 	local subject = Domain.Index(Hierarchy.GetSnapshot().rulers)[subjectId]
-	if not subject or subject.liegeId ~= liegeId then return false, "Only the current direct liege may change this subject's permissions." end
+	if not subject or subject.liegeId ~= liegeId then return false, "They're no longer your vassal." end
 	if permission ~= "War" and permission ~= "Diplomacy" then return false, "Unknown permission." end
 	if typeof(enabled) ~= "boolean" then return false, "Invalid permission value." end
 	local row = edge(subjectId, subject)
-	if revision ~= row.revision then return false, "Permissions changed. Review the current row and retry." end
+	if revision ~= row.revision then return false, "This just changed. Check it and try again." end
 	row[permission] = enabled
 	row.revision += 1
 	Service.Refresh()

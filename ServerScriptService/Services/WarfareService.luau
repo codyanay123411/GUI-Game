@@ -185,6 +185,13 @@ local function noticePlayer(player: Player, message: string)
 	MatchState.Send(serverPush, player, "Notice", message)
 end
 
+local function placeName(territoryId: string): string
+	for _, t in Territory.GetMapDefinition().territories do
+		if t.id == territoryId then return t.displayName or territoryId end
+	end
+	return territoryId
+end
+
 local function noticeRulerId(rulerId: string, message: string)
 	local ruler = findRuler(rulerId)
 	local userId = ruler and tonumber(ruler.userId)
@@ -371,8 +378,9 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 		if not launched then militaryModule().UnwindPreResolution(warId);warsById[warId] = nil;return false, errorMessage end
 	end
 	pushState()
-	noticeRulerId(attackerRootId, if travel then "Transport launched. Troops reserved and locked until arrival." elseif neutral then "Conquest begun. Commit Troops in Military." else "War declared.")
-	noticeRulerId(defenderRoot, if travel then "Naval attack launched against your realm. Your defense window starts on arrival." else "War declared against your realm.")
+	local place = placeName(targetTerritoryId)
+	noticeRulerId(attackerRootId, if travel then "Your ships are on their way to " .. place .. "." else "The battle for " .. place .. " has begun. Choose your troops.")
+	noticeRulerId(defenderRoot, if travel then "Enemy ships are heading for " .. place .. "! You can defend when they land." else place .. " is under attack! Choose your troops.")
 	return true, warId
 end
 
@@ -455,8 +463,8 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 		local defender = war.defenderRootId
 		endWar(war, "defender victory")
 		pushState()
-		noticeRulerId(attacker, "War ended: defender victory. Ownership unchanged.")
-		noticeRulerId(defender, "War ended: defender victory. Ownership unchanged.")
+		noticeRulerId(attacker, "Your attack on " .. placeName(war.targetTerritoryId) .. " failed.")
+		noticeRulerId(defender, placeName(war.targetTerritoryId) .. " held!")
 		return true, "Defender victory."
 	end
 	if not WarfareService.IsActorCurrent(warId) then
@@ -468,8 +476,8 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 	if not targetStillOriginalDefender(war) then
 		endWar(war, "attacker victory stale target")
 		pushState()
-		noticeRulerId(attackerId, "War ended: attacker victory. Target no longer belongs to the original defender.")
-		noticeRulerId(defenderId, "War ended: attacker victory. Target no longer belongs to the original defender.")
+		noticeRulerId(attackerId, "You won, but " .. placeName(targetId) .. " had already changed hands.")
+		noticeRulerId(defenderId, "The battle for " .. placeName(targetId) .. " is over. It had already changed hands.")
 		return true, "Attacker victory recorded; territory was not transferred."
 	end
 	endWar(war, "attacker victory")
@@ -481,8 +489,8 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 		return false, err
 	end
 	pushState()
-	noticeRulerId(attackerId, "War ended: attacker victory. You now hold " .. targetId .. ".")
-	noticeRulerId(defenderId, "War ended: attacker victory. " .. targetId .. " was lost.")
+	noticeRulerId(attackerId, "You captured " .. placeName(targetId) .. "!")
+	noticeRulerId(defenderId, "Your realm lost " .. placeName(targetId) .. ".")
 	return true, "Attacker victory."
 end
 
@@ -546,8 +554,8 @@ function WarfareService.DebugResolveWar(warId: string, outcome: string): (boolea
 		local defender = war.defenderRootId
 		endWar(war, "defender victory")
 		pushState()
-		noticeRulerId(attacker, "War ended: defender victory. Ownership unchanged.")
-		noticeRulerId(defender, "War ended: defender victory. Ownership unchanged.")
+		noticeRulerId(attacker, "Your attack on " .. placeName(war.targetTerritoryId) .. " failed.")
+		noticeRulerId(defender, placeName(war.targetTerritoryId) .. " held!")
 		return true, "Defender victory."
 	end
 	local attacker = findRuler(war.attackerRootId)
@@ -576,8 +584,8 @@ function WarfareService.DebugResolveWar(warId: string, outcome: string): (boolea
 		return false, err
 	end
 	pushState()
-	noticeRulerId(attackerId, "War ended: attacker victory. You now hold " .. targetId .. ".")
-	noticeRulerId(defenderId, "War ended: attacker victory. " .. targetId .. " was lost.")
+	noticeRulerId(attackerId, "You captured " .. placeName(targetId) .. "!")
+	noticeRulerId(defenderId, "Your realm lost " .. placeName(targetId) .. ".")
 	return true, "Attacker victory."
 end
 

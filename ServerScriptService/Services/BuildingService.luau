@@ -49,13 +49,13 @@ function Service.RefreshBlockers()
 		local owner = Territory.GetOwnerRulerId(p.id)
 		if owner and roots[owner] then for _, other in p.adjacentIds do
 			local neighbor = Territory.GetOwnerRulerId(other)
-			if neighbor and roots[neighbor] and roots[neighbor] ~= roots[owner] then blockers[owner] = "Foreign realm bordered personal land this match." end
+			if neighbor and roots[neighbor] and roots[neighbor] ~= roots[owner] then blockers[owner] = "Too late: a rival realm has reached your land." end
 		end end
 	end
 end
 function Service.NavalLanded(id: string)
 	local owner = Territory.GetOwnerRulerId(id)
-	if owner then blockers[owner] = "Enemy naval transport landed on personal land this match.";Service.PublishMatch() end
+	if owner then blockers[owner] = "Too late: enemy ships have landed on your land.";Service.PublishMatch() end
 end
 function Service.GetPlacementReason(rulerId: string): string
 	Service.RefreshBlockers()
@@ -137,7 +137,7 @@ function Service.PurchaseBuilding(player: Player, kind: any, id: any, expected: 
 	local prior = receipts[player]
 	if prior and sequence <= prior.requestId then
 		if sequence == prior.requestId and id == prior.territoryId and expected == prior.expected and revision == prior.revision and kind == prior.building and operation == prior.operation and expectedCapital == prior.expectedCapital then return prior end
-		result.message = "Stale or altered request. Review the building."; return result
+		result.message = "This building changed. Try again."; return result
 	end
 	result.expected = expected; result.revision = revision
 	if typeof(id) ~= "string" then receipts[player] = result; return result end
@@ -193,7 +193,7 @@ function Service.PurchaseBuilding(player: Player, kind: any, id: any, expected: 
 				if kind == "Capital" then capitals[rulerId] = id;ruins[id] = nil end
 			end
 			if kind == "Capital" then require(script.Parent.TitleProgressionService).RefreshCapital(rulerId, capitalBoundary) end
-			result.accepted = true; result.message = string.format("%s: %s accepted (level %d).", kind, operation, levels[id][kind])
+			result.accepted = true; result.message = if operation == "Repair" then kind .. " repaired." elseif operation == "Relocate" then "Capital moved here." else string.format("%s is now level %d.", kind, levels[id][kind])
 			changed:Fire()
 			Economy.PublishMatch(); Service.PublishMatch()
 		else result.message = message end
