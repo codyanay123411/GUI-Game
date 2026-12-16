@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Let AI lords spend their gold
+
+AI lords repair, build and recruit on their own. Their liege can see what they are saving for. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Appoint AI lords
 
 Hand one of your provinces to an AI vassal, with troops you choose. They defend it automatically. They don't build or recruit yet. [Evidence](PROGRESS.md).

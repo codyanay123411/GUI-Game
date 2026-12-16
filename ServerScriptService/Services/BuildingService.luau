@@ -127,24 +127,10 @@ function Service.PublishMatch()
 		Match.Send(push, player, "State", HttpService:JSONEncode(state))
 	end
 end
-function Service.PurchaseBuilding(player: Player, kind: any, id: any, expected: any, revision: any, sequence: any, operation: string?, expectedCapital: number?): any
-	operation = operation or "Purchase"
-	local result: any = { requestId = 0, territoryId = if typeof(id) == "string" then string.sub(id, 1, 128) else "", accepted = false, message = "Invalid building request." }
-	if typeof(sequence) ~= "number" or sequence % 1 ~= 0 or sequence < 1 or sequence > 2147483647 then return result end
-	result.requestId = sequence
-	if kind ~= "Farm" and kind ~= "Town" and kind ~= "Castle" and kind ~= "Capital" then return result end
-	result.building = kind; result.operation = operation;result.expectedCapital = expectedCapital
-	if typeof(expected) ~= "number" or expected % 1 ~= 0 or expected < 0 or expected > 5 or typeof(revision) ~= "number" or revision % 1 ~= 0 or revision < 0 or revision > 9007199254740991 then return result end
-	local prior = receipts[player]
-	if prior and sequence <= prior.requestId then
-		if sequence == prior.requestId and id == prior.territoryId and expected == prior.expected and revision == prior.revision and kind == prior.building and operation == prior.operation and expectedCapital == prior.expectedCapital then return prior end
-		result.message = "This building changed. Try again."; return result
-	end
-	result.expected = expected; result.revision = revision
-	if typeof(id) ~= "string" then receipts[player] = result; return result end
-	local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
+-- One rule path for players and AI lords. Fills in `result`; the caller owns any receipt.
+local function purchase(rulerId: string?, result: any, kind: string, id: string, expected: number, revision: number, operation: string, expectedCapital: number?)
 	local owned = rulerId ~= nil and Territory.GetOwnerRulerId(id) == rulerId
-	if kind == "Capital" and expectedCapital ~= nil and (not rulerId or expectedCapital ~= (capitalRevision[rulerId] or 0)) then result.message = "Capital changed. Review again.";receipts[player] = result;return result end
+	if kind == "Capital" and expectedCapital ~= nil and (not rulerId or expectedCapital ~= (capitalRevision[rulerId] or 0)) then result.message = "Capital changed. Review again.";return end
 	local level = Service.GetLevel(id, kind)
 	local capitalId = if rulerId then capitals[rulerId] else nil
 	if kind == "Capital" and ruins[id] then level = 0 end
@@ -168,7 +154,7 @@ function Service.PurchaseBuilding(player: Player, kind: any, id: any, expected: 
 		end
 		if operation == "Purchase" and level == 0 and capitalId then valid = false;reasonOverride = "Relocate your existing Capital here." end
 	end
-	if not valid then result.message = reasonOverride;receipts[player] = result;return result end
+	if not valid then result.message = reasonOverride;return end
 	local ok, reason, cost = Policy.Check(level, expected, Territory.GetOwnershipRevision(id), revision, owned, Match.IsEnded(), if rulerId then Economy.GetBalance(rulerId) else 0, Config[kind .. "Costs"])
 	if operation ~= "Purchase" then
 		ok = owned and not Match.IsEnded() and expected == level and revision == Territory.GetOwnershipRevision(id) and costOverride ~= nil and Economy.GetBalance(rulerId) >= costOverride
@@ -199,6 +185,30 @@ function Service.PurchaseBuilding(player: Player, kind: any, id: any, expected: 
 			Economy.PublishMatch(); Service.PublishMatch()
 		else result.message = message end
 	end
+end
+-- Server-only entry for AI lords, at the province's current level. They never hold a Capital.
+function Service.PurchaseForRuler(rulerId: string, kind: string, id: string, operation: "Purchase" | "Repair"): (boolean, string)
+	if kind ~= "Farm" and kind ~= "Town" and kind ~= "Castle" then return false, "Invalid building request." end
+	local result: any = { accepted = false, message = "" }
+	purchase(rulerId, result, kind, id, Service.GetLevel(id, kind), Territory.GetOwnershipRevision(id), operation)
+	return result.accepted, result.message
+end
+function Service.PurchaseBuilding(player: Player, kind: any, id: any, expected: any, revision: any, sequence: any, operation: string?, expectedCapital: number?): any
+	operation = operation or "Purchase"
+	local result: any = { requestId = 0, territoryId = if typeof(id) == "string" then string.sub(id, 1, 128) else "", accepted = false, message = "Invalid building request." }
+	if typeof(sequence) ~= "number" or sequence % 1 ~= 0 or sequence < 1 or sequence > 2147483647 then return result end
+	result.requestId = sequence
+	if kind ~= "Farm" and kind ~= "Town" and kind ~= "Castle" and kind ~= "Capital" then return result end
+	result.building = kind; result.operation = operation;result.expectedCapital = expectedCapital
+	if typeof(expected) ~= "number" or expected % 1 ~= 0 or expected < 0 or expected > 5 or typeof(revision) ~= "number" or revision % 1 ~= 0 or revision < 0 or revision > 9007199254740991 then return result end
+	local prior = receipts[player]
+	if prior and sequence <= prior.requestId then
+		if sequence == prior.requestId and id == prior.territoryId and expected == prior.expected and revision == prior.revision and kind == prior.building and operation == prior.operation and expectedCapital == prior.expectedCapital then return prior end
+		result.message = "This building changed. Try again."; return result
+	end
+	result.expected = expected; result.revision = revision
+	if typeof(id) ~= "string" then receipts[player] = result; return result end
+	purchase(Hierarchy.GetRulerIdForUserId(player.UserId), result, kind, id, expected, revision, operation :: string, expectedCapital)
 	receipts[player] = result
 	return result
 end

@@ -446,7 +446,7 @@ function Controller.Start()
 				for _, lord in State.lords.lords or {} do
 					if lord.rulerId == holder.rulerId then
 						table.insert(lines, string.format("Troops: %d / %d", lord.troops, lord.limit))
-						table.insert(lines, string.format("Gold: %g", lord.gold))
+						table.insert(lines, string.format("Gold: %g · %s", lord.gold, lord.plan))
 					end
 				end
 				table.insert(lines, string.format("%s: %d · Whole realm: %d", if mine then "Your provinces" else "Their provinces", personal, realm))

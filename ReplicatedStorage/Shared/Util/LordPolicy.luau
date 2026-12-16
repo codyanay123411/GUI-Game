@@ -38,4 +38,46 @@ function Policy.MaxTroops(available: number, townLevel: number): number
 	return math.max(0, math.min(math.floor(available), Policy.ArmyLimit({ townLevel })))
 end
 
+export type GoalFacts = {
+	threatened: boolean,
+	troops: number,
+	limit: number,
+	levels: { [string]: number },
+	damaged: { [string]: boolean },
+}
+export type Goal = { action: "Repair" | "Build" | "Recruit", building: string?, level: number?, price: number }
+
+local THREATENED = { "Castle", "Town", "Farm" }
+local SAFE = { "Farm", "Castle", "Town" }
+
+-- The one thing a lord wants next. They save for it and never skip ahead.
+function Policy.Goal(facts: GoalFacts): Goal?
+	local order = if facts.threatened then THREATENED else SAFE
+	for _, kind in order do
+		if facts.damaged[kind] then
+			local price = Buildings.RepairCost(kind, facts.levels[kind] or 0)
+			if price then return { action = "Repair", building = kind, price = price } end
+		end
+	end
+	local full = facts.limit - facts.troops < BuildingConfig.RecruitBatchTroops
+	local town = if facts.damaged.Town then 0 else facts.levels.Town or 0
+	local recruit: Goal = { action = "Recruit", price = Buildings.PriceTenths(town) / 10 }
+	if facts.threatened and not full then return recruit end
+	for _, kind in order do
+		-- A bigger army limit is worth nothing until the army is full.
+		if kind == "Town" and not full then return recruit end
+		local level = (facts.levels[kind] or 0) + 1
+		local price = (BuildingConfig :: any)[kind .. "Costs"][level]
+		if price then return { action = "Build", building = kind, level = level, price = price } end
+	end
+	return if full then nil else recruit
+end
+
+function Policy.GoalText(goal: Goal?): string
+	if not goal then return "Everything is built" end
+	if goal.action == "Recruit" then return "Recruiting troops" end
+	if goal.action == "Repair" then return "Saving to repair the " .. goal.building :: string end
+	return string.format("Saving for %s level %d", goal.building :: string, goal.level :: number)
+end
+
 return Policy

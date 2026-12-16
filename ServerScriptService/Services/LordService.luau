@@ -1,5 +1,5 @@
 --!strict
--- AI lords: appointment and the lord's own record. Hierarchy, Territory, Economy and
+-- AI lords: appointment, the lord's own record and what they do with their gold. Hierarchy, Territory, Economy and
 -- Military keep owning the ruler, land, gold and troops they already own.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -13,6 +13,8 @@ local Military = require(script.Parent.MilitaryService)
 local Match = require(script.Parent.MatchState)
 local Config = require(ReplicatedStorage.Shared.Config.LordConfig)
 local Policy = require(ReplicatedStorage.Shared.Util.LordPolicy)
+local RecruitmentPolicy = require(ReplicatedStorage.Shared.Util.RecruitmentPolicy)
+local BuildingConfig = require(ReplicatedStorage.Shared.Config.BuildingConfig)
 local Service = {}
 
 type Lord = {
@@ -20,6 +22,7 @@ type Lord = {
 	loyalty: "Loyal",
 	-- Where the lord is now. They start at home and do not travel yet.
 	provinceId: string,
+	nextThoughtAt: number,
 }
 
 local REFRESH_SECONDS = 1
@@ -51,14 +54,56 @@ function Service.Get(rulerId: string): Lord?
 	return if lord then table.clone(lord) else nil
 end
 
--- A lord's troops and gold are for their direct liege only.
+local function bordersRival(rulerId: string, territoryId: string): boolean
+	local roots = {}
+	for _, ruler in Hierarchy.GetSnapshot().rulers do roots[ruler.rulerId] = ruler.rootRulerId end
+	for _, province in Territory.GetMapDefinition().territories do
+		if province.id ~= territoryId then continue end
+		for _, neighborId in province.adjacentIds do
+			local owner = Territory.GetOwnerRulerId(neighborId)
+			if owner and roots[owner] and roots[owner] ~= roots[rulerId] then return true end
+		end
+	end
+	return false
+end
+
+-- What the lord wants next. Choosing is separate from acting, so new choices can be added here.
+local function goalOf(rulerId: string, lord: Lord): Policy.Goal?
+	local levels, damaged = {}, {}
+	for _, kind in { "Farm", "Town", "Castle" } do
+		levels[kind] = Buildings.GetLevel(lord.provinceId, kind)
+		damaged[kind] = Buildings.IsDamaged(lord.provinceId, kind)
+	end
+	return Policy.Goal({ threatened = bordersRival(rulerId, lord.provinceId), levels = levels, damaged = damaged,
+		troops = Military.GetTotalTroops(rulerId), limit = Buildings.GetArmyCap(rulerId) })
+end
+
+-- One thought: buy the next thing if they can pay, through the same rules players use.
+function Service.Think(rulerId: string)
+	local lord = lords[rulerId]
+	-- A removed lord keeps their land until the next event runs, so ask Hierarchy first.
+	if not lord or Match.IsEnded() or not Hierarchy.IsAI(rulerId) or Territory.GetOwnerRulerId(lord.provinceId) ~= rulerId then return end
+	local goal = goalOf(rulerId, lord)
+	local gold = Economy.GetBalance(rulerId)
+	if not goal or gold < goal.price then return end
+	if goal.action == "Recruit" then
+		local batches = RecruitmentPolicy.Batches(gold, Military.GetTotalTroops(rulerId), Buildings.GetArmyCap(rulerId),
+			Buildings.GetEffectiveLevel(lord.provinceId, "Town"))
+		if batches > 0 then Military.Recruit(rulerId, batches * BuildingConfig.RecruitBatchTroops, lord.provinceId) end
+	elseif goal.building then
+		Buildings.PurchaseForRuler(rulerId, goal.building, lord.provinceId, if goal.action == "Repair" then "Repair" else "Purchase")
+	end
+end
+
+-- A lord's troops, gold and plan are for their direct liege only.
 function Service.GetForPlayer(player: Player): any
 	local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
 	local rows = {}
 	if rulerId then
 		for _, ruler in Hierarchy.GetSnapshot().rulers do
-			if ruler.isAI and ruler.liegeId == rulerId then
-				table.insert(rows, { rulerId = ruler.rulerId, troops = Military.GetTotalTroops(ruler.rulerId),
+			local lord = lords[ruler.rulerId]
+			if lord and ruler.liegeId == rulerId then
+				table.insert(rows, { rulerId = ruler.rulerId, plan = Policy.GoalText(goalOf(ruler.rulerId, lord)), troops = Military.GetTotalTroops(ruler.rulerId),
 					limit = Buildings.GetArmyCap(ruler.rulerId), gold = Economy.GetBalance(ruler.rulerId) })
 			end
 		end
@@ -102,7 +147,8 @@ function Service.Appoint(liegeId: string, territoryId: any, troops: any, revisio
 
 	local name = pickName()
 	local lordId = Hierarchy.StageLord(liegeId, name)
-	lords[lordId] = { loyalty = "Loyal", provinceId = territoryId }
+	-- A random first thought keeps lords from all acting at once.
+	lords[lordId] = { loyalty = "Loyal", provinceId = territoryId, nextThoughtAt = os.clock() + math.random() * Config.ThinkSeconds }
 	Economy.AdmitLord(lordId)
 	assert(Military.AdmitLord(liegeId, lordId, troops))
 	Hierarchy.PublishLord(lordId)
@@ -153,6 +199,12 @@ function Service.Start()
 	task.spawn(function()
 		while true do
 			task.wait(REFRESH_SECONDS)
+			local at, due = os.clock(), {}
+			for rulerId, lord in lords do if at >= lord.nextThoughtAt then table.insert(due, rulerId) end end
+			for _, rulerId in due do
+				lords[rulerId].nextThoughtAt = at + Config.ThinkSeconds
+				task.spawn(Service.Think, rulerId)
+			end
 			if not Match.IsResetting() then for _, player in Players:GetPlayers() do pushPlayer(player) end end
 		end
 	end)

@@ -1,5 +1,17 @@
 # Progress
 
+## AI lords spend their own gold — 2026-12-15
+
+The last part of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md). About every 10 seconds each lord looks at the one thing they want next and buys it if they can pay. With another realm next door: repair, recruit, castle, town, farm. Otherwise: repair, farm, castle, recruit, town. They use the same prices, limits and code paths as players. Their liege sees what they are saving for in the province's Info panel. Changed: `LordConfig`, `LordPolicy`, `LordService`, `BuildingService`, `MapContextController`. [Plan](../docs/superpowers/plans/2026-12-15-lord-decisions.md).
+
+- **Settled while planning:** a lord saves for the first thing on the list and never skips ahead.
+- **Automatically tested (Studio Solo, made-up rulers and the real player):** the full order, exact prices, saving, the army limit, repairs after a capture, recruits staying out of a battle already under way, no Capital or other people's land, nothing after match end, clean restart, and unchanged answers to a player's repeated, outdated and refused building requests. One check failed: a lord could still spend in the instant after their liege left. Fixed and rechecked.
+- **Studio tested:** three lords left alone on normal income for 150 seconds; each made their first purchase after about two minutes, farms on safe land and troops beside a rival. Info panel checked.
+- **Not tested:** two real players, phone size, published server, balance over a full match. See [AI-MP-01](PLAYTEST_BACKLOG.md).
+- **Director acceptance:** pending.
+
+Next: the Director tries AI lords. The design's suggested next feature is giving provinces to existing rulers; it needs its own design.
+
 ## Appoint AI lords — 2026-12-15
 
 Step 3 of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md), first part. On your own province, **Appoint lord** hands it to a new AI vassal with the troops you choose to leave. The lord earns that province's gold and sends all their troops when it is attacked. They don't spend gold yet. New: `LordConfig`, `LordPolicy`, `LordService`, remotes `LordsClientEvent` / `LordsServerEvent`. [Plan](../docs/superpowers/plans/2026-12-15-appoint-lords.md).
@@ -10,7 +22,7 @@ Step 3 of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-de
 - **Not tested:** two real players, phone size, published server. See [AI-MP-01](PLAYTEST_BACKLOG.md).
 - **Director acceptance:** pending.
 
-Next: lords spend their own gold on repairs, buildings and troops.
+Next: lords spend their own gold, above.
 
 ## AI land counts one third — 2026-12-15
 

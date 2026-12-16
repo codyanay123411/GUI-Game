@@ -265,7 +265,7 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
 - **Steps:** Appoint a lord. Have another player attack that province by land, then by sea. Repeat with the liege leaving mid-battle, and with the liege inside a third player's realm.
-- **Expected:** The lord's troops join by themselves. Only the direct liege sees the lord's troops and gold; the attacker sees only the combined number at the reveal. If the liege leaves, the battle ends and the land becomes Unclaimed.
+- **Expected:** The lord's troops join by themselves. Only the direct liege sees the lord's troops and gold; the attacker sees only the combined number at the reveal. If the liege leaves, the battle ends and the land becomes Unclaimed. Over a full match, lords feel useful but clearly weaker than a player vassal.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-15.
 
 ### MIL-MP-11 — Two-client Ready vs 40s/55s timers and RecruitMax/lock races
