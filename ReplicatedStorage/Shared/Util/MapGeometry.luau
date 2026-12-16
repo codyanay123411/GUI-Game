@@ -124,6 +124,17 @@ function MapGeometry.SharedEntry(source: any, target: any): any?
 			end
 		end
 	end
+	-- Provinces that only touch at a corner: enter there, along one unit of the target's edge.
+	for i, a in target.polygon do
+		for _, c in source.polygon do
+			if a.x ~= c.x or a.y ~= c.y then continue end
+			local b = target.polygon[i % #target.polygon + 1]
+			local length = math.sqrt((b.x - a.x) ^ 2 + (b.y - a.y) ^ 2)
+			local entry = MapGeometry.Entry({ a = a, b = { x = a.x + (b.x - a.x) / length, y = a.y + (b.y - a.y) / length } }, target.polygon)
+			entry.corner = true
+			return entry
+		end
+	end
 	return nil
 end
 

@@ -363,7 +363,10 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 		local map = Territory.GetMapDefinition(); local byId = {};for _, t in map.territories do byId[t.id] = t end
 		for _, id in greaterRealmRulerIds(attackerRootId) do
 			for _, land in Territory.GetOwnedTerritoryIds(id) do
-				if table.find(byId[land].adjacentIds, targetTerritoryId) then origin = land;entry = Geometry.SharedEntry(byId[land], byId[targetTerritoryId]);break end
+				if not table.find(byId[land].adjacentIds, targetTerritoryId) then continue end
+				-- Attack across a full border when there is one, otherwise from the corner.
+				local candidate = Geometry.SharedEntry(byId[land], byId[targetTerritoryId])
+				if not origin or (entry and entry.corner and candidate and not candidate.corner) then origin, entry = land, candidate end
 			end
 			if origin then break end
 		end

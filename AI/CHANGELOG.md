@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Attack diagonally
+
+Provinces that touch at a corner count as neighbors again, so you can attack them by land. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Clearer message alerts
 
 The Messages tab shows a red "!" for unread messages. Map markers no longer cover province names, and dots from your own realm land on the right province. [Evidence](PROGRESS.md).

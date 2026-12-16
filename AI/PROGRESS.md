@@ -1,5 +1,16 @@
 # Progress
 
+## Attack diagonally — 2026-12-15
+
+The Director asked to capture provinces that touch yours at a corner, such as Crownridge from Mistvale. Corners counted on the original 16-province Vale; the 32-province map was drawn without them. All 30 missing corner pairs are now listed as neighbors. Changed: `ValePrototypeMap`, `MapGeometry`, `WarfareService`.
+
+- **Also follows from being neighbors:** neighbor messages and nearby-realm chat reach corner neighbors, a rival at your corner blocks placing a Capital, AI lords treat one as a threat, and sea attacks give way to land attacks there.
+- **Attack path:** an attack crosses a full border when there is one, otherwise it enters at the corner.
+- **Automatically tested (Studio Solo):** 216 checks. Every neighbor pair has an entry point, the corner capture animation covers the whole province, all five neighbors of Mistvale can be attacked, and land two steps away is refused. Border-over-corner checked separately.
+- **Studio tested:** captured Crownridge from Mistvale by mouse, 500 against 300 militia, 435 left; green "+" marks and capture animation correct.
+- **Not tested:** two real players, AI lords and Capital placement beside a corner rival, full-match balance.
+- **Director acceptance:** pending.
+
 ## Clearer message alerts — 2026-12-15
 
 The Director asked for clearer message sources on the map and an alert on the Messages tab. The tab now shows a red "!" until every chat with something new has been opened. Map markers sit above the province name instead of covering it. Changed: `MapAttentionPolicy`, `MapAttentionController`, `CommunicationsController`, `StrategyPresentationController`.
