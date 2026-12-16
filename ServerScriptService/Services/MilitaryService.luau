@@ -20,6 +20,7 @@ local Hierarchy = require(ServerScriptService.Services.PoliticalHierarchyService
 local Territory = require(ServerScriptService.Services.TerritoryMapService)
 local Economy = require(ServerScriptService.Services.EconomyService)
 local Warfare = require(ServerScriptService.Services.WarfareService)
+local Travel = require(ServerScriptService.Services.RulerTravelService)
 
 local MatchState = require(script.Parent.MatchState)
 local Neutral = require(script.Parent.NeutralDefenseService)
@@ -61,6 +62,8 @@ type Engagement = {
 	castleSupport: number?,
 	castleStrength: number?,
 	castleAllocated: boolean?,
+	-- Which defenders are there, as last seen.
+	presence: string?,
 	nextTransportCheck: number?,
 	targetKind: string,
 	targetRevision: number,
@@ -182,8 +185,9 @@ local function allocateCastleSupport(eng: Engagement)
 	local _, requirement = BuildingPolicy.Castle(Buildings.GetEffectiveLevel(eng.targetTerritoryId, "Castle"), 0)
 	local needed = if eng.targetKind == "Player" then requirement else 0
 	local guards, total = {}, 0
-	-- The land's holder guards the Castle first, then the defending ruler.
+	-- The land's holder guards the Castle first, then the defending ruler. An army elsewhere guards nothing.
 	for _, rulerId in if eng.holderId then { eng.holderId, eng.defenderRootId } else { eng.defenderRootId } do
+		if not Travel.IsPresent(rulerId, eng.targetTerritoryId) then continue end
 		local amount = math.min(needed - total, math.max(0, availableOf(rulerId)))
 		if amount > 0 then
 			table.insert(guards, { rulerId = rulerId, amount = amount })
@@ -259,7 +263,7 @@ local function allyFor(eng: Engagement, rulerId: string): any
 	local id = if rulerId == holderId then eng.defenderRootId else holderId
 	local side = if rulerId == holderId then eng.defender else holder
 	local ruler = findRuler(id)
-	return { name = if ruler then ruler.displayName else "Your ally", sent = if side.interacted then side.intended else nil, ready = side.locked }
+	return { name = if ruler then ruler.displayName else "Your ally", present = Travel.IsPresent(id, eng.targetTerritoryId), sent = if side.interacted then side.intended else nil, ready = side.locked }
 end
 
 local function playerPayload(rulerId: string)
@@ -271,6 +275,7 @@ local function playerPayload(rulerId: string)
 		if mine then
 			local role = if rulerId == eng.attackerRootId then "Attacker" else "Defender"
 			local bothLocked = allLocked(eng)
+			local present = role == "Attacker" or Travel.IsPresent(rulerId, eng.targetTerritoryId)
 			local opponentState = if eng.targetKind == "Unclaimed" then "Militia ready — lock your commitment" else "Opponent preparing forces"
 			if mine.locked and not bothLocked then
 				opponentState = "Waiting for opponent"
@@ -280,6 +285,8 @@ local function playerPayload(rulerId: string)
 				targetTerritoryId = eng.targetTerritoryId,
 				targetDisplayName = territoryName(eng.targetTerritoryId),
 				role = role,
+				present = present,
+				rideSeconds = if present or mine.locked then nil else Travel.SecondsTo(rulerId, eng.targetTerritoryId),
 				ally = allyFor(eng, rulerId),
 				ownCastleSupport = if role == "Defender" then eng.castleSupport else nil,
 				ownCastleStrength = if role == "Defender" then eng.castleStrength else nil,
@@ -639,6 +646,14 @@ function MilitaryService.FreezeMatch()
 	pushAllPlayers()
 end
 
+-- Sending troops ties a ruler to that battle until it ends. Attackers are tied from the start.
+function MilitaryService.IsFighting(rulerId: string): boolean
+	for _, eng in engagements do
+		if not eng.concluded and (eng.attackerRootId == rulerId or getReserved(eng.warId, rulerId) > 0) then return true end
+	end
+	return false
+end
+
 function MilitaryService.IsMechanicallyResolved(warId: string): boolean
 	local eng = engagements[warId]
 	return eng ~= nil and eng.mechanicallyResolved == true
@@ -779,6 +794,9 @@ function MilitaryService.SetCommit(rulerId: string, warId: string, amountAny: an
 	end
 	if amountAny < 0 then
 		return false, "Commitment cannot be negative."
+	end
+	if amountAny > 0 and side ~= eng.attacker and not Travel.IsPresent(rulerId, eng.targetTerritoryId) then
+		return false, "You're not there. Ride there first."
 	end
 	local current = getReserved(warId, rulerId)
 	local available = availableOf(rulerId) + current
@@ -947,6 +965,20 @@ function MilitaryService.RetireEliminated(id: string)
 	-- Removal from the active pool follows hierarchy lifecycle; retirement preserves surviving units.
 end
 
+-- A defender riding in or out changes who can guard the Castle and what each side sees.
+local function syncPresence(eng: Engagement)
+	if eng.targetKind == "Unclaimed" then return end
+	local seen = tostring(Travel.IsPresent(eng.defenderRootId, eng.targetTerritoryId)) .. tostring(eng.holderId ~= nil and Travel.IsPresent(eng.holderId, eng.targetTerritoryId))
+	if eng.presence == seen then return end
+	local first = eng.presence == nil
+	eng.presence = seen
+	if first then return end
+	supports[eng.warId] = nil
+	eng.castleAllocated = false
+	allocateCastleSupport(eng)
+	pushAllPlayers()
+end
+
 local function tickEngagements()
 	if MatchState.IsEnded() then return end
 	local t = now()
@@ -978,7 +1010,8 @@ local function tickEngagements()
 				Buildings.NavalLanded(eng.targetTerritoryId)
 				Warfare.TransportArrived(eng.warId)
 				for _, id in { eng.defenderRootId, eng.holderId or "" } do
-					noticeRulerId(id, "Enemy ships landed at " .. territoryName(eng.targetTerritoryId) .. "! Choose your troops.")
+					noticeRulerId(id, "Enemy ships landed at " .. territoryName(eng.targetTerritoryId) .. "! "
+						.. (if Travel.IsPresent(id, eng.targetTerritoryId) then "Choose your troops." else "Ride there to lead the defense."))
 				end
 				if allLocked(eng) then resolveBattle(eng) else pushAllPlayers() end
 				continue
@@ -988,6 +1021,7 @@ local function tickEngagements()
 					concludeEngagement(eng)
 				end
 			else
+				syncPresence(eng)
 				if t >= eng.startedAt + MilitaryConfig.CommitWindowSeconds then
 					if not eng.attacker.locked and eng.attacker.interacted and typeof(eng.attacker.intended) == "number" then
 						tryLock(eng, eng.attacker, eng.attacker.intended)
@@ -999,6 +1033,9 @@ local function tickEngagements()
 					if stillOpen(eng) and holder and not holder.locked and holder.interacted and typeof(holder.intended) == "number" then
 						tryLock(eng, holder, holder.intended)
 					end
+					-- Time to arrive is up: anyone still away sends nobody.
+					if stillOpen(eng) and not eng.defender.locked and not Travel.IsPresent(eng.defenderRootId, eng.targetTerritoryId) then tryLock(eng, eng.defender, 0) end
+					if stillOpen(eng) and holder and eng.holderId and not holder.locked and not Travel.IsPresent(eng.holderId, eng.targetTerritoryId) then tryLock(eng, holder, 0) end
 				end
 				if stillOpen(eng) and t >= eng.startedAt + MilitaryConfig.HardTimeoutSeconds then
 					if not eng.attacker.locked then

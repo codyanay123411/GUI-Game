@@ -19,6 +19,7 @@ local player = Players.LocalPlayer
 local CommitmentPolicy = require(ReplicatedStorage.Shared.Util.CommitmentPolicy)
 local CommitmentBar = require(script.Parent.CommitmentBar)
 local RecruitmentPolicy = require(ReplicatedStorage.Shared.Util.RecruitmentPolicy)
+local State = require(script.Parent.MapContextState)
 local MilitaryController = {}
 
 local started = false
@@ -208,6 +209,18 @@ function MilitaryController.Start()
 		boundSessionWarId = nil
 	end
 
+	-- A defender who hasn't reached the land, and can still try to.
+	local function isAway(war: any): boolean
+		return war.present == false and war.locked ~= true and (war.phase == "commit" or war.phase == "travel")
+	end
+	local function ownTrip(): any?
+		for _, ruler in State.hierarchy.rulers or {} do
+			if tonumber(ruler.userId) ~= player.UserId then continue end
+			for _, row in State.travel.rulers or {} do if row.rulerId == ruler.rulerId then return row.trip end end
+		end
+		return nil
+	end
+
 	local function lastBattleDuration(): number
 		local override = panel:GetAttribute("DebugLastBattleSeconds")
 		if typeof(override) == "number" and override == override and override > 0 then
@@ -348,8 +361,8 @@ function MilitaryController.Start()
 	end)
 	-- Confirm's deliberately chosen integer amount uses the same submission/receipt path.
 	function MilitaryController.PrepareCommit(warId: string, amount: number, percent: number): boolean
-		local war = activeCommitWar()
-		if not war or war.warId ~= warId or war.phase ~= "commit" or war.locked then return false end
+		local war = byWarId(warId)
+		if not war or war.phase ~= "commit" or war.locked then return false end
 		if not CommitmentPolicy.IsStop(percent) or amount ~= amount or amount < 0 or amount % 1 ~= 0 then return false end
 		CommitmentPolicy.Choose(editFor(warId), percent, amount)
 		return trySendCommit(warId)
@@ -445,7 +458,19 @@ function MilitaryController.Start()
 			return
 		end
 
-		local lines = {
+		local lines: { string } = {}
+		local away = isAway(war)
+		local trip = if away then ownTrip() else nil
+		local coming = trip ~= nil and trip.destinationId == war.targetTerritoryId
+		local canRide = away and not coming and war.rideSeconds ~= nil and gui:GetAttribute("MatchEnded") ~= true
+		local function rideText()
+			if coming then table.insert(lines, "You arrive in " .. formatCountdown(trip.arrivesAt))
+			elseif not canRide then table.insert(lines, "You can't leave right now.")
+			elseif not trip and war.phase == "commit" and workspace:GetServerTimeNow() + war.rideSeconds > war.windowEndsAt then table.insert(lines, "Too far to make it in time.")
+			else table.insert(lines, "Ride there to lead the defense.") end
+			table.insert(lines, string.format("Without you, at least %d defend.", MilitaryConfig.MinimumDefenders))
+		end
+		lines = {
 			(if war.role == "Defender" then "Defending " else "Attacking ") .. (war.targetDisplayName or war.targetTerritoryId),
 		}
 		if war.targetKind == "Unclaimed" then table.insert(lines, "Defenders: " .. tostring(war.neutralDefenders) .. " militia")
@@ -457,14 +482,19 @@ function MilitaryController.Start()
 		end
 		if war.phase == "travel" then
 			table.insert(lines, "Ships land in " .. formatCountdown(war.travel.arrivesAt))
-			table.insert(lines, if war.role == "Attacker" then "On board: " .. tostring(war.intended or 0) .. " troops" else "You can send defenders when they land.")
+			if away then rideText()
+			else table.insert(lines, if war.role == "Attacker" then "On board: " .. tostring(war.intended or 0) .. " troops" else "Stay here to lead the defense.") end
 		end
-		if war.phase == "commit" then
+		if war.phase == "commit" and away then
+			table.insert(lines, "Time left: " .. formatCountdown(war.windowEndsAt))
+			rideText()
+		elseif war.phase == "commit" then
 			local verb = if war.locked then "Locked in: " elseif war.role == "Defender" then "Defending with: " else "Sending: "
 			table.insert(lines, if war.intended then verb .. tostring(war.intended) .. " troops" else "Choose how many troops to send.")
 			if war.ally then
 				table.insert(lines, if war.ally.ready then string.format("%s is ready with %d", war.ally.name, war.ally.sent or 0)
 					elseif war.ally.sent then string.format("%s sent %d", war.ally.name, war.ally.sent)
+					elseif war.ally.present == false then war.ally.name .. " isn't here yet"
 					else war.ally.name .. " hasn't chosen yet")
 			end
 			local ends = if (tonumber(war.windowEndsAt) or 0) > workspace:GetServerTimeNow() then war.windowEndsAt else war.hardEndsAt
@@ -514,15 +544,16 @@ function MilitaryController.Start()
 		end
 		commitBody.Text = table.concat(lines, "\n")
 
-		local canEdit = war.phase == "commit" and war.locked ~= true and gui:GetAttribute("MatchEnded") ~= true
+		local canEdit = war.phase == "commit" and not away and war.locked ~= true and gui:GetAttribute("MatchEnded") ~= true
 		local edit = editFor(war.warId)
 		local canLock = canEdit and CommitmentPolicy.CanReady(edit, war.intended)
-		bar.Root.Visible = war.phase == "commit"
+		bar.Root.Visible = war.phase == "commit" and not away
 		bar.Set(if canEdit then edit.percent else nil, if war.locked then "Locked in" elseif not canEdit then "" elseif edit.percent then string.format("%d troops (%d%%)", CommitmentPolicy.Amount(maxCommitFor(war), edit.percent), edit.percent) else "Choose how many to send", canEdit)
-		lockButton.Text = if war.intended then string.format("Lock in %d troops", war.intended) else "Lock in"
-		lockButton.Visible = war.phase == "commit"
-		lockButton.Active = canLock
-		PrototypeGuiTheme.applyPrimaryButton(lockButton, canLock)
+		lockButton.Text = if away then (if trip or not canRide then "Ride there" else string.format("Ride there (%ds)", math.ceil(war.rideSeconds)))
+			elseif war.intended then string.format("Lock in %d troops", war.intended) else "Lock in"
+		lockButton.Visible = if away then not coming else war.phase == "commit"
+		lockButton.Active = canLock or canRide
+		PrototypeGuiTheme.applyPrimaryButton(lockButton, lockButton.Active)
 
 		local showBattle = war.phase == "present"
 		battleBanner.Visible = showBattle and not shell.Visible
@@ -566,6 +597,10 @@ function MilitaryController.Start()
 
 	lockButton.MouseButton1Click:Connect(function()
 		local war = activeCommitWar()
+		if war and isAway(war) and not gui:GetAttribute("MatchEnded") then
+			MatchIntent.Send(remotes:WaitForChild("TravelClientEvent") :: RemoteEvent, "Go", war.targetTerritoryId)
+			return
+		end
 		if not war or war.phase ~= "commit" or war.locked or gui:GetAttribute("MatchEnded") then return end
 		if not CommitmentPolicy.CanReady(editFor(war.warId), war.intended) then return end
 		MatchIntent.Send(intent, "LockCommit", war.warId)

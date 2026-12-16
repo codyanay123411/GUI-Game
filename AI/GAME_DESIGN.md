@@ -119,7 +119,15 @@ Every ruler is somewhere on the map, shown to everyone as a crest. A ruler can g
 
 **Garrison (built):** every owned province always has at least 100 defenders. If fewer troops are sent, local fighters make up the difference. They don't add to an army of 100 or more, cost nothing, belong to no ruler's army, and are whole again for the next battle. They share losses with the troops beside them. Castles add on top. Unclaimed land keeps its own militia rules.
 
-**Approved, not built yet:** a ruler must be present to fight. Until then, battles ignore where rulers are. [Design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md).
+**Presence (built):** a ruler must be in a province to fight there. [Design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md).
+
+- An attack sends the ruler first. The battle begins on arrival, after every check is repeated. Nothing is declared, paid or reserved before then, so turning away is free.
+- The winner is in the new province. A beaten or cancelled attacker is back where they set out from.
+- A defender can ride in and send troops. If they are still away after 40 seconds, the garrison and any castle hold the land alone. Owned land always gets those 40 seconds, unless every defender there is ready sooner.
+- A ruler leads one battle at a time, and stays until it ends once attacking or once they send troops to defend.
+- For a vassal's land, the vassal and the defending ruler can each lead if they are there. AI lords always are.
+- Sea attacks carry the ruler from the port with the quickest total trip. They can't turn back or defend while sailing.
+- Castle guards come only from an army that is there.
 
 ## Multiplayer
 
@@ -816,7 +824,7 @@ Example: Bob personally owns Westmere; vassal Cody owns Northvale; Northvale bor
 #### Wars, contest, cooldown
 
 - **Same-target supersession** of Warfare V0.1 competing same-target wars: at most **one** active war per territory. First valid server declaration wins **CONTESTED**. Later same-target declarations rejected (concept: “Territory is already contested.”). No queue.
-- Simultaneous wars remain allowed on **different** territories (strict Available accounting; overextension is intended).
+- Simultaneous wars remain allowed on **different** territories (strict Available accounting; overextension is intended). **2026-12-16:** one ruler leads [one battle at a time](#ruler-travel--director-approved-2026-12-15); a realm can still be in several through different rulers.
 - After the war **resolves or cancels**, the target enters a **10-second territory-only** post-war cooldown, then AVAILABLE. Not a diplomatic truce, not ruler immunity, not a global war cooldown. Other territories stay attackable. Recruitment stays allowed.
 - Lifecycle: AVAILABLE → CONTESTED → POST-WAR COOLDOWN (10s) → AVAILABLE.
 

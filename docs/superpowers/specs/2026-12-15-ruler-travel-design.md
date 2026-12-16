@@ -1,6 +1,6 @@
 # Ruler travel and garrisons
 
-Status: **approved by the Director 2026-12-15.** Steps 1 (travel) and 2 (garrisons) are built; presence is not. "Ruled" marks rules the Director set before this design.
+Status: **approved by the Director 2026-12-15.** All three steps are built. "Ruled" marks rules the Director set before this design.
 
 ## What it is and why
 
@@ -84,7 +84,7 @@ Not measured: several rival players, sea raids, and late matches with many castl
 
 1. **Travel (built 2026-12-15):** crests, Go here, riding and sailing. No battle rules change, so it can be tried safely.
 2. **Garrisons (built 2026-12-15):** the minimum of 100 defenders.
-3. **Presence:** attacks begin on arrival, and only rulers who are there can send troops.
+3. **Presence (built 2026-12-16):** attacks begin on arrival, and only rulers who are there can send troops.
 
 Garrisons come before presence so that no version leaves absent rulers defenseless.
 

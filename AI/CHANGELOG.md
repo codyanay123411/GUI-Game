@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Rulers must be there to fight
+
+Attacks begin when your ruler arrives, you lead one battle at a time, and your army only defends land you are in. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Garrisons
 
 Owned land always has at least 100 defenders, so undefended provinces are no longer free to take. [Evidence](PROGRESS.md).

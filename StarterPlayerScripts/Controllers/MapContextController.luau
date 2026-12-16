@@ -15,7 +15,6 @@ local Radial = require(script.Parent.ContextRadialController)
 local Strategy = require(script.Parent.StrategyPresentationController)
 local Communications = require(script.Parent.CommunicationsController)
 local Military = require(script.Parent.MilitaryController)
-local Routes = require(ReplicatedStorage.Shared.Util.NavalRoutes)
 local MilitaryConfig = require(ReplicatedStorage.Shared.Config.MilitaryConfig)
 local CommitmentPolicy = require(ReplicatedStorage.Shared.Util.CommitmentPolicy)
 local CommitmentBar = require(script.Parent.CommitmentBar)
@@ -71,7 +70,11 @@ function Controller.Start()
 	local selected: string? = nil
 	local point = Vector2.zero
 	local mode: string? = nil
+	-- An attack you confirmed. It stays here while you ride, so your troops go in when you arrive.
 	local pending: any = nil
+	local function busy(): boolean return pending ~= nil and not pending.riding end
+	-- The server's travel times for the attack on screen.
+	local plan: any = nil
 	local pendingToken = 0
 	local context: any = nil
 	local function priority(): boolean
@@ -84,6 +87,30 @@ function Controller.Start()
 	end
 	local function hide()
 		Radial.Hide(); Transitions.Hide(shell); mode = nil
+	end
+	local function attacking(): boolean return mode == "War" or mode == "Naval" or mode == "Betrayal" end
+	local function askPlan()
+		if plan and plan.targetId ~= selected then plan = nil end
+		if selected then MatchIntent.Send(remotes.TravelClientEvent :: RemoteEvent, "Plan", selected) end
+	end
+	-- Follows your own ruler, so a confirmed attack lasts exactly as long as the ride to it.
+	local function trackRide()
+		if not pending or pending.naval then return end
+		local trip = nil
+		for _, ruler in State.hierarchy.rulers or {} do
+			if tonumber(ruler.userId) ~= player.UserId then continue end
+			for _, row in State.travel.rulers or {} do if row.rulerId == ruler.rulerId then trip = row.trip end end
+		end
+		if trip and trip.destinationId == pending.territoryId then
+			if pending.riding then return end
+			pending.riding = true
+			if attacking() and selected == pending.territoryId then hide() end
+		elseif pending.riding and not pending.ending then
+			-- Arrived or turned away. The battle's own update may still be on its way.
+			pending.ending = true
+			local ride = pending
+			task.delay(2, function() if pending == ride then pending = nil end end)
+		end
 	end
 	local function layout()
 		local size = gui.AbsoluteSize
@@ -188,6 +215,7 @@ function Controller.Start()
 		Strategy.OpenSystem("Map")
 		mode = kind
 		if kind == "War" or kind == "Betrayal" or kind == "Naval" then selectedPercent = 10 end
+		if attacking() then askPlan() end
 		if kind == "Naval" then navalFeedback = "" end
 		if kind == "Lord" then lordPercent = 50 end
 		lordFeedback = ""
@@ -252,7 +280,7 @@ function Controller.Start()
 		lordBar.Root.Visible = mode == "Lord" and context.lordReason == nil
 		local pool = if mode == "Betrayal" and betrayalQuote then betrayalQuote.availableAfter else context.available
 		local preview = CommitmentPolicy.Amount(pool, selectedPercent)
-		bar.Set(selectedPercent, string.format("%d troops (%d%%)", preview, selectedPercent), (context.canDeclare or (mode == "Naval" and context.canNaval) or (mode == "Betrayal" and context.canBetray and betrayalQuote ~= nil)) and pending == nil)
+		bar.Set(selectedPercent, string.format("%d troops (%d%%)", preview, selectedPercent), (context.canDeclare or (mode == "Naval" and context.canNaval) or (mode == "Betrayal" and context.canBetray and betrayalQuote ~= nil)) and not busy())
 		local holder = context.holder
 		local root = context.root
 		local place = context.definition.displayName
@@ -280,6 +308,11 @@ function Controller.Start()
 				table.insert(lines, defendersText)
 			else table.insert(lines, "Defenders: " .. militiaText .. " militia") end
 			table.insert(lines, "Your army: " .. context.available .. " ready")
+		end
+		local trip = if plan and plan.targetId == selected then plan else nil
+		local blocked = trip and trip.blocked
+		local function rideTime()
+			if trip and (tonumber(trip.seconds) or 0) > 0 then table.insert(lines, string.format("Ride there: %ds", math.ceil(trip.seconds))) end
 		end
 		local function note(text: string)
 			table.insert(lines, ""); table.insert(lines, text)
@@ -426,72 +459,79 @@ function Controller.Start()
 			end
 		elseif mode == "War" then
 			attackFacts()
+			rideTime()
 			note(if context.warReason then Resolver.PlainReason(context.warReason)
-				elseif pending then "Starting…"
+				elseif blocked then blocked
+				elseif busy() then "Starting…"
 				elseif preview == 0 then tooFew
 				elseif likelyLoss then likelyLoss
-				else "War starts when you confirm. You can still change troops until you lock them in.")
+				elseif pending and pending.territoryId == selected then "You're on your way. Confirm again to change troops."
+				else "The battle starts when you arrive.")
 			action(string.format("Attack with %d troops", preview), function()
 				local latest = resolve()
 				local n = if latest then CommitmentPolicy.Amount(latest.available, selectedPercent) else 0
-				if not latest or not latest.canDeclare or pending then redraw(); return end
-
+				if not latest or not latest.canDeclare or busy() then redraw(); return end
 				pendingToken += 1
 				local token = pendingToken
 				pending = { territoryId = selected, amount = n, percent = selectedPercent }
 				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "DeclareWar", selected)
-				redraw()
+				trackRide()
+				if attacking() then redraw() end
 				task.delay(8, function()
-					if pending and token == pendingToken then pending = nil; redraw() end
+					if busy() and token == pendingToken then pending = nil; if mode then redraw() end end
 				end)
-			end, context.canDeclare and pending == nil)
+			end, context.canDeclare and not blocked and not busy())
 		elseif mode == "Naval" then
 			local choice = context.navalDepartures[1]
 			attackFacts()
-			if choice then
-				local name = choice.id
-				for _, t in mapDef.territories do if t.id == choice.id then name = t.displayName end end
-				table.insert(lines, string.format("Sails from %s · %.0fs trip", name, Routes.TravelSeconds(choice.route, MilitaryConfig)))
+			if trip and trip.portId then
+				local name = trip.portId
+				for _, t in mapDef.territories do if t.id == trip.portId then name = t.displayName end end
+				table.insert(lines, if trip.portSeconds > 0 then string.format("Ride to %s: %ds", name, math.ceil(trip.portSeconds)) else "Sails from " .. name)
+				table.insert(lines, string.format("Sail: %ds", math.ceil(trip.sailSeconds)))
 			end
 			note(if context.navalReason then Resolver.PlainReason(context.navalReason)
-				elseif pending then "Launching…"
+				elseif blocked then blocked
+				elseif busy() then "Launching…"
 				elseif navalFeedback ~= "" then navalFeedback
 				elseif preview == 0 then tooFew
 				elseif likelyLoss then likelyLoss
 				else "Troops are locked in once they sail." .. (if holder then " The enemy can respond when they land." else ""))
 			action(string.format("Set sail with %d troops", preview), function()
-				local latest = resolve();if pending or not latest or not latest.canNaval then redraw();return end
+				local latest = resolve();if busy() or not latest or not latest.canNaval then redraw();return end
 				local amount = CommitmentPolicy.Amount(latest.available,selectedPercent)
 				if amount <= 0 then navalFeedback = tooFew;redraw();return end
 				local token = HttpService:GenerateGUID(false)
 				pending = { naval = true, requestId = token, territoryId = selected, amount = amount }
 				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "LaunchNaval",selected,amount,token);redraw()
-			end, context.canNaval and choice ~= nil and preview > 0 and pending == nil)
+			end, context.canNaval and choice ~= nil and preview > 0 and not blocked and not busy())
 		elseif mode == "Betrayal" then
 			local liege = context.me and context.rulers[context.me.liegeId]
 			local liegeName = if liege then liege.displayName else "your liege"
 			table.insert(lines, "You leave " .. liegeName .. " and attack " .. place .. ".")
 			table.insert(lines, "You keep your own vassals.")
-			table.insert(lines, liegeName .. " defends with their own army.")
+			table.insert(lines, liegeName .. " can ride there to defend it.")
 			table.insert(lines, defendersText)
+			rideTime()
 			if betrayalQuote then
 				note(string.format("Cost: %d troops go to %s (30%% of your army)", betrayalQuote.penalty, liegeName))
 				table.insert(lines, "Your army after: " .. betrayalQuote.availableAfter .. " ready")
+				if blocked then note(blocked) else table.insert(lines, "You pay when you arrive.") end
 			end
 			if betrayalFeedback ~= "" then note(betrayalFeedback) end
 			local currentReview = betrayalQuote ~= nil and workspace:GetServerTimeNow() < betrayalQuote.expiresAt
 			action("Check the cost again", function()
-				if pending or reviewPending then return end
+				if busy() or reviewPending then return end
 				reviewPending = true; betrayalQuote = nil; betrayalFeedback = "Checking the cost…"
 				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "PrepareBetrayal", selected); redraw()
-			end, pending == nil and not reviewPending)
+			end, not busy() and not reviewPending)
 			action(if betrayalQuote then string.format("Betray: pay %d, attack with %d", betrayalQuote.penalty, preview) else "Betray", function()
-				if pending or not betrayalQuote or workspace:GetServerTimeNow() >= betrayalQuote.expiresAt then betrayalFeedback = "That offer timed out. Check the cost again."; redraw(); return end
+				if busy() or not betrayalQuote or workspace:GetServerTimeNow() >= betrayalQuote.expiresAt then betrayalFeedback = "That offer timed out. Check the cost again."; redraw(); return end
 				local latest = resolve()
 				if not latest or not latest.canBetray then betrayalFeedback = "You can't betray them right now."; redraw(); return end
 				pending = { territoryId = selected, amount = CommitmentPolicy.Amount(betrayalQuote.availableAfter, selectedPercent), percent = selectedPercent, betrayal = true }
 				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "Betray", selected, betrayalQuote.token); redraw()
-			end, currentReview and context.canBetray and pending == nil, true)
+			end, currentReview and context.canBetray and not blocked and not busy(), true)
 		elseif mode == "Diplomacy" then
 			table.insert(lines, Resolver.ShortRelation(context.relation))
 			for _, item in context.diplomacy do
@@ -568,7 +608,20 @@ function Controller.Start()
 		if not ok or typeof(data) ~= "table" or not pending or not pending.naval or data.requestId ~= pending.requestId then return end
 		local targetId = pending.territoryId
 		pending = nil;navalFeedback = data.message
-		if data.accepted and data.active then Map.Select(targetId,"silent"); gui:SetAttribute("MilitaryContextMode","Battle");fullSystem("Military") else redraw() end
+		if data.accepted and data.active then Map.Select(targetId,"silent"); gui:SetAttribute("MilitaryContextMode","Battle");fullSystem("Military")
+		elseif data.accepted then hide()
+		else redraw() end
+	end)
+	MatchIntent.ConnectPush(remotes:WaitForChild("TravelServerEvent") :: RemoteEvent, function(kind, payload)
+		if kind ~= "Plan" then return end
+		local ok, data = pcall(HttpService.JSONDecode, HttpService, payload)
+		if not ok or typeof(data) ~= "table" or data.targetId ~= selected then return end
+		plan = data
+		if attacking() then redraw() end
+	end)
+	-- Ride times change as you move and as land changes hands.
+	task.spawn(function()
+		while task.wait(1) do if attacking() then askPlan() end end
 	end)
 	MatchIntent.ConnectPush(remotes:WaitForChild("BuildingsServerEvent") :: RemoteEvent, function(kind, payload)
 		if kind ~= "FarmResult" and kind ~= "BuildingResult" then return end
@@ -626,22 +679,27 @@ function Controller.Start()
 	body:GetPropertyChangedSignal("FontFace"):Connect(layout)
 	Theme.PresentationChanged.Event:Connect(layout)
 	State.Changed.Event:Connect(function(system, kind, data)
+		if system == "travel" and kind == "State" then trackRide() end
 		if pending and not pending.naval and system == "military" and kind == "State" then
 			for _, war in data.wars or {} do
 				if war.targetTerritoryId == pending.territoryId and war.role == "Attacker" and war.phase == "commit" and not war.locked then
-					local initial = pending.amount
+					-- Your army can shrink during the ride; never ask for more than you have.
+					local initial = math.min(pending.amount, tonumber(data.available) or 0)
 					local percent = pending.percent
 					local targetId = pending.territoryId
+					local rode = pending.riding
 					pending = nil
-					-- Restore the reviewed target if the player selected elsewhere while awaiting a reply.
-					Map.Select(targetId, "silent")
 					Military.PrepareCommit(war.warId, initial, percent)
-					gui:SetAttribute("MilitaryContextMode", "Battle")
-					fullSystem("Military")
+					-- Open the battle, unless you started doing something else on the way.
+					if not rode or (gui:GetAttribute("SelectedSystem") == "Map" and not mode and not Transitions.IsOpen(gui.ContextRadialPanel)) then
+						Map.Select(targetId, "silent")
+						gui:SetAttribute("MilitaryContextMode", "Battle")
+						fullSystem("Military")
+					end
 					break
 				end
 			end
-		elseif pending and not pending.betrayal and not pending.naval and system == "warfare" and kind == "Notice" then pending = nil end
+		elseif busy() and not pending.betrayal and not pending.naval and system == "warfare" and kind == "Notice" then pending = nil end
 		if Transitions.IsOpen(shell) or Transitions.IsOpen(gui.ContextRadialPanel) then redraw() end
 	end)
 	local warfarePush = remotes.WarfareServerEvent :: RemoteEvent
@@ -672,7 +730,7 @@ function Controller.Start()
 	MatchIntent.OnChanged(function()
 		farmPending = nil; farmFeedback = ""
 		lordPending = nil; lordFeedback = ""
-		pendingToken += 1;pending = nil;reviewPending = false;betrayalQuote = nil
+		pendingToken += 1;pending = nil;plan = nil;reviewPending = false;betrayalQuote = nil
 		selectedPercent = 10;selected = nil;mode = nil;navalFeedback = "";betrayalFeedback = ""
 		hide()
 	end)

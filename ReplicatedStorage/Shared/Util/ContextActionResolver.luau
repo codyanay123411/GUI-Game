@@ -159,7 +159,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	local presence = nil
 	if trip and trip.destinationId == territoryId then presence = string.format("Arriving in %ds", math.max(0, math.ceil(trip.arrivesAt - now)))
 	elseif position and not trip and position.provinceId == territoryId then presence = "You are here" end
-	local canGo = position ~= nil and holder ~= nil and targetRoot == localRoot and not ended and presence == nil
+	local canGo = position ~= nil and holder ~= nil and targetRoot == localRoot and not ended and presence == nil and not position.fighting
 		and not (trip and TravelPath.IsSailing(trip.points, now - trip.startedAt))
 	local actions = { { id = "Info", label = "Info" } }
 	if canGo then table.insert(actions, { id = "Go", label = "Go here" }) end
@@ -227,7 +227,7 @@ function Resolver.SelectionText(context: any): string
 	table.insert(lines, if context.warReason == "Match ended" then "The match is over. You can still look around."
 		elseif context.war then "Your realm is fighting here. The province only changes hands when the battle ends."
 		elseif context.canBetray then "You can betray your liege here. You'll see the cost first."
-		elseif context.canNaval and not context.canDeclare then "You can attack by sea. Troops leave from your nearest coast."
+		elseif context.canNaval and not context.canDeclare then "You can attack by sea. You sail with your troops."
 		elseif context.canDeclare then (if holder then "You can declare war here." else "You can conquer this province.")
 		elseif mine then "You can build here or manage your troops."
 		else SELECTION_REASONS[context.warReason] or context.warReason or "Loading…")

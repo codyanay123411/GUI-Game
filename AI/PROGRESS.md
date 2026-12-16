@@ -1,5 +1,15 @@
 # Progress
 
+## Presence, step 3 of ruler travel — 2026-12-16
+
+A ruler must now be there to fight. Choosing Conquer, Declare war, Betray or Sea attack sends your ruler first, and the battle begins when they arrive. Away defenders get a **Ride there** button; until they arrive, the province's own defenders hold it. This finishes the approved [design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md) ([plan](../docs/superpowers/plans/2026-12-15-presence-step-3.md)). Changed: `RulerTravelService`, `WarfareService`, `BetrayalService`, `MilitaryService`, `MapContextController`, `MilitaryController`, `ContextActionResolver`.
+
+- **Rules settled while building:** nothing is declared, paid or reserved until arrival, so turning away is free. A failed check on arrival stops you in your nearest land with a reason. Win and you are in the new province; lose and you are back where you set out from at once. Sea attacks use the port with the quickest total trip. A defender who is there but sent nobody can still leave. Castle guards only come from an army that is there.
+- **Balance:** the simulated opening hardly moves: 3.1 provinces after 1 minute and 5.7 after 10 (5.8 before). On one island every province is at most 21.7 seconds away, so a defender who reacts within 18 seconds always arrives. From anywhere on the map, 91% of trips still make it after a 10-second pause. Attacking land whose owner stays away now takes about 55 seconds a province (ride, 40-second wait, result), so sweeping a silent realm is much slower. Fights between armies are unchanged.
+- **Studio tested (Solo, made-up rulers):** 123 server checks in four runs, 0 bad: arriving, refusing absent troops, the full 40 seconds, riding in to defend, one battle at a time, changing targets quickly, a target that is taken or contested on the way, home or port lost, rulers removed, castles, AI lords, a vassal defending alone, betrayal, sea attacks on empty and owned land, and a restart during a ride, a voyage and a battle. By mouse at 1459 wide: a land attack, riding in to defend, a sea attack and a betrayal, the last three at 1.1 text and UI scale. No new errors. Two wording changes made after those runs were compiled but not viewed.
+- **Not tested:** two real players, phone, a 963-wide window with the new lines, published server (PRESENCE-MP-01).
+- **Director acceptance:** pending.
+
 ## Garrisons, step 2 of ruler travel — 2026-12-15
 
 Every owned province now fights with at least 100 defenders. Local fighters fill the gap when fewer troops are sent; they cost nothing, belong to no army and are whole again next battle. [Design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md), [plan](../docs/superpowers/plans/2026-12-15-garrisons-step-2.md). Changed: `MilitaryConfig`, `MilitaryCombat`, `MilitaryService`, `MilitaryController`, `MapContextController`.
@@ -10,7 +20,7 @@ Every owned province now fights with at least 100 defenders. Local fighters fill
 - **Studio tested (Solo, made-up rulers):** absent defenders, weak attacks, small and zero commitments, shared defense, silent allies, armies of 100 to 380, militia worn to 0, castles with and without guards, and AI lords with 40 and 130 troops. Totals always matched and nothing stayed reserved. 144 of 145 checks in the main run passed; the other was a test mistake (clearing a province refills its militia). By mouse: attack, lock in, win, and lose while not responding; largest text and a 963-wide window. No new errors.
 - **Not tested:** the sea attack and betrayal screens with the new line, sea landings against a garrison (same battle code), two real players, phone, published server (GARRISON-MP-01).
 - **Director acceptance:** pending.
-- **Next:** step 3, presence.
+- **Next:** step 3, presence (built 2026-12-16).
 
 ## Ruler travel, step 1 — 2026-12-15
 

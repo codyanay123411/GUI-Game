@@ -10,6 +10,7 @@ local Authority = require(script.Parent.PoliticalCouncilService)
 local Match = require(script.Parent.MatchState)
 local Territory = require(script.Parent.TerritoryMapService)
 local Config = require(script.Parent.PoliticalAuthorityConfig)
+local Travel = require(script.Parent.RulerTravelService)
 local Domain = require(ReplicatedStorage.Shared.Util.PoliticalDomain)
 local Service = {}
 local quotes: { [string]: any } = {}
@@ -45,6 +46,27 @@ function Service.Prepare(actor: string, target: string): (boolean, any)
 		availableAfter = result.available - result.penalty, expiresAt = result.expiresAt,
 		message = "Betrayal breaks your vassalage, retains your descendants, and transfers floor(30% of your personal Total) to your former direct liege before war begins." }
 end
+-- The betrayal itself, once the ruler stands in the province. Checks everything again; no yields.
+local function strike(actor: string, target: string, agreed: any): (boolean, string)
+	local valid, current = preflight(actor, target)
+	if not valid then return false, current end
+	if current.liegeId ~= agreed.liegeId or current.penalty > agreed.penalty then return false, "The cost changed. Check it again." end
+	local detached, why = Hierarchy.StageBetrayalDetach(actor, current.liegeId)
+	if not detached then return false, why end
+	local transferred, transferReason = Military.StageTroopTransfer(actor, current.liegeId, current.penalty)
+	if not transferred then Hierarchy.RestoreBetrayalDetach(actor, current.liegeId); return false, transferReason end
+	local declared, warId = Warfare.DeclareWar(actor, target, current.liegeId)
+	if not declared then
+		assert(Military.StageTroopTransfer(current.liegeId, actor, current.penalty))
+		Hierarchy.RestoreBetrayalDetach(actor, current.liegeId)
+		return false, warId
+	end
+	agreed.warId = warId
+	Hierarchy.PublishBetrayal()
+	Military.PublishTroopTransfer(actor, current.liegeId)
+	return true, warId
+end
+-- Accepts the reviewed cost and sets out. Nothing is paid or broken until arrival.
 function Service.Commit(actor: string, target: string, token: string): (boolean, any)
 	local previous = accepted[actor]
 	if previous and previous.token == token and previous.target == target then return true, previous end
@@ -56,21 +78,11 @@ function Service.Commit(actor: string, target: string, token: string): (boolean,
 	for _, key in { "liegeId", "penalty", "total", "available", "liegeTotal", "ownAuthority", "liegeAuthority", "actorDomain", "liegeDomain", "edgeRevision", "targetRevision" } do
 		if quote[key] ~= current[key] then quotes[actor] = nil; return false, "Betrayal conditions changed. Review the current troop transfer again." end
 	end
-	quotes[actor] = nil -- Consume before staged mutation; no yields through acceptance.
-	local detached, why = Hierarchy.StageBetrayalDetach(actor, current.liegeId)
-	if not detached then return false, why end
-	local transferred, transferReason = Military.StageTroopTransfer(actor, current.liegeId, current.penalty)
-	if not transferred then Hierarchy.RestoreBetrayalDetach(actor, current.liegeId); return false, transferReason end
-	local declared, warId = Warfare.DeclareWar(actor, target, current.liegeId)
-	if not declared then
-		assert(Military.StageTroopTransfer(current.liegeId, actor, current.penalty))
-		Hierarchy.RestoreBetrayalDetach(actor, current.liegeId)
-		return false, warId
-	end
-	local receipt = { token = token, target = target, warId = warId, penalty = current.penalty, accepted = true }
+	quotes[actor] = nil
+	local receipt = { token = token, target = target, liegeId = current.liegeId, warId = nil, penalty = current.penalty, accepted = true }
+	local going, reason = Travel.March(actor, target, function() return strike(actor, target, receipt) end)
+	if not going then return false, reason end
 	accepted[actor] = receipt
-	Hierarchy.PublishBetrayal()
-	Military.PublishTroopTransfer(actor, current.liegeId)
 	return true, receipt
 end
 function Service.Remove(actor: string)
