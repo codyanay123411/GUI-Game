@@ -1,0 +1,9 @@
+-- Run only in Studio Edit command bar after reviewing. Not a runtime/auto-run script.
+-- Local place configuration only; publishing/restarting live servers is a separate action.
+assert(not game:GetService("RunService"):IsRunning(), "Stop Play before configuring the place")
+local config = require(game.ReplicatedStorage.Shared.Config.PresentationBindings:Clone())
+local voice = game:GetService("VoiceChatService")
+voice.EnableDefaultVoice = config.EnableDefaultVoice
+voice.UseAudioApi = config.VoiceUseAudioApi
+assert(not voice.EnableDefaultVoice and voice.UseAudioApi == Enum.AudioApiRollout.Disabled)
+print("COMMUNICATION_PLACE_CONFIGURED", voice.EnableDefaultVoice, voice.UseAudioApi)

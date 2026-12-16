@@ -1,0 +1,132 @@
+{
+  "date": "2026-10-15",
+  "scope": "Individual warning removal, separate RemoveWarn permission, durable staff audit and native COMMAND logging",
+  "sources": [
+    {
+      "path": "ServerScriptService/Services/ModerationStore.luau",
+      "studioPath": "ServerScriptService.Services.ModerationStore",
+      "sha256": "b205bac6b1747e2b41ecfd0c43f5c6e375ed0d924435c33fec1753330275a60f",
+      "length": 11486,
+      "hash": 3173810654
+    },
+    {
+      "path": "ServerScriptService/Services/ModerationService.luau",
+      "studioPath": "ServerScriptService.Services.ModerationService",
+      "sha256": "9775bb42b7223c4fae99209e79fe3b64c54fe8860b5993e63a4a001059893c8b",
+      "length": 27060,
+      "hash": 3911895809
+    },
+    {
+      "path": "ServerScriptService/Services/ModerationConfig.luau",
+      "studioPath": "ServerScriptService.Services.ModerationConfig",
+      "sha256": "5d572a9b1993ea43b719982e96536bc1344b449d1e55bf6f10b2cb9b7872ccae",
+      "length": 508,
+      "hash": 348914173
+    },
+    {
+      "path": "ServerScriptService/Services/AdminBridge.luau",
+      "studioPath": "ServerScriptService.Services.AdminBridge",
+      "sha256": "6c61bf8b61f030f2f681a35c4196b8c5400a67e3c71fc69245786e3a160d1cfc",
+      "length": 19630,
+      "hash": 580181572
+    },
+    {
+      "path": "StarterPlayerScripts/Controllers/ModerationController.luau",
+      "studioPath": "StarterPlayer.StarterPlayerScripts.Controllers.ModerationController",
+      "sha256": "1a442d17075c14f83f84ec1756e89b1b0127dde1d1ad0cd06a43335406f1b7f0",
+      "length": 30397,
+      "hash": 3862982225
+    }
+  ],
+  "automatic": {
+    "syntax": "PASS five affected sources; not full strict type analysis",
+    "store": 30,
+    "logDeliveryPolicy": 8,
+    "permissionResolver": 4,
+    "adapters": "Synthetic isolated storage; extracted production log/resolver policy",
+    "diffWhitespace": "PASS tracked and affected untracked production sources"
+  },
+  "runtime": {
+    "environment": "Studio Solo, actual Kohl transport/UI; one actual local account with trusted server-only mocked staff/ordinary ranks and in-memory persistence/synthetic filtering",
+    "passes": [
+      {
+        "name": "addition log after injected logger failure",
+        "at": "07:38:20.347",
+        "nativeEntries": 1
+      },
+      {
+        "name": "client retry and audit assertions",
+        "at": "07:44:05.150",
+        "checks": 5
+      },
+      {
+        "name": "durable boundary assertions",
+        "at": "07:46:34.295",
+        "nativeEntries": 3,
+        "auditRecords": 4,
+        "detail": "Seeded warning/addition, UI addition, two distinct warning removals; no duplicate native entries or reasons in text"
+      },
+      {
+        "name": "ordinary private endpoint denials/status",
+        "at": "07:47:32.309",
+        "checks": 5
+      },
+      {
+        "name": "saved permission compatibility",
+        "at": "07:51:51.766",
+        "checks": 3
+      },
+      {
+        "name": "final-source replay/history integration",
+        "at": "07:53:23.344",
+        "checks": 8
+      }
+    ],
+    "visuals": [
+      "Actual native +/reason/Submit",
+      "Remove next to timestamp normal and compact",
+      "Injected audit-write failure retains entry/count, exposes Retry",
+      "Retry removes exact warning; other warning remains",
+      "Final removal No warnings and normal username color/Warn0",
+      "Native Logs normal and compact; existing compact truncation retained",
+      "Fresh saved-source header, native resize, SourceSans FontSize16 Padding11 Transparency.2"
+    ],
+    "correspondence": "08:01:18.566 MOD_REPAIR_WARNING_CORRESPONDENCE_PASS 5 no runtime fixtures",
+    "cleanup": "Stopped both verification sessions; no active WarningAudit fixture scripts remained. Inactive source recovery preserved.",
+    "finalRefinement": "Permission-setting write applies its authoritative receipt through the shared resolver without a second fallible read; four resolver assertions and compile/diff checks afterward, no repeated native Settings mutation test."
+  },
+  "dataModel": {
+    "originals": "Existing w/ pages intact",
+    "active": "wh/ sequence high-water and activeCount/revision; wr/ per-page committed removal markers",
+    "audit": "wa/<actionId> immutable evidence, hidden until matching target head revision commits; original reason/issuer retained",
+    "access": "Removal through AdminBridge; Audit retrieval requires Read and re-filters original text; public ReportTargets unchanged"
+  },
+  "logging": {
+    "integration": "Inspected installed native Kohl log API and COMMAND rendering; no executed chat command or vendor source edits",
+    "deduplication": "Durable action IDs, receipts, in-flight delivery guard and bounded per-server retry/seen state; only origin server queues its native entry",
+    "limitations": "Native dispatch asynchronous best-effort, not a durable acknowledged outbox. Shutdown/network dispatch failure may miss a visible native entry; durable audit remains. No global exactly-once network-delivery claim."
+  },
+  "setupCorrections": [
+    "Fixed nested fixture long-string quoting before successful execution",
+    "Runtime server Script could not write LocalScript.Source (PluginOrOpenCloud capability); installed client fixture through Studio client command bar instead",
+    "Direct fixture requests briefly caused native request-busy; native Retry recovered",
+    "Luau CLI direct execution of inert .luau.txt files could not resolve imports. Archive headers specify copying to the original tmp/... .luau execution context; copied evidence rerun successfully."
+  ],
+  "limitations": {
+    "MOD_CLOUD": "StudioAccessToApisNotAllowed observed. No real persisted rejoin/filtering/published simultaneous staff/server writers/cross-server delivery pass. Concurrency tests are synthetic interleaving/coroutines, not a new multiplayer test.",
+    "MOD_UX": "Director real-account usability and published permissions lifecycle/clipboard review outstanding; no Director acceptance.",
+    "vendor": "Compatibility checked against installed native API, not future Kohl auto-updates"
+  },
+  "screenshots": [
+    "history-compact-theme.jpg",
+    "history-final-source.jpg",
+    "history-normal.jpg",
+    "log-add-normal.jpg",
+    "logs-compact.jpg",
+    "logs-normal.jpg",
+    "no-warnings.jpg",
+    "players-warning-cleared.jpg",
+    "removal-failure.jpg"
+  ],
+  "preservation": "No commit/push/Roblox publication. Existing UI repairs, reports, original warning/directory data, unrelated local work and recovery preserved. Inert fixture evidence only."
+}

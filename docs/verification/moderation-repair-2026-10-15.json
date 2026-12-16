@@ -1,0 +1,111 @@
+{
+  "date": "2026-10-15",
+  "scope": "Native moderation UI and public identity lookup repair; local only",
+  "sources": [
+    {
+      "path": "ServerScriptService/Services/ModerationService.luau",
+      "studioPath": "ServerScriptService.Services.ModerationService",
+      "sha256": "c04fc3e0c9fdc73b99f5dc311d9a9261e109671ead8516a762b01b32ba6485ef",
+      "length": 21500,
+      "hash": 3394795455
+    },
+    {
+      "path": "ServerScriptService/Services/ModerationStore.luau",
+      "studioPath": "ServerScriptService.Services.ModerationStore",
+      "sha256": "92261993c167b69de336b89190b3e2f7503cd82947097e912593c5a3bb727f1e",
+      "length": 6993,
+      "hash": 2023394745
+    },
+    {
+      "path": "StarterPlayerScripts/Controllers/ModerationController.luau",
+      "studioPath": "StarterPlayer.StarterPlayerScripts.Controllers.ModerationController",
+      "sha256": "9bc609afc0cc4c28954157732715d65ab66e39c498536a9ca9694c76b0d0b9bf",
+      "length": 27596,
+      "hash": 2072417713
+    },
+    {
+      "path": "ServerScriptService/Services/ModerationConfig.luau",
+      "studioPath": "ServerScriptService.Services.ModerationConfig",
+      "sha256": "e6990c02fb604000fcd0af9fab8d5707978951698bf69af6b168cbf157cc524c",
+      "length": 482,
+      "hash": 3480179078
+    }
+  ],
+  "correspondence": {
+    "result": "PASS",
+    "at": "06:57:13.622 Studio Output",
+    "message": "MOD_REPAIR_FINAL_CORRESPONDENCE_PASS 4 no runtime fixture scripts",
+    "method": "Guard prior normalized fingerprints before edits; preserve inactive source recovery modules; compare all four final disk/live normalized fingerprints; Stop removed session fixtures",
+    "whitespaceFollowup": "Final controller whitespace-only cleanup guard passed; no behavior changes."
+  },
+  "automatic": {
+    "storeAssertions": 101,
+    "readFilterAssertions": 5,
+    "syntaxCompilation": "PASS four affected sources; not full strict type analysis",
+    "diffWhitespace": "PASS"
+  },
+  "multiplayer": {
+    "environment": "Studio Local Server, three synthetic clients then two after controlled Player3 departure",
+    "dependencies": "actual Kohl transport/UI; isolated in-memory persistence, synthetic filtering and trusted server-only role overrides",
+    "checks": [
+      {
+        "at": "06:21:06.035",
+        "name": "MOD_REPAIR_GUEST_POLICY_PASS",
+        "assertions": 20
+      },
+      {
+        "at": "06:24:26.185",
+        "name": "MOD_REPAIR_BOUNDARIES_PASS",
+        "reports": 1
+      }
+    ],
+    "observed": [
+      "current/self/other connected selector",
+      "native departed-target report submission",
+      "staff notification and report details",
+      "private endpoint denials",
+      "correct submission server metadata; no automatic warning"
+    ]
+  },
+  "finalSolo": {
+    "at": "06:53:18.585",
+    "name": "MOD_REPAIR_FINAL_POLICY_PASS",
+    "assertions": 10,
+    "scope": "ordinary role private denial, exact identity-only lookup, 1-second lookup throttle, current-identity fallback on injected empty-query index outage",
+    "visuals": [
+      "native navigation including close/reopen",
+      "normal/compact Members comparison",
+      "full-width actual native typing and Go",
+      "warning submission/count/history continuation",
+      "copy window exact UserId",
+      "empty/failure/loading/native Retry recovery",
+      "recorded identity search/selection",
+      "generated controls with native SourceSans FontSize16 Padding11 Transparency.2",
+      "compact horizontal and vertical scroll reachability"
+    ],
+    "caveat": "Read-failure wording refinement was subsequently compile/diff checked and synced; error-before-copy-fix image intentionally shows previous generic write guidance."
+  },
+  "screenshots": [
+    "departed-report-detail-synthetic.jpg",
+    "departed-report-synthetic.jpg",
+    "historical-target-selected.jpg",
+    "history-synthetic.jpg",
+    "market-selection.jpg",
+    "members-compact-reference.jpg",
+    "players-compact-theme.jpg",
+    "players-empty.jpg",
+    "players-error-before-copy-fix.jpg",
+    "players-loading.jpg",
+    "players-normal.jpg",
+    "report-controls-compact.jpg",
+    "warning-compact-theme.jpg",
+    "warning-synthetic.jpg"
+  ],
+  "limitations": {
+    "MOD_CLOUD": "NOT TESTABLE IN CURRENT ENVIRONMENT: StudioAccessToApisNotAllowed. No real cloud durability/search/rejoin, real TextService, concurrent published writers or cross-server notice/settings pass.",
+    "MOD_UX": "DIRECTOR VERIFICATION REQUIRED: real-account usability/readability, manual clipboard paste, published permission lifecycle. No Director acceptance.",
+    "nativeCompatibility": "Installed Kohl native handles inspected; future auto-updates require targeted recheck.",
+    "settings": "Representative native-theme settings tested, not every combination. Native Kohl uses the existing adapter rather than game presentation-root recoloring."
+  },
+  "preservation": "No commit/push/Roblox publication. Unrelated local work, ignored tooling/snapshots and recovery preserved. Fixtures copied as inert .luau.txt evidence, not active production Scripts."
+}

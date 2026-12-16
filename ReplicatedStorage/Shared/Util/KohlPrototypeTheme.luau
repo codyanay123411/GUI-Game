@@ -1,62 +1,37 @@
 --!strict
 
---[[
-	Kohl Config.Themes.Default mapping from PrototypeGuiTheme.
-	Project-owned. Synced into Kohl Config at runtime; survives MainModule auto-update.
-	Image/Sound ids are Kohl's stock assets (not gameplay).
-]]
-
-local PrototypeGuiTheme = require(script.Parent.PrototypeGuiTheme)
-local C = PrototypeGuiTheme.Colors
-
+-- Director-authorized Kohl-only appearance, captured 2026-10-21T20:38:54Z.
+-- Exact source preset: docs/verification/kohl-default-appearance-2026-10-21/preset.json.
+-- Set base fields only; native Theme computes derived values. Audio retained unchanged.
 return {
-	Transparency = 0,
-	TextStrokeTransparency = 0.9,
-
+	BackgroundGradient = Color3.new(0.24705882370471954, 0, 0.12156862765550613),
+	BackgroundGradientAngle = 45,
+	BackgroundGradientEnabled = false,
+	BackgroundGradientStop = Color3.new(0.12156862765550613, 0, 0.24705882370471954),
 	BackgroundImage = "rbxassetid://104331312960285",
 	BackgroundImageScaleType = Enum.ScaleType.Crop,
 	BackgroundImageTransparency = 1,
-
-	BackgroundGradientEnabled = false,
-	BackgroundGradient = C.panel,
-	BackgroundGradientStop = C.well,
-	BackgroundGradientAngle = 90,
-
-	Primary = C.panel,
-	PrimaryText = C.textPrimary,
-
-	Secondary = C.section,
-	SecondaryText = C.panel,
-
-	Border = C.stroke,
-	BorderStop = C.stroke,
+	Border = Color3.new(0.3921568691730499, 0.3921568691730499, 0.3921568691730499),
 	BorderAngle = 90,
-
-	Valid = C.action,
-	Invalid = C.danger,
-
-	FontSize = 14,
-	Font = Font.fromEnum(Enum.Font.Gotham),
-	FontMono = Font.fromEnum(Enum.Font.Gotham),
-
-	CornerRadius = UDim.new(0, 8),
-	Padding = UDim.new(0, 10),
-	StrokeEnabled = true,
-
-	TweenIn = TweenInfo.new(0.3, Enum.EasingStyle.Cubic, Enum.EasingDirection.In),
-	TweenOut = TweenInfo.new(0.3, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out),
-	TweenInOut = TweenInfo.new(0.3, Enum.EasingStyle.Cubic, Enum.EasingDirection.InOut),
-
+	BorderStop = Color3.new(0.3921568691730499, 0.3921568691730499, 0.3921568691730499),
+	CornerRadius = UDim.new(0, 12),
+	Font = Font.new("rbxassetid://12187365364", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+	FontMono = Font.new("rbxasset://fonts/families/RobotoMono.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+	FontSize = 16,
 	Image = {
 		Add = "75463072948156",
 		Check = "125053493387464",
-		Close = "117385134461283",
 		Check_Bold = "73008384795860",
+		Circle = "89534232370062",
+		Close = "117385134461283",
 		Close_Bold = "74789968601408",
 		Cloud = "118275085320462",
 		Cloud_Done = "123950085396972",
 		Cloud_Save = "118034592501659",
-		Circle = "89534232370062",
+		Copy = "124783262098670",
+		Cut = "100350584715025",
+		Delete = "100174268115752",
+		Down = "116491276097788",
 		Edit = "76957302873541",
 		Filter = "93483633020282",
 		Graph1 = "106022943008038",
@@ -65,18 +40,29 @@ return {
 		Memory = "129377673430313",
 		Memory_Alt = "94473693145825",
 		Pace = "109012026245646",
-		Search = "82890781874034",
-		Speed = "116538164057946",
-		Terminal = "108121111850606",
-		Copy = "124783262098670",
-		Cut = "100350584715025",
-		Delete = "100174268115752",
 		Paste = "107985770649673",
-		Down = "116491276097788",
 		Play = "113952858544170",
-		Stop = "94423843228984",
+		Search = "82890781874034",
 		SignalSheet = "79089908951427",
+		Speed = "116538164057946",
+		Stop = "94423843228984",
+		Terminal = "108121111850606",
 	},
+	Invalid = Color3.new(1, 0, 0),
+	Padding = UDim.new(0, 6),
+	Primary = Color3.new(0.07058823853731155, 0.07058823853731155, 0.08235294371843338),
+	PrimaryText = Color3.new(1, 1, 1),
+	Secondary = Color3.new(1, 1, 1),
+	SecondaryText = Color3.new(0, 0, 0),
+	-- Inspected vendor field is a writable stock state, not a derived computation.
+	ScrollMidImage = "rbxassetid://18370268668",
+	StrokeEnabled = false,
+	TextStrokeTransparency = 0.875,
+	Transparency = 0.2,
+	TweenIn = TweenInfo.new(0.30000001192092896, Enum.EasingStyle.Cubic, Enum.EasingDirection.In, 0, false, 0),
+	TweenInOut = TweenInfo.new(0.30000001192092896, Enum.EasingStyle.Cubic, Enum.EasingDirection.InOut, 0, false, 0),
+	TweenOut = TweenInfo.new(0.30000001192092896, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out, 0, false, 0),
+	Valid = Color3.new(0, 1, 0),
 
 	SoundEnabled = true,
 	TypingSounds = true,

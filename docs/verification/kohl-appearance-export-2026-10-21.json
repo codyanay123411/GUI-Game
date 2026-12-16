@@ -1,0 +1,45 @@
+{
+  "task": "Kohl Export Appearance (export only)",
+  "date": "2026-10-21",
+  "status": "Implemented and agent-verified in Studio Solo; not Director-accepted",
+  "productionFiles": [
+    "ServerScriptService/Services/AdminKohlThemeClient.luau",
+    "ServerScriptService/Services/AdminService.luau",
+    "ReplicatedStorage/Shared/Util/KohlAppearanceExport.luau"
+  ],
+  "schema": {
+    "name": "GUI-Game.KohlAppearance",
+    "version": 1,
+    "location": "ReplicatedStorage/Shared/Util/KohlAppearanceExport.luau",
+    "values": "effectiveTheme",
+    "mapping": "fieldMapping: source/key patterns and sorted project-base/vendor-derived lists",
+    "limitations": "Explicit unavailable values plus limitationCount; external assets/rendering remain dependencies"
+  },
+  "checks": {
+    "compile": "PASS: luau-compile --null on three affected production sources",
+    "diff": "PASS: git diff --check; separate trailing-whitespace check includes new untracked source/evidence",
+    "studioParity": "PASS: exact LF-normalized stopped canonical sources; final module checked again after formatter guard",
+    "liveSnapshot": "PASS: 60 effective visual fields; zero unavailable values; representative Font/Color3/UDim/Enum/asset values and JSON roundtrip",
+    "unsavedPreview": "PASS: effective UI.Theme.FontSize14→16 via temporary client fixture; fresh button export16 while saved themeFontSize unchanged; restored14; reopened export14",
+    "selection": "PASS: actual Select all JSON produced SelectionStart1 CursorPosition14745 for14744 bytes",
+    "layout": "PASS: actual native720x500 and resized420x320 windows, scrolling to final brace, Close, reopen and dynamic font resizing",
+    "formatter": "PASS: escaped strings and synthetic large payload roundtrip using actual HttpService JSON in stopped Studio",
+    "privacy": "Static review: theme-only union with explicit audio/catalogue exclusion; no moderation/permission/credential traversal",
+    "sideEffects": "Export source has no remote/save/DataStore calls; saved font setting unchanged during preview/export/restoration"
+  },
+  "fixes": [
+    "Explicit full-text bounds measurement instead of capped automatic multiline height",
+    "Concise schema mapping and tab indentation instead of repetitive mapping that hit native long-text display truncation"
+  ],
+  "screenshots": [
+    "kohl-appearance-export-2026-10-21/normal-selection.jpg",
+    "kohl-appearance-export-2026-10-21/compact.jpg",
+    "kohl-appearance-export-2026-10-21/compact-end-restored.jpg"
+  ],
+  "limitations": [
+    "No direct clipboard API used; manual OS copy is instructed, never claimed successful",
+    "Mac/published-client and Director usability/acceptance not verified",
+    "Font/image asset availability and future vendor changes remain external dependencies; future larger exports need display-limit rechecking"
+  ],
+  "cleanup": "Solo stopped; temporary runtime scripts/modules discarded; command bar cleared; stopped source backups preserved as inactive ModuleScripts in ServerStorage.AppearanceExportRecovery_20261021 and ignored tmp/appearance-export-20261021. No default/import/persistence/publication/commit/push."
+}

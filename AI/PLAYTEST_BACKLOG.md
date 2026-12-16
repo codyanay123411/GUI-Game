@@ -1,5 +1,33 @@
 # V0.5 Playtest Verification Backlog
 
+## Basic cloud access resolved — 2026-10-16
+
+Actual server DataStoreService read/write, fresh-session persistence and exact diagnostic-key cleanup passed; real ModerationStore settings read succeeded. [Output and scope](MODERATION_PLAN.md#actual-cloud-access-and-diagnostic-persistence--2026-10-16-passed). Historical Studio-API-denied entries below retain their dated evidence, but are no longer the current access result. MOD-CLOUD remains **UNVERIFIED** for actual moderation mutation/rejoin/concurrent staff behavior, filtering and notifications; diagnostic success does not pass those cases or published joins. No Director acceptance.
+
+## Moderation pagination — 2026-10-15
+
+**MOD-PAGE:** [Isolated policy and actual Solo menu evidence](MODERATION_PLAN.md#players-and-reports-pagination--2026-10-15) covers 2/100/101, searches, retries, continuation replay, removal and normal/compact rows. **NOT TESTABLE IN CURRENT ENVIRONMENT:** published DataStore budgets/latency and concurrent staff changes (MOD-CLOUD dependency; no live-storage pass). **DIRECTOR VERIFICATION REQUIRED:** real staff readability/scrolling and clipboard-paste UX. No Director acceptance.
+
+## Report removal, native chat and server search — 2026-10-15
+
+| Scenario | Actual evidence | Remaining status |
+| --- | --- | --- |
+| MOD-RR1 exact-ID removal, storage failure/retry, last report, audit/log dedup | Report-store20, actual Solo native UI and transport6/ordinary denial4; warning/directory intact; logger retry produced one native entry | NOT TESTABLE IN CURRENT ENVIRONMENT — real cloud concurrency/rejoin; Studio persistence unavailable. Synthetic interleaving is not two-account verification. |
+| MOD-SS1 JobId exact/partial/clear/current/closed ID | Native full-list filter and actual UI with client-only synthetic entries; no-match and current Studio/Already here | NOT TESTABLE IN CURRENT ENVIRONMENT — published authorized public/private/reserved discovery/join and registry failure. Native API provides no structured discovery error. |
+| MOD-VC1 native chat/voice | Fresh Solo chat UI absent; custom /report and menus/Kohl visible. Voice still enabled and mic visible | BLOCKED — automatic approval review forbids agent privacy-setting changes. Director must manually apply per-place/experience settings; verify published voice-eligible controls. Not a deferred pass. |
+
+[Detailed scope and evidence](MODERATION_PLAN.md#native-chat-report-removal-and-server-search--2026-10-15). Agent verification is not Director acceptance.
+
+## Moderation — 2026-10-14
+
+| Scenario | Actual evidence | Remaining status |
+| --- | --- | --- |
+| MOD-WARN-AUDIT | Store30/log-policy8 synthetic checks; native Solo add/remove/failure/retry/count/color/Logs and ordinary denials ([evidence](MODERATION_PLAN.md#warning-removal-and-audit--2026-10-15)) | NOT TESTABLE IN CURRENT ENVIRONMENT — published concurrent staff/server writers, durable rejoin, real filtering and cross-server invalidation; native dispatch remains best-effort. DIRECTOR VERIFICATION REQUIRED — real staff UX/permission lifecycle. No Director acceptance. |
+| MOD-CLOUD | Store101/read-filter5 synthetic checks; local three-client repair flow and final lookup10 checks ([evidence](MODERATION_PLAN.md#moderation-repair--2026-10-15)); actual DataStore denied by Studio API setting | NOT TESTABLE IN CURRENT ENVIRONMENT — published persistence/rejoin, simultaneous writers, real filtering, cross-server notices/settings and discovery/Join. Required before operational rollout; not a cloud pass. |
+| MOD-UX | Repaired native tabs, normal/compact/theme, search/copy/history/departure/error/retry inspected using synthetic records; no human acceptance | DIRECTOR VERIFICATION REQUIRED — real-account flow, readability, OS clipboard paste and published role revocation. |
+
+[Scope/evidence](MODERATION_PLAN.md#implemented-moderation--2026-10-14).
+
 ## Province building markers — 2026-10-14
 
 [Evidence](BUILDINGS_BALANCE_PROPOSAL.md#province-building-markers--2026-10-14).

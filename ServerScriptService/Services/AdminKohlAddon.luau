@@ -14,6 +14,7 @@ return function(_K)
 	local RunService = game:GetService("RunService")
 	local ServerScriptService = game:GetService("ServerScriptService")
 	local CommandPolicy = require(game:GetService("ReplicatedStorage").Shared.Config.AdminCommandPolicy)
+	if RunService:IsServer() then require(ServerScriptService.Services.ModerationService).Attach(_K) end
 
 	-- Suggestion-only types: Kohl must not validate/resolve targets.
 	-- AdminBridge remains the resolver for player names, rulerIds, and special tokens.

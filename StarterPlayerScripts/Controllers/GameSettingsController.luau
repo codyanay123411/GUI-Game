@@ -17,6 +17,11 @@ local tweens = setmetatable({}, { __mode = "k" })
 local pending = {}
 local resets = {}
 local pumping = false
+local rootAdmission: any = nil
+local waitingRoots = setmetatable({}, { __mode = "k" })
+function Controller.RegisterPresentationRoot(root: Instance)
+	if rootAdmission then rootAdmission(root) else waitingRoots[root] = true end
+end
 
 function Controller.GetSnapshot(): any
 	return { values = table.clone(Theme.Presentation), revision = revision, canConfigure = canConfigure, canView = canView }
@@ -139,6 +144,17 @@ function Controller.Start()
 		end
 		apply(item)
 	end
+	local roots = setmetatable({}, { __mode = "k" })
+	rootAdmission = function(root: Instance)
+		if roots[root] then return end
+		watch(root)
+		for _, item in root:GetDescendants() do watch(item) end
+		local connection = root.DescendantAdded:Connect(function(item) task.defer(watch,item) end)
+		roots[root] = connection
+		root.Destroying:Once(function() connection:Disconnect();roots[root] = nil end)
+	end
+	for root in waitingRoots do rootAdmission(root) end
+	table.clear(waitingRoots)
 	for _, item in gui:GetDescendants() do watch(item) end
 	gui.DescendantAdded:Connect(function(item) task.defer(watch, item) end)
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")

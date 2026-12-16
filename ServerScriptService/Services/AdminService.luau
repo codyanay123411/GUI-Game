@@ -106,6 +106,7 @@ local function moduleSourceContains(module: ModuleScript, needle: string): boole
 end
 
 local function shouldReplaceAddon(existing: ModuleScript, sourceName: string): boolean
+	if sourceName == "ModerationKohlAddon" then return existing:GetAttribute("StrategyModerationVersion") ~= 1 end
 	if sourceName == "CurrentServerKohlClient" then return true end
 	if sourceName == "GamePresentationKohlClient" then return true end
 	if sourceName == "AdminKohlAddon" then
@@ -119,7 +120,9 @@ local function shouldReplaceAddon(existing: ModuleScript, sourceName: string): b
 			or not moduleSourceContains(existing, "seedbattle")
 	end
 	if sourceName == "AdminKohlThemeClient" then
-		return moduleSourceContains(existing, "changeTheme") and not moduleSourceContains(existing, "Font.fromEnum")
+		return not moduleSourceContains(existing, "_strategyHiddenDashboardTabs")
+			or not moduleSourceContains(existing, "KohlAppearanceExport")
+			or not moduleSourceContains(existing, "KohlAppearanceSession")
 	end
 	return false
 end
@@ -148,7 +151,7 @@ local function placeNamedAddon(sourceName: string, tag: boolean): ModuleScript?
 	for _, addons in folders do
 		local existing = addons:FindFirstChild(sourceName)
 		-- New project addon must reach each supported copied client/server container.
-		if not existing and sourceName == "CurrentServerKohlClient" then
+		if not existing and (sourceName == "CurrentServerKohlClient" or sourceName == "ModerationKohlAddon") then
 			existing = source:Clone()
 			existing.Parent = addons
 		end
@@ -157,6 +160,7 @@ local function placeNamedAddon(sourceName: string, tag: boolean): ModuleScript?
 				existing = replaceAddonWithCanonical(existing, source)
 				print("[Admin] Replaced stale", sourceName, "at", existing:GetFullName())
 			end
+			if sourceName == "ModerationKohlAddon" then existing:SetAttribute("StrategyModerationVersion",1) end
 			if tag then
 				existing:AddTag(KOHL_ADDON_TAG)
 			end
@@ -168,6 +172,7 @@ local function placeNamedAddon(sourceName: string, tag: boolean): ModuleScript?
 	end
 	local clone = source:Clone()
 	clone.Name = sourceName
+	if sourceName == "ModerationKohlAddon" then clone:SetAttribute("StrategyModerationVersion",1) end
 	if tag then
 		clone:AddTag(KOHL_ADDON_TAG)
 	end
@@ -252,6 +257,7 @@ end
 local function ensureAddonModule(): ModuleScript?
 	placeNamedAddon("GamePresentationKohlClient", true)
 	placeNamedAddon("CurrentServerKohlClient", true)
+	placeNamedAddon("ModerationKohlAddon", true)
 	placeNamedAddon("AdminKohlThemeClient", false)
 	syncKohlConfigTheme()
 	local source = getCanonicalAddon()

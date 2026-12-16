@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-15",
+  "scope": "Hide native Kohl About/Market tabs and prevent UI reopening; no search/filter/retry changes",
+  "sources": [
+    {
+      "path": "ServerScriptService/Services/AdminKohlThemeClient.luau",
+      "sha256": "3b49913e52faf61d725e259aeda27cafd91b9c76d53c1ccb5997a16fa688c95c"
+    },
+    {
+      "path": "ServerScriptService/Services/AdminService.luau",
+      "sha256": "059b86bd767c755032d8be180b28749662adc8b5e96dc0f182fc72038c4f9556"
+    }
+  ],
+  "implementation": "Project client addon uses native Enabled attribute, sidebar/page visibility guards, authorized fallback and settled selection-state synchronization. Only about/donate UI callbacks suppressed; definitions/aliases/admission and vendor source/credits remain intact. Event-driven native-root remount with bounded startup waits and teardown cleanup. AdminService refreshes legacy addon copies.",
+  "verification": {
+    "creator": "09:13:22.954 MENU_CREATOR_PASS 47, actual creator native menu: hidden/re-enable attempts, layout/state navigation, reopening, remaining available tabs, label highlighting, both pop-out UI callbacks",
+    "moderator": "09:14:25.319 MENU_STAFF_PASS 6; synthetic client-only native Moderator authorization data on same Studio account; server/persisted roles untouched",
+    "reconstruction": "09:15:46.666 MENU_RECONSTRUCTION_PASS; installed native Tabs/Window components with synthetic pages, original dashboard restored",
+    "keyboard": "Typed about in actual native Kohl command bar and pressed Enter; page/pop-out remained closed",
+    "sourceCorrespondence": "09:18:54.576 MENU_FINAL_CORRESPONDENCE_PASS 2 stopped; no runtime fixtures",
+    "compile": "Both production sources compile",
+    "whitespace": "git diff --check passed"
+  },
+  "limitations": [
+    "Not a second real staff account or published-client verification.",
+    "Reconstruction tested native components, not a complete vendor hot-reload or every future auto-update.",
+    "Only currently available authorized tabs tested; existing Players/Reports availability was not investigated or modified.",
+    "No Director acceptance claimed."
+  ],
+  "preservation": "Prior work/recovery retained; original project sources archived inactive in Studio; generated/vendor code and license/credit sources unchanged; no commit/push/publication"
+}

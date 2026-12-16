@@ -1,0 +1,62 @@
+{
+  "date": "2026-10-15",
+  "scope": "Players and Reports pagination only; Servers unchanged",
+  "diagnosis": "One ListKeys storage batch was treated as one UI page, even when short, filtered, or duplicated. Reproduced with one-record batches; production cloud batch sizes were not observable with Studio API access disabled.",
+  "implemented": {
+    "uiPageMatches": 100,
+    "backendBatchSize": 20,
+    "maxAutomaticBatchesPerFill": 8,
+    "lookahead": "At least one deduplicated matching row required before Next; buffer preserves overflow.",
+    "retry": "Loaded rows/cursor retained; opaque continuation replays cached batch. Eight server cursor entries/staff, 120-second expiry; Go restarts expired searches.",
+    "removal": "Reset Reports to new first-page scan after authoritative success; no reused offset."
+  },
+  "checks": {
+    "purePolicyAssertions": 51,
+    "earlierStudioTwoRecords": 4,
+    "earlierStudio100IncludingSearch": 13,
+    "finalStudioClientAssertions": 57,
+    "serverRemovalAudit": 1,
+    "finalStudioSourceMatches": 5,
+    "compile": "Five affected production Luau modules passed",
+    "whitespace": "git diff --check passed; all five affected/new sources independently checked for trailing whitespace and conflict markers",
+    "ui": "Actual native menu normal and 470x330 compact logical window; scroll/footer/Next, copy, history/add form, report detail/removal, stale search, 40-row interrupted load then Retry, continuation replay, bounded Continue and real-end empty search.",
+    "storage": "All records/filtering/ranks in isolated in-memory Studio fixtures, no live moderation writes."
+  },
+  "corrections": [
+    "Observed deferred Text-change race cancelled freshly submitted search; fixed by comparing active query before resetting epoch.",
+    "Initial synthetic removal key used different ID suffix from immutable report ID; corrected fixture, then actual removal/audit passed."
+  ],
+  "sources": [
+    {
+      "path": "StarterPlayerScripts/Controllers/ModerationController.luau",
+      "length": 34802,
+      "hash": 3590190407
+    },
+    {
+      "path": "ServerScriptService/Services/ModerationStore.luau",
+      "length": 12964,
+      "hash": 2717707994
+    },
+    {
+      "path": "ServerScriptService/Services/ModerationService.luau",
+      "length": 29965,
+      "hash": 2126499405
+    },
+    {
+      "path": "ServerScriptService/Services/ModerationConfig.luau",
+      "length": 613,
+      "hash": 2207723351
+    },
+    {
+      "path": "ReplicatedStorage/Shared/Util/ModerationPagination.luau",
+      "length": 1213,
+      "hash": 129082591
+    }
+  ],
+  "recovery": "Inactive original ModuleScripts preserved in Studio ServerStorage.ModerationPaginationRecovery_20261015; all Play-only fixtures discarded on Stop.",
+  "limitations": [
+    "Real DataStore budgets, latency, concurrent cloud writes and published multi-staff invalidation not tested; existing MOD-CLOUD remains open.",
+    "No Director acceptance or OS clipboard paste claim. Warning add/remove and audit policies unchanged; row entry/history checked, historical warning persistence evidence not rerun.",
+    "No whole-place parity or Roblox publication."
+  ]
+}

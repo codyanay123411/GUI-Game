@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-16",
+  "status": "PASS \u2014 actual cloud access, cross-session diagnostic persistence, exact-key cleanup",
+  "studioWindow": "Oathbound Realms - Roblox Studio",
+  "session": "Two fresh player-free Studio server Run sessions; final session stopped; command bar cleared. No joined players or directory observations.",
+  "backendInspection": "Normal server DataStoreService; real ModerationStore.Create(real DataStore StrategyModeration_v1).GetSettings returned success/nil. No UseVerificationBackend call or backend replacement.",
+  "probe": "Existing manual diagnostic READ, WRITE, Stop/Run, VERIFY_CLEANUP; verification was split before deletion to obtain required computer-use action-time confirmation. No blind retries.",
+  "diagnosticStoreReserved": "StrategyDiag_6b134860b259cb8d42bb6484",
+  "diagnosticKeyReserved": "probe_6b134860b259cb8d42bb6484",
+  "cloudResult": {
+    "readDiagnostic": "OK nil (initially absent)",
+    "moderationSettingsRead": "OK nil (no stored settings; defaults), contents withheld",
+    "writeDiagnostic": "UpdateAsync OK table",
+    "sameSessionUncachedRead": "OK table, exact marker/session match true",
+    "newRunUncachedRead": "OK table, exact marker/universe/place and different runtime session passed",
+    "removeDiagnostic": "RemoveAsync OK table, returned original marker verified",
+    "afterRemovalUncachedRead": "OK nil; CLOUD_CLEANUP_PASS true"
+  },
+  "crossSessionPersistence": "PASS \u2014 stopped first Run and started fresh second Run; runtime session attribute differs",
+  "diagnosticCleanup": "PASS \u2014 only probe_6b134860b259cb8d42bb6484 in StrategyDiag_6b134860b259cb8d42bb6484 removed; uncached read confirms active entry absent. Final Run stopped; runtime attribute discarded. No temporary Script installed.",
+  "exactToolError": "foreground window did not report a process id",
+  "recovery": "Refreshed list_windows/get_window/state, refocused prepared command, retried once; identical error. No repeated blind API retries.",
+  "nextAction": "No action required for this diagnostic. Full moderation cloud mutation/rejoin/concurrent staff testing, filtering, Messaging and published joins remain unverified and outside this check.",
+  "unchanged": "No real player/warning/report/ban/staff records written; no gameplay/backend/security setting change, external endpoint/key, commit, push or publication.",
+  "alternativeRouteCheck": "No Roblox/Studio execution or Output tools in available tool catalog, no Studio MCP resources/templates, no Roblox Studio server entry in inspected Codex MCP configuration. This does not establish that no Studio plugin is installed; none is callable in this session.",
+  "manualScript": "cloud-persistence-manual-2026-10-16.luau.txt",
+  "manualScriptVerification": "Luau syntax compile passed; not executed. READ/WRITE/VERIFY_CLEANUP use separate diagnostic scope, no-cache reads, expected experience guards, no overwrite and exact-marker cleanup guards.",
+  "historicalControlFailure": {
+    "error": "foreground window did not report a process id",
+    "recovery": "Refreshed list_windows/get_window/state, refocused prepared command, retried once; identical error. No repeated blind API retries.",
+    "scope": "Earlier keyboard execution attempts; not a DataStore response."
+  },
+  "identity": {
+    "universeId": 10756019040,
+    "placeId": 77421850892463,
+    "creatorId": 753327990,
+    "matchedDocumentedIdentity": true
+  },
+  "executionRoute": "Explicit Studio binding plus native command-bar Run button. Keyboard Ctrl+Enter failed with foreground-window error; that shortcut was not retried. No Studio MCP/authorized execution bridge exposed.",
+  "cleanupApproval": "User confirmed Remove diagnostic entry at action time after cross-session pass.",
+  "output": "cloud-persistence-output-2026-10-16.txt"
+}

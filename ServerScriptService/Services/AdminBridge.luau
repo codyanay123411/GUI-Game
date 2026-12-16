@@ -538,4 +538,13 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 	return done(fail("Unknown operation."))
 end
 
+-- Moderation has its own trusted staff gate; never relax the gameplay/GameTester gate.
+function AdminBridge.ExecuteModeration(player: Player, operation: string, ticket: any): any
+	local moderation = require(script.Parent.ModerationService)
+	assert((operation == "Warn" or operation == "RemoveWarn" or operation == "RemoveReport") and moderation.Can(player, operation), "Moderation permission required.")
+	if operation=="RemoveReport" then return moderation.RemoveReport(player,ticket) end
+	if operation=="RemoveWarn" then return moderation.RemoveWarning(player,ticket) end
+	return moderation.IssueWarning(player, ticket)
+end
+
 return AdminBridge

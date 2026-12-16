@@ -1,0 +1,82 @@
+{
+  "date": "2026-10-15",
+  "scope": "Native chat UI, report removal/audit, native Servers JobId search",
+  "production": [
+    {
+      "path": "ServerScriptService/Services/ModerationStore.luau",
+      "length": 12893,
+      "hash": 296530453,
+      "sha256": "02e8ff1f8746019c8521834a9782f46f9393503b2d9797d3f886d0b32914fb9e"
+    },
+    {
+      "path": "ServerScriptService/Services/ModerationService.luau",
+      "length": 29547,
+      "hash": 2162289419,
+      "sha256": "5223eb7099795d4174a4fc660aa5bb11cd2de31a9b81a617239cb330aaecd5d3"
+    },
+    {
+      "path": "ServerScriptService/Services/ModerationConfig.luau",
+      "length": 536,
+      "hash": 3226630807,
+      "sha256": "c1f49d7704c873af5262269085798f5abbe2865363fe2e9cce0fac22f2ec49c0"
+    },
+    {
+      "path": "ServerScriptService/Services/AdminBridge.luau",
+      "length": 19746,
+      "hash": 1017371597,
+      "sha256": "711590b4392107e2e7d54ab0e93d8ee19aa2e15325f7365addd78e7b39364f3d"
+    },
+    {
+      "path": "ServerScriptService/Services/CurrentServerKohlClient.luau",
+      "length": 8476,
+      "hash": 4139493437,
+      "sha256": "189fc8ce858be0f3f324c577c4603c09bf1ed62fc00a027e2b3e8012128fe9a9"
+    },
+    {
+      "path": "StarterPlayerScripts/Controllers/ModerationController.luau",
+      "length": 32948,
+      "hash": 1964889151,
+      "sha256": "fa005181c630e44e50d64c7912c4cae042ae3e1dc18d80ebf1591c721899c7ec"
+    },
+    {
+      "path": "StarterPlayerScripts/Controllers/CommunicationsController.luau",
+      "length": 12749,
+      "hash": 891648709,
+      "sha256": "e01562325b073fa1846c7f951954cc849ef7a8dab8d28cc456e318ec5ad11287"
+    },
+    {
+      "path": "ReplicatedStorage/Shared/Config/PresentationBindings.luau",
+      "length": 324,
+      "hash": 1359879231,
+      "sha256": "4c3b057916096c0140288f75f4fa3e73ab81f139707e771ace233ed8af600f1f"
+    }
+  ],
+  "studio": {
+    "sourceCorrespondence": "08:39:34.684 SCOPED_FINISHED 8 sources match; no runtime fixtures",
+    "voice": "EnableDefaultVoice=true; UseAudioApi=Enabled. NOT DISABLED. Auto-review blocked privacy-setting change.",
+    "sessions": "Two Solo sessions, one real account, synthetic datastore/filter/rank adapters and client-only synthetic server inventory; not cloud or multiplayer verification.",
+    "ui": "Native Reports/confirmation/Logs and Servers normal and dragged compact dashboards; custom /report typed and opened form; exact production label wrapping applied to runtime component before final stopped-source sync.",
+    "finalReview": "08:44:14.189 SCOPED_REPLAY_FINISHED 2: final Store/Service replay flag and explicit no-new-removal feedback guarded-integrated; affected compile and 20 store checks rerun. UI wording refinement not separately runtime-retested; prior UI/retry evidence retained."
+  },
+  "checks": {
+    "reportStorage": 20,
+    "retainedWarningStorage": 30,
+    "settingsPolicy": 7,
+    "logDeliveryPolicy": 8,
+    "reportTransport": 6,
+    "ordinaryCallerDenials": 4,
+    "searchPolicyMatches": 2,
+    "finalNativeLogAfterRetry": 1,
+    "compilation": "8 production sources and inert setup script",
+    "whitespace": "git diff --check passed"
+  },
+  "limitations": [
+    "Voice settings unchanged and microphone remains visible; manual Studio/experience action required.",
+    "Roblox cloud persistence/filtering and cross-server messaging/discovery/joins not verified; Studio API access unavailable.",
+    "No current multi-client pass; concurrent removals tested with synthetic atomic adapter.",
+    "Native log delivery is best effort, not durable acknowledged delivery; committed original/removal audit is durable.",
+    "Kohl native discovery supplies no structured failure result; no-response/Studio unavailability is shown honestly.",
+    "Native command dispatch retained; new command execution not exercised.",
+    "Director acceptance not claimed."
+  ]
+}

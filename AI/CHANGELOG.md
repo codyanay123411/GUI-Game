@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-10-21 — Apply exported project Kohl appearance
+
+Use the Director's captured preset as the fresh-session admin default, retaining native calculations, session adjustments, audio and existing moderation/export windows. Prevent old saved themes and delayed profile reloads from replacing visuals without erasing stored records or changing gameplay styling. [Preset, implementation, actual checks and asset limitations](GAME_PRESENTATION_SETTINGS.md#project-default-kohl-appearance--2026-10-21). Agent-verified; Director UX acceptance remains pending.
+
+## 2026-10-15 — Add audited report removal and JobId search; hide native chat
+
+Add native Reports X/confirmation/Retry, separately gated RemoveReport, atomic durable original/removal evidence and COMMAND delivery. Search the existing native Servers inventory by trimmed exact/partial JobId; preserve routing/current server. Disable chat-only CoreGui and retain custom /report. Voice configuration is **pending manual application**, not disabled. [Checks and limitations](MODERATION_PLAN.md#native-chat-report-removal-and-server-search--2026-10-15).
+
+## 2026-10-15 — Add audited individual warning removal
+
+Add per-event native Remove/Retry, independent RemoveWarn permission and refreshed active history/count/color. Preserve original records in durable staff audit and publish committed additions/removals through native COMMAND logs with receipt/delivery deduplication. [Actual evidence and outstanding published/human checks](MODERATION_PLAN.md#warning-removal-and-audit--2026-10-15).
+
+## 2026-10-15 — Repair native moderation navigation and reporting
+
+Use actual Kohl selection and compact native controls; repair identity-only historical search, departing-target retention and loading/empty/error feedback. Preserve authoritative permissions, filtering, tickets and warnings. [Evidence and limitations](MODERATION_PLAN.md#moderation-repair--2026-10-15). Uncommitted; no publication.
+
+## 2026-10-14 — Implement moderation reports, directory and warnings
+
+Added native/project-chat /report, a separate themed form, server-owned durable-record adapters and best-effort staff notices; native Players/Reports tabs preserve Members, with paginated search/history and explicit warnings. Added separate trusted Kohl permissions and selectable JobId/UserId copying. No automatic punishment. [Actual evidence and cloud/acceptance limitations](MODERATION_PLAN.md#implemented-moderation--2026-10-14); no commit/push/publication by this task.
+
 ## 2026-10-14 — Finalize completed Vale and building implementation
 
 Preserve accumulated Vale32/automatic naval/cosmetic fronts/shared restart, buildings/Capital/damage/Repair/elimination, map markers, latest prices, staff/current-server browser and Shift Lock in main. Include production source/configuration and substantive existing verification evidence; exclude disposable untracked fixtures, local tooling and recovery assets. Correct stale active planning/completion/price references; preserve historical tests, approval distinctions and moderation features as planned. See [finalization](FINALIZATION.md#2026-10-14--completed-local-implementation-finalization). No Roblox publication.

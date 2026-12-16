@@ -1,0 +1,591 @@
+{
+	"capture": "Effective client UI.Theme at export click, including unsaved preview; not saved preferences or a delta",
+	"capturedAtUtc": "2026-10-21T20:38:54Z",
+	"exclusions": [
+		"Audio theme values and assets",
+		"Themes preset catalogue (not current appearance)",
+		"Permissions, records, credentials, saved settings and unrelated preferences"
+	],
+	"schemaVersion": 1,
+	"faithfulness": "Captures resolved theme values, not pixels; installed vendor component code, viewport, platform font rendering and external asset availability remain dependencies.",
+	"limitationCount": 0,
+	"limitations": [],
+	"effectiveTheme": {
+		"TweenIn": {
+			"repeatCount": 0,
+			"type": "TweenInfo",
+			"delaySeconds": 0,
+			"easingStyle": {
+				"type": "EnumItem",
+				"enumType": "EasingStyle",
+				"name": "Cubic"
+			},
+			"reverses": false,
+			"timeSeconds": 0.30000001192092898,
+			"easingDirection": {
+				"type": "EnumItem",
+				"enumType": "EasingDirection",
+				"name": "In"
+			}
+		},
+		"FontSize": 16,
+		"CornerPadded3": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 3
+		},
+		"CornerPadded2": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 6
+		},
+		"BorderAngle": 90,
+		"BackgroundImage": {
+			"assetId": "104331312960285",
+			"type": "Content",
+			"uri": "rbxassetid://104331312960285",
+			"assetIdStatus": "numeric ID stored as string"
+		},
+		"TextStrokeTransparency": 0.875,
+		"PrimaryText": {
+			"hex": "#ffffff",
+			"type": "Color3",
+			"blue": 1,
+			"green": 1,
+			"red": 1
+		},
+		"PaddingStroke": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 0
+		},
+		"FontBold": {
+			"family": "rbxassetid://12187365364",
+			"type": "Font",
+			"style": {
+				"type": "EnumItem",
+				"enumType": "FontStyle",
+				"name": "Normal"
+			},
+			"weight": {
+				"type": "EnumItem",
+				"enumType": "FontWeight",
+				"name": "Bold"
+			}
+		},
+		"Transparency": 0.2,
+		"CornerRadius": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 12
+		},
+		"ScrollBottomImage": {
+			"assetId": "110012579042362",
+			"type": "Content",
+			"uri": "rbxassetid://110012579042362",
+			"assetIdStatus": "numeric ID stored as string"
+		},
+		"FontThin": {
+			"family": "rbxassetid://12187365364",
+			"type": "Font",
+			"style": {
+				"type": "EnumItem",
+				"enumType": "FontStyle",
+				"name": "Normal"
+			},
+			"weight": {
+				"type": "EnumItem",
+				"enumType": "FontWeight",
+				"name": "Thin"
+			}
+		},
+		"CornerDiameter": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 24
+		},
+		"TransparencyMax": 0.95,
+		"BackgroundGradientAngle": 45,
+		"TransparencyStrong": 0.8,
+		"StrokeEnabled": false,
+		"TweenOut": {
+			"repeatCount": 0,
+			"type": "TweenInfo",
+			"delaySeconds": 0,
+			"easingStyle": {
+				"type": "EnumItem",
+				"enumType": "EasingStyle",
+				"name": "Cubic"
+			},
+			"reverses": false,
+			"timeSeconds": 0.30000001192092898,
+			"easingDirection": {
+				"type": "EnumItem",
+				"enumType": "EasingDirection",
+				"name": "Out"
+			}
+		},
+		"Border": {
+			"hex": "#646464",
+			"type": "Color3",
+			"blue": 0.3921568691730499,
+			"green": 0.3921568691730499,
+			"red": 0.3921568691730499
+		},
+		"FontSizeLarger": 24,
+		"BackgroundGradientEnabled": false,
+		"FontSizeSmallest": 4,
+		"ScrollMidImage": {
+			"assetId": "18370268668",
+			"type": "Content",
+			"uri": "rbxassetid://18370268668",
+			"assetIdStatus": "numeric ID stored as string"
+		},
+		"Padding": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 6
+		},
+		"CornerHalf": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 6
+		},
+		"Invalid": {
+			"hex": "#ff0000",
+			"type": "Color3",
+			"blue": 0,
+			"green": 0,
+			"red": 1
+		},
+		"FontSemiBold": {
+			"family": "rbxassetid://12187365364",
+			"type": "Font",
+			"style": {
+				"type": "EnumItem",
+				"enumType": "FontStyle",
+				"name": "Normal"
+			},
+			"weight": {
+				"type": "EnumItem",
+				"enumType": "FontWeight",
+				"name": "SemiBold"
+			}
+		},
+		"CornerPadded": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 9
+		},
+		"TransparencyLight": 0.30000000000000007,
+		"FontSizeDouble": 32,
+		"BackgroundGradient": {
+			"hex": "#3f001f",
+			"type": "Color3",
+			"blue": 0.12156862765550614,
+			"green": 0,
+			"red": 0.24705882370471955
+		},
+		"BackgroundImageScaleType": {
+			"type": "EnumItem",
+			"enumType": "ScaleType",
+			"name": "Crop"
+		},
+		"BackgroundGradientStop": {
+			"hex": "#1f003f",
+			"type": "Color3",
+			"blue": 0.24705882370471955,
+			"green": 0,
+			"red": 0.12156862765550614
+		},
+		"PaddingWithStroke": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 6
+		},
+		"FontSizeSmaller": 8,
+		"Image": {
+			"Close": {
+				"assetId": "117385134461283",
+				"type": "Content",
+				"uri": "rbxassetid://117385134461283",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Hourglass_Bottom": {
+				"assetId": "113528044873866",
+				"type": "Content",
+				"uri": "rbxassetid://113528044873866",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Cloud_Save": {
+				"assetId": "118034592501659",
+				"type": "Content",
+				"uri": "rbxassetid://118034592501659",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Cut": {
+				"assetId": "100350584715025",
+				"type": "Content",
+				"uri": "rbxassetid://100350584715025",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Host": {
+				"assetId": "90101028950281",
+				"type": "Content",
+				"uri": "rbxassetid://90101028950281",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Copy": {
+				"assetId": "124783262098670",
+				"type": "Content",
+				"uri": "rbxassetid://124783262098670",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"SignalSheet": {
+				"assetId": "79089908951427",
+				"type": "Content",
+				"uri": "rbxassetid://79089908951427",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Check_Bold": {
+				"assetId": "73008384795860",
+				"type": "Content",
+				"uri": "rbxassetid://73008384795860",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Speed": {
+				"assetId": "116538164057946",
+				"type": "Content",
+				"uri": "rbxassetid://116538164057946",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Cloud_Done": {
+				"assetId": "123950085396972",
+				"type": "Content",
+				"uri": "rbxassetid://123950085396972",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Play": {
+				"assetId": "113952858544170",
+				"type": "Content",
+				"uri": "rbxassetid://113952858544170",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Terminal": {
+				"assetId": "108121111850606",
+				"type": "Content",
+				"uri": "rbxassetid://108121111850606",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Circle": {
+				"assetId": "89534232370062",
+				"type": "Content",
+				"uri": "rbxassetid://89534232370062",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Delete": {
+				"assetId": "100174268115752",
+				"type": "Content",
+				"uri": "rbxassetid://100174268115752",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Search": {
+				"assetId": "82890781874034",
+				"type": "Content",
+				"uri": "rbxassetid://82890781874034",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Edit": {
+				"assetId": "76957302873541",
+				"type": "Content",
+				"uri": "rbxassetid://76957302873541",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Pace": {
+				"assetId": "109012026245646",
+				"type": "Content",
+				"uri": "rbxassetid://109012026245646",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Graph1": {
+				"assetId": "106022943008038",
+				"type": "Content",
+				"uri": "rbxassetid://106022943008038",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Close_Bold": {
+				"assetId": "74789968601408",
+				"type": "Content",
+				"uri": "rbxassetid://74789968601408",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Cloud": {
+				"assetId": "118275085320462",
+				"type": "Content",
+				"uri": "rbxassetid://118275085320462",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Memory": {
+				"assetId": "129377673430313",
+				"type": "Content",
+				"uri": "rbxassetid://129377673430313",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Memory_Alt": {
+				"assetId": "94473693145825",
+				"type": "Content",
+				"uri": "rbxassetid://94473693145825",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Stop": {
+				"assetId": "94423843228984",
+				"type": "Content",
+				"uri": "rbxassetid://94423843228984",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Filter": {
+				"assetId": "93483633020282",
+				"type": "Content",
+				"uri": "rbxassetid://93483633020282",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Check": {
+				"assetId": "125053493387464",
+				"type": "Content",
+				"uri": "rbxassetid://125053493387464",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Paste": {
+				"assetId": "107985770649673",
+				"type": "Content",
+				"uri": "rbxassetid://107985770649673",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Down": {
+				"assetId": "116491276097788",
+				"type": "Content",
+				"uri": "rbxassetid://116491276097788",
+				"assetIdStatus": "numeric ID stored as string"
+			},
+			"Add": {
+				"assetId": "75463072948156",
+				"type": "Content",
+				"uri": "rbxassetid://75463072948156",
+				"assetIdStatus": "numeric ID stored as string"
+			}
+		},
+		"FontMono": {
+			"family": "rbxasset://fonts/families/RobotoMono.json",
+			"type": "Font",
+			"style": {
+				"type": "EnumItem",
+				"enumType": "FontStyle",
+				"name": "Normal"
+			},
+			"weight": {
+				"type": "EnumItem",
+				"enumType": "FontWeight",
+				"name": "Regular"
+			}
+		},
+		"FontSizeSmall": 12,
+		"BackgroundImageTransparency": 1,
+		"TransparencyClamped": 0.15000000000000003,
+		"TransparencySlight": 0.25,
+		"PaddingDouble": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 12
+		},
+		"Valid": {
+			"hex": "#00ff00",
+			"type": "Color3",
+			"blue": 0,
+			"green": 1,
+			"red": 0
+		},
+		"FontHeavy": {
+			"family": "rbxassetid://12187365364",
+			"type": "Font",
+			"style": {
+				"type": "EnumItem",
+				"enumType": "FontStyle",
+				"name": "Normal"
+			},
+			"weight": {
+				"type": "EnumItem",
+				"enumType": "FontWeight",
+				"name": "Heavy"
+			}
+		},
+		"TweenInOut": {
+			"repeatCount": 0,
+			"type": "TweenInfo",
+			"delaySeconds": 0,
+			"easingStyle": {
+				"type": "EnumItem",
+				"enumType": "EasingStyle",
+				"name": "Cubic"
+			},
+			"reverses": false,
+			"timeSeconds": 0.30000001192092898,
+			"easingDirection": {
+				"type": "EnumItem",
+				"enumType": "EasingDirection",
+				"name": "InOut"
+			}
+		},
+		"PaddingHalf": {
+			"scale": 0,
+			"type": "UDim",
+			"offset": 3
+		},
+		"FontSizeLargest": 28,
+		"SecondaryText": {
+			"hex": "#000000",
+			"type": "Color3",
+			"blue": 0,
+			"green": 0,
+			"red": 0
+		},
+		"TransparencyBalanced": 0.6,
+		"TransparencyMedium": 0.4,
+		"BorderStop": {
+			"hex": "#646464",
+			"type": "Color3",
+			"blue": 0.3921568691730499,
+			"green": 0.3921568691730499,
+			"red": 0.3921568691730499
+		},
+		"Font": {
+			"family": "rbxassetid://12187365364",
+			"type": "Font",
+			"style": {
+				"type": "EnumItem",
+				"enumType": "FontStyle",
+				"name": "Normal"
+			},
+			"weight": {
+				"type": "EnumItem",
+				"enumType": "FontWeight",
+				"name": "Regular"
+			}
+		},
+		"ScrollTopImage": {
+			"assetId": "105141456035522",
+			"type": "Content",
+			"uri": "rbxassetid://105141456035522",
+			"assetIdStatus": "numeric ID stored as string"
+		},
+		"FontSizeLarge": 20,
+		"TransparencyHeavy": 0.9,
+		"Primary": {
+			"hex": "#121215",
+			"type": "Color3",
+			"blue": 0.08235294371843338,
+			"green": 0.07058823853731156,
+			"red": 0.07058823853731156
+		},
+		"FontLight": {
+			"family": "rbxassetid://12187365364",
+			"type": "Font",
+			"style": {
+				"type": "EnumItem",
+				"enumType": "FontStyle",
+				"name": "Normal"
+			},
+			"weight": {
+				"type": "EnumItem",
+				"enumType": "FontWeight",
+				"name": "Light"
+			}
+		},
+		"Secondary": {
+			"hex": "#ffffff",
+			"type": "Color3",
+			"blue": 1,
+			"green": 1,
+			"red": 1
+		}
+	},
+	"reconstruction": {
+		"persistence": "This export does not save preferences, change defaults, or write DataStore.",
+		"projectDefaults": "ReplicatedStorage/Shared/Util/KohlPrototypeTheme.luau",
+		"integration": "ServerScriptService/Services/AdminKohlThemeClient.luau and AdminService.luau",
+		"assetIds": "Decimal strings; preserve content URI/path and Font.family exactly.",
+		"colorChannels": "Native Color3 RGB components, 0..1. Use full-precision channels; hex is a rounded aid.",
+		"derivedFields": "Effective derived fonts/sizes/spacing/transparencies included; mapping marks existing project base fields. No apply/import is implemented."
+	},
+	"presetLabel": "Custom (DataStore)",
+	"schema": "GUI-Game.KohlAppearance",
+	"fieldMapping": {
+		"projectBaseMapping": "Project base fields map to the identical key in KohlPrototypeTheme.luau.",
+		"kohlSettingKeyPattern": "theme<field>",
+		"sourcePattern": "Each effectiveTheme.<field> is the resolved _K.UI.Theme[<field>] value.",
+		"projectBaseFields": [
+			"BackgroundGradient",
+			"BackgroundGradientAngle",
+			"BackgroundGradientEnabled",
+			"BackgroundGradientStop",
+			"BackgroundImage",
+			"BackgroundImageScaleType",
+			"BackgroundImageTransparency",
+			"Border",
+			"BorderAngle",
+			"BorderStop",
+			"CornerRadius",
+			"Font",
+			"FontMono",
+			"FontSize",
+			"Image",
+			"Invalid",
+			"Padding",
+			"Primary",
+			"PrimaryText",
+			"Secondary",
+			"SecondaryText",
+			"StrokeEnabled",
+			"TextStrokeTransparency",
+			"Transparency",
+			"TweenIn",
+			"TweenInOut",
+			"TweenOut",
+			"Valid"
+		],
+		"vendorMapping": "Other fields are resolved vendor values; inspect their derivation before setting defaults.",
+		"resolvedVendorFields": [
+			"CornerDiameter",
+			"CornerHalf",
+			"CornerPadded",
+			"CornerPadded2",
+			"CornerPadded3",
+			"FontBold",
+			"FontHeavy",
+			"FontLight",
+			"FontSemiBold",
+			"FontSizeDouble",
+			"FontSizeLarge",
+			"FontSizeLarger",
+			"FontSizeLargest",
+			"FontSizeSmall",
+			"FontSizeSmaller",
+			"FontSizeSmallest",
+			"FontThin",
+			"PaddingDouble",
+			"PaddingHalf",
+			"PaddingStroke",
+			"PaddingWithStroke",
+			"ScrollBottomImage",
+			"ScrollMidImage",
+			"ScrollTopImage",
+			"TransparencyBalanced",
+			"TransparencyClamped",
+			"TransparencyHeavy",
+			"TransparencyLight",
+			"TransparencyMax",
+			"TransparencyMedium",
+			"TransparencySlight",
+			"TransparencyStrong"
+		]
+	}
+}

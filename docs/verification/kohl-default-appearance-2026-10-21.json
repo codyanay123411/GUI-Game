@@ -1,0 +1,62 @@
+{
+  "date": "2026-10-21",
+  "scope": "Project default Kohl appearance only; no gameplay theme, vendor source, authorization or persistent-record mutation",
+  "preset": {
+    "schema": "GUI-Game.KohlAppearance",
+    "version": 1,
+    "capturedAtUtc": "2026-10-21T20:38:54Z",
+    "source": "kohl-default-appearance-2026-10-21/preset.json",
+    "sha256": "1fe16d2a342bbbd666ecb8e1192b575308abdd5e4d4ca684c893509390d6d8ff",
+    "configuredBaseFields": 29,
+    "nativeComputedFields": 31
+  },
+  "productionFiles": [
+    "ReplicatedStorage/Shared/Util/KohlPrototypeTheme.luau",
+    "ServerScriptService/Services/AdminKohlThemeClient.luau",
+    "ServerScriptService/Services/AdminService.luau",
+    "ReplicatedStorage/Shared/Util/KohlAppearanceSession.luau"
+  ],
+  "checks": {
+    "effectiveAppearance": "PASS: all 60 exported fields recursively matched at 1e-6 numeric tolerance; zero export limitations; font families/enums/content URIs exact",
+    "startup": "PASS: actual fresh Solo initialization; synthetic mismatching old profile initialized through real session helper",
+    "lateDelivery": "PASS: installed native Settings signal injection filtered stale theme fields; both Use Saved Settings directions forwarded while manual font18 stayed unchanged",
+    "session": "PASS: manual font18 survived duplicate initialization, menu reopening and newly constructed themed window; next fresh session reset to16 and matched all60 fields",
+    "audio": "PASS: nondefault volume0.37 and SoundEnabledfalse survived default initialization/selection; original values restored; prior config audio block byte-for-byte retained",
+    "forwarding": "PASS: synthetic audio, permission and unrelated preference fields preserved; payload not mutated",
+    "nativeUI": "PASS: actual Settings at normal640x480 and compact520x360 logical window sizes; screenshots retained",
+    "customUI": "PASS: existing Warning form opened/inspected/cancelled without submission; no warning/report mutation",
+    "export": "PASS: actual Settings Export Appearance click produced readable version1 JSON14366 bytes with exact configured font and disabled strokes",
+    "compile": "PASS: luau-compile --null, four affected production sources",
+    "correspondence": "PASS: exact LF-normalized comparison of four stopped Studio production sources against disk",
+    "diff": "PASS: actual scoped diff reviewed; git diff --check; new-file whitespace/link checks recorded at finalization"
+  },
+  "assets": {
+    "directUriPreload": "31 callbacks reported Failure, including font-family/local-font URIs; no asset was substituted",
+    "instanceObservation": "26 of55 native image instances reported IsLoaded; remaining observations include hidden/inert controls and do not prove a published-access failure",
+    "fontMeasurement": "TextService returned bounds306x16 for the requested font, but this alone cannot exclude engine fallback",
+    "details": [
+      "kohl-default-appearance-2026-10-21/asset-preload.json",
+      "kohl-default-appearance-2026-10-21/asset-render-observation.json"
+    ]
+  },
+  "fixes": [
+    "Removed forced preset-label state updates and made native Default visual-only to retain audio",
+    "Excluded nested Image dictionary from callable preference baselines",
+    "Replaced timing-based visual restoration with an adapter for the single native Client profile-reload callback; retained other listeners"
+  ],
+  "limitations": [
+    "Actual runtime account was the creator; other real staff accounts and published-client rendering not tested. Application is rank-independent.",
+    "Asset availability/font rendering require published-environment verification; all exact requested URIs retained.",
+    "Kohl auto-update compatibility: private Settings._signal.Fire and Flux useSavedSettings._connections/source ownership are guarded but must be rechecked on vendor changes.",
+    "Generated/reopened windows tested; no complete vendor UI-library hot-reload or device matrix claimed.",
+    "Configuration was Director-authorized; no Director UX acceptance claimed."
+  ],
+  "screenshots": [
+    "kohl-default-appearance-2026-10-21/normal-settings.jpg",
+    "kohl-default-appearance-2026-10-21/compact-settings.jpg",
+    "kohl-default-appearance-2026-10-21/normal-warning.jpg",
+    "kohl-default-appearance-2026-10-21/export-window.jpg"
+  ],
+  "cleanup": "Studio stopped; command bar cleared; runtime fixtures and client preference probes discarded. Prior sources preserved in ignored tmp/appearance-default-20261021 and inactive ServerStorage.AppearanceDefaultRecovery_20261021. No cloud moderation writes, preference save, commit, push or Roblox publication.",
+  "evidenceScope": "13:59–14:04 screenshots exercise the same exact visual preset; final deterministic adapter checks are14:16–14:20. The earlier log label reconstructed Settings referred to a newly generated themed window, not a full vendor-library reload."
+}

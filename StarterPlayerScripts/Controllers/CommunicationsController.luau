@@ -14,6 +14,17 @@ local started = false
 function Controller.Start()
 	if started then return end
 	started = true
+	-- Supported chat-only CoreGui control removes its topbar icon/unread badge too.
+	-- Do not disable the entire topbar: Roblox menus and Kohl remain available.
+	task.spawn(function()
+		local gui = game:GetService("StarterGui")
+		for _ = 1, 20 do
+			local ok = pcall(function() gui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false) end)
+			if ok then return end
+			task.wait(.25)
+		end
+		warn("[Communications] Native chat UI disable unavailable; inspect CoreGui readiness.")
+	end)
 	local player = Players.LocalPlayer
 	local panel = player:WaitForChild("PlayerGui"):WaitForChild("HierarchyPrototypeGui"):WaitForChild("CommunicationsPanel") :: ScrollingFrame
 	local transcript = panel:WaitForChild("Transcript") :: ScrollingFrame
@@ -66,8 +77,12 @@ function Controller.Start()
 	local function refresh()
 		local row = rows[selected]
 		local canSend = row ~= nil and row.canSend == true and not observing
-		input.TextEditable = canSend
-		send.Active = canSend and not sending
+		-- /report is available even without an eligible speech channel (including elimination).
+		-- Ordinary speech still requires the unchanged canSend guard and native delivery.
+		input.TextEditable = true
+		input.PlaceholderText = if canSend then "Message" else "Chat unavailable · /report is still available"
+		local reportCommand = string.lower(input.Text:match("^%s*(.-)%s*$") or "") == "/report"
+		send.Active = (canSend or reportCommand) and not sending
 		Theme.applyPrimaryButton(send, send.Active)
 		send.Text = if sending then "…" else "Send"
 		status.Text = if observing then "Observer (native receipts only)" elseif row then
@@ -191,6 +206,9 @@ function Controller.Start()
 	local function submit()
 		local row = rows[selected]
 		local text = string.match(input.Text, "^%s*(.-)%s*$") or ""
+		if string.lower(text) == "/report" then
+			input.Text = "";require(script.Parent.ModerationController).Open();return
+		end
 		if observing or sending or not row or not row.canSend or text == "" then return end
 		if string.lower(text) == "help" then input.Text = ""; explain(); return end
 		local channel = channels:FindFirstChild(row.channelName)
@@ -223,6 +241,12 @@ function Controller.Start()
 			-- Only native MessageReceived + authoritative label can append player text.
 		end)
 	end
+	input:GetPropertyChangedSignal("Text"):Connect(function()
+		local row=rows[selected]
+		local speech=row~=nil and row.canSend==true and not observing
+		local reportCommand=string.lower(input.Text:match("^%s*(.-)%s*$") or "")=="/report"
+		send.Active=(speech or reportCommand) and not sending;Theme.applyPrimaryButton(send,send.Active)
+	end)
 	send.Activated:Connect(submit)
 	input.FocusLost:Connect(function(enter) if enter then submit() end end)
 	help.Activated:Connect(explain)

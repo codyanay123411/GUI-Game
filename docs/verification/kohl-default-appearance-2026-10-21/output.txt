@@ -1,0 +1,15 @@
+13:59:24.577 DEFAULT_COMPARE {"font":"rbxassetid://12187365364","fields":60,"unmatched":[],"limitations":0}
+13:59:46.712 DEFAULT_AUDIO_PASS nondefault volume/sound retained through native theme state
+14:01:18.856 DEFAULT_POLICY_PASS old-profile initialization; delayed native Settings; audio/preferences/permissions forwarding; duplicate addon; manual18; reopen; reconstructed Settings
+14:01:46.691 DEFAULT_WARNING_OPEN no submission; native theme 16 rbxassetid://12187365364
+14:03:16.902 DEFAULT_COMPACT {0, 520}, {0, 360} current appearance retained
+14:04:41.366 DEFAULT_BEFORE_REJOIN manual font18; no preference save
+14:04:41.366 DEFAULT_EXPORT_PASS 14366 bytes; version 1 exact font/disabled strokes
+14:16:14.522 DEFAULT_COMPARE {"font":"rbxassetid://12187365364","fields":60,"unmatched":[],"limitations":0}
+14:16:14.689 DEFAULT_POLICY_PASS old-profile initialization; delayed native Settings; audio/preferences/permissions forwarding; duplicate addon; manual18; reopen; reconstructed themed window
+14:16:14.904 DEFAULT_FULL_PROFILE_PASS both preference switches forwarded; manual font18 preserved
+14:17:14.853 DEFAULT_AUDIO_PASS nondefault volume/sound retained through native theme state
+14:17:14.853 DEFAULT_FINAL_BEFORE_RESTART font 18 unsaved
+14:18:57.099 DEFAULT_COMPARE {"font":"rbxassetid://12187365364","fields":60,"unmatched":[],"limitations":0}
+14:18:57.102 DEFAULT_FRESH_RESTART_PASS prior unsaved18 reset to16
+14:20:35.028 DEFAULT_PARITY_PASS four stopped Studio production sources match disk; no fixture scripts installed

@@ -1,0 +1,265 @@
+{
+  "task": "Moderation implementation",
+  "date": "2026-10-14",
+  "status": "Implemented locally; no Director acceptance, commit, push or Roblox publication",
+  "coverage": {
+    "baseline": "main d72eed339d666129f9b709e39cc56a1ad18872b7",
+    "studio": "Potential GUI game, scoped affected sources and native Kohl integration only",
+    "sources": [
+      {
+        "path": "ServerScriptService/Bootstrap.server.luau",
+        "parts": [
+          "ServerScriptService",
+          "Bootstrap"
+        ],
+        "length": 2209,
+        "fingerprint": 1937389698,
+        "sha256": "469d8bcf95c35ce518ba9cd31eee50fa5c1543dad279427d97063ca2c0841880"
+      },
+      {
+        "path": "ServerScriptService/Services/AdminService.luau",
+        "parts": [
+          "ServerScriptService",
+          "Services",
+          "AdminService"
+        ],
+        "length": 11525,
+        "fingerprint": 1537816306,
+        "sha256": "8ef9a12300a6b46bfebfafe2d2be97bee61e100ebebfa54096f9225f6d64951d"
+      },
+      {
+        "path": "ServerScriptService/Services/AdminKohlAddon.luau",
+        "parts": [
+          "ServerScriptService",
+          "Services",
+          "AdminKohlAddon"
+        ],
+        "length": 15371,
+        "fingerprint": 1131930066,
+        "sha256": "b7ad21b28e251b9c07b60e18decc46e6d739c0cf15166ef2833c36d23846e3bb"
+      },
+      {
+        "path": "ServerScriptService/Services/AdminBridge.luau",
+        "parts": [
+          "ServerScriptService",
+          "Services",
+          "AdminBridge"
+        ],
+        "length": 19512,
+        "fingerprint": 3591159773,
+        "sha256": "309f7d5ce49a94115f38bf2bf400ca3e45fff7c701330af3a13977bcba979b64"
+      },
+      {
+        "path": "ServerScriptService/Services/CurrentServerKohlClient.luau",
+        "parts": [
+          "ServerScriptService",
+          "Services",
+          "CurrentServerKohlClient"
+        ],
+        "length": 4997,
+        "fingerprint": 745353473,
+        "sha256": "e15d1c1ae39be5302f0eff47b909594c2a6bc080a1af8111a0bfb7b2ce55efc2"
+      },
+      {
+        "path": "StarterPlayerScripts/Controllers/CommunicationsController.luau",
+        "parts": [
+          "StarterPlayer",
+          "StarterPlayerScripts",
+          "Controllers",
+          "CommunicationsController"
+        ],
+        "length": 12270,
+        "fingerprint": 365357446,
+        "sha256": "f92721be1fe34469d80ccb4d5aec1f392992ea999d38f607f73ccc207ebf1623"
+      },
+      {
+        "path": "ServerScriptService/Services/ModerationConfig.luau",
+        "parts": [
+          "ServerScriptService",
+          "Services",
+          "ModerationConfig"
+        ],
+        "length": 461,
+        "fingerprint": 3677026845,
+        "sha256": "c8492a5501c764f0f92a9ca85d6213504dc68ec4f39e44bf9a0e1427b3bcd3d5"
+      },
+      {
+        "path": "ServerScriptService/Services/ModerationStore.luau",
+        "parts": [
+          "ServerScriptService",
+          "Services",
+          "ModerationStore"
+        ],
+        "length": 6690,
+        "fingerprint": 1141437789,
+        "sha256": "dcfcd43a135bd0499c4f7cd16f3bba89ddbddc092472df4093ed7bbe4af9d6b1"
+      },
+      {
+        "path": "ServerScriptService/Services/ModerationService.luau",
+        "parts": [
+          "ServerScriptService",
+          "Services",
+          "ModerationService"
+        ],
+        "length": 18595,
+        "fingerprint": 3193020515,
+        "sha256": "b7110d3db66259d4471ebe137a5198b76f0c88aab9bbbb05fda2341ab4fc0d4c"
+      },
+      {
+        "path": "ServerScriptService/Services/ModerationKohlAddon.luau",
+        "parts": [
+          "ServerScriptService",
+          "Services",
+          "ModerationKohlAddon"
+        ],
+        "length": 1037,
+        "fingerprint": 2991113569,
+        "sha256": "7a897d35c6237949dd1caccbd2eca26baf94547a942acbb1b0d298a94f9bcbf2"
+      },
+      {
+        "path": "StarterPlayerScripts/Controllers/ModerationController.luau",
+        "parts": [
+          "StarterPlayer",
+          "StarterPlayerScripts",
+          "Controllers",
+          "ModerationController"
+        ],
+        "length": 19386,
+        "fingerprint": 3270656205,
+        "sha256": "7b37b6f914de927585b2ded3c35e750ed8b2505e71a8173dd52271d47bc0f0ae"
+      },
+      {
+        "path": "StarterPlayerScripts/Controllers/GameSettingsController.luau",
+        "parts": [
+          "StarterPlayer",
+          "StarterPlayerScripts",
+          "Controllers",
+          "GameSettingsController"
+        ],
+        "length": 8549,
+        "fingerprint": 4109003503,
+        "sha256": "61d2e6f801ed0d9c4d3cc591460336b9ee883c24e95fbe4c9781200bcb539339"
+      }
+    ],
+    "correspondence": "12 normalized length/rolling fingerprints passed at 16:02:23 local; later Store/Service changes guarded and exact post-write equality passed at 16:05:24",
+    "recovery": "Original sources preserved in ServerStorage.ModerationRecovery_20261014_1792015630 / _1792015831. Existing PriceServersInputRecovery archive BaseScripts disabled with original Disabled attribute retained; Studio-only.",
+    "cleanup": "Stopped all temporary Play sessions. Edit-mode runtime-fixture absence asserted. No fixture/module backend selected by default; client cannot select verification backend."
+  },
+  "checks": [
+    {
+      "name": "Syntax compilation",
+      "result": "PASS",
+      "scope": "12 affected production sources, final 119 KB bytecode; syntax, not full strict type analysis"
+    },
+    {
+      "name": "Isolated Store",
+      "result": "PASS",
+      "assertions": 94,
+      "method": "Luau CLI/in-memory adapter; UpdateAsync callback retries, partial/ambiguous writes, recovery/dedup, report rates, warnings/history pages, search/rename, settings guard, key length, departed-target receipt confirmation",
+      "notClaimed": "Roblox cloud durability or concurrent published servers"
+    },
+    {
+      "name": "Read projection",
+      "result": "PASS",
+      "assertions": 5,
+      "method": "Extracted actual publicEvent function and injected filter success/failure; no Roblox filtering API claim"
+    },
+    {
+      "name": "Two-client permissions/network",
+      "result": "PASS",
+      "method": "Local Server two clients with actual Kohl transport and isolated synthetic ranks/backend/filter",
+      "moderatorAssertions": 15,
+      "ordinaryAssertions": 13,
+      "outputLocalTime": [
+        "15:22:58.694 MOD_CLIENT_INTEGRATION_PASS Player1 15",
+        "15:23:20.010 MOD_CLIENT_INTEGRATION_PASS Player2 13"
+      ],
+      "scope": "submit, duplicate/rate/malformed denial, staff read/write/settings denial, offline substring/ID search/pages, warning through AdminBridge/history/count, filtered-only projection, selected UserId"
+    },
+    {
+      "name": "Native slash dispatch",
+      "result": "PASS",
+      "method": "Actual TextChannel.SendAsync(\"/report\")",
+      "outputLocalTime": [
+        "15:31:43.440 MOD_NATIVE_TRIGGERED -2 true",
+        "15:31:45.427 MOD_NATIVE_FORM_OPENED Player2"
+      ],
+      "scope": "Command consumed and independent guest form opened; no write caused by opening"
+    },
+    {
+      "name": "Native Servers/copy",
+      "result": "PASS",
+      "assertions": 7,
+      "outputLocalTime": "15:36:17.825 MOD_BROWSER_COPY_PASS 7",
+      "scope": "Synthetic other-server row, full JobId bound to copy, current Studio missing ID and Already here, other routing retained; no teleport executed"
+    },
+    {
+      "name": "Fresh Solo UI",
+      "result": "PASS within stated fixture scope",
+      "scope": "Native warning-button submission to isolated storage, warned identity/history, normal/400x300 compact native window scrolling, exact selected copy, corrected native properties and command admission",
+      "outputLocalTime": [
+        "15:52:29.735 MOD_FINAL_UI_COPY_ADMISSION_PASS",
+        "15:56:49.555 MOD_NOTICE_NAVIGATION_PASS",
+        "15:57:26.940 MOD_REVOCATION_SERVER_PASS",
+        "15:57:29.170 MOD_REVOCATION_CLIENT_PASS"
+      ],
+      "limitations": "Final notice dismissal, semantic color adjustment and addon version tagging have targeted source/syntax verification; no subsequent whole UI suite rerun. Rank revocation was synthetic and manually pushed over actual Status transport."
+    },
+    {
+      "name": "Diff review/whitespace",
+      "result": "PASS",
+      "scope": "Actual tracked integration diff plus all five new moderation modules reviewed; git diff --check passed. Prior AdminFeedback line-ending-only work and 52 older fixture/recovery exclusions preserved."
+    }
+  ],
+  "fixes": [
+    "Native Button/Window visibility and Label contracts corrected after runtime errors",
+    "Warning identity survives generic shared button styling, readable theme-derived red accent",
+    "History continuation is consumed once; warning success refreshes directory; pending/saved actions dark",
+    "Notification navigation avoids duplicate loads and final source dismisses covering notice",
+    "Version-tagged moderation addon avoids repeated clone/re-registration",
+    "Real GUID report keys fit Roblox 50-byte limit",
+    "Filter stored reasons again on read, withhold on failure and revalidate authorization after yielding",
+    "Already saved report receipts can be confirmed after target departure; new acceptance still requires a current target"
+  ],
+  "unavailable": [
+    {
+      "id": "MOD-CLOUD",
+      "status": "NOT TESTABLE IN CURRENT ENVIRONMENT",
+      "reason": "StudioAccessToApisNotAllowed for StrategyModeration_v1; API security setting unchanged",
+      "cases": [
+        "real persistence/rejoin and concurrent published writers",
+        "actual Roblox TextService reason filtering including offline-author history",
+        "cross-server MessagingService/settings and missed delivery",
+        "published server discovery/Join"
+      ]
+    },
+    {
+      "id": "MOD-UX",
+      "status": "DIRECTOR VERIFICATION REQUIRED",
+      "cases": [
+        "real-account end-to-end reporting/staff use",
+        "normal/compact readability and manual OS clipboard paste",
+        "published trusted-role/config revocation behavior"
+      ]
+    }
+  ],
+  "knownLimits": [
+    "No durable notification outbox; missed notices reconciled by paged Reports log",
+    "Interrupted pending head needs retry or another writer for completion",
+    "Bounded queued directory/index writes may lag/fail; not a retroactive historical player list",
+    "Luau string.lower is not full Unicode case-folding",
+    "Stored filtered reasons cannot be recovered as raw text; retrieval failures show metadata plus withheld reason",
+    "Retention/deletion/data-request policy and Discord remain outside implementation"
+  ],
+  "artifacts": [
+    "docs/verification/moderation-server-fixture-2026-10-14.luau.txt",
+    "docs/verification/moderation-client-fixture-2026-10-14.luau.txt",
+    "docs/verification/moderation-browser-fixture-2026-10-14.luau.txt",
+    "docs/verification/moderation-store-2026-10-14.luau.txt",
+    "docs/verification/moderation-read-filter-2026-10-14.luau.txt",
+    "docs/verification/moderation-2026-10-14/players-synthetic.jpg",
+    "docs/verification/moderation-2026-10-14/history-synthetic.jpg",
+    "docs/verification/moderation-2026-10-14/warning-synthetic.jpg",
+    "docs/verification/moderation-2026-10-14/players-compact-synthetic.jpg"
+  ]
+}

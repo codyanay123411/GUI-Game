@@ -1,8 +1,52 @@
 # Progress
 
+## Project default Kohl appearance — 2026-10-21
+
+Applied the Director's exported preset through KohlPrototypeTheme/AdminKohlThemeClient/AdminService plus a bounded, once-per-session appearance helper. All 60 exported fields matched in fresh Solo sessions with float tolerance; native derivations retained, audio excluded from the new visual Default, and old profile/delayed Settings precedence tested. Manual edits survive reopening/generated windows; fresh sessions restore the preset. Native normal/compact menus, unsubmitted Warning form and Export inspected. [Preset, implementation and actual evidence/limits](GAME_PRESENTATION_SETTINGS.md#project-default-kohl-appearance--2026-10-21). Asset URI/preload failures remain recorded; no substitutions, cloud record erasure, gameplay recoloring or Director UX acceptance. Prior local work/recovery preserved; no commit/push/publication. Next: Director checks the appearance in the intended published environment and resolves any asset-access discrepancy.
+
+## Kohl Export Appearance — 2026-10-21
+
+Implemented export-only Settings action using the existing native theme/components and effective unsaved preview state. Version 1 JSON includes resolved visual values, typed Roblox representations, project/vendor mapping and explicit limitations; permissions/records/audio/unrelated preferences excluded. No defaults, import, preferences or persistence changed. [Schema/usage and actual evidence](GAME_PRESENTATION_SETTINGS.md#export-appearance--2026-10-21). Agent Solo checks covered 60 fields, JSON/types, temporary 14→16 preview/restoration, full selection/scrolling and normal/compact windows; fixed discovered text-sizing/display truncation. Three affected sources compile/match stopped Studio, diff check passes; temporary test instances discarded, inactive source backups preserved locally. Published/Mac clipboard and Director acceptance remain unverified. Prior work preserved; no commit/push/publication. Next: Director can copy an export for a separately authorized default-appearance change.
+
+## Actual cloud persistence and cleanup passed — 2026-10-16
+
+Fresh player-free Studio Run sessions, normal server DataStoreService: universe10756019040/place77421850892463 identity matched; isolated key read nil; real ModerationStore.GetSettings read succeeded (nil/defaults, contents withheld); diagnostic UpdateAsync and uncached read matched; Stop/new Run preserved the exact marker and different runtime session; approved exact-key RemoveAsync succeeded and uncached read returned nil. Final Run stopped, command bar cleared; no mock backend, permanent fixture, security/config/source change or real moderation write. Native command-bar Run button worked after the keyboard shortcut's foreground-control failure. [Actual CLOUD Output](../docs/verification/cloud-persistence-output-2026-10-16.txt), [scope/evidence](../docs/verification/moderation-cloud-access-2026-10-16.json). Basic cloud access blocker resolved; full moderation mutation/rejoin/concurrency, filtering, notifications and published joins remain unverified. No Director acceptance, commit/push/publication.
+
+## Cloud-access recheck blocked by Studio control — 2026-10-16
+
+Fresh player-free Run started to avoid real directory writes. Normal server DataStore configuration and opt-in mock hook inspected; no mock installed. Read-only probe prepared, but computer control failed twice with `foreground window did not report a process id` after one window-binding recovery. No captured DataStore result or diagnostic write; cloud/cross-session persistence remains UNVERIFIED, not another cloud-denial result. Run may remain active; Stop discards any temporary read-only instance. [Exact evidence/next action](../docs/verification/moderation-cloud-access-2026-10-16.json). No security setting, source, real moderation record, commit/push/publication change.
+
 ## Political/AI expansion plan — 2026-10-15
 
 Documentation only: [single expansion specification](POLITICAL_EXPANSION_PLAN.md) records Director requirements, unapproved recommendations, worked current-config examples and blocking decisions; Design/Decisions/Roadmap link to it. Forced-vassalage defeat supersedes elimination in future intent, not live code. Relevant disk contracts/configuration, arithmetic, links and whitespace checked; no Studio/runtime/gameplay or acceptance claim. Recommended first implementation milestone after decisions: non-player ruler identity plus functioning province delegation/AI appointment. Commit scope excludes accumulated moderation/source/evidence work and recovery assets.
+
+## Players/Reports 100-match pagination — 2026-10-15
+
+Replaced one-storage-batch pages with bounded, deduplicated 100-match UI pages and matching lookahead; native bottom Next, vertical/compact lists, retained retry/Continue, replayable server cursors and stale-search protection. Report removal restarts pagination without skipping; Servers unchanged. [Actual evidence/limits](MODERATION_PLAN.md#players-and-reports-pagination--2026-10-15): policy51, earlier two-record4/100-row13, final Solo client57 plus one server audit, five compiled/matching Studio sources. All persistence/filter/rank fixtures synthetic and Stop-discarded. Real cloud/multi-staff checks unavailable; Director acceptance pending. Prior work/recovery preserved; no commit/push/publication.
+
+## Hide Kohl About and Market — 2026-10-15
+
+Existing AdminKohlThemeClient now hides/disables both pages for every rank, guards remembered/shortcut reopening, selects an available authorized fallback and remounts reconstructed native Tabs. Fixed an observed native PageEnter/highlight race. About/donate UI callbacks cannot reopen pop-outs; other command/permission logic and vendor credits/license source stay intact. AdminService refreshes legacy client-addon copies. [Scoped evidence/screenshots](../docs/verification/kohl-hidden-tabs-2026-10-15.json).
+
+Actual Solo creator47 checks and client-only synthetic native Moderator6 passed; remaining available native tabs/highlighting, reopening and actual typed About shortcut checked. Native-component reconstruction fixture passed. Both sources compile, stopped Studio fingerprints match and git diff --check passes. Not a second real staff account/published or full vendor hot-reload pass; no Director acceptance. Players/Reports availability, filtering and retries were not investigated/changed. Prior work/recovery preserved; no commit/push/publication.
+
+## Chat UI, audited report removal and Servers search — 2026-10-15
+
+Implemented chat-only CoreGui suppression with preserved custom /report; exact-ID report removal/confirmation, independent RemoveReport permission, durable original/removal audit and native COMMAND delivery; full native inventory JobId search with exact/partial/clear, current-server and honest unavailable states. [Actual evidence and limitations](MODERATION_PLAN.md#native-chat-report-removal-and-server-search--2026-10-15). Report-store20/settings7; retained warning30/log-policy8; actual Solo UI/failure/retry/log recovery, transport6/ordinary denial4 and synthetic search; eight source fingerprints/compile. No cloud/multiplayer/Director acceptance claim.
+
+**Voice remains enabled and microphone visible.** Intended per-place values/setup reference are tracked, but auto-review rejected applying privacy settings. Director manual setting action and published verification remain required; see report. Prior work/recovery preserved; no commit, push or publication.
+
+## Individual warning removal and audit — 2026-10-15
+
+Implemented exact-event removal in native Warning history, separate RemoveWarn Settings/authority, active counts with intact originals, durable audited additions/removals and native COMMAND log delivery/deduplication. [Evidence, actual checks and limitations](MODERATION_PLAN.md#warning-removal-and-audit--2026-10-15). Store30, log-policy8 and permission-policy4 synthetic checks; actual Solo UI/failure/retry/No warnings/color/Logs, client5 + ordinary5, final-source8 and permission3 checks. Published cloud concurrency/filtering/delivery and Director acceptance remain unverified. Prior UI repairs/gameplay/recovery preserved; no commit/push/publication.
+
+## Native moderation repair — 2026-10-15
+
+Repaired actual Kohl navigation, Members-style Players/Reports, full-width inputs and self/current/departed/recorded reporting. Identity-only public lookup preserves staff/AdminBridge/filtering/durable-write boundaries. [Implementation, screenshots and actual checks/limits](MODERATION_PLAN.md#moderation-repair--2026-10-15). Store101/read-filter5 synthetic assertions; local multiplayer report-after-departure/private denials; final Solo lookup10 checks; native normal/compact/settings/error/retry inspection. MOD-CLOUD/MOD-UX remain outstanding; no Director acceptance, commit, push or publication. Prior work/recovery preserved.
+
+## Moderation implementation — 2026-10-14
+
+Implemented literal /report, independent report window, moderation storage/authority, staff Players/Reports/history/warnings, separate Kohl permissions and selectable IDs. [Implementation, checks and limitations](MODERATION_PLAN.md#implemented-moderation--2026-10-14). Two actual local clients used synthetic storage/filter/ranks; real cloud persistence/filtering/cross-server delivery remain NOT TESTABLE IN CURRENT ENVIRONMENT (Studio API access disabled). Agent checks are not Director acceptance. Gameplay/recovery preserved; no commit/push/publication. The earlier finalization's “moderation planned” statement is historical.
 
 ## Completed implementation finalization — 2026-10-14
 
