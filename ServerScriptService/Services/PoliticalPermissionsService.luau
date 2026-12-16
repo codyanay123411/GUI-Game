@@ -31,7 +31,8 @@ function Service.GetEffective(id: string): any
 	local liege = if ruler and ruler.liegeId ~= "" then Authority.GetAuthority(ruler.liegeId) else nil
 	local boundUntil = Hierarchy.GetBeaten(id)
 	local effective = Policy.Effective(ruler, own, liege, row, Match.IsEnded(),
-		if boundUntil then { bound = workspace:GetServerTimeNow() < boundUntil } else nil)
+		if boundUntil then { bound = workspace:GetServerTimeNow() < boundUntil } else nil,
+		ruler ~= nil and Authority.HasSay(ruler.liegeId))
 	effective.conquered, effective.boundUntil = boundUntil ~= nil, boundUntil
 	return effective
 end
@@ -49,6 +50,7 @@ function Service.GetForPlayer(player: Player): any
 	local rows = Hierarchy.GetSnapshot().rulers
 	local id = Hierarchy.GetRulerIdForUserId(player.UserId)
 	local subjects = {}
+	local shared = id ~= nil and require(script.Parent.PoliticalCouncilService).HasSay(id)
 	if id then
 		for _, ruler in rows do
 			if ruler.liegeId == id and not ruler.isAI then
@@ -61,7 +63,7 @@ function Service.GetForPlayer(player: Player): any
 		end
 	end
 	table.sort(subjects, function(a, b) return if a.displayName == b.displayName then a.rulerId < b.rulerId else a.displayName < b.displayName end)
-	return { self = if id then Service.GetEffective(id) else {}, subjects = subjects, frozen = Match.IsEnded() }
+	return { self = if id then Service.GetEffective(id) else {}, subjects = subjects, shared = shared, frozen = Match.IsEnded() }
 end
 function Service.Refresh()
 	if not started or Match.IsResetting() then return end
@@ -79,6 +81,8 @@ function Service.Set(liegeId: string, subjectId: string, permission: string, ena
 	if not subject or subject.liegeId ~= liegeId then return false, "They're no longer your vassal." end
 	if subject.isAI then return false, "AI lords don't need permissions." end
 	if permission ~= "War" and permission ~= "Diplomacy" then return false, "Unknown permission." end
+	-- Their settings are kept for when the liege rules alone again.
+	if require(script.Parent.PoliticalCouncilService).HasSay(liegeId) then return false, "Your council has a say, so your vassals decide." end
 	if typeof(enabled) ~= "boolean" then return false, "Invalid permission value." end
 	if permission == "War" and Hierarchy.GetBeaten(subjectId) then return false, "You beat them, so they can always attack." end
 	local row = edge(subjectId, subject)

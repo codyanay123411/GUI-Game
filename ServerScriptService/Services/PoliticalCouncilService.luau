@@ -1,5 +1,6 @@
 --!strict
--- Membership and server-only authority observation. Seats grant no powers; chat is unchanged.
+-- Membership, server-only authority observation, and whether each ruler rules alone or with their council.
+-- Seats grant no powers; chat is unchanged.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
@@ -14,6 +15,8 @@ local authorityChanged = Instance.new("BindableEvent")
 Service.AuthorityChanged = authorityChanged.Event
 local started, frozen = false, false
 local rulers, councils, dueByCouncil, conquerable = {}, {}, {}, {}
+-- rulerId -> { shared, since }: absent means they rule alone.
+local rules: { [string]: any } = {}
 local leaving: { [number]: boolean } = {}
 local push: RemoteEvent
 local lastPayload: { [Player]: string } = {}
@@ -28,12 +31,38 @@ local function candidateRows(liegeId: string): { any }
 	end
 	return rows
 end
+local function notice(id: string, message: string)
+	local userId = Hierarchy.GetUserId(id)
+	local player = if userId then Players:GetPlayerByUserId(userId) else nil
+	if player then MatchState.Send(push, player, "Notice", message) end
+end
+local function announceRule(id: string, shared: boolean)
+	if MatchState.IsEnded() or MatchState.IsResetting() then return end
+	notice(id, if shared then "Your council has a say now. Your vassals can attack and make treaties freely." else "You rule alone again.")
+	for vassalId, ruler in rulers do
+		if ruler.liegeId ~= id then continue end
+		notice(vassalId, if shared then rulers[id].displayName .. "'s council has a say now. You can attack and make treaties freely."
+			else rulers[id].displayName .. " rules alone again.")
+	end
+end
 local function evaluate(id: string, at: number)
-	if not rulers[id] then councils[id], dueByCouncil[id] = nil, nil; return end
+	local ruler = rulers[id]
+	if not ruler then councils[id], dueByCouncil[id], rules[id] = nil, nil, nil; return end
 	local council = councils[id] or Policy.New()
 	councils[id] = council
-	local _, due = Policy.Evaluate(council, candidateRows(id), at, Config)
-	dueByCouncil[id] = due
+	local rows = candidateRows(id)
+	local _, due = Policy.Evaluate(council, rows, at, Config)
+	local rule = rules[id] or { shared = false }
+	rules[id] = rule
+	local switched, ruleDue = Policy.EvaluateRule(rule, Policy.Authority(ruler.land, Military.GetTotalTroops(id), Config), rows, at, Config)
+	dueByCouncil[id] = if due and ruleDue then math.min(due, ruleDue) else due or ruleDue
+	-- With nobody left to have a say there is nothing to announce.
+	if switched and #rows > 0 then announceRule(id, rule.shared) end
+end
+-- Whether this ruler's council has a say, instead of them ruling alone.
+function Service.HasSay(rulerId: string): boolean
+	local rule = rules[rulerId]
+	return rule ~= nil and rule.shared
 end
 local function publicCouncil(id: string): any
 	local ruler = rulers[id]
@@ -49,7 +78,7 @@ local function publicCouncil(id: string): any
 	table.sort(members, function(a, b)
 		return if a.displayName == b.displayName then a.rulerId < b.rulerId else a.displayName < b.displayName
 	end)
-	return { rulerId = id, displayName = ruler.displayName, titleName = ruler.titleName, members = members }
+	return { rulerId = id, displayName = ruler.displayName, titleName = ruler.titleName, members = members, shared = Service.HasSay(id) }
 end
 function Service.GetForPlayer(player: Player): any
 	local viewerId = Hierarchy.GetRulerIdForUserId(player.UserId)
@@ -146,7 +175,11 @@ function Service.Start()
 	Military.SetCouncilTotalChanged(function(id: string)
 		if frozen or MatchState.IsEnded() then return end
 		local ruler = rulers[id]
-		if ruler and ruler.liegeId ~= "" then evaluate(ruler.liegeId, now()); pushAll() end
+		if ruler then
+			if ruler.liegeId ~= "" then evaluate(ruler.liegeId, now()) end
+			evaluate(id, now())
+			pushAll()
+		end
 		authorityChanged:Fire()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
@@ -170,7 +203,10 @@ function Service.Start()
 			for id, due in dueByCouncil do
 				if due <= at then evaluate(id, at); evaluated = true end
 			end
-			if evaluated then pushAll() end
+			if evaluated then
+				authorityChanged:Fire()
+				pushAll()
+			end
 		end
 	end)
 end
@@ -178,7 +214,7 @@ function Service.PublishMatch() refresh(now()) end
 
 function Service.ResetMatch()
 	assert(MatchState.IsResetting())
-	rulers, councils, dueByCouncil, leaving, lastPayload = {}, {}, {}, {}, {}
+	rulers, councils, dueByCouncil, rules, leaving, lastPayload = {}, {}, {}, {}, {}, {}
 	frozen = false
 end
 

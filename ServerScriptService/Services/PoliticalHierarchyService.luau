@@ -535,6 +535,10 @@ function PoliticalHierarchyService.IsAI(rulerId: string): boolean
 	local ruler = rulersById[rulerId]
 	return ruler ~= nil and ruler.isAI
 end
+function PoliticalHierarchyService.GetUserId(rulerId: string): number?
+	local ruler = rulersById[rulerId]
+	return if ruler then ruler.userId else nil
+end
 function PoliticalHierarchyService.IsLord(rulerId: string): boolean
 	local ruler = rulersById[rulerId]
 	return ruler ~= nil and ruler.isLord

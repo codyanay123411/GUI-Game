@@ -11,6 +11,8 @@ function Policy.Validate(config: any)
 	assert(finite(config.ReplacementMarginPercent) and config.ReplacementMarginPercent >= 0, "Invalid council margin")
 	assert(finite(config.ReplacementDurationSeconds) and config.ReplacementDurationSeconds > 0, "Invalid council duration")
 	assert(finite(config.EvaluationIntervalSeconds) and config.EvaluationIntervalSeconds > 0, "Invalid council evaluation interval")
+	assert(finite(config.RuleAloneRatio) and config.RuleAloneRatio >= 1, "Invalid rule-alone ratio")
+	assert(finite(config.RuleChangeSeconds) and config.RuleChangeSeconds >= 0, "Invalid rule change duration")
 end
 function Policy.Authority(land: number, total: number, config: any): number
 	return config.LandWeight * land + config.TroopWeight * total / config.TroopUnit
@@ -87,6 +89,23 @@ function Policy.Evaluate(state: any, candidates: { any }, at: number, config: an
 	table.sort(members) -- Stable ID display storage; never strength-ranked output.
 	state.members, state.since = members, nextTimers
 	return before ~= table.concat(members, "|"), nextAt
+end
+-- Whether the council has a say. `state` is { shared, since }; a change must hold before it counts, so one battle
+-- can't flip it back and forth. Without vassals to have a say, the ruler is alone at once.
+function Policy.EvaluateRule(state: any, own: number, candidates: { any }, at: number, config: any): (boolean, number?)
+	local strongest: number? = nil
+	for _, candidate in candidates do strongest = math.max(strongest or 0, candidate.authority) end
+	-- Exactly the ratio still rules alone; the margin only absorbs rounding in tenths.
+	local wanted = strongest ~= nil and own + 1e-6 < strongest * config.RuleAloneRatio
+	if wanted == state.shared then
+		state.since = nil
+		return false, nil
+	end
+	state.since = state.since or at
+	local due = state.since + config.RuleChangeSeconds
+	if strongest and at < due then return false, due end
+	state.shared, state.since = wanted, nil
+	return true, nil
 end
 -- Own and direct-liege councils only. No root/descendant/ally propagation.
 function Policy.VisibleCouncilIds(viewerId: string?, rulers: any): { string }

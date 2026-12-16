@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Your council can have a say
+
+If you're less than 1.5 times as strong as your strongest player vassal for 15 seconds, your vassals can attack and make treaties without asking. The Realm page shows it. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — AI rulers fight back
 
 Take an AI ruler's land and they ride to retake it about a minute later, once. You get a warning. Their local defenders are now 225. [Evidence](PROGRESS.md).

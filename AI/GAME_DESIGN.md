@@ -1248,6 +1248,8 @@ Scores/comparisons/troops/timers stay server-only. Show membership alphabeticall
 
 ### Approved personal-domain permissions/autonomy/betrayal — 2026-10-13
 
+**Council rule — Director-approved 2026-12-16.** A ruler rules alone while their Authority is at least 1.5 times that of their strongest connected direct player subject with land. After 15 seconds below that, their council has a say: every direct player subject may attack outside the realm and make treaties without permission. 15 seconds at or above 1.5 restores ruling alone, and so does having no such subject, at once. Grants are kept and apply again. AI lords never count. It applies at every level. The ruler and direct subjects see which applies, never the scores. Betrayal rules are unchanged.
+
 This explicitly supersedes root-only War/Diplomacy restrictions and the older proposed on-behalf-of-root delegation model within this scope. Direct lieges may grant/revoke external war/conquest and own Alliance/NAP offer/accept/decline/break; both default denied and reset with a new direct edge. Strict current personal authority greater than the direct liege bypasses denials immediately; equality does not. Grants work regardless of comparison. No council margin/timer/seat power, admin access or exact military disclosure.
 
 The subject acts as itself with personal treasury/army and own subtree borders/domain. Subject diplomatic pairs bind that domain, never a relabeled root offer; applicable treaties remain enforced. Ordinary external attacks retain root defense. Preserve costs, authored corner adjacency, cooldowns, validation, private military state and freeze.

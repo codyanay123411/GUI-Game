@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Councils get a say, and land can be bought
+
+The Director approved the [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md). A ruler with less than 1.5 times their strongest player vassal's strength shares power: vassals attack and make treaties freely, and buying a vassal's land needs a council vote. Wars and the ruler's own treaties are not voted on. Vassals may see which state applies, never the scores. Land given to a vassal can be bought back once step 2 ships.
+
 ## 2026-12-16 — AI rulers start on the map
 
 The Director approved the [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md): three AI rulers in every match who never attack first, make no deals and serve nobody for now, and don't stop a player from placing a Capital. They are built in two steps: on the map, then fighting back.

@@ -22,7 +22,7 @@ function WarfareController.Start()
 		local generation = MatchIntent.GetGeneration()
 		task.delay(6, function() if generation == MatchIntent.GetGeneration() and current == token then toast.Visible = false end end)
 	end
-	for _, name in { "WarfareServerEvent", "TravelServerEvent", "LordsServerEvent" } do
+	for _, name in { "WarfareServerEvent", "TravelServerEvent", "LordsServerEvent", "CouncilServerEvent" } do
 		MatchIntent.ConnectPush(remotes:WaitForChild(name) :: RemoteEvent, onNotice)
 	end
 end

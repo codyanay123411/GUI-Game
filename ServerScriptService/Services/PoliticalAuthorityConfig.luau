@@ -8,6 +8,9 @@ return table.freeze({
 	ReplacementMarginPercent = 10,
 	ReplacementDurationSeconds = 30,
 	EvaluationIntervalSeconds = 1,
+	-- A ruler rules alone with this many times their strongest vassal's strength; otherwise their council has a say.
+	RuleAloneRatio = 1.5,
+	RuleChangeSeconds = 15,
 	BetrayalTransferFraction = 0.30,
 	BetrayalReviewSeconds = 30,
 	-- A beaten ruler can't betray or change lieges for this long.

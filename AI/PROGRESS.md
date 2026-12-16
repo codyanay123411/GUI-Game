@@ -1,5 +1,17 @@
 # Progress
 
+## Council rule, step 1: who rules — 2026-12-16
+
+A ruler rules alone while they are at least 1.5 times as strong as their strongest connected player vassal with land. Below that for 15 seconds, their council has a say: every player vassal directly under them can attack and make treaties without permission. It switches back the same way, and the old permission settings return. Both sides get a message, and the Realm page shows "How you rule" and "How they rule". Director-approved [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md). Changed: `PoliticalAuthorityConfig`, `PoliticalCouncilPolicy`, `PoliticalCouncilService`, `PoliticalPermissionPolicy`, `PoliticalPermissionsService`, `PoliticalHierarchyService` (`GetUserId`), `PoliticalHierarchyController`, `PoliticalPermissionsController`, `WarfareController`.
+
+- **Settled while building:** losing the last player vassal returns a ruler to ruling alone at once, with no message. Permission buttons read "free" and can't be pressed while the council has a say; the server refuses changes too.
+- **Balance:** no gold, troop, land or speed number changes. Vassals of a ruler who isn't far stronger can now attack whenever they like. How often that happens in real matches is not measured.
+- **Studio tested (Solo, made-up rulers):** exactly 1.5 and just below; 15 seconds both ways and a reset in between; old settings returning; a three-level realm; AI lords never counting; a vassal attacking, and the battle finishing after the ruler ruled alone again; the last vassal leaving; a beaten player free to attack but still unable to break free; the end of a match; a restart; no scores in what players receive. Made-up rulers were counted as connected for the multi-level cases. Final checks passed. Five failures in one run came from a test king who was too strong, and passed when rerun. One check looked for the message in the log, where it is never written; the message was then seen on screen.
+- **Screens (937 wide, text and density 1.1):** vassal view, ruler view, and both messages fit. No errors seen in the console.
+- **Not tested:** real players, phone, wide window, published server (COUNCIL-MP-01).
+- **Director acceptance:** not yet.
+- **Next:** step 2, buying a vassal's land, with the council vote.
+
 ## AI rulers fight back, step 2 — 2026-12-16
 
 Take a province from an AI ruler in battle and, about a minute later, they ride to take it back with everyone they have. Whoever holds it, and the ruler of their realm, is told "Corwen (AI) is riding to retake Riverholt!". They try once for each province in a match, only with a fair chance, and never take a Capital or a player's last province. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md). Changed: `AIRulerService`, `AIRulerConfig`, `WarfareService`, `MilitaryService`, `MilitaryCombat`.

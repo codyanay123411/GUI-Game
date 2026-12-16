@@ -275,6 +275,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Nothing resets while one player remains. After both leave, the rejoining player gets a new match with one province and starting troops and gold.
 - **Agent evidence:** The reset passed in Studio Solo on 2026-12-15; no real rejoin.
 
+### COUNCIL-MP-01 — A council gets a say (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Become another player's vassal and grow until you're about two-thirds as strong. Watch both Realm pages. Attack and make a treaty without permission. Have the ruler grow until they rule alone again. Leave and rejoin as the only vassal.
+- **Expected:** Both players understand what changed and why. It doesn't switch too often. The old permissions return.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
+
 ### AIRULER-MP-01 — A match with AI rulers (two or more accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

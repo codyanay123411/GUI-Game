@@ -99,9 +99,11 @@ function PoliticalHierarchyController.Start()
 	end
 	local content = Widgets.Content(main :: any)
 	local status = Widgets.Note(content, "Status", 1)
-	local liegeLine = Widgets.Line(content, "Liege", 2)
-	local vassalLine = Widgets.Line(content, "Vassals", 3)
-	local councilLine = Widgets.Line(content, "Council", 4)
+	local liegeLine = Widgets.Line(content, "Liege", 0)
+	local liegeRuleLine = Widgets.Line(content, "LiegeRule", 1)
+	local vassalLine = Widgets.Line(content, "Vassals", 2)
+	local councilLine = Widgets.Line(content, "Council", 3)
+	local ruleLine = Widgets.Line(content, "Rule", 4)
 	-- PoliticalPermissionsController fills order 5 and everything after the tree.
 	local treeTitle = Widgets.Section(content, "TreeTitle", 6)
 	local tree = Widgets.Stack(content, "Tree", 7, 6)
@@ -179,6 +181,7 @@ function PoliticalHierarchyController.Start()
 		for _, item in { liegeLine.Root, vassalLine.Root } do item.Visible = me ~= nil end
 		local vassalCount = if me then #me.vassalIds else 0
 		councilLine.Root.Visible = vassalCount > 0
+		ruleLine.Root.Visible, liegeRuleLine.Root.Visible = false, false
 		local list: { { text: string, tag: string, depth: number, mine: boolean } } = {}
 		if me then
 			local liege = if me.liegeId and me.liegeId ~= "" then rulerById(me.liegeId) else nil
@@ -187,7 +190,15 @@ function PoliticalHierarchyController.Start()
 			local seated: { [string]: boolean } = {}
 			local filled = 0
 			for _, council in Councils.Councils do
-				if council.rulerId == me.rulerId then filled = #council.members end
+				local mine = council.rulerId == me.rulerId
+				if mine then filled = #council.members end
+				if mine and filled > 0 then
+					ruleLine.Root.Visible = true
+					ruleLine.Set("How you rule", if council.shared then "Council has a say" else "Alone")
+				elseif not mine and council.rulerId == me.liegeId then
+					liegeRuleLine.Root.Visible = true
+					liegeRuleLine.Set("How they rule", if council.shared then "Council has a say" else "Alone")
+				end
 				for _, member in council.members do seated[member.rulerId] = true end
 			end
 			councilLine.Set("Your council", string.format("%d of %d seats", filled, Councils.SeatLimit))

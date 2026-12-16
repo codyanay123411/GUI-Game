@@ -292,6 +292,8 @@ EconomyConfig owns current-rank bonus basis points. EconomyService aggregates pe
 
 Server-only PoliticalAuthorityConfig/PoliticalCouncilPolicy/PoliticalCouncilService own scores, eligibility, membership and pair-specific replacement timers. Read direct conquerable ownership, live hierarchy/connected rulers and Military.GetTotalTroops; never infer Total from Available or aggregate subtrees. Hierarchy/Territory SetCouncilRefresh and Military SetCouncilTotalChanged are single-registration synchronous observers of their accepted mutations, preserving intermediate conditions before deferred signals/Victory evaluation. Existing validation/ownership and communications remain with their services. Start Council after Military, before Victory; MatchState.SetCouncilFreeze settles pending projection/evaluation at cutoff and stops the bounded due-council schedule. No frame scanning, client mutation, global council snapshot or permissions.
 
+`PoliticalCouncilService` also owns whether each ruler rules alone (`HasSay`, `PoliticalCouncilPolicy.EvaluateRule`), sent as `shared` on each council. `PoliticalPermissionsService` reads it and keeps stored grants untouched.
+
 CouncilClientEvent accepts Ready only; CouncilServerEvent uses FireClient and an allowlist of council/member names, IDs and title names plus frozen/seat-limit metadata. Authorize own/direct-liege projection from live hierarchy; preserve final relationships at freeze. PoliticalCouncilController receives this data; PoliticalHierarchyController shows seats and council marks in the Realm list (2026-12-15). Membership is alphabetical, not strength ranked. Council chat remains ruler plus all direct subjects. Detailed coverage/evidence: AI/OPENFRONT_PLAYABILITY_REVIEW.md political foundation section.
 
 

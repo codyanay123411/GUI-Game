@@ -46,6 +46,7 @@ function Controller.Start()
 		local effective = state.self
 		ownNote.Text = if effective.betrayal then "You're stronger than your liege. Attack their land to break free."
 			elseif effective.autonomy then "You're stronger than your liege, so you decide."
+			elseif effective.shared then "Your liege's council has a say, so you decide."
 			elseif left then "You can always attack outside the realm. Your liege decides on treaties."
 			elseif effective.conquered then "You can always attack outside the realm. Get stronger than your liege to break free."
 			else "Your liege decides this. Get stronger than them to break free."
@@ -80,7 +81,7 @@ function Controller.Start()
 			button.Parent = bar
 			button.Activated:Connect(function()
 				local subject = row.subject
-				if not subject or pending or state.frozen or (permission == "War" and subject.conquered) then return end
+				if not subject or pending or state.frozen or state.shared or (permission == "War" and subject.conquered) then return end
 				local granted = if permission == "War" then subject.warGranted else subject.diplomacyGranted
 				pending = { subject = subject.rulerId, permission = permission, revision = subject.revision }
 				message = "Saving…"; render()
@@ -118,10 +119,11 @@ function Controller.Start()
 			row.bar.Size = UDim2.new(1, 0, 0, 36 * Theme.Presentation.UIScale)
 			for permission, button in row.buttons do
 				local granted = if permission == "War" then subject.warGranted else subject.diplomacyGranted
-				-- A ruler you beat can always attack, so there is nothing to press.
-				local fixed = permission == "War" and subject.conquered == true
+				-- A ruler you beat can always attack, and with a council every vassal decides, so there is nothing to press.
+				local always = permission == "War" and subject.conquered == true
+				local fixed = always or state.shared == true
 				local usable = enabled and not fixed
-				local text = (if permission == "War" then "Wars" else "Treaties") .. (if fixed then ": always" elseif granted then ": allowed" else ": blocked")
+				local text = (if permission == "War" then "Wars" else "Treaties") .. (if always then ": always" elseif fixed then ": free" elseif granted then ": allowed" else ": blocked")
 				local key = text .. tostring(usable)
 				if row.shown[permission] ~= key then
 					row.shown[permission] = key
@@ -142,6 +144,7 @@ function Controller.Start()
 		vassalTitle.Visible = any
 		vassals.Visible = any
 		feedback.Text = if state.frozen then "The match is over." elseif message ~= "" then message
+			elseif state.shared then "Your council has a say, so your vassals decide. Get 1.5 times as strong as your strongest vassal to rule alone."
 			else "Press to change. A vassal stronger than you can ignore these."
 	end
 	(remotes:WaitForChild("PermissionsServerEvent") :: RemoteEvent).OnClientEvent:Connect(function(kind, payload)

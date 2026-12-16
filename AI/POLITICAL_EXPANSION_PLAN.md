@@ -36,7 +36,7 @@ Forced vassalage can immediately raise root-plus-descendant control to Dominatio
 
 ## 3. Compensated acquisition by a liege
 
-**Draft, 2026-12-16:** one [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md) covers this section and section 4. It is waiting for approval; nothing is built.
+**Approved, 2026-12-16:** one [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md) covers this section and section 4. Who rules is built; buying land with a vote is next.
 
 **Direction:** a liege can take subject territory by paying its current owner **30% of total territory value**, accounting for buildings/upgrades. The payment transfers liege Gold to owner; it is neither a sink nor newly minted Gold.
 
