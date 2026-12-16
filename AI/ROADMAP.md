@@ -8,6 +8,12 @@
 
 Agent findings from Roblox docs, checked 2026-12-15: `ProceduralModel` rebuilds a model from a script and settings, in Studio and in live games; scripts can write terrain. SLIM distant detail skips models generated while the game runs, and needs streaming, a published place and Team Create. The current map is a `ViewportFrame`, which draws no shadows or post-processing, so a Bannerlord-quality zoom may need the map drawn in the real 3D world instead; undecided. Recommendation: keep province layout (borders, adjacency, starts) separate from scenery, vary scenery by seed first, and generate layouts only with fairness checks.
 
+**Living campaign map (Director ideas, 2026-12-15, not authorized):** turn the map into a Bannerlord-inspired 3D map, and show each ruler as a character who visibly travels across it, on foot or horseback, instead of a travel-time message. Inspiration, not a copy.
+
+Code check 2026-12-15: the map is already built from 3D parts in a `ViewportFrame`, seen by a camera pointing straight down. Moving it into Workspace needs camera tilt, new click and label positioning (both assume a straight-down view), real terrain, and a way to keep the map apart from visited places. Rules services have no map-rendering dependency. Naval crossings already take 5–35 seconds, so timed travel has a precedent.
+
+**Decision needed:** whether a ruler's position affects rules (commanding, interception, battle bonuses) or is only visual. Agent recommendation: visual first, with position owned by the server so rules can use it later.
+
 ## Political/AI expansion dependencies — 2026-10-15 (planning only)
 
 [Authoritative expansion plan](POLITICAL_EXPANSION_PLAN.md#dependencies-and-recommended-delivery): resolve defeat/grants/identity → AI foundation and usable province delegation → forced-vassalage lifecycle → domain penalties only after Solo delegation works → compensated acquisition and actual democracy rules → territorial titles/random AI events. Recommended sequencing, not frozen delivery or implementation approval. Existing gameplay stays active; unresolved voting/lifecycle/balance decisions are listed once in the plan.
