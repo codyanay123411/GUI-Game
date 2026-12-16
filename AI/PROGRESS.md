@@ -9,7 +9,7 @@ Take a province from an AI ruler in battle and, about a minute later, they ride 
 - **Studio tested (Solo, made-up rulers):** the real wait, 59.5 seconds; a strong defender left alone, then attacked once weak; everyone sent; about 40 seconds to respond; retaken, then no second try; a last province and a Capital refused; spared when it became the last province mid-battle; taken back from an AI lord; left alone when another realm took it; defending first when attacked; giving up when the window closes; a restart. All passed. One check failed until the test waited the full 55 seconds an unanswered battle takes.
 - **Screens (1459 wide, text 1.1):** both messages fit, and the crest rides over. No new errors.
 - **Not tested:** 963 wide and phone, real players, a full-length match, published server (AIRULER-MP-01).
-- **Director acceptance:** not yet.
+- **Director acceptance:** accepted 2026-12-16 ("I ran test's looks good"). The Director did not list what was covered, so AIRULER-MP-01 stays open.
 
 ## AI rulers on the map, step 1 — 2026-12-16
 
@@ -20,7 +20,7 @@ Every match now has three independent AI rulers. Each starts like a player, with
 - **Studio tested (Solo, made-up rulers):** starting and restarting; none created or attacking with nobody connected (simulated by replacing the player list); no attacks in the first 45 seconds; growth to 3 provinces and no further; 8 empty provinces left; a nearly full map; defending at home, after a ride, in two places, by sea, from too far away, and when attacked while riding out; Castle manned first; local fighters filling to 250; losing land and the last province; a Capital beside an AI ruler, and still blocked beside a player; AI lords and lords who broke away unchanged; the match ending. All final checks passed. Failures in earlier runs were mistakes in the test setup, and those cases passed when rerun.
 - **Screens (1459 wide, text 1.1):** province menu, details, attack panel with "Defenders: at least 250", the battle panel, and the AI's crest riding in to defend. No errors.
 - **Not tested:** 963 wide and phone, a real server emptying, real players, a full-length match, published server (AIRULER-MP-01).
-- **Director acceptance:** not yet.
+- **Director acceptance:** accepted with step 2, see above.
 - **Next:** step 2, fighting back (built the same day). It also lowered 250 defenders to 225.
 
 ## Beaten players, step 2: the screens — 2026-12-16

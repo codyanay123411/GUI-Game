@@ -36,6 +36,8 @@ Forced vassalage can immediately raise root-plus-descendant control to Dominatio
 
 ## 3. Compensated acquisition by a liege
 
+**Draft, 2026-12-16:** one [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md) covers this section and section 4. It is waiting for approval; nothing is built.
+
 **Direction:** a liege can take subject territory by paying its current owner **30% of total territory value**, accounting for buildings/upgrades. The payment transfers liege Gold to owner; it is neither a sink nor newly minted Gold.
 
 **Recommendation, unapproved valuation:** `province base value + cumulative individual level costs represented by existing buildings`. Current ordinary-building cumulative costs are **10/25/45/75/115**; Capital cumulative costs **15/40/75/120/180**. These derive from current approved price tables, not obsolete Farm/Town costs. Keep a valuation version/quote explicit if prices change; no rounding or historical-versus-current-cost basis is settled.
