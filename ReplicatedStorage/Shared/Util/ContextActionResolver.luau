@@ -143,6 +143,12 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	for _, w in state.warfare.wars or {} do if w.travel and w.travel.departureId == territoryId then sailing = true end end
 	local mine = me ~= nil and holder ~= nil and holder.rulerId == me.rulerId
 	local capital = state.buildings.capitalProvince == territoryId
+	local playerVassals = {}
+	if me then
+		for _, id in me.vassalIds do
+			if rulers[id] and not rulers[id].isAI then table.insert(playerVassals, rulers[id]) end
+		end
+	end
 	local lordReason = LordPolicy.Reason({ ended = ended, owned = mine, holdings = #personal, capital = capital, contested = contested, sailing = sailing })
 	local actions = { { id = "Info", label = "Info" } }
 	if holder and me and holder.rulerId == me.rulerId then table.insert(actions, { id = "Build", label = "Build" }) end
@@ -153,13 +159,16 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	if #communication > 0 then table.insert(actions, { id = "Message", label = "Message" }) end
 	if me and holder and holder.rulerId == me.rulerId and not ended then table.insert(actions, { id = "Military", label = "Recruit" }) end
 	-- Offered only where it could ever work; a battle or fleet is explained in the panel.
-	if mine and not ended and not capital and #personal > 1 then table.insert(actions, { id = "Lord", label = "Appoint lord" }) end
+	if mine and not ended and not capital and #personal > 1 then
+		table.insert(actions, { id = "Lord", label = "Appoint lord" })
+		if #playerVassals > 0 then table.insert(actions, { id = "Grant", label = "Give land" }) end
+	end
 	return { territoryId = territoryId, definition = target, province = province, holder = holder, root = root,
 		me = me, relation = relation, actions = actions, communication = communication, diplomacy = diplomacy,
 		war = war, warReason = reason, canDeclare = reason == nil and not betrayal, canBetray = reason == nil and betrayal == true, personalLands = personal, rulers = rulers,
 		diplomacyAllowed = me ~= nil and (me.independent or capabilities.diplomacy) and not ended,
 		diplomacyReason = if ended then "Match ended" elseif me and (me.independent or capabilities.diplomacy) then "Own domain diplomacy allowed" else capabilities.diplomacyReason or "Waiting for permissions",
-		lordReason = lordReason, navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
+		lordReason = lordReason, playerVassals = playerVassals, navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
 		available = tonumber(state.military.available) or 0 }
 end
 

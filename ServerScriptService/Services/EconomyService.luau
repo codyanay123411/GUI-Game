@@ -5,7 +5,7 @@
 
 	Reads Hierarchy ruler lifecycle and Territory ownership/config.
 	Does not own those systems. Does not grant titles, Prestige or wars.
-	Land over a ruler's limit earns nothing; AI lords pay their direct liege a share.
+	Land over a ruler's limit earns nothing; AI lords, and players on land their liege gave them, pay that liege a share.
 ]]
 
 local HttpService = game:GetService("HttpService")
@@ -26,6 +26,12 @@ local buildingIncome: ((string) -> number)? = nil
 function EconomyService.SetBuildingIncomeProvider(provider: (string) -> number)
 	assert(buildingIncome == nil, "Building provider already installed")
 	buildingIncome = provider
+end
+
+local landGiver: ((string) -> string?)? = nil
+function EconomyService.SetLandGiver(provider: (string) -> string?)
+	assert(landGiver == nil, "Land giver already installed")
+	landGiver = provider
 end
 
 local started = false
@@ -82,34 +88,51 @@ type Earnings = {
 	base: number,
 	own: number,
 	share: number,
-	lordCount: number,
-	fromLords: number,
+	payerCount: number,
+	received: number,
+	-- Given land only: what this ruler pays their liege for it, or is paid for it.
+	landPayments: { { id: string, gold: number, paid: boolean } },
 	parts: number,
 }
+
+local function landRows(rulerId: string, byId: { [string]: any }): { LandLimit.Row }
+	local rows: { LandLimit.Row } = {}
+	for _, territoryId in Territory.GetOwnedTerritoryIds(rulerId) do
+		local def = byId[territoryId]
+		if def then
+			table.insert(rows, { id = territoryId, gold = def.baseGoldIncome + (if buildingIncome then buildingIncome(territoryId) else 0) })
+		end
+	end
+	return rows
+end
+
+local function conquerableCount(): number
+	local count = 0
+	for _, t in Territory.GetMapDefinition().territories do
+		if t.conquerable ~= false then count += 1 end
+	end
+	return count
+end
 
 -- What every ruler earns right now. Payouts and screens both read this.
 local function allEarnings(): { [string]: Earnings }
 	local result: { [string]: Earnings } = {}
 	local byId = definitionById()
-	local mapProvinces = 0
-	for _, t in Territory.GetMapDefinition().territories do
-		if t.conquerable ~= false then mapProvinces += 1 end
-	end
+	local mapProvinces = conquerableCount()
+	local given: { [string]: { { id: string, gold: number, paying: boolean } } } = {}
 	local rulers = Hierarchy.GetSnapshot().rulers
 	local divisor = EconomyConfig.LordShareDivisor
 	for _, ruler in rulers do
 		if goldByRuler[ruler.rulerId] == nil then continue end
-		local rows: { LandLimit.Row } = {}
-		for _, territoryId in Territory.GetOwnedTerritoryIds(ruler.rulerId) do
-			local def = byId[territoryId]
-			if def then
-				table.insert(rows, { id = territoryId, gold = def.baseGoldIncome + (if buildingIncome then buildingIncome(territoryId) else 0) })
-			end
-		end
+		local rows = landRows(ruler.rulerId, byId)
 		local limit = LandLimit.Limit(ruler.titleRank, mapProvinces)
 		local paying, base = LandLimit.Split(rows, limit)
 		local land, payingCount, unpaid = 0, 0, {}
+		given[ruler.rulerId] = {}
 		for _, row in rows do
+			if landGiver and ruler.liegeId ~= "" and landGiver(row.id) == ruler.liegeId then
+				table.insert(given[ruler.rulerId], { id = row.id, gold = row.gold, paying = paying[row.id] == true })
+			end
 			if paying[row.id] then
 				land += byId[row.id].baseGoldIncome
 				payingCount += 1
@@ -120,27 +143,54 @@ local function allEarnings(): { [string]: Earnings }
 		result[ruler.rulerId] = {
 			rank = ruler.titleRank, count = #rows, limit = limit, payingCount = payingCount, unpaid = unpaid,
 			land = land, base = base, own = EconomyPayout.IncomeWithRank(base, ruler.titleRank),
-			share = 0, lordCount = 0, fromLords = 0,
+			share = 0, payerCount = 0, received = 0, landPayments = {},
 			parts = EconomyPayout.Units(base, ruler.titleRank) * divisor,
 		}
 	end
-	-- Shares come from what lords earn on their own land, so they never pass further up.
+	-- Shares come from what a vassal earns on their own land, so they never pass further up.
 	for _, ruler in rulers do
-		local lord, liege = result[ruler.rulerId], result[ruler.liegeId]
-		if ruler.isAI and lord and liege then
-			local paid = EconomyPayout.Units(lord.base, lord.rank)
-			lord.parts -= paid
-			lord.share = lord.own / divisor
-			liege.parts += paid
-			liege.fromLords += lord.share
-			liege.lordCount += 1
+		local vassal, liege = result[ruler.rulerId], result[ruler.liegeId]
+		if not vassal or not liege then continue end
+		local function pay(goldPerMinute: number): number
+			local parts = EconomyPayout.Units(goldPerMinute, vassal.rank)
+			local share = EconomyPayout.IncomeWithRank(goldPerMinute, vassal.rank) / divisor
+			vassal.parts -= parts
+			vassal.share += share
+			liege.parts += parts
+			liege.received += share
+			return share
+		end
+		if ruler.isAI then
+			pay(vassal.base)
+			liege.payerCount += 1
+		elseif #given[ruler.rulerId] > 0 then
+			for _, row in given[ruler.rulerId] do
+				local share = if row.paying then pay(row.gold) else 0
+				table.insert(vassal.landPayments, { id = row.id, gold = share, paid = true })
+				table.insert(liege.landPayments, { id = row.id, gold = share, paid = false })
+			end
+			liege.payerCount += 1
 		end
 	end
 	return result
 end
 
+-- Whether this province would be among the ones that pay if the ruler owned it.
+function EconomyService.WouldPay(rulerId: string, territoryId: string): boolean
+	local byId = definitionById()
+	local def = byId[territoryId]
+	if not def then return false end
+	for _, ruler in Hierarchy.GetSnapshot().rulers do
+		if ruler.rulerId ~= rulerId then continue end
+		local rows = landRows(rulerId, byId)
+		table.insert(rows, { id = territoryId, gold = def.baseGoldIncome + (if buildingIncome then buildingIncome(territoryId) else 0) })
+		return LandLimit.Split(rows, LandLimit.Limit(ruler.titleRank, conquerableCount()))[territoryId] == true
+	end
+	return false
+end
+
 local function netIncome(earnings: Earnings): number
-	return earnings.own - earnings.share + earnings.fromLords
+	return earnings.own - earnings.share + earnings.received
 end
 
 function EconomyService.GetIncomeGoldPerMinute(rulerId: string): number
@@ -148,7 +198,7 @@ function EconomyService.GetIncomeGoldPerMinute(rulerId: string): number
 	return if earnings then netIncome(earnings) else 0
 end
 
--- Gold per minute this AI lord pays their direct liege.
+-- Gold per minute this ruler pays their direct liege.
 function EconomyService.GetShare(rulerId: string): number
 	local earnings = allEarnings()[rulerId]
 	return if earnings then earnings.share else 0
@@ -166,8 +216,10 @@ local function playerSnapshot(rulerId: string, earnings: Earnings)
 		baseIncomeGoldPerMinute = earnings.base,
 		titleBonusGoldPerMinute = earnings.own - earnings.base,
 		rankBonusPercent = EconomyPayout.RankBonusPercent(earnings.rank),
-		lordCount = earnings.lordCount,
-		lordIncomeGoldPerMinute = earnings.fromLords,
+		payerCount = earnings.payerCount,
+		vassalIncomeGoldPerMinute = earnings.received,
+		paidGoldPerMinute = earnings.share,
+		landPayments = earnings.landPayments,
 		payoutIntervalSeconds = EconomyConfig.PayoutIntervalSeconds,
 		nextPayoutAt = nextPayoutAt,
 	}
@@ -183,7 +235,7 @@ local function inspectSnapshot(rulerId: string)
 		rankBonusPercent = EconomyPayout.RankBonusPercent(if earnings then earnings.rank else 1),
 		ownedTerritoryCount = #Territory.GetOwnedTerritoryIds(rulerId),
 		landLimit = if earnings then earnings.limit else 0,
-		lordIncomeGoldPerMinute = if earnings then earnings.fromLords else 0,
+		vassalIncomeGoldPerMinute = if earnings then earnings.received else 0,
 		shareGoldPerMinute = if earnings then earnings.share else 0,
 	}
 end

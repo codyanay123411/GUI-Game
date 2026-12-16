@@ -268,6 +268,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** The lord's troops join by themselves. Only the direct liege sees the lord's troops and gold; the attacker sees only the combined number at the reveal. If the liege leaves, the battle ends and the land becomes Unclaimed. Gold isn't too tight, and handing over land feels worth it. Over a full match, lords feel useful but clearly weaker than a player vassal.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-15.
 
+### LAND-MP-01 — Giving land between real players (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Make one player the other's vassal. Offer a province and accept it; repeat with decline, cancel and letting it run out. Attack the province from a third account while an offer is open. Have a treaty in place during a transfer. Then have the vassal betray, or leave the game.
+- **Expected:** Only the two players see the offer. Both Economy screens agree on the payment. Attacked land can't change hands. The treaty stays. Payments stop when the vassal betrays, leaves or loses the land. Handing over land feels worth it.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-15, except treaties, which were not tried.
+
 ### MIL-MP-11 — Two-client Ready vs 40s/55s timers and RecruitMax/lock races
 
 - **Scenario:** One player Ready early, the other AFK; emergency **M** recruit then commit; last-millisecond SetCommit vs auto-lock.

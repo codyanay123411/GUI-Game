@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Give land to player vassals
+
+Offer a province to a player under you. They own it and pay you half its gold while they're your vassal. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Allow full-army battles
 
 Battle sliders go up to 100%. [Evidence](PROGRESS.md).

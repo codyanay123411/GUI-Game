@@ -1,6 +1,6 @@
 # Giving land to players
 
-Status: approved by the Director on 2026-12-15. Nothing here is built yet.
+Status: approved by the Director on 2026-12-15. Built the same day; see [Progress](../../../AI/PROGRESS.md).
 
 ## Why
 

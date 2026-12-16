@@ -4,6 +4,7 @@
 
 local PoliticalHierarchyConfig = {
 	VassalageRequestLifetimeSeconds = 30,
+	LandOfferLifetimeSeconds = 30,
 }
 
 return PoliticalHierarchyConfig

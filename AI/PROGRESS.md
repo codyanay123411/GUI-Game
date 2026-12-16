@@ -1,5 +1,17 @@
 # Progress
 
+## Give land to player vassals — 2026-12-15
+
+A ruler can offer a province to a player who is their direct vassal. The vassal has 30 seconds to accept, then owns it and pays half its gold back while they stay that ruler's vassal. New: `LandGrantService`. Changed: `EconomyService`, `PoliticalHierarchyConfig`, `MatchReplayService`, both map menu modules, `PoliticalHierarchyController`, `MapAttentionController`, `EconomyController`. [Design](../docs/superpowers/specs/2026-12-15-give-land-design.md), [plan](../docs/superpowers/plans/2026-12-15-give-land.md).
+
+- **Settled while planning:** a player can have one land offer waiting at a time, so pop-ups don't stack.
+- **Automatically tested (Studio Solo, made-up rulers and the real player):** offer, accept, decline, cancel, expiry and repeated requests; wrong people refused; Capital, last province, attacked land and sailing ships refused, with the Capital, attack and ships also checked at accept; farm kept, no gold moved; half share, title bonus, real payouts, over-limit land, no pass up to a higher liege; payments stop on capture and betrayal and stay stopped after retaking the land or rejoining; a vassal's battle, the giver's nearby battle and a fleet carried on; restart clears everything. Several checks first failed because of test setup (wrong neighbors, rejected Capital); each was rerun correctly and passed.
+- **Studio tested:** Give land panel, waiting state, double-clicked Offer and Accept, Decline, map marker, Info and Economy rows. Pop-up and Economy also at the largest font and UI scale.
+- **Not tested:** two real players, treaties during a transfer, phone size, published server. See [LAND-MP-01](PLAYTEST_BACKLOG.md).
+- **Director acceptance:** pending.
+
+Next: the Director tries it with a friend.
+
 ## Director playtest of AI lords, land limit and 100% troops — 2026-12-15
 
 The Director is testing with a friend and reports that "it all looks pretty solid", then asked for the next work to start. No problems were reported. They didn't say which cases they tried, so the specific scenarios in [AI-MP-01](PLAYTEST_BACKLOG.md) stay open.

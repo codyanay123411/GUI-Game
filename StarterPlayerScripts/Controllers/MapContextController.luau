@@ -103,7 +103,7 @@ function Controller.Start()
 		local height = 0
 		for _, child in list:GetChildren() do
 			if child:IsA("TextButton") then
-				local rowHeight = if mode == "Build" then math.max(64, TextService:GetTextSize(child.Text, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, width - 40), 100000)).Y + 18) else 38
+				local rowHeight = if mode == "Build" or mode == "Grant" then math.max(if mode == "Build" then 64 else 38, TextService:GetTextSize(child.Text, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, width - 40), 100000)).Y + 18) else 38
 				child.Position = UDim2.fromOffset(0, height); child.Size = UDim2.new(1, 0, 0, rowHeight)
 				height += rowHeight + 6
 			end
@@ -193,9 +193,53 @@ function Controller.Start()
 		end
 		redraw()
 	end
+	-- Gold a minute each province earns before any title bonus, farm included.
+	local function provinceGold(): { [string]: number }
+		local earns: { [string]: number } = {}
+		for _, t in mapDef.territories do earns[t.id] = t.baseGoldIncome end
+		for _, entry in State.buildings.provinces or {} do
+			if earns[entry.territoryId] and not (entry.damage and entry.damage.Farm) then earns[entry.territoryId] += FarmPolicy.Income(entry.farmLevel or 0) end
+		end
+		return earns
+	end
+	local function landOf(rulerId: string, earns: { [string]: number }): { LandLimit.Row }
+		local rows: { LandLimit.Row } = {}
+		for _, t in State.territory.territories do
+			if t.ownerRulerId == rulerId and earns[t.territoryId] then table.insert(rows, { id = t.territoryId, gold = earns[t.territoryId] }) end
+		end
+		return rows
+	end
+	-- Your next best province starts paying, so the real loss can be less than this one earns.
+	local function goldLost(earns: { [string]: number }): number
+		local now = landOf(context.me.rulerId, earns)
+		local limit = tonumber(State.economy.landLimit) or #now
+		local shared: { [string]: boolean } = {}
+		for _, payment in State.economy.landPayments or {} do if payment.paid then shared[payment.id] = true end end
+		local function kept(rows: { LandLimit.Row }): number
+			local paying = LandLimit.Split(rows, limit)
+			local total = 0
+			for _, row in rows do
+				if paying[row.id] then total += row.gold * (if shared[row.id] then 1 - 1 / EconomyConfig.LordShareDivisor else 1) end
+			end
+			return total
+		end
+		local after = {}
+		for _, row in now do if row.id ~= selected then table.insert(after, row) end end
+		return (kept(now) - kept(after)) * (1 + (tonumber(State.economy.rankBonusPercent) or 0) / 100)
+	end
+	local function prestigeLost(): number
+		local capitalLevel = State.buildings.capitalLevel or 0
+		for _, entry in State.buildings.provinces or {} do
+			if entry.territoryId == State.buildings.capitalProvince and entry.damage and entry.damage.Capital then capitalLevel = 0 end
+		end
+		local _, _, capitalPrestige = BuildingPolicy.Capital(capitalLevel)
+		return TitleConfig.PrestigePerPersonalProvincePerMinute * (1 + capitalPrestige)
+	end
 	redraw = function()
 		context = resolve()
 		if not context or priority() then hide(); return end
+		-- Once they accept, this is their land.
+		if mode == "Grant" and not (context.me and context.holder and context.holder.rulerId == context.me.rulerId) then mode = "Info" end
 		if not mode then showRadial(); return end
 		Radial.Hide()
 		beginActions()
@@ -210,6 +254,7 @@ function Controller.Start()
 		local place = context.definition.displayName
 		header.Text = if mode == "Build" then "Build in " .. place
 			elseif mode == "Lord" then "Appoint a lord in " .. place
+			elseif mode == "Grant" then "Give " .. place
 			elseif mode == "War" then (if holder then "Attack " else "Conquer ") .. place
 			elseif mode == "Naval" then "Attack " .. place .. " by sea"
 			elseif mode == "Betrayal" then "Betray your liege"
@@ -312,34 +357,13 @@ function Controller.Start()
 			if reason then
 				table.insert(lines, reason)
 			else
-				local capitalLevel = State.buildings.capitalLevel or 0
-				for _, entry in State.buildings.provinces or {} do
-					if entry.territoryId == State.buildings.capitalProvince and entry.damage and entry.damage.Capital then capitalLevel = 0 end
-				end
-				local _, _, capitalPrestige = BuildingPolicy.Capital(capitalLevel)
-				-- Your next best province starts paying, so the real loss can be less than this one earns.
-				local earns: { [string]: number } = {}
-				for _, t in mapDef.territories do earns[t.id] = t.baseGoldIncome end
-				for _, entry in State.buildings.provinces or {} do
-					if earns[entry.territoryId] and not (entry.damage and entry.damage.Farm) then earns[entry.territoryId] += FarmPolicy.Income(entry.farmLevel or 0) end
-				end
-				local now, after = {}, {}
-				for _, t in State.territory.territories do
-					if t.ownerRulerId == context.me.rulerId and earns[t.territoryId] then
-						local entry = { id = t.territoryId, gold = earns[t.territoryId] }
-						table.insert(now, entry)
-						if t.territoryId ~= selected then table.insert(after, entry) end
-					end
-				end
-				local limit = tonumber(State.economy.landLimit) or #now
-				local _, goldNow = LandLimit.Split(now, limit)
-				local _, goldAfter = LandLimit.Split(after, limit)
-				local loss = (goldNow - goldAfter) * (1 + (tonumber(State.economy.rankBonusPercent) or 0) / 100)
+				local earns = provinceGold()
+				local loss = goldLost(earns)
 				table.insert(lines, "An AI vassal will rule and defend it.")
 				table.insert(lines, string.format("Pays you %s gold per minute", RulerWeight.Text(earns[selected] / EconomyConfig.LordShareDivisor)))
 				note("You give up:")
 				if loss > 0 then table.insert(lines, string.format("• %s gold per minute", RulerWeight.Text(loss))) end
-				table.insert(lines, string.format("• %s prestige per minute", RulerWeight.Text(TitleConfig.PrestigePerPersonalProvincePerMinute * (1 + capitalPrestige))))
+				table.insert(lines, string.format("• %s prestige per minute", RulerWeight.Text(prestigeLost())))
 				table.insert(lines, "• Two thirds of its land value")
 				table.insert(lines, "• The troops you leave")
 				for _, id in context.me.vassalIds do
@@ -362,6 +386,38 @@ function Controller.Start()
 					if lordPending == token then lordPending = nil; lordFeedback = "That took too long. Try again."; if mode == "Lord" then redraw() end end
 				end)
 			end, reason == nil and lordPending == nil)
+		elseif mode == "Grant" then
+			local open = nil
+			for _, offer in State.grants.requests or {} do
+				if offer.territoryId == selected and offer.fromRulerId == context.me.rulerId then open = offer end
+			end
+			if open then
+				local to = context.rulers[open.toRulerId]
+				table.insert(lines, string.format("Waiting for %s to answer…", if to then to.displayName else "them"))
+				action("Cancel offer", function() MatchIntent.Send(remotes.GrantsClientEvent :: RemoteEvent, "Cancel", open.requestId) end)
+			elseif context.lordReason then
+				table.insert(lines, context.lordReason)
+			else
+				local earns = provinceGold()
+				local loss = goldLost(earns)
+				table.insert(lines, "Your vassal will own and defend it.")
+				table.insert(lines, string.format("Pays you %s gold per minute while they're your vassal", RulerWeight.Text(earns[selected] / EconomyConfig.LordShareDivisor)))
+				table.insert(lines, "Still counts fully toward winning")
+				note("You give up:")
+				if loss > 0 then table.insert(lines, string.format("• %s gold per minute", RulerWeight.Text(loss))) end
+				table.insert(lines, string.format("• %s prestige per minute", RulerWeight.Text(prestigeLost())))
+				note(if #context.playerVassals == 0 then "You have no player vassals." else "You can't take it back, even if they betray you.")
+				local revision = nil
+				for _, entry in State.buildings.provinces or {} do if entry.territoryId == selected then revision = entry.ownershipRevision end end
+				for _, vassal in context.playerVassals do
+					local rows = landOf(vassal.rulerId, earns)
+					table.insert(rows, { id = selected :: string, gold = earns[selected] })
+					local paying = LandLimit.Split(rows, LandLimit.Limit(vassal.titleRank, #mapDef.territories))
+					action("Offer to " .. vassal.displayName .. (if paying[selected] then "" else "\nOver their limit: pays you nothing"), function()
+						if revision then MatchIntent.Send(remotes.GrantsClientEvent :: RemoteEvent, "Offer", selected, vassal.rulerId, revision) end
+					end, revision ~= nil)
+				end
+			end
 		elseif mode == "War" then
 			attackFacts()
 			note(if context.warReason then Resolver.PlainReason(context.warReason)
@@ -466,6 +522,13 @@ function Controller.Start()
 				if mine and overLimit then table.insert(lines, "Over your limit: earns no gold") end
 				if not mine then table.insert(lines, Resolver.ShortRelation(context.relation)) end
 				if liege and not (context.me and liege.rulerId == context.me.rulerId) then table.insert(lines, (if mine then "Your liege: " else "Their liege: ") .. liege.displayName) end
+				for _, payment in State.economy.landPayments or {} do
+					if payment.id == selected and (payment.gold > 0 or not payment.paid) then
+						table.insert(lines, if payment.paid then string.format("You pay your liege %s gold per minute", RulerWeight.Text(payment.gold))
+							elseif payment.gold > 0 then string.format("Pays you %s gold per minute", RulerWeight.Text(payment.gold))
+							else "Over their limit: pays you nothing")
+					end
+				end
 				for _, lord in State.lords.lords or {} do
 					if lord.rulerId == holder.rulerId then
 						table.insert(lines, string.format("Troops: %d / %d", lord.troops, lord.limit))

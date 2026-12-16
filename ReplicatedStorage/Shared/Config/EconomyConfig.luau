@@ -13,7 +13,8 @@ local EconomyConfig = {
 	-- Provinces a ruler can run themselves, as a part of the whole map by rank. 32 provinces: 4, 6, 10, 16.
 	LandLimitRatios = table.freeze({ [1] = 0.125, [2] = 0.1875, [3] = 0.3125, [4] = 0.5 }),
 	LandLimitMinimum = 2,
-	-- An AI lord pays one part in this many to their liege. Whole numbers keep the split exact.
+	-- An AI lord pays one part in this many to their liege, and so does a player for land their liege gave them.
+	-- Whole numbers keep the split exact.
 	LordShareDivisor = 2,
 	-- Current rank only; basis points keep whole-Gold remainder accounting exact.
 	RankBonusBasisPoints = table.freeze({ [1] = 0, [2] = 50, [3] = 100, [4] = 200 }),

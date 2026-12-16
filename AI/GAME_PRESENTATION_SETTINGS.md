@@ -191,9 +191,13 @@ Known and left for later: the notice banner can cover a side panel's title in sm
 
 `CommitmentBar` spaces any number of stops evenly. Battles use six, ending at 100%; recruiting and lords use five.
 
+### Give land — 2026-12-15
+
+Uses the province panel and its action buttons, one button per player vassal. The offer reuses the vassalage offer card and overlay with the header "Land offer"; the overlay shows one card at a time. Economy rows are "From your vassals" (AI lords and players) and "Paid to your liege".
+
 ### Land limit text — 2026-12-15
 
-Economy has a "Land limit" section with one row, such as "Land you run: 5 of 4", and a "From your lords" row when there is one. Info and Build say "Over your limit: earns no gold".
+Economy has a "Land limit" section with one row, such as "Land you run: 5 of 4", and a "From your vassals" row when there is one. Info and Build say "Over your limit: earns no gold".
 
 ### Appoint lord panel — 2026-12-15
 

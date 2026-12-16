@@ -16,6 +16,7 @@ local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitF
 
 local Councils = require(script.Parent.PoliticalCouncilController)
 local Widgets = require(script.Parent.PanelWidgets)
+local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 
 local player = Players.LocalPlayer
 local PoliticalHierarchyController = {}
@@ -111,6 +112,12 @@ function PoliticalHierarchyController.Start()
 	local offerOverlay = gui:WaitForChild("VassalageOfferOverlay") :: Frame
 	offerOverlay.Visible = false
 	local overlayExtra = offerOverlay:WaitForChild("ExtraList") :: Frame
+	local offerHeader = offerOverlay:WaitForChild("Header") :: TextLabel
+	local grantIntent = remotes:WaitForChild("GrantsClientEvent") :: RemoteEvent
+	local grantPush = remotes:WaitForChild("GrantsServerEvent") :: RemoteEvent
+	local landOffers: { any } = {}
+	local placeNames: { [string]: string } = {}
+	for _, province in Catalog.GetDefault().territories do placeNames[province.id] = province.displayName end
 
 	local myRulerId: string? = nil
 	local receivedState = false
@@ -232,20 +239,22 @@ function PoliticalHierarchyController.Start()
 		clearFrameChildren(overlayExtra)
 		local incomingCount = 0
 		local meId = if me then me.rulerId else nil
-		for _, request in snapshot.requests do
+		local function addCard(request: any, remote: RemoteEvent, header: string, describe: (string, string) -> string)
 			if meId and request.toRulerId == meId then
 				layoutOrder += 1
 				incomingCount += 1
+				if incomingCount == 1 then offerHeader.Text = header end
 				local from = rulerById(request.fromRulerId)
-				local fromName = if from then (from.titleName .. " " .. from.displayName) else request.fromRulerId
+				local fromName = if from then (from.titleName .. " " .. from.displayName) else "Your liege"
 				local card = offerCardTemplate:Clone()
 				card.Name = "OfferCard_" .. tostring(layoutOrder)
 				card:SetAttribute("RequestId", request.requestId)
-				card.Visible = true
+				-- The overlay has room for one card; the next appears once this is answered.
+				card.Visible = incomingCount == 1
 				card.LayoutOrder = layoutOrder
 				card.Parent = overlayExtra
 				local label = card:WaitForChild("Label") :: TextLabel
-				label.Text = string.format("%s wants to be your vassal.", fromName)
+				label.Text = describe(fromName, if from then from.displayName else fromName)
 				local accept = card:FindFirstChild("AcceptButton", true) :: TextButton
 				local decline = card:FindFirstChild("DeclineButton", true) :: TextButton
 				accept.Visible = true
@@ -257,12 +266,22 @@ function PoliticalHierarchyController.Start()
 				PrototypeGuiTheme.applyDangerButton(decline)
 				decline.TextSize = 14
 				accept.MouseButton1Click:Connect(function()
-					MatchIntent.Send(clientIntent, "Accept", request.requestId)
+					MatchIntent.Send(remote, "Accept", request.requestId)
 				end)
 				decline.MouseButton1Click:Connect(function()
-					MatchIntent.Send(clientIntent, "Decline", request.requestId)
+					MatchIntent.Send(remote, "Decline", request.requestId)
 				end)
 			end
+		end
+		for _, request in snapshot.requests do
+			addCard(request, clientIntent, "Vassalage offer", function(name) return name .. " wants to be your vassal." end)
+		end
+		for _, offer in if gui:GetAttribute("MatchEnded") == true then {} else landOffers do
+			addCard(offer, grantIntent, "Land offer", function(_, name)
+				return string.format("%s offers you %s.\n%s", name, placeNames[offer.territoryId] or "a province",
+					if offer.overLimit then "Over your limit: earns no gold."
+					else string.format("It earns %g gold per minute. You pay them half.", tonumber(offer.gold) or 0))
+			end)
 		end
 		if incomingCount > 0 then Transitions.Show(offerOverlay :: any) else Transitions.Hide(offerOverlay :: any, true) end
 		print(
@@ -306,7 +325,21 @@ function PoliticalHierarchyController.Start()
 		end
 	end)
 
+	MatchIntent.ConnectPush(grantPush, function(kind: any, payload: any)
+		if kind == "State" then
+			local ok, decoded = pcall(HttpService.JSONDecode, HttpService, payload)
+			if not ok or typeof(decoded) ~= "table" then return end
+			landOffers = decoded.requests or {}
+			refresh()
+		elseif kind == "Notice" and typeof(payload) == "string" then
+			showNotice(payload)
+		end
+	end)
+	MatchIntent.OnChanged(function() landOffers = {} end)
+	gui:GetAttributeChangedSignal("MatchEnded"):Connect(refresh)
+
 	refresh()
+	MatchIntent.Send(grantIntent, "Ready")
 	MatchIntent.Send(clientIntent, "Ready")
 	print("[Hierarchy] remote Ready sent", player.Name)
 end

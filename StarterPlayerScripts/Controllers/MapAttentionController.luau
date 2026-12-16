@@ -61,14 +61,14 @@ function Controller.Start()
 		local rootId = localRuler and (localRuler.rootRulerId or localId)
 		local keep = {}
 		if gui:GetAttribute("MatchEnded") ~= true then
-			for _, system in { "diplomacy", "hierarchy" } do
+			for _, system in { "diplomacy", "hierarchy", "grants" } do
 				for _, request in State[system].requests or {} do
 					-- These services publish server os.clock deadlines, not synchronized time.
 					-- Their authoritative expiry pushes remove requests from this snapshot.
 					if request.toRulerId ~= localId then continue end
 					local id = system .. ":" .. request.requestId
 					keep[id] = true
-					add({ id = id, rulerId = request.fromRulerId, priority = 2, category = "diplomacy", system = system, requestId = request.requestId })
+					add({ id = id, rulerId = request.fromRulerId, priority = 2, category = "diplomacy", system = system, requestId = request.requestId, targetTerritoryId = request.territoryId })
 				end
 			end
 			for _, war in View.FilterWarsForLocalRoot(State.warfare.wars, rootId, localId) do
@@ -135,7 +135,7 @@ function Controller.Start()
 			Communications.OpenContext(event.contextId)
 		elseif event.category == "diplomacy" then
 			Strategy.OpenSystem("Map")
-			local overlay = gui[if event.system == "hierarchy" then "VassalageOfferOverlay" else "DiplomacyOfferOverlay"]
+			local overlay = gui[if event.system == "diplomacy" then "DiplomacyOfferOverlay" else "VassalageOfferOverlay"]
 			-- Incoming cards already contain the authorized Accept/Decline handlers.
 			overlay.Visible = true
 			for _, card in overlay.ExtraList:GetChildren() do
@@ -143,6 +143,8 @@ function Controller.Start()
 					local focused = card:GetAttribute("RequestId") == event.requestId
 					card.BackgroundColor3 = if focused then Theme.Colors.action else Theme.Colors.row
 					if focused then card.LayoutOrder = -1 end
+					-- This overlay has room for one card.
+					if event.system ~= "diplomacy" then card.Visible = focused end
 				end
 			end
 		elseif event.category == "war" then
