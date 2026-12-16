@@ -2,7 +2,7 @@
 
 ## 2026-12-15 — Ruler location matters
 
-The Director ruled that where a ruler is on the future campaign map affects the game, rather than being only visual. The Director then ruled that a ruler must be present to fight a battle, because a medieval ruler could not command remotely. This replaced a same-day answer allowing remote command without a bonus. Defense while the ruler is away is undecided, and implementation is not authorized. [Roadmap](ROADMAP.md).
+The Director ruled that where a ruler is on the future campaign map affects the game, rather than being only visual. The Director then ruled that a ruler must be present to fight a battle, because a medieval ruler could not command remotely. This replaced a same-day answer allowing remote command without a bonus. If land is attacked while its ruler is away, its garrison defends. Garrison size and strength are undecided, and implementation is not authorized. [Roadmap](ROADMAP.md).
 
 ## 2026-12-15 — Build for what comes later
 

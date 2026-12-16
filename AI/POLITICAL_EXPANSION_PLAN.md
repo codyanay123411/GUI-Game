@@ -95,7 +95,7 @@ Purpose: encourage delegation and building tall. **Recommendation, not approved:
 
 **Code check (2026-12-15):** Betrayal, war, recruitment, treaties, fealty and spending already act on a ruler ID. `BuildingService.PurchaseBuilding` and `TitleProgressionService.EstablishForPlayer` take a Roblox `Player`, so they need a shared ruler-ID entry before AI can use them. Other player-only paths were not audited.
 
-**Location (2026-12-15):** ruler position will affect the rules, so the AI ruler design must give each AI a server-owned location the same way as players. Rulers must be present to fight; defense while away is undecided. See the [roadmap](ROADMAP.md).
+**Location (2026-12-15):** ruler position will affect the rules, so the AI ruler design must give each AI a server-owned location the same way as players. Rulers must be present to fight; a garrison defends while they are away. See the [roadmap](ROADMAP.md).
 
 **Code check, battles (2026-12-15):** when a vassal's province is attacked, only the realm's top ruler commits troops and supplies castle support; the vassal's own troops take no part. The presence rule therefore needs a way for a local ruler, player or AI, to defend.
 
