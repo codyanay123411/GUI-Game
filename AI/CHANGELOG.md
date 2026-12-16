@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Observer lives in the admin Logs
+
+`;observer on` shows every chat in the server in the admin panel's Logs, with the chat, title and relationship. The observer screen is gone. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Regions
 
 The map has 8 named regions. Hold all 4 provinces of one, with your vassals' help, for 5 extra gold a minute. [Evidence](PROGRESS.md).

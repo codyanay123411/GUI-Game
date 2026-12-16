@@ -21,6 +21,8 @@ Official references: [TextChannel](https://create.roblox.com/docs/reference/engi
 
 Native channel tabs/input support ordinary custom channels. Native single-window history does not provide the existing prototype's separate neutral observer transcript with local mute and simultaneous viewer-specific context labels/history. Retain a bounded Communications panel for those presentation requirements, backed entirely by native receipts. No player text travels through custom remotes. Authoritative label envelopes contain only developer/game-state metadata keyed to native MessageId; they cannot create a transcript entry without a native Success receipt.
 
+**Since 2026-12-16** the observer transcript is in the admin Logs, not this panel, and only admins who turned observer on hold these sources.
+
 Authorized observers use read-only native TextSources and native delivery/privacy rules, including Direct requester eligibility. They never become ordinary Council/Allies/Direct participants. If Roblox denies an observer delivery, do not bypass it. Full observer visibility under real account restrictions requires published/Team Test verification.
 
 The recovered panel is modified in Studio only; GUI instances remain out of filesystem source. Preserve the accepted UI shell; use measured wrapping content inside a scrolling Communications panel rather than reorganizing unrelated panels.

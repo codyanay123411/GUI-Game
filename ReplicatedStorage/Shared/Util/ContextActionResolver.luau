@@ -101,7 +101,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 			end
 		end
 		for _, c in state.communications.contexts or {} do
-			if not c.canSend or c.observerOnly then continue end
+			if not c.canSend then continue end
 			-- Nobody can talk to an AI lord; their liege's realm is still reachable.
 			if holder.isAI and (holder.independent or targetRoot == localRoot or c.kind ~= "diplomatic") then continue end
 			local relevant = (c.kind == "council" and ((holder.liegeId == me.rulerId and c.id == "council:" .. me.rulerId)

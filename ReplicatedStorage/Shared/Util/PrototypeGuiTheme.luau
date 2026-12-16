@@ -257,7 +257,7 @@ function PrototypeGuiTheme.StyleControl(item: Instance)
 	elseif item:IsA("TextButton") then
 		local role = item:GetAttribute("ThemeRole")
 		if item.Name == "CancelButton" or item.Name == "BackButton" or item.Name == "Close" or item.Name == "CloseButton"
-			or item.Name == "HelpButton" or item.Name == "MuteObserver" or item.Name == "DirectButton" or item.Name == "ObserverButton" or item.Name == "Continue" then
+			or item.Name == "HelpButton" or item.Name == "DirectButton" or item.Name == "Continue" then
 			PrototypeGuiTheme.applySecondaryButton(item, item.Active)
 		elseif role == "Secondary" then PrototypeGuiTheme.applySecondaryButton(item, item.Active)
 		elseif role == "Primary" then PrototypeGuiTheme.applyPrimaryButton(item, item.Active)

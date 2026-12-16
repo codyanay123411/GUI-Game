@@ -1,5 +1,18 @@
 # Progress
 
+## Observer moved into the admin Logs — 2026-12-16
+
+The observer screen is gone from Messages, which now shows only a player's own chats. An admin types `;observer on` or `;observer off` (or just `;observer` to switch), and every message in the server shows in the admin panel's Logs, such as `Player3: [Direct: Player2] hi (Lord, vassal of Player2)`. Asked for by the Director. New: `ObserverLog`. Changed: `CommunicationsService`, `CommunicationsPolicy`, `CommunicationsController`, `AdminBridge`, `AdminKohlAddon`, `ModerationKohlAddon`, `ContextActionResolver`, `PrototypeGuiTheme`. Studio only: `ObserverButton` and `MuteObserver` deleted from `CommunicationsPanel`.
+
+- **Found while building:** Kohl already logged every chat line, without its chat, for anyone with its `serverlogs` permission, and saves them across servers. That is unchanged and happens whether observer is on or off. Observer replaces that line on the admin's own screen, so a message appears once.
+- **Kept from the old screen:** every chat type, the sender's title, the political relationship, read-only access. Turning observer off replaces Mute. Same people as before: the named testers and SuperAdmin or higher. It starts off and lasts until they leave, through map restarts.
+- **Balance:** no effect.
+- **Studio tested (Solo):** 13 of 13: who may use it, on, off, switching, junk words, read-only access added and removed. The merge on the admin's screen: either copy arriving first, hidden words, repeated messages, two senders with the same words.
+- **Multiplayer tested (3 fake Local Server accounts):** 11 of 11: an admin reading a council and a private chat between two others, each message once, nothing for a player not observing, no speaking there, off again.
+- **Screens (937 wide, text and density 1.1):** Logs and Messages. Rows are one line and long ones are cut off, so the message comes before the sender's details. No errors of ours.
+- **Not tested:** real accounts, where Roblox may refuse to let an admin into a private chat; Kohl's plain line should still be there (COM-MP-02). Phone. A few test lines were saved to Kohl's chat log by its own saving.
+- **Director acceptance:** not yet.
+
 ## Regions, step 1: land and gold — 2026-12-16
 
 The map is split into 8 named regions of 4 provinces. Holding all of one pays 5 gold a minute. Selecting a province outlines its region and says "Ashmark: you hold 3 of 4" or who holds it, Economy has a "1 whole region" row, and a message says when you gain or lose one. Director-approved [design](../docs/superpowers/specs/2026-12-16-regions-design.md). New: `MapRegions`. Changed: `ValePrototypeMap`, `EconomyConfig`, `EconomyService`, `TerritoryMapService`, `ContextActionResolver`, `MapContextController`, `TerritoryMapController`, `EconomyController`, `WarfareController`.

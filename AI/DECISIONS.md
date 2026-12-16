@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Observer moves into the admin panel
+
+The Director removed the observer screen and moved all it did into the admin Logs, turned on with a command. Messages shows ordinary chats only. Turning observer off replaces the mute button. This supersedes the separate observer transcript (2026-10-09).
+
 ## 2026-12-16 — Regions sit beside the ranks
 
 The Director approved the [design](../docs/superpowers/specs/2026-12-16-regions-design.md). Named groups of land pay 5 gold a minute when held whole and later give names; Duke, King and Emperor don't change. This settles whether territorial titles replace the ranks. Bigger islands pay nothing extra.

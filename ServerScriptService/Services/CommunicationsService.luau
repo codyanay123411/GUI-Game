@@ -28,6 +28,7 @@ local channels: Instance
 local queued = false
 local excluded: { [number]: boolean } = {}
 local lastIntent: { [number]: number } = {}
+local observers: { [number]: boolean } = {} -- Admins who turned observer on; lasts until they leave.
 local snapshotValue: StringValue
 
 local function world(): any
@@ -36,27 +37,24 @@ local function world(): any
 end
 
 local function observer(player: Player): boolean
-	return not excluded[player.UserId] and AdminConfig.IsGameTester(player.UserId)
+	return observers[player.UserId] == true and not excluded[player.UserId] and AdminConfig.IsGameTester(player.UserId)
 end
 
 local function eligible(w: any, context: Context, player: Player): boolean
 	return not excluded[player.UserId] and Policy.Member(w, context, w.users[player.UserId])
 end
 
-local function relationContext(w: any, context: Context): string
-	if context.kind == "diplomatic" then
-		return "Diplomatic / public political reach"
+-- For admin logs: which chat it was, then who the sender is. Never "you" or "yours".
+local function observed(w: any, context: Context, sender: any): (string, string)
+	local other = if context.kind == "direct"
+		then w.users[if sender.userId == context.left then context.right else context.left] else nil
+	if not other then
+		return "[" .. string.gsub(context.label, " — ", ": ", 1) .. "] ", " (" .. sender.titleName .. ")"
 	end
-	if context.kind ~= "direct" then
-		return context.label
-	end
-	local a, b = w.users[context.left], w.users[context.right]
-	if a and b then
-		local relation = if a.liegeId == b.rulerId or b.liegeId == a.rulerId then "Liege ↔ Subject"
-			else "Neighboring rulers"
-		return context.label .. " / " .. relation
-	end
-	return context.label
+	local relation = if other.liegeId == sender.rulerId then "liege of " .. other.displayName
+		elseif sender.liegeId == other.rulerId then "vassal of " .. other.displayName
+		else "neighbor"
+	return "[Direct: " .. other.displayName .. "] ", " (" .. sender.titleName .. ", " .. relation .. ")"
 end
 
 -- Nil when this recipient may not see the message. Never yields or uses cached membership.
@@ -65,11 +63,13 @@ local function identityFor(context: Context, from: Player, to: Player, messageId
 	local ordinary = Policy.Deliver(w, context, from.UserId, to.UserId, false)
 	local observing = observer(to) and Policy.Deliver(w, context, from.UserId, to.UserId, true)
 	if not ordinary and not observing then return nil end
+	local chat, note
+	if observing then chat, note = observed(w, context, w.users[from.UserId]) end
 	return {
 		messageId = messageId, contextId = context.id, kind = context.kind,
 		label = context.label, ordinary = ordinary, observing = observing,
-		prefix = Policy.Prefix(w, context, from.UserId, to.UserId, false),
-		observerPrefix = "[" .. relationContext(w, context) .. "] " .. Policy.Prefix(w, context, from.UserId, to.UserId, true),
+		prefix = Policy.Prefix(w, context, from.UserId, to.UserId),
+		observedName = if observing then from.Name else nil, observedChat = chat, observedNote = note,
 	}
 end
 
@@ -143,10 +143,9 @@ end
 local function stateFor(player: Player, w: any): any
 	local rows, contacts = {}, {}
 	for _, context in contexts do
-		local member = eligible(w, context, player)
-		if member or observer(player) then
+		if eligible(w, context, player) then
 			table.insert(rows, { id = context.id, kind = context.kind, label = context.label,
-				channelName = context.channel and context.channel.Name or "", canSend = member, observerOnly = not member,
+				channelName = context.channel and context.channel.Name or "", canSend = true,
 				platformBlocked = context.platformBlocked == true })
 		end
 	end
@@ -158,7 +157,7 @@ local function stateFor(player: Player, w: any): any
 	end
 	table.sort(rows, function(a, b) return a.id < b.id end)
 	table.sort(contacts, function(a, b) return a.name < b.name end)
-	return { contexts = rows, contacts = contacts, isAdmin = observer(player), testChat = testAccount(player) }
+	return { contexts = rows, contacts = contacts, testChat = testAccount(player) }
 end
 
 local function sync()
@@ -276,6 +275,15 @@ function Service.OpenDirect(player: Player, targetId: any): (boolean, string)
 	return true, id
 end
 
+-- Admin command only, through AdminBridge. Nil switches to the other state.
+function Service.SetObserver(player: Player, on: boolean?): (boolean, string)
+	if not AdminConfig.IsGameTester(player.UserId) then return false, "Not a GameTester." end
+	local wanted = if on == nil then not observers[player.UserId] else on
+	observers[player.UserId] = if wanted then true else nil
+	queueSync()
+	return true, if wanted then "Observer on. Logs now names the chat for every message." else "Observer off."
+end
+
 function Service.DebugInspect(): any
 	local w = world()
 	local result: any = { implementation = "NativeDeliveryV01", contexts = {} }
@@ -325,7 +333,7 @@ function Service.Start()
 	Territory.OwnershipChanged:Connect(queueSync)
 	Diplomacy.StateChanged:Connect(queueSync)
 	Players.PlayerAdded:Connect(function(player) excluded[player.UserId] = nil; queueSync() end)
-	Players.PlayerRemoving:Connect(function(player) excluded[player.UserId] = true; lastIntent[player.UserId] = nil; queueSync() end)
+	Players.PlayerRemoving:Connect(function(player) excluded[player.UserId] = true; lastIntent[player.UserId] = nil; observers[player.UserId] = nil; queueSync() end)
 	MatchState.ConnectIntent(intent, function(player, action, arg)
 		local now = os.clock()
 		if now - (lastIntent[player.UserId] or -math.huge) < 0.15 then return end

@@ -383,7 +383,7 @@ Agent verification is not Director acceptance. Existing MIL rows are unchanged. 
 
 - **Status:** PARTIAL AGENT VERIFICATION; remaining manual cases unverified.
 - **Performed:** three Studio testers; distinct ordinary membership vs read-only tester sources, neutral context/title labels, Alliance break and border-loss political rejection before sync, Council/Direct ruler-removal rejection and settled cleanup. All synthetic clients are tester observers, so retained read-only sources are expected.
-- **Remaining:** non-admin native source destruction, actual disconnect/rejoin, fealty break/root transitions under queued sends; real-account authorized observer receipts, Direct platform restrictions and local mute while ordinary peers continue.
+- **Remaining:** non-admin native source destruction, actual disconnect/rejoin, fealty break/root transitions under queued sends; real-account authorized observer receipts, Direct platform restrictions, and `;observer on` and `off` in the admin Logs while ordinary peers continue (three fake accounts passed on 2026-12-16).
 - **Priority:** High before acceptance.
 
 ### COM-DESIGN-01 — Direct personal-territory adjacency clarification

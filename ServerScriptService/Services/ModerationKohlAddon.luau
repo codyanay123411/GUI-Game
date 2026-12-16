@@ -4,7 +4,9 @@ return function(K)
 	if K.IsServer then require(game:GetService("ServerScriptService").Services.ModerationService).Attach(K)
 	elseif K.IsClient then
 		local player = game:GetService("Players").LocalPlayer
-		local controller=require(player:WaitForChild("PlayerScripts"):WaitForChild("Controllers"):WaitForChild("ModerationController"))
+		local controllers=player:WaitForChild("PlayerScripts"):WaitForChild("Controllers")
+		local controller=require(controllers:WaitForChild("ModerationController"))
+		require(controllers:WaitForChild("ObserverLog")).Attach(K)
 		if not K._strategyReportClientCommand then
 			K._strategyReportClientCommand=true
 			local definition={name="report",group="Utility",description="Open a report form; reports do not automatically punish.",args={},run=function() end}

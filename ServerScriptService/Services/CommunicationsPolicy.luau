@@ -79,13 +79,13 @@ function Policy.Deliver(world: any, context: any, senderId: number, recipientId:
 	return true
 end
 
-function Policy.Prefix(world: any, context: any, senderId: number, viewerId: number, observer: boolean): string
+function Policy.Prefix(world: any, context: any, senderId: number, viewerId: number): string
 	local sender, viewer = world.users[senderId], world.users[viewerId]
 	if not sender then
 		return ""
 	end
 	local tag = ""
-	if not observer and viewer and (context.kind == "diplomatic" or context.kind == "direct") then
+	if viewer and (context.kind == "diplomatic" or context.kind == "direct") then
 		if viewer.liegeId == sender.rulerId then
 			tag = " [Liege]"
 		elseif sender.liegeId == viewer.rulerId then

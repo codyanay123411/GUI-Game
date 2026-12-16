@@ -61,6 +61,7 @@ function AdminBridge.HelpText(): string
 		";addtroops <player|rulerId> <number>",
 		";inspectmilitary <warId>",
 		";inspectcomms",
+		";observer [on|off] — every chat in this server shows in your Logs with its chat, title and relationship",
 		";inspectcontest",
 		";resolvewar <warId> attacker|defender",
 		";inspectrealm <player|rulerId> — read realm membership, personal land and victory progress",
@@ -530,6 +531,12 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		return done(checkLedgers())
 	elseif op == "RestartMap" then
 		return done(require(script.Parent.MatchReplayService).ForceRestart())
+	elseif op == "Observer" then
+		local player = if actorUserId ~= nil then Players:GetPlayerByUserId(actorUserId) else nil
+		if not player then return done(false, "Run this as a player in the game.") end
+		local word = if a == nil then "" else string.lower(tostring(a))
+		if word ~= "" and word ~= "on" and word ~= "off" then return done(false, "Use observer on or observer off.") end
+		return done(Communications.SetObserver(player, if word == "" then nil else word == "on"))
 	elseif op == "NewServer" then
 		local player = if actorUserId ~= nil then Players:GetPlayerByUserId(actorUserId) else nil
 		if not player then return done(false, "Run this as a player in the game.") end

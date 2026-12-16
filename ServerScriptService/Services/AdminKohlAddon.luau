@@ -72,6 +72,10 @@ return function(_K)
 	})
 
 	registerRawTargetType("adminPlayerNames", "player names", nil)
+	if not _K.Registry.types.adminOnOff then
+		_K.Registry.registerType("adminOnOff", { displayName = "on or off", filterLog = true, validate = acceptRawToken, parse = parseRawToken,
+			suggestions = function() return { { { "on" }, "on" }, { { "off" }, "off" } } end })
+	end
 
 	local function runOp(context, operation: string, a: any, b: any)
 		if not RunService:IsServer() then
@@ -383,6 +387,17 @@ return function(_K)
 		args = {},
 		run = function(context)
 			runOp(context, "InspectComms")
+		end,
+	})
+
+	register({
+		name = "observer",
+		description = "Show every chat in this server in your Logs, with its chat, title and relationship.",
+		args = {
+			{ type = "adminOnOff", name = "state", description = "on or off. Leave empty to switch.", optional = true },
+		},
+		run = function(context, state)
+			runOp(context, "Observer", state)
 		end,
 	})
 

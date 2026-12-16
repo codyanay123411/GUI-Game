@@ -39,6 +39,7 @@ Mixed-use tools retained deliberately: `name` updates shared display identity as
 | `;inspectrealm <player name, UserId or rulerId>` | Read root, member personal holding counts, all realm holdings and conquerable Domination progress. Uses hierarchy/map snapshots and existing Domination evaluator; available after match end. |
 | `;checkledgers` | Read all current troop totals/availability/reservations, individual nonnegative whole reservations and territory ownership indexes. Reports concrete failures; no repair/mutation. Before ruler initialization reports unavailable. This snapshot check is not a full gameplay certification. |
 | `;seedbattle <integer 0..2147483647 or clear>` | Explicit DEBUG-only setup through MilitaryService.DebugSetSeed for repeatable future battle RNG. Same seed/input reproduces rolls; no rewriting resolved outcomes. Clear restores normal randomness. Runtime only; rejected after match end. |
+| `;observer [on\|off]` | Show every chat in this server in your own Logs, with its chat, title and relationship. Empty switches. Added 2026-12-16. |
 | `;restartmap` (`;restartmatch`) | DEBUG: restart the match for everyone in this server, during or after a match, through MatchReplayService.ForceRestart. No vote needed. Added 2026-12-15. |
 | `;newserver [Name1,Name2]` | Make a new private server of this place and go there, alone or with named players, through StaffServerService.CreateAndJoin. The current match keeps running. Added 2026-12-15. |
 

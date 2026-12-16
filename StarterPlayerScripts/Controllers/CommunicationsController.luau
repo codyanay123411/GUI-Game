@@ -6,6 +6,7 @@ local TextChatService = game:GetService("TextChatService")
 local TextService = game:GetService("TextService")
 local Config = require(ReplicatedStorage.Shared.Config.CommunicationsConfig)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local ObserverLog = require(script.Parent.ObserverLog)
 local Controller = {}
 Controller.Received = Instance.new("BindableEvent")
 Controller.Acknowledged = Instance.new("BindableEvent")
@@ -37,8 +38,6 @@ function Controller.Start()
 	local direct = panel:WaitForChild("DirectButton") :: TextButton
 	direct.Text = "Message a neighbor";
 	(panel:WaitForChild("Header") :: TextLabel).Text = "Messages"
-	local observe = panel:WaitForChild("ObserverButton") :: TextButton
-	local muteButton = panel:WaitForChild("MuteObserver") :: TextButton
 	local status = panel:WaitForChild("Status") :: TextLabel
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("CommunicationsClientEvent") :: RemoteEvent
@@ -52,9 +51,8 @@ function Controller.Start()
 	local pending: { [string]: TextChatMessage } = {}
 	local seen: { [string]: boolean } = {}
 	local submitted: { [string]: string } = {}
-	local observerLog: { string } = {}
 	local selected = "diplomatic"
-	local observing, muted, sending = false, false, false
+	local sending = false
 	local testChat = false -- Server sets this only for Studio's fake accounts.
 	local availableContacts = {}
 	local renderList: () -> ()
@@ -107,9 +105,8 @@ function Controller.Start()
 		panel.CanvasSize = UDim2.fromOffset(0, height)
 		local control = math.ceil(34 * scale)
 		local small = math.ceil(60 * scale)
-		place(panel:FindFirstChild("Header") :: GuiObject, 12, 10, width - small * 2 - 16, 26)
+		place(panel:FindFirstChild("Header") :: GuiObject, 12, 10, width - small - 8, 26)
 		place(help, 12 + width - small, 8, small, math.ceil(28 * scale))
-		place(muteButton, 12 + width - small * 2 - 8 - 12, 8, small + 12, math.ceil(28 * scale))
 		local y = 8 + math.ceil(28 * scale) + 10
 		status.Visible = status.Text ~= ""
 		if status.Visible then
@@ -128,11 +125,9 @@ function Controller.Start()
 		local wide = math.ceil(64 * scale)
 		place(input, 12, entry, width - wide - 8, control)
 		place(send, 12 + width - wide, entry, wide, control)
-		local observerWidth = if observe.Visible then math.ceil(100 * scale) + 8 else 0
-		place(direct, 12, actions, width - observerWidth, control)
+		place(direct, 12, actions, width, control)
 		direct.Text = if contacts.Visible then "Back to chat"
-			elseif width - observerWidth < 180 * scale then "Neighbors" else "Message a neighbor"
-		place(observe, 12 + width - observerWidth + 8, actions, math.max(0, observerWidth - 8), control)
+			elseif width < 180 * scale then "Neighbors" else "Message a neighbor"
 		place(transcript, 12, y, width, math.max(60, entry - 10 - y))
 		place(contacts, 12, y, width, math.max(60, entry - 10 - y))
 	end
@@ -187,11 +182,10 @@ function Controller.Start()
 	TextChatService.ChannelTabsConfiguration.Enabled = false
 
 	local function canSpeak(row: any): boolean
-		return row ~= nil and row.canSend == true and not row.platformBlocked and not observing
+		return row ~= nil and row.canSend == true and not row.platformBlocked
 	end
 	-- What the notice line says when there is no short-lived message.
 	standingStatus = function(): string
-		if observing then return "Observer view: read only" end
 		local row = rows[selected]
 		return if row and row.platformBlocked then "Roblox doesn't let you two chat." else ""
 	end
@@ -207,10 +201,8 @@ function Controller.Start()
 		send.Text = if sending then "…" else "Send"
 		-- The highlighted conversation already names the chat, and the input says when it is closed.
 		status.Text = if notice ~= "" then notice else standingStatus()
-		body.Text = table.concat(if observing then observerLog else logs[selected] or {}, "\n\n")
+		body.Text = table.concat(logs[selected] or {}, "\n\n")
 		fitTranscript()
-		muteButton.Visible = observing
-		muteButton.Text = if muted then "Unmute" else "Mute"
 		arrange()
 		task.defer(function()
 			transcript.CanvasPosition = Vector2.new(0, math.max(0, transcript.AbsoluteCanvasSize.Y - transcript.AbsoluteWindowSize.Y))
@@ -224,14 +216,14 @@ function Controller.Start()
 	end
 	local function explain()
 		local row = rows[selected]
-		if row and not observing then
+		if row then
 			append(selected, "[SYSTEM] " .. (Config.Help[row.kind] or "This context is unavailable."))
 			shown[selected] = true
 		end
 		refresh()
 	end
 	local function selectContext(id: string)
-		selected, observing = id, false
+		selected = id
 		contacts.Visible = false
 		transcript.Visible = true
 		unread[id] = 0
@@ -244,7 +236,7 @@ function Controller.Start()
 		MatchIntent.Send(intent, "OpenDirect", userId)
 	end
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
-		if panel.Visible and not observing then unread[selected] = 0; Controller.Acknowledged:Fire(selected); renderList() end
+		if panel.Visible then unread[selected] = 0; Controller.Acknowledged:Fire(selected); renderList() end
 	end)
 	local function button(parent: Instance, text: string, order: number, callback: () -> ()): TextButton
 		local item = Instance.new("TextButton")
@@ -268,7 +260,7 @@ function Controller.Start()
 	local kindOrder = { diplomatic = 1, council = 2, alliance = 3, direct = 4 }
 	renderList = function()
 		local ids = {}
-		for id, row in rows do if not row.observerOnly or logs[id] then table.insert(ids, id) end end
+		for id in rows do table.insert(ids, id) end
 		for id in logs do if not rows[id] then table.insert(ids, id) end end
 		local function rank(id: string): number
 			return if rows[id] then kindOrder[rows[id].kind] or 5 else 6
@@ -292,7 +284,7 @@ function Controller.Start()
 			item.Size = UDim2.new(1, if #ids > (if panel.AbsoluteSize.Y < 420 then 2 else 4) then -8 else 0, 0, rowHeight())
 			local count = unread[id] or 0
 			item.Text = labelFor(id) .. (if count > 0 then "  ·  " .. count .. " new" else "")
-			local current = id == selected and not observing
+			local current = id == selected
 			item.BackgroundColor3 = if current then Theme.Colors.row else Theme.Colors.well
 			item.TextColor3 = if current or count > 0 then Theme.Colors.accentGold else Theme.Colors.textSecondary
 		end
@@ -314,17 +306,14 @@ function Controller.Start()
 	local function show(id: string, meta: any, text: string, userId: number?)
 		if meta.ordinary then
 			append(meta.contextId, meta.prefix .. text)
-			if userId ~= player.UserId and (selected ~= meta.contextId or observing or not panel.Visible) then
+			if userId ~= player.UserId and (selected ~= meta.contextId or not panel.Visible) then
 				unread[meta.contextId] = (unread[meta.contextId] or 0) + 1
 				if userId then
 					Controller.Received:Fire({ id = id, contextId = meta.contextId, userId = userId, kind = meta.kind })
 				end
 			end
 		end
-		if meta.observing and not muted then
-			table.insert(observerLog, meta.observerPrefix .. text)
-			while #observerLog > Config.HistoryLimit do table.remove(observerLog, 1) end
-		end
+		if meta.observing and userId then ObserverLog.Add(userId, meta.observedName, meta.observedChat, text, meta.observedNote) end
 		renderList()
 		refresh()
 	end
@@ -360,9 +349,7 @@ function Controller.Start()
 			for _, row in data.contexts do rows[row.id] = row end
 			availableContacts = data.contacts
 			testChat = data.testChat == true
-			observe.Visible = data.isAdmin
-			if not data.isAdmin then observing = false end
-			if not shown[selected] and rows[selected] and not rows[selected].observerOnly then explain() end
+			if not shown[selected] and rows[selected] then explain() end
 			renderList()
 			refresh()
 		elseif action == "TestMessage" and testChat and typeof(data) == "table" then
@@ -433,17 +420,9 @@ function Controller.Start()
 		for i, contact in availableContacts do button(contacts, contact.name, i, function() MatchIntent.Send(intent, "OpenDirect", contact.userId) end) end
 		refresh()
 	end)
-	observe.Activated:Connect(function()
-		observing = not observing
-		contacts.Visible = false
-		transcript.Visible = true
-		renderList()
-		refresh()
-	end)
-	muteButton.Activated:Connect(function() muted = not muted; refresh() end)
 	MatchIntent.OnChanged(function()
-		rows, logs, shown, unread, identity, pending, seen, submitted, observerLog = {}, {}, {}, {}, {}, {}, {}, {}, {}
-		availableContacts = {};selected = "diplomatic";observing = false;sending = false
+		rows, logs, shown, unread, identity, pending, seen, submitted = {}, {}, {}, {}, {}, {}, {}, {}
+		availableContacts = {};selected = "diplomatic";sending = false
 		labels = {};notice = "";noticeToken += 1
 		input.Text = "";renderList();refresh()
 	end)
