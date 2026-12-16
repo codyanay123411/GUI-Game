@@ -56,7 +56,7 @@ At the end they warn you:
 | 8 | 4.8 | 0.2 | 0 |
 | 14 | 4.8 | 0.2 | 0 |
 
-A lord you ignore completely leaves after about 15 minutes, or 11 if your army is also too small. Counting the provinces next door keeps visits from becoming a chore.
+A lord you ignore completely leaves after about 18 minutes, or 11 if your army is also too small. Counting the provinces next door keeps visits from becoming a chore.
 
 **Winning one back** (chance to win, without a Capital on either side):
 
