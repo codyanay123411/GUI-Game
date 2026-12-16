@@ -89,6 +89,8 @@ Purpose: encourage delegation and building tall. **Recommendation, not approved:
 
 ## 7. AI rulers and quiet-server events
 
+**Chosen next by the Director, 2026-12-16:** AI rulers who start the match with their own land. The [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md) is a draft awaiting approval; nothing is built. This moves part of stage F ahead of stage E.
+
 **Direction:** investigate random AI lords on quiet servers; AI recipients are a prerequisite before enabling domain penalties so a Solo ruler can delegate.
 
 **Recommended foundation, not an approved implementation:** server-owned ruler IDs distinct from Roblox Player/UserId identities, using the same validated economy, personal ownership, buildings, troops, warfare/diplomacy and political rules. Bound population and decision frequency. No invisible income, invented armies or special authority advantages. Audit Player-dependent lifecycle, authorization, filtering/audiences and account lookup before adding non-player identities; never fabricate a Roblox account for an AI. Decide AI eligibility for the currently connected-player council rule and future voting rather than silently treating an NPC as a connected player.
