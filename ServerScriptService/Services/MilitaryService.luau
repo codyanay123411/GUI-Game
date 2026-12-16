@@ -191,6 +191,15 @@ local function allocateCastleSupport(eng: Engagement)
 	eng.castleSupport = total
 	supports[eng.warId] = if total > 0 then guards else nil
 end
+-- An AI lord sends everyone they have at once, after the Castle is manned. Never resolves by itself.
+local function commitLord(eng: Engagement)
+	local holder, holderId = eng.holder, eng.holderId
+	if not holder or not holderId or holder.locked or eng.travel or not Hierarchy.IsAI(holderId) then return end
+	local amount = math.max(0, availableOf(holderId))
+	setReserved(eng.warId, holderId, amount)
+	holder.intended, holder.lockedAmount = amount, amount
+	holder.interacted, holder.locked = true, true
+end
 local function recruitmentRows(rulerId: string): any
 	local rows = {}
 	for _, id in Territory.GetOwnedTerritoryIds(rulerId) do
@@ -606,6 +615,7 @@ local function syncHolders()
 			eng.castleAllocated = false
 			allocateCastleSupport(eng)
 		end
+		commitLord(eng)
 		if allLocked(eng) then resolveBattle(eng) end
 	end
 end
@@ -665,7 +675,10 @@ function MilitaryService.OnWarCreated(war: any)
 		battle = nil,
 		concluded = false,
 	}
-	if not war.travel then allocateCastleSupport(engagements[war.warId]) end
+	if not war.travel then
+		allocateCastleSupport(engagements[war.warId])
+		commitLord(engagements[war.warId])
+	end
 	pushAllPlayers()
 end
 
@@ -718,6 +731,12 @@ function MilitaryService.StageTroopTransfer(fromId: string, toId: string, amount
 	totalByRuler[fromId] -= amount
 	totalByRuler[toId] += amount
 	return true, ""
+end
+-- A new AI lord starts with only the troops their liege leaves behind.
+function MilitaryService.AdmitLord(liegeId: string, lordId: string, troops: number): (boolean, string)
+	assert(totalByRuler[lordId] == nil, "Lord already has troops")
+	totalByRuler[lordId] = 0
+	return MilitaryService.StageTroopTransfer(liegeId, lordId, troops)
 end
 function MilitaryService.PublishTroopTransfer(fromId: string, toId: string)
 	notifyTotal(fromId); notifyTotal(toId)
@@ -944,6 +963,7 @@ local function tickEngagements()
 				if t < eng.travel.arrivesAt then continue end
 				eng.travel = nil;eng.startedAt = t
 				allocateCastleSupport(eng)
+				commitLord(eng)
 				Buildings.NavalLanded(eng.targetTerritoryId)
 				Warfare.TransportArrived(eng.warId)
 				for _, id in { eng.defenderRootId, eng.holderId or "" } do

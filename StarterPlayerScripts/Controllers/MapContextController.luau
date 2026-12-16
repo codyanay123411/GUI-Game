@@ -21,6 +21,10 @@ local CommitmentPolicy = require(ReplicatedStorage.Shared.Util.CommitmentPolicy)
 local CommitmentBar = require(script.Parent.CommitmentBar)
 local FarmPolicy = require(ReplicatedStorage.Shared.Util.FarmPolicy)
 local BuildingConfig = require(ReplicatedStorage.Shared.Config.BuildingConfig)
+local BuildingPolicy = require(ReplicatedStorage.Shared.Util.BuildingPolicy)
+local LordPolicy = require(ReplicatedStorage.Shared.Util.LordPolicy)
+local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
+local TitleConfig = require(ReplicatedStorage.Shared.Config.TitleProgressionConfig)
 local Controller = {}
 local started = false
 
@@ -49,6 +53,15 @@ function Controller.Start()
 		selectedPercent = percent
 		redraw()
 	end)
+	local lordPercent = 50
+	local lordPending: number? = nil
+	local lordSequence = 0
+	local lordFeedback = ""
+	local lordBar = CommitmentBar.Create(panel, "LordTroopBar", 87, function(percent)
+		lordPercent = percent
+		redraw()
+	end, LordPolicy.TroopStops)
+	lordBar.Root.Visible = false
 	local close = panel:WaitForChild("CancelButton") :: TextButton
 	local list = panel:WaitForChild("Actions") :: Frame
 	local mapDef = Catalog.GetDefault()
@@ -83,7 +96,8 @@ function Controller.Start()
 		local y = 56 + body.Size.Y.Offset
 		bar.Root.Position = UDim2.fromOffset(12, y)
 		bar.Root.Size = UDim2.new(1, -24, 0, 96)
-		list.Position = UDim2.fromOffset(12, y + (if bar.Root.Visible then 106 else 0))
+		lordBar.Root.Position, lordBar.Root.Size = bar.Root.Position, bar.Root.Size
+		list.Position = UDim2.fromOffset(12, y + (if bar.Root.Visible or lordBar.Root.Visible then 106 else 0))
 		local height = 0
 		for _, child in list:GetChildren() do
 			if child:IsA("TextButton") then
@@ -169,6 +183,8 @@ function Controller.Start()
 		mode = kind
 		if kind == "War" or kind == "Betrayal" or kind == "Naval" then selectedPercent = 10 end
 		if kind == "Naval" then navalFeedback = "" end
+		if kind == "Lord" then lordPercent = 50 end
+		lordFeedback = ""
 		if kind == "Betrayal" then
 			betrayalQuote = nil; betrayalFeedback = "Checking the cost…"; reviewPending = true
 			MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "PrepareBetrayal", selected)
@@ -183,6 +199,7 @@ function Controller.Start()
 		beginActions()
 		retiredAmount.Visible = false
 		bar.Root.Visible = mode == "War" or mode == "Betrayal" or mode == "Naval"
+		lordBar.Root.Visible = mode == "Lord" and context.lordReason == nil
 		local pool = if mode == "Betrayal" and betrayalQuote then betrayalQuote.availableAfter else context.available
 		local preview = CommitmentPolicy.Amount(pool, selectedPercent)
 		bar.Set(selectedPercent, string.format("%d troops (%d%%)", preview, selectedPercent), (context.canDeclare or (mode == "Naval" and context.canNaval) or (mode == "Betrayal" and context.canBetray and betrayalQuote ~= nil)) and pending == nil)
@@ -190,12 +207,13 @@ function Controller.Start()
 		local root = context.root
 		local place = context.definition.displayName
 		header.Text = if mode == "Build" then "Build in " .. place
+			elseif mode == "Lord" then "Appoint a lord in " .. place
 			elseif mode == "War" then (if holder then "Attack " else "Conquer ") .. place
 			elseif mode == "Naval" then "Attack " .. place .. " by sea"
 			elseif mode == "Betrayal" then "Betray your liege"
 			elseif mode == "Diplomacy" or mode == "Message" then mode .. " · " .. (if holder then holder.displayName else place)
 			else place
-		close.Text = if mode == "War" or mode == "Naval" or mode == "Betrayal" then "Cancel" else "Back"
+		close.Text = if mode == "War" or mode == "Naval" or mode == "Betrayal" or mode == "Lord" then "Cancel" else "Back"
 		local militia = context.province and context.province.neutralDefense
 		local militiaText = if typeof(militia) == "table" then tostring(militia.current) else "…"
 		local lines = {}
@@ -276,6 +294,52 @@ function Controller.Start()
 					end)
 				end, enabled)
 			end
+		elseif mode == "Lord" then
+			local row = nil
+			for _, entry in State.buildings.provinces or {} do if entry.territoryId == selected then row = entry end end
+			local function working(kind: string): number
+				if not row or (row.damage and row.damage[kind]) then return 0 end
+				return row[string.lower(kind) .. "Level"] or 0
+			end
+			local most = LordPolicy.MaxTroops(context.available, working("Town"))
+			local amount = math.floor(most * lordPercent / 100)
+			local reason = context.lordReason or (if not row then "Loading…" else nil)
+			lordBar.Set(lordPercent, string.format("Leave %d troops (most: %d)", amount, most), reason == nil and lordPending == nil)
+			if reason then
+				table.insert(lines, reason)
+			else
+				local capitalLevel = State.buildings.capitalLevel or 0
+				for _, entry in State.buildings.provinces or {} do
+					if entry.territoryId == State.buildings.capitalProvince and entry.damage and entry.damage.Capital then capitalLevel = 0 end
+				end
+				local _, _, capitalPrestige = BuildingPolicy.Capital(capitalLevel)
+				local gold = (context.definition.baseGoldIncome + FarmPolicy.Income(working("Farm"))) * (1 + (tonumber(State.economy.rankBonusPercent) or 0) / 100)
+				table.insert(lines, "An AI vassal will rule and defend it.")
+				note("You give up:")
+				table.insert(lines, string.format("• %s gold per minute", RulerWeight.Text(gold)))
+				table.insert(lines, string.format("• %s prestige per minute", RulerWeight.Text(TitleConfig.PrestigePerPersonalProvincePerMinute * (1 + capitalPrestige))))
+				table.insert(lines, "• Two thirds of its land value")
+				table.insert(lines, "• The troops you leave")
+				for _, id in context.me.vassalIds do
+					if context.rulers[id] and not context.rulers[id].isAI then
+						note("This makes you weaker. A strong vassal could break away.")
+						break
+					end
+				end
+				note(if lordFeedback ~= "" then lordFeedback elseif lordPending then "Appointing…" else "You can't take it back.")
+			end
+			action(if amount > 0 then string.format("Appoint with %d troops", amount) else "Appoint with no troops", function()
+				local latest = resolve()
+				if lordPending or not latest or latest.lordReason or not row then redraw(); return end
+				lordSequence += 1
+				local token = lordSequence
+				lordPending = token; lordFeedback = ""
+				MatchIntent.Send(remotes.LordsClientEvent :: RemoteEvent, "Appoint", selected, amount, row.ownershipRevision, token)
+				redraw()
+				task.delay(8, function()
+					if lordPending == token then lordPending = nil; lordFeedback = "That took too long. Try again."; if mode == "Lord" then redraw() end end
+				end)
+			end, reason == nil and lordPending == nil)
 		elseif mode == "War" then
 			attackFacts()
 			note(if context.warReason then Resolver.PlainReason(context.warReason)
@@ -367,18 +431,26 @@ function Controller.Start()
 			end
 		else
 			if holder then
-				local personal, realm = 0, 0
+				if lordFeedback ~= "" then table.insert(lines, lordFeedback); table.insert(lines, "") end
+				local personal, realm, thirds = 0, 0, 0
 				for _, t in State.territory.territories do
 					if t.ownerRulerId == holder.rulerId then personal += 1 end
 					local r = context.rulers[t.ownerRulerId]
-					if r and (r.rootRulerId or r.rulerId) == (holder.rootRulerId or holder.rulerId) then realm += 1 end
+					if r and (r.rootRulerId or r.rulerId) == (holder.rootRulerId or holder.rulerId) then realm += 1; thirds += RulerWeight.Thirds(r) end
 				end
 				local liege = context.rulers[holder.liegeId]
 				local mine = context.me and holder.rulerId == context.me.rulerId
 				table.insert(lines, if mine then "Your land" else "Ruled by " .. holder.titleName .. " " .. holder.displayName)
 				if not mine then table.insert(lines, Resolver.ShortRelation(context.relation)) end
-				if liege then table.insert(lines, (if mine then "Your liege: " else "Their liege: ") .. liege.displayName) end
+				if liege and not (context.me and liege.rulerId == context.me.rulerId) then table.insert(lines, (if mine then "Your liege: " else "Their liege: ") .. liege.displayName) end
+				for _, lord in State.lords.lords or {} do
+					if lord.rulerId == holder.rulerId then
+						table.insert(lines, string.format("Troops: %d / %d", lord.troops, lord.limit))
+						table.insert(lines, string.format("Gold: %g", lord.gold))
+					end
+				end
 				table.insert(lines, string.format("%s: %d · Whole realm: %d", if mine then "Your provinces" else "Their provinces", personal, realm))
+				if thirds < realm * 3 then table.insert(lines, "Realm counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. " (AI land is worth a third)") end
 			else
 				table.insert(lines, "Unclaimed")
 				table.insert(lines, "Defenders: " .. militiaText .. " militia")
@@ -408,9 +480,19 @@ function Controller.Start()
 			farmPending = nil; farmFeedback = if result.territoryId == selected then result.message else ""; if mode == "Build" then redraw() end
 		end
 	end)
+	MatchIntent.ConnectPush(remotes:WaitForChild("LordsServerEvent") :: RemoteEvent, function(kind, payload)
+		if kind ~= "AppointResult" then return end
+		local ok, result = pcall(HttpService.JSONDecode, HttpService, payload)
+		if not ok or typeof(result) ~= "table" or lordPending ~= result.requestId then return end
+		lordPending = nil
+		if mode ~= "Lord" or result.territoryId ~= selected then return end
+		lordFeedback = result.message
+		if result.accepted then mode = "Info" end
+		redraw()
+	end)
 	Radial.Start(gui, Controller.OpenWorkflow)
 	Map.SelectionChanged.Event:Connect(function(id, position, workflow)
-		if selected ~= id then farmFeedback = "" end
+		if selected ~= id then farmFeedback = ""; lordFeedback = "" end
 		selected = id; point = position or point
 		selectedPercent = 10
 		if workflow == "silent" then hide()
@@ -490,6 +572,7 @@ function Controller.Start()
 	end)
 	MatchIntent.OnChanged(function()
 		farmPending = nil; farmFeedback = ""
+		lordPending = nil; lordFeedback = ""
 		pendingToken += 1;pending = nil;reviewPending = false;betrayalQuote = nil
 		selectedPercent = 10;selected = nil;mode = nil;navalFeedback = "";betrayalFeedback = ""
 		hide()

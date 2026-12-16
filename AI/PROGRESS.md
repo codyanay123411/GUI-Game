@@ -1,5 +1,17 @@
 # Progress
 
+## Appoint AI lords — 2026-12-15
+
+Step 3 of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md), first part. On your own province, **Appoint lord** hands it to a new AI vassal with the troops you choose to leave. The lord earns that province's gold and sends all their troops when it is attacked. They don't spend gold yet. New: `LordConfig`, `LordPolicy`, `LordService`, remotes `LordsClientEvent` / `LordsServerEvent`. [Plan](../docs/superpowers/plans/2026-12-15-appoint-lords.md).
+
+- **Added while planning:** appointing is also refused while your own ships are still sailing from that province, because giving it away would recall them.
+- **Automatically tested (Studio Solo, made-up rulers and the real player):** every refusal; 0 gold and only the troops left; army limit 160, or 200 with a level 1 Town; other battles, fleets and treaty offers survive an appointment; the lord mans the Castle first, then fights beside their liege or alone; losses add up; ships landing; the lord goes when the province falls, the liege leaves or the liege loses their Capital; the lord stays when the liege joins a ruler or betrays one; match end and restart. Three ship checks first failed because the fixture used provinces with no sea route; they passed on the right coast.
+- **Studio tested:** map button to finished appointment with a double click making one lord, the lord's info panel, Realm and Players lists, the refusal under attack, and the largest text and scale settings. The map buttons were widened slightly to fit the new label.
+- **Not tested:** two real players, phone size, published server. See [AI-MP-01](PLAYTEST_BACKLOG.md).
+- **Director acceptance:** pending.
+
+Next: lords spend their own gold on repairs, buildings and troops.
+
 ## AI land counts one third — 2026-12-15
 
 Step 2 of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md) is built. One new module, `RulerWeight`, makes an AI lord worth one third of a player for victory land, title land and both vassal combat bonuses, at every level of the realm. Sums use whole thirds. Public ruler data gains `isAI`, false for every current ruler, so today's matches count as before. Only server test hooks can create an AI ruler.
@@ -7,10 +19,10 @@ Step 2 of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-de
 - **Automatically tested (Studio Solo, made-up rulers):** every split of land on the 32-province map wins at 69 thirds and not below; 8 own plus 15 AI counts as 13; an AI lord under a vassal counts for the top ruler; 3.7 of 4 provinces is refused for Duke and exactly 4 passes the land check; bonuses with players only are unchanged; a resolved battle used the one-third bonus; `;inspectrealm`'s server operation shows 22.7 / 23; restart clears AI rulers.
 - **Studio tested:** top bar, title panel and victory card with fractions ("2.3 of 4", "23.3 / 32").
 - **Not tested:** two real players, phone size, published server.
-- **Open for step 3:** the Players list still shows a realm's actual number of provinces, not the one-third count.
+- **Players list:** shows both numbers since step 3, as "4 in realm (counts as 3.3)".
 - **Director acceptance:** pending.
 
-Next: step 3, AI lords.
+Next: step 3, above.
 
 ## Vassals defend their own land — 2026-12-15
 

@@ -286,9 +286,12 @@ local function removeRulerInternal(rulerId: string)
 	if prestigeRemoving then prestigeRemoving(ruler.rulerId, workspace:GetServerTimeNow()) end
 	rulerRemovingBindable:Fire(ruler.rulerId)
 	detachFromLiege(ruler)
+	local lords = {}
 	for vassalId in ruler.vassalIds do
 		local vassal = rulersById[vassalId]
-		if vassal then
+		if vassal and vassal.isAI then
+			table.insert(lords, vassalId)
+		elseif vassal then
 			vassal.liegeId = nil
 		end
 	end
@@ -301,6 +304,8 @@ local function removeRulerInternal(rulerId: string)
 		rulerIdByUserId[ruler.userId] = nil
 	end
 	rulersById[rulerId] = nil
+	-- An AI lord serves one liege and goes with them; their land becomes Unclaimed.
+	for _, lordId in lords do removeRulerInternal(lordId) end
 end
 
 local function createRuler(props: {
@@ -344,6 +349,9 @@ local function validateFealty(fromRulerId: string, toRulerId: string): (boolean,
 	end
 	if fromRuler.liegeId == toRulerId then
 		return false, "That direct relationship already exists."
+	end
+	if toRuler.isAI then
+		return false, "AI lords can't have vassals."
 	end
 	if not RankRules.CanBecomeVassalOf(fromRuler.titleRank, toRuler.titleRank) then
 		return false, "Cannot become the vassal of a lower-ranked ruler."
@@ -471,6 +479,35 @@ function PoliticalHierarchyService.RestoreBetrayalDetach(id: string, expectedLie
 	attachVassal(liege, ruler)
 end
 function PoliticalHierarchyService.PublishBetrayal()
+	pushState()
+end
+
+function PoliticalHierarchyService.IsAI(rulerId: string): boolean
+	local ruler = rulersById[rulerId]
+	return ruler ~= nil and ruler.isAI
+end
+
+-- Staged server-only appointment. LordService gives the lord troops and gold before publishing.
+function PoliticalHierarchyService.StageLord(liegeId: string, displayName: string): string
+	local liege = rulersById[liegeId]
+	assert(liege and not liege.isAI and not MatchState.IsEnded(), "Invalid liege for an AI lord")
+	local lord = createRuler({
+		rulerId = "Lord_" .. HttpService:GenerateGUID(false),
+		displayName = displayName,
+		titleRank = RankRules.Lord,
+		isMock = false,
+		isAI = true,
+	}, true)
+	attachVassal(liege, lord)
+	return lord.rulerId
+end
+function PoliticalHierarchyService.PublishLord(rulerId: string)
+	rulerCreatedBindable:Fire(rulerId, nil)
+	pushState()
+end
+function PoliticalHierarchyService.RemoveLord(rulerId: string)
+	if MatchState.IsEnded() or not PoliticalHierarchyService.IsAI(rulerId) then return end
+	removeRulerInternal(rulerId)
 	pushState()
 end
 

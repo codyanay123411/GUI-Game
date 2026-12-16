@@ -1,6 +1,6 @@
 # AI lords: first version
 
-Status: **approved by the Director, 2026-12-15.** Steps 1 (shared defense) and 2 (one-third counting) are built; step 3 is not. "Ruled" marks a Director decision; "proposed" marks a call the Director approved with the design.
+Status: **approved by the Director, 2026-12-15.** Steps 1 (shared defense) and 2 (one-third counting) are built. From step 3, appointing and automatic defense are built; lords spending their own gold is not. "Ruled" marks a Director decision; "proposed" marks a call the Director approved with the design.
 
 ## What it is and why
 

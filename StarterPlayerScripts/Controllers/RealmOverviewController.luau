@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local StarterGui = game:GetService("StarterGui")
 local View = require(ReplicatedStorage.Shared.Util.RealmOverviewView)
+local RulerWeight = require(game:GetService("ReplicatedStorage").Shared.Util.RulerWeight)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Controller = {}
 local started = false
@@ -193,6 +194,7 @@ function Controller.Start()
 			local personal, realm = tostring(data.personal or "—"), data.realm
 			row.Holdings.Text = if compact then personal .. (if personal == "1" then " province" else " provinces") else personal
 			if realm and data.personal and realm > data.personal then row.Holdings.Text ..= (if compact then ", " else "\n") .. realm .. " in realm" end
+			if realm and data.realmCounts < realm then row.Holdings.Text ..= " (counts as " .. RulerWeight.Text(data.realmCounts) .. ")" end
 			local relation = relationText(data)
 			row.Relation.Text = relation
 			row.Relation.TextColor3 = if data.war then Color3.fromRGB(238, 135, 128) elseif relation == "—" then C.textMuted else C.section

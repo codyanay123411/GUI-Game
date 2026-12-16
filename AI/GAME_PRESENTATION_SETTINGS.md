@@ -187,6 +187,10 @@ Director request: a smaller province menu that stays on the map, and less text e
 
 Known and left for later: the notice banner can cover a side panel's title in small windows; pressing Map does not close an open Build panel (Back does); the battle panel background is darker than the other panels.
 
+### Appoint lord panel — 2026-12-15
+
+Uses the province panel, its action buttons and the shared commitment bar with stops 0, 25, 50, 75 and 100%. Names of AI rulers end in "(AI)" on every screen. Checked at default and at the largest font and UI scale, and at window widths of about 1460 and 960 pixels.
+
 ## Map look — 2026-12-15
 
 Second polish step. Presentation only; ownership, selection, eligibility and geometry rules are unchanged. Unclaimed land stays neutral gray as Game Design requires.

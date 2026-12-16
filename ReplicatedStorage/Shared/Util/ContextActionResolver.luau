@@ -7,6 +7,7 @@ local Graph = require(script.Parent.RealmGraph)
 local CommsConfig = require(script.Parent.Parent.Config.CommunicationsConfig)
 local Domain = require(script.Parent.PoliticalDomain)
 local Routes = require(script.Parent.NavalRoutes)
+local LordPolicy = require(script.Parent.LordPolicy)
 local Resolver = {}
 
 function Resolver.Resolve(state: any, definitions: { any }, territoryId: string, userId: number, ended: boolean, now: number, mapDef: any?): any
@@ -91,12 +92,14 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		end)
 		local distance = Graph.Distance(localRoot, targetRoot, graph)
 		for _, contact in state.communications.contacts or {} do
-			if tonumber(contact.userId) == tonumber(holder.userId) then
+			if holder.hasUser and tonumber(contact.userId) == tonumber(holder.userId) then
 				table.insert(communication, { label = "Direct", userId = tonumber(holder.userId) })
 			end
 		end
 		for _, c in state.communications.contexts or {} do
 			if not c.canSend or c.observerOnly then continue end
+			-- Nobody can talk to an AI lord; their liege's realm is still reachable.
+			if holder.isAI and (targetRoot == localRoot or c.kind ~= "diplomatic") then continue end
 			local relevant = (c.kind == "council" and ((holder.liegeId == me.rulerId and c.id == "council:" .. me.rulerId)
 				or (me.liegeId == holder.rulerId and c.id == "council:" .. holder.rulerId)
 				or (me.liegeId and me.liegeId == holder.liegeId and c.id == "council:" .. me.liegeId)))
@@ -107,7 +110,8 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	end
 	-- Preserve ordinary root offers; a subject acts as itself. Existing subject-domain
 	-- agreements remain directly addressable even by an independent counterpart.
-	local diplomacyTarget = if ownAgreement or (me and not me.independent) then (holder and holder.rulerId) else targetRoot
+	-- An AI lord makes no treaties, so offers about their land go to their realm's ruler.
+	local diplomacyTarget = if ownAgreement or (me and not me.independent and not (holder and holder.isAI)) then (holder and holder.rulerId) else targetRoot
 	local actionableAgreement = if diplomacyTarget == (holder and holder.rulerId) then ownAgreement else agreement
 	local diplomacy = {}
 	if not ended and me and holder and holder.rulerId ~= me.rulerId then
@@ -130,11 +134,16 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 			if cursor.rulerId == me.rulerId then cycle = true; break end
 			cursor = rulers[cursor.liegeId]
 		end
-		if me.liegeId ~= holder.rulerId and not cycle and tonumber(holder.userId)
+		if me.liegeId ~= holder.rulerId and not cycle and holder.hasUser
 			and Rank.CanBecomeVassalOf(me.titleRank, holder.titleRank) then
 			table.insert(diplomacy, { label = "Offer to be their vassal", action = "Offer", target = tonumber(holder.userId), system = "Hierarchy" })
 		end
 	end
+	local sailing = false
+	for _, w in state.warfare.wars or {} do if w.travel and w.travel.departureId == territoryId then sailing = true end end
+	local mine = me ~= nil and holder ~= nil and holder.rulerId == me.rulerId
+	local capital = state.buildings.capitalProvince == territoryId
+	local lordReason = LordPolicy.Reason({ ended = ended, owned = mine, holdings = #personal, capital = capital, contested = contested, sailing = sailing })
 	local actions = { { id = "Info", label = "Info" } }
 	if holder and me and holder.rulerId == me.rulerId then table.insert(actions, { id = "Build", label = "Build" }) end
 	if war and not ended then table.insert(actions, { id = "Battle", label = "Battle" })
@@ -143,12 +152,14 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	if #diplomacy > 0 then table.insert(actions, { id = "Diplomacy", label = "Diplomacy" }) end
 	if #communication > 0 then table.insert(actions, { id = "Message", label = "Message" }) end
 	if me and holder and holder.rulerId == me.rulerId and not ended then table.insert(actions, { id = "Military", label = "Recruit" }) end
+	-- Offered only where it could ever work; a battle or fleet is explained in the panel.
+	if mine and not ended and not capital and #personal > 1 then table.insert(actions, { id = "Lord", label = "Appoint lord" }) end
 	return { territoryId = territoryId, definition = target, province = province, holder = holder, root = root,
 		me = me, relation = relation, actions = actions, communication = communication, diplomacy = diplomacy,
 		war = war, warReason = reason, canDeclare = reason == nil and not betrayal, canBetray = reason == nil and betrayal == true, personalLands = personal, rulers = rulers,
 		diplomacyAllowed = me ~= nil and (me.independent or capabilities.diplomacy) and not ended,
 		diplomacyReason = if ended then "Match ended" elseif me and (me.independent or capabilities.diplomacy) then "Own domain diplomacy allowed" else capabilities.diplomacyReason or "Waiting for permissions",
-		navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
+		lordReason = lordReason, navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
 		available = tonumber(state.military.available) or 0 }
 end
 

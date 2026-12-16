@@ -183,7 +183,7 @@ Political Hierarchy V0.1 remains the source of liege/vassal/root-ruler truth. Ma
 ## Title progression (V0.1 — accepted / complete)
 
 - **Config:** `TitleRequirements = f(MapConfiguration)` via `Shared/Util/TitleRequirements.luau`; TerritoryMapService resolves/validates/freezes once, and TitleProgressionService reads that set for eligibility and client rows (Vale: Duke 2/100, King 5/250, Emperor 10/500). Optional `mapDef.titleRequirements` supplies deliberate per-rank overrides. Sequential next rank only (`PoliticalRankRules.NextRank`).
-- **Server:** `TitleProgressionService` revalidates ruler, current rank, next rank, greater-realm territory count (weighted by `RulerWeight`: an AI lord counts one third over ruler + `descendantIds`), and test Prestige (threshold, not spent), then `SetTitleRank`. Temporary server-side test Prestige only (default 0). `TitleClientEvent` accepts Ready / Establish only. Do not trust the client.
+- **Server:** `TitleProgressionService` revalidates ruler, current rank, next rank, greater-realm territory count (ruler plus `descendantIds`, weighted by `RulerWeight`: land held by an AI lord counts one third), and test Prestige (threshold, not spent), then `SetTitleRank`. Temporary server-side test Prestige only (default 0). `TitleClientEvent` accepts Ready / Establish only. Do not trust the client.
 - **Client:** `TitleProgressionController` + `TitlePanel`: eligibility display and Establish request. Hierarchy/map show the new rank from hierarchy snapshots after grant.
 - **Must not:** own or mutate territory; auto-promote; auto-demote; duplicate hierarchy authority; implement a real Prestige economy.
 - **Dependencies:** Title → Hierarchy + Territory. Hierarchy and Territory do not require Title. Change events: `StateChanged`, `OwnershipChanged`.
@@ -329,6 +329,8 @@ StaffServerService's MemoryStore/Teleport adapter is independent of competitive 
 ### Farm-stage ownership and income — 2026-10-14
 
 BuildingService owns province Farm levels/receipts only; EconomyService owns spending, income/payout/remainders through one installed per-province income provider. Territory retains ownership/revision authority. Buildings remotes expose public level/revision State and actor-only FarmResult; mutation uses current generation, personal identity/owner, expected level/revision and idempotent sequence. MapContextController uses the existing drawer, MapContextState read-only Buildings/own Economy mirrors and shared theme; no new panel/admin mutation route. MatchReplayService clears building state before Territory/Economy reseeding, publishes once after reset. No ruler-removal Farm deletion. Transfers intact pending Repair rules. [Evidence](../AI/BUILDINGS_BALANCE_PROPOSAL.md#farm-stage-one--2026-10-14-implementation).
+
+`LordService` owns AI lord appointment and each lord's own record (loyalty, current province). It validates one request, then changes hierarchy, gold, troops and land without yielding; each of those services still owns its data. `PoliticalDomain.Signature` leaves AI lords out, so gaining or losing one never voids other wars, fleets or offers. `TerritoryMapService.SetOwner` removes a lord who loses their last province before victory is evaluated. `LordPolicy` holds the rules shared with the client preview. `LordsServerEvent` sends a lord's troops and gold to their direct liege only.
 
 ### Province building markers — 2026-10-14
 

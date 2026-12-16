@@ -267,6 +267,8 @@ function TerritoryMapService.SetOwner(territoryId: string, rulerId: string?): (b
 		territoriesByRuler[rulerId] = list
 	end
 	pushState()
+	-- A lord who loses their last province is gone before the realm is counted.
+	if previous and previous ~= rulerId and #territoriesByRuler[previous] == 0 then Hierarchy.RemoveLord(previous) end
 	require(script.Parent.VictoryService).Evaluate()
 	return true, "Ownership updated."
 end

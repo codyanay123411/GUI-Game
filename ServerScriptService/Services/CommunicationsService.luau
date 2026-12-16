@@ -165,7 +165,9 @@ local function sync()
 	local w = world()
 	create("diplomatic", "diplomatic", "Diplomatic")
 	for _, ruler in w.rulers do
-		if #ruler.vassalIds > 0 then
+		local hasPlayerVassal = false
+		for _, id in ruler.vassalIds do if w.rulers[id] and not w.rulers[id].isAI then hasPlayerVassal = true end end
+		if hasPlayerVassal then
 			create("council:" .. ruler.rulerId, "council", "Council — " .. ruler.displayName, { owner = ruler.rulerId })
 		end
 	end

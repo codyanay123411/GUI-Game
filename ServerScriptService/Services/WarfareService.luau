@@ -284,6 +284,18 @@ function WarfareService.GetSnapshot()
 	return buildSnapshot()
 end
 
+-- Includes ships still on their way here.
+function WarfareService.IsContested(territoryId: string): boolean
+	return activeWarOnTerritory(territoryId) ~= nil
+end
+
+function WarfareService.HasFleetFrom(territoryId: string): boolean
+	for _, war in warsById do
+		if war.status == "Active" and war.travel and war.travel.departureId == territoryId then return true end
+	end
+	return false
+end
+
 function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritoryId: string, betrayalLiege: string?, navalDeparture: string?): (boolean, any)
 	if MatchState.IsEnded() then return false, "Match ended." end
 	if typeof(targetTerritoryId) ~= "string" or targetTerritoryId == "" then

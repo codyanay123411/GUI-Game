@@ -1,9 +1,11 @@
 --!strict
 -- Read-only, allowlisted presentation projection. Never exposes resources or requests.
+local RulerWeight = require(script.Parent.RulerWeight)
 local View = {}
 
 function View.Build(connected: { any }, localUserId: number, states: any, sortMode: string): { any }
 	local rulers, users, personal, realm, direct = {}, {}, {}, {}, {}
+	local thirds: { [string]: number } = {}
 	for _, ruler in (states.Hierarchy or {}).rulers or {} do
 		rulers[ruler.rulerId] = ruler
 		if ruler.userId then users[tonumber(ruler.userId)] = ruler end
@@ -13,6 +15,7 @@ function View.Build(connected: { any }, localUserId: number, states: any, sortMo
 		if owner then
 			personal[owner.rulerId] = (personal[owner.rulerId] or 0) + 1
 			realm[owner.rootRulerId] = (realm[owner.rootRulerId] or 0) + 1
+			thirds[owner.rootRulerId] = (thirds[owner.rootRulerId] or 0) + RulerWeight.Thirds(owner)
 		end
 	end
 	for _, contact in (states.Communications or {}).contacts or {} do direct[contact.userId] = true end
@@ -56,6 +59,7 @@ function View.Build(connected: { any }, localUserId: number, states: any, sortMo
 			root = if ruler then name(root) else "Awaiting ruler",
 			personal = if ruler and states.Territory then personal[ruler.rulerId] or 0 else nil,
 			realm = if ruler and states.Territory then realm[root] or 0 else nil,
+			realmCounts = if ruler and states.Territory then RulerWeight.FromThirds(thirds[root] or 0) else nil,
 			subjectCount = if ruler then #(ruler.vassalIds or {}) else 0,
 			relation = relation, allied = allied, nap = nap, war = war,
 			direct = if player.UserId == localUserId then "Self" elseif not states.Communications then "Awaiting state"

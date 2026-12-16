@@ -17,7 +17,7 @@ function Radial.Layout()
 	if not panel or not Transitions.IsOpen(panel) then return end
 	local scale = Theme.Presentation.UIScale
 	local pad, gap = 8, 6
-	local buttonWidth, buttonHeight = 92 * scale, 30 * scale
+	local buttonWidth, buttonHeight = 104 * scale, 30 * scale
 	local headingHeight = math.ceil(heading.TextSize * 2.5)
 	local rows = math.ceil(#buttons / 2)
 	local width = pad * 2 + buttonWidth * 2 + gap

@@ -42,6 +42,7 @@ local function restart(): boolean
 		reset("TerritoryMapService")
 		reset("EconomyService")
 		reset("MilitaryService")
+		reset("LordService")
 	end)
 	if not ok then
 		failure = "Restart could not complete. The match remains frozen; staff must inspect the server error."
@@ -56,7 +57,7 @@ local function restart(): boolean
 	Match.FinishReset()
 	Match.Send(push, nil, "MatchReset", Match.GetGeneration())
 	for _, name in { "PoliticalHierarchyService", "TerritoryMapService", "TitleProgressionService", "EconomyService",
-		"MilitaryService", "WarfareService", "DiplomacyService", "PoliticalCouncilService", "CommunicationsService", "BuildingService" } do
+		"MilitaryService", "WarfareService", "DiplomacyService", "PoliticalCouncilService", "CommunicationsService", "BuildingService", "LordService" } do
 		local service = require(script.Parent[name])
 		if service.PublishMatch then service.PublishMatch() else service.RefreshPublicState() end
 	end

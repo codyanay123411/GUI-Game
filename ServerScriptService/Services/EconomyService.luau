@@ -64,6 +64,12 @@ local function ensureGold(rulerId: string)
 	end
 end
 
+-- A new AI lord starts with nothing; set before the ordinary starting gold could apply.
+function EconomyService.AdmitLord(rulerId: string)
+	assert(goldByRuler[rulerId] == nil, "Lord already has gold")
+	goldByRuler[rulerId], remainderByRuler[rulerId] = 0, 0
+end
+
 function EconomyService.GetBalance(rulerId: string): number
 	local value = goldByRuler[rulerId]
 	if typeof(value) == "number" then

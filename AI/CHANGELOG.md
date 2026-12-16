@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Appoint AI lords
+
+Hand one of your provinces to an AI vassal, with troops you choose. They defend it automatically. They don't build or recruit yet. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Count AI land as one third
 
 AI lords will count one third of a player toward victory, titles and vassal bonuses. No AI lords exist yet. [Evidence](PROGRESS.md).

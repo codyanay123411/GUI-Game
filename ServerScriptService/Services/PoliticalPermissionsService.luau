@@ -47,7 +47,7 @@ function Service.GetForPlayer(player: Player): any
 	local subjects = {}
 	if id then
 		for _, ruler in rows do
-			if ruler.liegeId == id then
+			if ruler.liegeId == id and not ruler.isAI then
 				local grant = edge(ruler.rulerId, ruler)
 				table.insert(subjects, { rulerId = ruler.rulerId, displayName = ruler.displayName, titleName = ruler.titleName,
 					warGranted = grant.War, diplomacyGranted = grant.Diplomacy, revision = grant.revision })
@@ -71,6 +71,7 @@ function Service.Set(liegeId: string, subjectId: string, permission: string, ena
 	if Match.IsEnded() then return false, "Match ended." end
 	local subject = Domain.Index(Hierarchy.GetSnapshot().rulers)[subjectId]
 	if not subject or subject.liegeId ~= liegeId then return false, "They're no longer your vassal." end
+	if subject.isAI then return false, "AI lords don't need permissions." end
 	if permission ~= "War" and permission ~= "Diplomacy" then return false, "Unknown permission." end
 	if typeof(enabled) ~= "boolean" then return false, "Invalid permission value." end
 	local row = edge(subjectId, subject)

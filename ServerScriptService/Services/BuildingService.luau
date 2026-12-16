@@ -10,6 +10,7 @@ local Match = require(script.Parent.MatchState)
 local Config = require(ReplicatedStorage.Shared.Config.BuildingConfig)
 local Buildings = require(ReplicatedStorage.Shared.Util.BuildingPolicy)
 local Policy = require(ReplicatedStorage.Shared.Util.FarmPolicy)
+local LordPolicy = require(ReplicatedStorage.Shared.Util.LordPolicy)
 local Service = {}
 local changed = Instance.new("BindableEvent")
 Service.Changed = changed.Event
@@ -101,7 +102,7 @@ function Service.GetFarmLevel(id: string): number return Service.GetLevel(id, "F
 function Service.GetArmyCap(rulerId: string): number
 	local townLevels = {}
 	for _, id in Territory.GetOwnedTerritoryIds(rulerId) do table.insert(townLevels, Service.GetEffectiveLevel(id, "Town")) end
-	return Buildings.Capacity(townLevels)
+	return if Hierarchy.IsAI(rulerId) then LordPolicy.ArmyLimit(townLevels) else Buildings.Capacity(townLevels)
 end
 function Service.GetRecruitPriceTenths(id: string): number return Buildings.PriceTenths(Service.GetEffectiveLevel(id, "Town")) end
 function Service.GetProvinceIncome(id: string): number return Policy.Income(Service.GetEffectiveLevel(id, "Farm")) end

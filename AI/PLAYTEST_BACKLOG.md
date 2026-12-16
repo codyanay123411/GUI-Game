@@ -261,6 +261,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Both see each other's choice; the attacker sees only the combined number at the reveal. Losses match what each sent. A silent vassal sends nobody and the battle still ends on time. Leaving cancels the battle and frees everyone's troops.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-15. Replaces the owner-does-not-commit expectation in MIL-MP-10.
 
+### AI-MP-01 — AI lords with real players (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Appoint a lord. Have another player attack that province by land, then by sea. Repeat with the liege leaving mid-battle, and with the liege inside a third player's realm.
+- **Expected:** The lord's troops join by themselves. Only the direct liege sees the lord's troops and gold; the attacker sees only the combined number at the reveal. If the liege leaves, the battle ends and the land becomes Unclaimed.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-15.
+
 ### MIL-MP-11 — Two-client Ready vs 40s/55s timers and RecruitMax/lock races
 
 - **Scenario:** One player Ready early, the other AFK; emergency **M** recruit then commit; last-millisecond SetCommit vs auto-lock.

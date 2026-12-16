@@ -24,8 +24,12 @@ function Domain.Members(rows: { any }, actor: string): { string }
 	table.sort(ids)
 	return ids
 end
+-- AI lords make no decisions for the realm, so gaining or losing one is not a political change:
+-- it must not cancel other battles, fleets or treaty offers.
 function Domain.Signature(rows: { any }, actor: string): string
-	return table.concat(Domain.Ancestors(rows, actor), "/") .. ":" .. table.concat(Domain.Members(rows, actor), ",")
+	local byId, deciding = Domain.Index(rows), {}
+	for _, id in Domain.Members(rows, actor) do if not byId[id].isAI then table.insert(deciding, id) end end
+	return table.concat(Domain.Ancestors(rows, actor), "/") .. ":" .. table.concat(deciding, ",")
 end
 function Domain.TreatyApplies(rows: { any }, agreements: { any }, actor: string, targetOwner: string): boolean
 	local a, b = Domain.Ancestors(rows, actor), Domain.Ancestors(rows, targetOwner)
