@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-15 — Build for what comes later
+
+The Director wants features built so later ones (AI betrayal, lobby, 3D world) fit without reworking earlier systems. Design proposals must say how they affect those plans. This does not authorize building the later features early.
+
 ## 2026-12-15 — Agent chooses save points
 
 The Director does not want to manage commits. The agent may commit and push to `main` at sensible points, under the conditions in [Repository Guidelines](../AGENTS.md#permission-and-handoff). Roblox publication, force-push and history rewrites are not included.
