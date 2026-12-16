@@ -12,6 +12,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("PrototypeGuiTheme"))
 
+local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
+
 local player = Players.LocalPlayer
 local AdminFeedbackController = {}
 
@@ -204,6 +206,8 @@ function AdminFeedbackController.Start()
 	closeBtn.MouseButton1Click:Connect(function()
 		inspect.Visible = false
 	end)
+	-- A restart makes what it shows out of date.
+	MatchIntent.OnChanged(function() inspect.Visible = false end)
 
 	feedback.OnClientEvent:Connect(function(payload: any)
 		if typeof(payload) ~= "table" then

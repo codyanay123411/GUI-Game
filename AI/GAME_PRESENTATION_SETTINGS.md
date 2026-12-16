@@ -185,7 +185,7 @@ Director request: a smaller province menu that stays on the map, and less text e
 
 **Not tested:** multiple clients or accounts, real treaties, vassals or betrayal, the repair and Capital-move building states, a real match end, and touch input. Dated fixtures that expect the old wording or radial size were not rerun or updated.
 
-Known and left for later: the notice banner can cover a side panel's title in small windows; pressing Map does not close an open Build panel (Back does); the battle panel background is darker than the other panels.
+Fixed later on 2026-12-15: notices sit over the map's key, left of Recenter, and size to their text; the Map tab closes province panels; the workflow panels' outer background uses the shared `panel` color.
 
 ### Battle slider — 2026-12-15
 

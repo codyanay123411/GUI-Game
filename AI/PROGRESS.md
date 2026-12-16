@@ -1,5 +1,19 @@
 # Progress
 
+## Screen fixes and the ruler travel design — 2026-12-15
+
+Four known screen problems are fixed. Changed: `StrategyPresentationController`, `MapContextController`, `AdminFeedbackController`, `PrototypeGuiTheme`.
+
+- Notices sit over the map's key, left of Recenter, so they no longer cover a side panel's title. Long ones wrap and grow down.
+- The Map tab closes an open province panel such as Build.
+- The battle panel uses the same background as the other panels.
+- The admin inspection window closes when the match restarts.
+- **Studio tested (Solo):** each fix in play; the notice at 1459 and 963 wide, at 1.1 text and UI scale, with the battle panel open and with three lines of made-up text. No new errors.
+- **Not tested:** phone, published server.
+- **Director acceptance:** pending.
+
+**Proposed, not built:** [ruler travel and garrisons](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md), with simulated balance numbers. Next step: the Director's decision on the design.
+
 ## Empty servers start a new match — 2026-12-15
 
 When the last player leaves, the server resets to a fresh match, so whoever joins next starts new. The Director chose this over shutting the server down, to keep joining fast. Only `MatchReplayService` changed; it uses the same reset as a vote or the tester restart.

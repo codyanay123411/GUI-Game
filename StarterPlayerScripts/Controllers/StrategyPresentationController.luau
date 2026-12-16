@@ -157,8 +157,11 @@ function Controller.Start()
 		end
 		local toast = gui.ResultToast
 		toast.AnchorPoint = Vector2.new(0.5,0)
-		toast.Position = UDim2.new(0.5,0,0,76)
-		toast.Size = UDim2.fromOffset(math.min(520,w-40),64)
+		-- Over the map's key, left of Recenter, clear of panel titles and buttons. Long notices grow down.
+		local room = mapWidth-98
+		local toastWidth = math.min(520,room)
+		toast.Position = UDim2.fromOffset(left+8+room/2,76)
+		toast.Size = UDim2.fromOffset(toastWidth,math.max(44,TextService:GetTextSize(toast.Label.Text,toast.Label.TextSize,toast.Label.Font,Vector2.new(math.max(1,toastWidth-28),100000)).Y+16))
 		layer(toast,140)
 		local inspect = gui:FindFirstChild("AdminInspectPanel")
 		if inspect and inspect:IsA("GuiObject") then
@@ -251,6 +254,7 @@ function Controller.Start()
 	for _, label in { gui.MilitaryWorkflowPanel.Content.Stats, gui.MilitaryWorkflowPanel.Content.CommitBody, gui.MilitaryWorkflowPanel.Content.CostLabel } do
 		for _, property in { "Text", "TextSize", "FontFace" } do label:GetPropertyChangedSignal(property):Connect(layout) end
 	end
+	for _, property in { "Text", "TextSize", "FontFace" } do gui.ResultToast.Label:GetPropertyChangedSignal(property):Connect(layout) end
 	for _, control in { gui.MilitaryWorkflowPanel.Content.LockButton } do control:GetPropertyChangedSignal("Visible"):Connect(layout) end
 
 	gui.ChildAdded:Connect(function() task.defer(layout) end)

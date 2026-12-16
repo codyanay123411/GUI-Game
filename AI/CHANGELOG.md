@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Screen fixes
+
+Notices no longer cover panel titles, the Map tab closes province panels, the battle panel matches the others, and a restart closes the admin inspection window. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Empty servers start a new match
 
 When everyone leaves, the server resets so the next player gets a new match. [Evidence](PROGRESS.md).

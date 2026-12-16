@@ -587,6 +587,7 @@ function PrototypeGuiTheme.ApplyScreen(gui: ScreenGui)
 	for _, name in { "ContextWorkflowPanel", "MilitaryWorkflowPanel" } do
 		local shell = gui:FindFirstChild(name)
 		local content = shell and shell:FindFirstChild("Content")
+		if shell and shell:IsA("GuiObject") then shell.BackgroundColor3 = C.panel end
 		if content and content:IsA("GuiObject") then
 			PrototypeGuiTheme.applyPanel(content)
 			local header = content:FindFirstChild("Heading") or content:FindFirstChild("Header")

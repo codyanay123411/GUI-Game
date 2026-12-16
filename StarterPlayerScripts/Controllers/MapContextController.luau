@@ -609,6 +609,8 @@ function Controller.Start()
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if input.KeyCode == Enum.KeyCode.Escape and not processed then hide() end
 	end)
+	-- The Map tab always returns to the plain map.
+	gui.StrategyNavigation.Map.Activated:Connect(hide)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	body:GetPropertyChangedSignal("TextSize"):Connect(layout)
 	body:GetPropertyChangedSignal("FontFace"):Connect(layout)
