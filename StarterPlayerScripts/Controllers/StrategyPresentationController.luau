@@ -186,6 +186,30 @@ function Controller.Start()
 			end)
 		end
 	end
+	-- Red, so it also stands out on the gold of the open tab.
+	local alert = Instance.new("TextLabel")
+	alert.Name = "UnreadAlert"
+	alert.AnchorPoint = Vector2.new(1, 0)
+	alert.Position = UDim2.new(1, -3, 0, 3)
+	alert.BackgroundColor3 = C.danger
+	alert.BorderSizePixel = 0
+	alert.Font = Enum.Font.GothamBold
+	alert.Text = "!"
+	alert.TextSize = 13
+	alert.TextColor3 = C.dangerText
+	alert.ZIndex = buttons.Communications.ZIndex + 1
+	local alertCorner = Instance.new("UICorner")
+	alertCorner.CornerRadius = UDim.new(1, 0)
+	alertCorner.Parent = alert
+	alert.Parent = buttons.Communications
+	local function showAlert()
+		local side = math.ceil(18 * Theme.Presentation.UIScale)
+		alert.Size = UDim2.fromOffset(side, side)
+		alert.Visible = gui:GetAttribute("UnreadMessages") == true
+	end
+	gui:GetAttributeChangedSignal("UnreadMessages"):Connect(showAlert)
+	Theme.PresentationChanged.Event:Connect(showAlert)
+	showAlert()
 	local function summaries()
 		local ended = gui:GetAttribute("MatchEnded")
 		local gold, goldRate = gui:GetAttribute("PersonalGold"), gui:GetAttribute("PersonalGoldIncome")

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Clearer message alerts
+
+The Messages tab shows a red "!" for unread messages. Map markers no longer cover province names, and dots from your own realm land on the right province. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Give land to player vassals
 
 Offer a province to a player under you. They own it and pay you half its gold while they're your vassal. [Evidence](PROGRESS.md).

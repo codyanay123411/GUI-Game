@@ -302,6 +302,10 @@ function Controller.Start()
 				listRows[id] = nil
 			end
 		end
+		-- The Messages tab shows an alert while any chat has something new.
+		local waiting = false
+		for _, count in unread do if count > 0 then waiting = true end end
+		(panel.Parent :: ScreenGui):SetAttribute("UnreadMessages", waiting)
 		arrange()
 	end
 	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
@@ -310,9 +314,9 @@ function Controller.Start()
 	local function show(id: string, meta: any, text: string, userId: number?)
 		if meta.ordinary then
 			append(meta.contextId, meta.prefix .. text)
-			if selected ~= meta.contextId or observing or not panel.Visible then
+			if userId ~= player.UserId and (selected ~= meta.contextId or observing or not panel.Visible) then
 				unread[meta.contextId] = (unread[meta.contextId] or 0) + 1
-				if userId and userId ~= player.UserId then
+				if userId then
 					Controller.Received:Fire({ id = id, contextId = meta.contextId, userId = userId, kind = meta.kind })
 				end
 			end

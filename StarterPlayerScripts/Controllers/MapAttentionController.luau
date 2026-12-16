@@ -43,7 +43,7 @@ function Controller.Start()
 		local localRuler = me()
 		if not localRuler then return nil end
 		return Policy.NearestTerritory(definitions, State.territory.territories, State.hierarchy.rulers,
-			event.rulerId, localRuler.rootRulerId or localRuler.rulerId)
+			event.rulerId, localRuler.rootRulerId or localRuler.rulerId, localRuler.rulerId)
 	end
 	local function add(event: any, quiet: boolean?)
 		if acknowledged[event.id] then return end
@@ -104,7 +104,10 @@ function Controller.Start()
 				local offscreen = (clamped - position).Magnitude > 1
 				button:SetAttribute("Offscreen", offscreen)
 				button.Text = (if offscreen then "↗ " else "") .. (button:GetAttribute("MarkerText") or "!")
-				button.Position = UDim2.fromOffset(clamped.X - 17 * density, clamped.Y - 15 * density)
+				-- Map.Project is the middle of the province's name; sit just above it so the name stays readable.
+				local top = clamped.Y - 15 * density
+				if not offscreen then top = math.max(bounds.AbsolutePosition.Y, position.Y - Theme.AppliedTextSize(12) / 2 - 2 - 30 * density) end
+				button.Position = UDim2.fromOffset(clamped.X - 17 * density, top)
 			end
 			button.Size = UDim2.fromOffset(34 * density, 30 * density)
 		end

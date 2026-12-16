@@ -1,5 +1,15 @@
 # Progress
 
+## Clearer message alerts — 2026-12-15
+
+The Director asked for clearer message sources on the map and an alert on the Messages tab. The tab now shows a red "!" until every chat with something new has been opened. Map markers sit above the province name instead of covering it. Changed: `MapAttentionPolicy`, `MapAttentionController`, `CommunicationsController`, `StrategyPresentationController`.
+
+- **Fixed:** when someone in your own realm wrote, the dots could land on the wrong one of their provinces. On the Director's map, Blue writing to Stoneford showed on Ashwood; it now shows on Mossbank. Senders outside your realm were already right.
+- **Automatically tested:** eight sender and reader pairs on the Director's map, before and after.
+- **Studio tested (Solo, made-up senders through the real message screen):** alert appears, stays until the last unread chat is opened, ignores your own messages, clears on restart; clicking the dots opens the right chat; largest font and UI scale.
+- **Not tested:** messages between real players, phone size, published server.
+- **Director acceptance:** pending.
+
 ## Give land to player vassals — 2026-12-15
 
 A ruler can offer a province to a player who is their direct vassal. The vassal has 30 seconds to accept, then owns it and pays half its gold back while they stay that ruler's vassal. New: `LandGrantService`. Changed: `EconomyService`, `PoliticalHierarchyConfig`, `MatchReplayService`, both map menu modules, `PoliticalHierarchyController`, `MapAttentionController`, `EconomyController`. [Design](../docs/superpowers/specs/2026-12-15-give-land-design.md), [plan](../docs/superpowers/plans/2026-12-15-give-land.md).

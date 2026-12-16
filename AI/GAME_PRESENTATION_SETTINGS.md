@@ -191,6 +191,10 @@ Known and left for later: the notice banner can cover a side panel's title in sm
 
 `CommitmentBar` spaces any number of stops evenly. Battles use six, ending at 100%; recruiting and lords use five.
 
+### Message alerts — 2026-12-15
+
+`CommunicationsController` sets the `UnreadMessages` attribute on the screen; `StrategyPresentationController` shows a round "!" in `danger` on the Messages tab while it is true. Map attention markers sit just above the province name, except at the map's edge when the province is off screen.
+
 ### Give land — 2026-12-15
 
 Uses the province panel and its action buttons, one button per player vassal. The offer reuses the vassalage offer card and overlay with the header "Land offer"; the overlay shows one card at a time. Economy rows are "From your vassals" (AI lords and players) and "Paid to your liege".
