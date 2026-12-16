@@ -12,7 +12,7 @@ Agent findings from Roblox docs, checked 2026-12-15: `ProceduralModel` rebuilds 
 
 Code check 2026-12-15: the map is already built from 3D parts in a `ViewportFrame`, seen by a camera pointing straight down. Moving it into Workspace needs camera tilt, new click and label positioning (both assume a straight-down view), real terrain, and a way to keep the map apart from visited places. Rules services have no map-rendering dependency. Naval crossings already take 5–35 seconds, so timed travel has a precedent.
 
-**Decision needed:** whether a ruler's position affects rules (commanding, interception, battle bonuses) or is only visual. Agent recommendation: visual first, with position owned by the server so rules can use it later.
+**Ruling (Director, 2026-12-15):** a ruler's position affects the rules. **Decision needed:** how. Agent recommendation: rulers can still command from anywhere, but being present at a battle gives a bonus; capture or interception on the road comes later. Travel time must fit the current 40-second commitment window. The server owns every ruler's position, players and AI alike.
 
 ## Political/AI expansion dependencies — 2026-10-15 (planning only)
 

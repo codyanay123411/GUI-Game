@@ -95,6 +95,8 @@ Purpose: encourage delegation and building tall. **Recommendation, not approved:
 
 **Code check (2026-12-15):** Betrayal, war, recruitment, treaties, fealty and spending already act on a ruler ID. `BuildingService.PurchaseBuilding` and `TitleProgressionService.EstablishForPlayer` take a Roblox `Player`, so they need a shared ruler-ID entry before AI can use them. Other player-only paths were not audited.
 
+**Location (2026-12-15):** ruler position will affect the rules, so the AI ruler design must give each AI a server-owned location the same way as players. Effects are undecided; see the [roadmap](ROADMAP.md).
+
 **Recommended boundary:** build AI rulers as server-side decision makers that call the same services as players, with no body, animation or map-screen dependency. A later 3D world can then show the same ruler as a character without changing the rules.
 
 **Random-event proposal, unapproved:** establish independent AI lords on eligible unclaimed land; announce arrival and provide preparation time; stop further spawning when human population rises; retain existing AI under explicit lifecycle rules. AI can become subjects, develop land and eventually delegate. **Decisions needed:** human thresholds, population cap, resource sourcing, cadence, preparation duration, targeting/behavior, names, human-arrival handling, disconnect replacement and AI delegation. Do not silently turn a disconnected player into an AI.

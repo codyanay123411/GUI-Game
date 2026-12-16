@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-15 — Ruler location matters
+
+The Director ruled that where a ruler is on the future campaign map affects the game, rather than being only visual. The exact effects are undecided, and implementation is not authorized. [Roadmap](ROADMAP.md).
+
 ## 2026-12-15 — Build for what comes later
 
 The Director wants features built so later ones (AI betrayal, lobby, 3D world) fit without reworking earlier systems. Design proposals must say how they affect those plans. This does not authorize building the later features early.
