@@ -1,12 +1,12 @@
 --!strict
 -- Local presentation policy only. The server still validates integer troop amounts.
 local Policy = {}
-Policy.Stops = table.freeze({ 10, 25, 35, 50, 75 })
+Policy.Stops = table.freeze({ 10, 25, 35, 50, 75, 100 })
 function Policy.IsStop(percent: number): boolean
 	return table.find(Policy.Stops, percent) ~= nil
 end
 function Policy.Snap(position: number): number
-	local index = math.clamp(math.floor(math.clamp(position, 0, 1) * 4 + 0.5) + 1, 1, 5)
+	local index = math.floor(math.clamp(position, 0, 1) * (#Policy.Stops - 1) + 0.5) + 1
 	return Policy.Stops[index]
 end
 function Policy.Pool(available: number, ownReservation: number?): number

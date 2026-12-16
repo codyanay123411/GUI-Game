@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Allow full-army battles
+
+Battle sliders go up to 100%. [Evidence](PROGRESS.md).
+
 ## 2026-12-15 — Limit personal land and pay lieges
 
 Rulers earn gold from a limited number of provinces. AI lords pay half their gold to their liege and start with 30. [Evidence](PROGRESS.md).

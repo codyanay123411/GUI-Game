@@ -187,6 +187,10 @@ Director request: a smaller province menu that stays on the map, and less text e
 
 Known and left for later: the notice banner can cover a side panel's title in small windows; pressing Map does not close an open Build panel (Back does); the battle panel background is darker than the other panels.
 
+### Battle slider — 2026-12-15
+
+`CommitmentBar` spaces any number of stops evenly. Battles use six, ending at 100%; recruiting and lords use five.
+
 ### Land limit text — 2026-12-15
 
 Economy has a "Land limit" section with one row, such as "Land you run: 5 of 4", and a "From your lords" row when there is one. Info and Build say "Over your limit: earns no gold".

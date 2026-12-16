@@ -1,5 +1,5 @@
 --!strict
--- One input surface with five labeled stops, shared by review and active commitment.
+-- One input surface with evenly spaced, labeled stops, shared by review and active commitment.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Input = game:GetService("UserInputService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
@@ -8,7 +8,8 @@ local Bar = {}
 
 function Bar.Create(parent: Instance, name: string, zIndex: number, changed: (number, boolean) -> (), stops: { number }?)
 	local choices = stops or Policy.Stops
-	assert(#choices == 5, "Fixed-stop bar requires five choices")
+	local gaps = #choices - 1
+	assert(gaps >= 1, "Fixed-stop bar requires at least two choices")
 	local root = Instance.new("Frame")
 	root.Name = name
 	root.BackgroundTransparency = 1
@@ -40,7 +41,7 @@ function Bar.Create(parent: Instance, name: string, zIndex: number, changed: (nu
 		label.Text = percent .. "%"
 		label.BackgroundTransparency = 1
 		label.AnchorPoint = Vector2.new(0.5, 0)
-		label.Position = UDim2.new((index - 1) / 4, 0, 0, 17)
+		label.Position = UDim2.new((index - 1) / gaps, 0, 0, 17)
 		label.Size = UDim2.fromOffset(44, 26)
 		label.ZIndex = zIndex + 2
 		Theme.applyText(label, "Caption")
@@ -49,7 +50,7 @@ function Bar.Create(parent: Instance, name: string, zIndex: number, changed: (nu
 		local mark = Instance.new("Frame")
 		mark.Name = "Mark" .. percent
 		mark.AnchorPoint = Vector2.new(0.5, 0.5)
-		mark.Position = UDim2.new((index - 1) / 4, 0, 0.5, 0)
+		mark.Position = UDim2.new((index - 1) / gaps, 0, 0.5, 0)
 		mark.Size = UDim2.fromOffset(8, 12)
 		mark.BorderSizePixel = 0
 		mark.ZIndex = zIndex + 2
@@ -84,7 +85,7 @@ function Bar.Create(parent: Instance, name: string, zIndex: number, changed: (nu
 		for index, stop in choices do
 			marks[index].BackgroundColor3 = if percent == stop and enabled then Theme.Colors.accentGold else Theme.Colors.stroke
 			labels[index].TextColor3 = if not enabled then Theme.Colors.disabledText elseif percent == stop then Theme.Colors.accentGold else Theme.Colors.textPrimary
-			if percent == stop then selector.Position = UDim2.new((index - 1) / 4, 0, 0.5, 0) end
+			if percent == stop then selector.Position = UDim2.new((index - 1) / gaps, 0, 0.5, 0) end
 		end
 		root:SetAttribute("SelectedPercent", percent)
 		root:SetAttribute("EditingEnabled", enabled)
@@ -99,7 +100,7 @@ function Bar.Create(parent: Instance, name: string, zIndex: number, changed: (nu
 	local function selectAt(x: number, final: boolean)
 		if not enabled or not visible() then return end
 		local position = math.clamp((x - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)
-		local stop = choices[math.clamp(math.floor(position * 4 + 0.5) + 1, 1, 5)]
+		local stop = choices[math.floor(position * gaps + 0.5) + 1]
 		if stop ~= percent or final then
 			percent = stop
 			paint()

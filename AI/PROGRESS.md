@@ -1,5 +1,14 @@
 # Progress
 
+## Send 100% of your troops — 2026-12-15
+
+The Director asked for a 100% option to speed up the early game. Every battle slider (attack, sea attack, betrayal, defense) now stops at 10, 25, 35, 50, 75 and 100%. Changed: `CommitmentPolicy`, `CommitmentBar`, which now takes any number of stops. The server already accepted a full army.
+
+- **Automatically tested:** slider positions and amounts; recruit and lord sliders keep their five stops.
+- **Studio tested (Solo):** dragged to 100%, attacked Greyfen's 300 militia with all 500 troops, locked in, won with 448 left and correct troop totals.
+- **Not tested:** 100% by sea, in a betrayal or on defense; two real players.
+- **Director acceptance:** pending.
+
 ## Land limit and lords' share — 2026-12-15
 
 A ruler can run 4, 6, 10 or 16 provinces themselves on Vale, by title. Extra land earns no gold. AI lords pay their liege half their gold and start with 30. The Director changed the numbers after playtesting: handing over a 14-gold province cost a player 14 of their 39 gold a minute with nothing back. New: `LandLimit`. Changed: `EconomyConfig`, `LordConfig`, `EconomyPayout`, `EconomyService`, `LordService`, `EconomyController`, `MapContextController`. [Design](../docs/superpowers/specs/2026-12-15-land-limit-design.md), [plan](../docs/superpowers/plans/2026-12-15-land-limit.md).

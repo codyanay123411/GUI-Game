@@ -1206,7 +1206,7 @@ This is a design/architecture philosophy, not authorization to prematurely optim
 
 ### Approved focused extension — rank income and commitment input (2026-10-13)
 
-Director authorized current-rank, non-stacking personal province Gold bonuses: Lord 0%, Duke +0.5%, King +1%, Emperor +2%. Subject income, starting Gold and grants excluded; fractional value carries through existing payouts and match-end freeze. Commitment input is limited to 10/25/35/50/75% stops, submitted as integer amounts through existing validation; review defaults to preview-only 10%. Active pool excludes other-war reservations and includes its own. Prestige, thresholds and combat rules remain unchanged. Implementation/verification is separate from acceptance: [report](GUI_UX_SPRINT.md#rank-gold-bonuses-and-fixed-stop-commitments--2026-10-13). Earlier deferred rank-bonus references describe historical scope.
+Director authorized current-rank, non-stacking personal province Gold bonuses: Lord 0%, Duke +0.5%, King +1%, Emperor +2%. Subject income, starting Gold and grants excluded; fractional value carries through existing payouts and match-end freeze. Commitment input is limited to 10/25/35/50/75/100% stops (100% added by Director request, 2026-12-15), submitted as integer amounts through existing validation; review defaults to preview-only 10%. Active pool excludes other-war reservations and includes its own. Prestige, thresholds and combat rules remain unchanged. Implementation/verification is separate from acceptance: [report](GUI_UX_SPRINT.md#rank-gold-bonuses-and-fixed-stop-commitments--2026-10-13). Earlier deferred rank-bonus references describe historical scope.
 
 ### Approved political authority and council foundation — 2026-10-13
 
