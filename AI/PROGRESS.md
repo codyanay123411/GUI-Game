@@ -1,5 +1,11 @@
 # Progress
 
+## Director playtest of AI lords, land limit and 100% troops — 2026-12-15
+
+The Director is testing with a friend and reports that "it all looks pretty solid", then asked for the next work to start. No problems were reported. They didn't say which cases they tried, so the specific scenarios in [AI-MP-01](PLAYTEST_BACKLOG.md) stay open.
+
+Next: giving provinces to player vassals. The design comes first.
+
 ## Send 100% of your troops — 2026-12-15
 
 The Director asked for a 100% option to speed up the early game. Every battle slider (attack, sea attack, betrayal, defense) now stops at 10, 25, 35, 50, 75 and 100%. Changed: `CommitmentPolicy`, `CommitmentBar`, which now takes any number of stops. The server already accepted a full army.
