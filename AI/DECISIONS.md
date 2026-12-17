@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Bannerlord is the goal for the 3D map
+
+The Director wants the 3D map to behave and look as close to Mount & Blade II: Bannerlord's campaign map as possible, and liked the first preview. The [design](../docs/superpowers/specs/2026-12-16-3d-map-design.md) was revised to match and still needs approval.
+
 ## 2026-12-16 — No attack marks on the map
 
 The Director removed the green "+" on provinces you can attack: players work that out by clicking around, and the province menu already shows it.

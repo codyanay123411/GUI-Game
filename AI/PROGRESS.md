@@ -2,7 +2,7 @@
 
 ## 3D map, first step: design proposed — 2026-12-16
 
-[Design](../docs/superpowers/specs/2026-12-16-3d-map-design.md), waiting for the Director. Nothing is built.
+[Design](../docs/superpowers/specs/2026-12-16-3d-map-design.md), waiting for the Director. Nothing is built. Revised the same day to follow Bannerlord's map: a camera that turns and follows, natural land up close, and riders before buildings.
 
 - **Tried in a Studio Play session (Solo), then discarded:** terrain from the real province shapes, tilted camera, two ways to show realm colors. 60 frames a second and 4.0 seconds to build on the Director's PC; 42 of 42 test clicks found the right province.
 - **Not tested:** phones, weak PCs, several clients, the game's screens over the new map.
