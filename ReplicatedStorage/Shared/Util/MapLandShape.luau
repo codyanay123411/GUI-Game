@@ -4,6 +4,7 @@
 -- A new map gets its own land from its polygons; nothing here names a province.
 local Geometry = require(script.Parent.MapGeometry)
 local Layout = require(script.Parent.BuildingMarkerLayout)
+local Tracks = require(script.Parent.MapTracks)
 local Looks = require(script.Parent.Parent.Config.SettlementLooks)
 local Shape = {}
 
@@ -16,11 +17,18 @@ Shape.SeaFloor = -14
 -- Roblox draws terrain half a voxel above its fill.
 local SURFACE = 2
 local MARGIN_CELLS = 32
-local ROAD_CLEARANCE = 4
+-- Room kept beside every track, in map units: from a tree's trunk, and past a mountain's foot or a building's wall.
+local TREE_CLEARANCE, SIDE_CLEARANCE = 5, 3
+-- A mountain's foot reaches this share of its half width. Smaller than SMALLEST isn't worth keeping.
+local FOOT, SMALLEST = 1, 8
 -- Level ground around a building eases back into the hills over this many map units.
 local PAD_SKIRT = 8
--- How to fit a province's buildings, best first: model size, gap between buildings, and room to its border.
-local FITS = { { 1, 5, 5 }, { 1, 3, 4 }, { 1, 1, 3 }, { 0.9, 3, 3 }, { 0.8, 2, 3 }, { 0.7, 2, 3 }, { 0.6, 1, 2 }, { 0.5, 1, 2 } }
+-- How to fit a province's buildings, best first: model size, gap between buildings, room to its border,
+-- room to the ways between neighbors, and room to the ways down to the shore (none when they must go around).
+local FITS = {
+	{ 1, 5, 5, 5, 5 }, { 1, 3, 4, 5, 4 }, { 1, 1, 3, 4, 3 }, { 1, 3, 4, 5 }, { 1, 1, 3, 4 }, { 1, 1, 3, 1.5 },
+	{ 0.9, 3, 3, 3 }, { 0.8, 2, 3, 3 }, { 0.7, 2, 3, 2 }, { 0.6, 1, 2, 2 }, { 0.5, 1, 2, 1.5 }, { 0.4, 1, 1, 1.5 }, { 0.3, 0.5, 1, 1.5 },
+}
 
 type Point = { x: number, y: number }
 export type Scenery = { model: string, x: number, y: number, turn: number, scale: number }
@@ -30,7 +38,7 @@ export type Land = {
 	columns: number, rows: number, left: number, top: number,
 	minX: number, minY: number, maxX: number, maxY: number,
 	provinces: { string }, province: { number }, coast: { number }, border: { number }, height: { number }, road: { boolean },
-	scenery: { Scenery }, camps: { [string]: Point }, spots: { [string]: { [string]: Spot } },
+	scenery: { Scenery }, camps: { [string]: Point }, spots: { [string]: { [string]: Spot } }, tracks: { Tracks.Track },
 }
 
 -- Nudges straight authored edges so coasts and borders look natural.
@@ -63,15 +71,15 @@ local function edgeDistance(polygon: { Point }, x: number, y: number): number
 end
 
 -- Room for all four buildings: as near the middle as possible, off every track and never touching each other.
-local function spotsFor(info: any, roads: { { a: Point, b: Point } }): { [string]: Spot }
+local function spotsFor(info: any, legs: { Tracks.Leg }): { [string]: Spot }
 	local polygon = info.polygon
-	local track: { Point } = {}
-	for _, line in roads do
+	local track: { { x: number, y: number, shore: boolean } } = {}
+	for _, line in legs do
 		local dx, dy = line.b.x - line.a.x, line.b.y - line.a.y
 		local steps = math.ceil(math.max(math.abs(dx), math.abs(dy)) / 2)
 		for step = 0, steps do
 			local x, y = line.a.x + dx * step / steps, line.a.y + dy * step / steps
-			if x > info.x1 and x < info.x2 and y > info.y1 and y < info.y2 then table.insert(track, { x = x, y = y }) end
+			if x > info.x1 and x < info.x2 and y > info.y1 and y < info.y2 then table.insert(track, { x = x, y = y, shore = line.shore }) end
 		end
 	end
 	local places: { { x: number, y: number, edge: number, far: number } } = {}
@@ -100,7 +108,8 @@ local function spotsFor(info: any, roads: { { a: Point, b: Point } }): { [string
 				end
 				if clear then
 					for _, point in track do
-						if math.max(math.abs(point.x - place.x), math.abs(point.y - place.y)) < half + 1.5 then clear = false; break end
+						local aside = if point.shore then fit[5] else fit[4]
+						if aside and math.max(math.abs(point.x - place.x), math.abs(point.y - place.y)) < half + aside then clear = false; break end
 					end
 				end
 				if clear then
@@ -131,7 +140,13 @@ local function campAt(info: any, spots: { [string]: Spot }): Point
 			if not Geometry.PointInPolygon(x, y, info.polygon) then continue end
 			local free = math.huge
 			for _, spot in spots do free = math.min(free, math.max(math.abs(x - spot.x) - 6, math.abs(y - spot.y)) - spot.half) end
-			local score = math.min(edgeDistance(info.polygon, x, y), 14) + 2 * math.min(free, 8) - radius * 0.35 - 4 * math.sin(angle)
+			-- The walk between here and the tracks must not lead through a building.
+			local walk = math.huge
+			for part = 1, 7 do
+				local wx, wy = info.cx + (x - info.cx) * part / 8, info.cy + (y - info.cy) * part / 8
+				for _, spot in spots do walk = math.min(walk, math.max(math.abs(wx - spot.x), math.abs(wy - spot.y)) - spot.half) end
+			end
+			local score = math.min(edgeDistance(info.polygon, x, y), 14) + 2 * math.min(free, 8) - radius * 0.35 - 4 * math.sin(angle) + 30 * math.min(0, walk - 1.5)
 			if score > bestScore then best, bestScore = { x = x, y = y }, score end
 		end
 	end
@@ -171,6 +186,8 @@ local function distances(columns: number, rows: number, isEdge: (number) -> bool
 	return out
 end
 
+-- The mountains of one mountainous province, as half widths in map units.
+local RANGE = { 34, 30, 26, 22, 19, 16, 14, 12, 11, 10 }
 local ROUGHNESS = { Plain = 3.5, Forest = 5, Mountain = 9 }
 
 function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
@@ -198,18 +215,11 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 	end
 	pause()
 
-	-- Rulers ride straight from middle to middle; nothing tall may stand in their way.
+	-- Buildings and large mountains leave the straight ways between neighbors mostly open; the tracks then find
+	-- their way around whatever is left.
+	local legs = Tracks.Legs(map, pause)
 	local roads = {}
-	local byId: { [string]: any } = {}
-	for _, info in infos do byId[info.id] = info end
-	for _, province in map.territories do
-		for _, other in province.adjacentIds do
-			if province.id < other then
-				local a, b = byId[province.id], byId[other]
-				table.insert(roads, { a = { x = a.cx, y = a.cy }, b = { x = b.cx, y = b.cy } })
-			end
-		end
-	end
+	for _, leg in legs do if not leg.shore then table.insert(roads, leg) end end
 	local function roadDistance(x: number, y: number): number
 		local best = math.huge
 		for _, line in roads do best = math.min(best, segmentDistance(x, y, line.a, line.b)) end
@@ -217,7 +227,7 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 	end
 	local spots: { [string]: { [string]: Spot } }, camps: { [string]: Point } = {}, {}
 	for _, info in infos do
-		spots[info.id] = spotsFor(info, roads)
+		spots[info.id] = spotsFor(info, legs)
 		camps[info.id] = campAt(info, spots[info.id])
 		pause()
 	end
@@ -304,20 +314,8 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 
 	local land: Land = {
 		columns = columns, rows = rows, left = left, top = top, minX = minX, minY = minY, maxX = maxX, maxY = maxY,
-		provinces = names, province = owner, coast = coast, border = border, height = height, road = table.create(count, false), scenery = {}, camps = camps, spots = spots,
+		provinces = names, province = owner, coast = coast, border = border, height = height, road = table.create(count, false), scenery = {}, camps = camps, spots = spots, tracks = {},
 	}
-	for _, line in roads do
-		local length = math.sqrt((line.b.x - line.a.x) ^ 2 + (line.b.y - line.a.y) ^ 2)
-		for step = 0, math.ceil(length) do
-			local t = math.min(1, step / length)
-			local x, y = line.a.x + (line.b.x - line.a.x) * t, line.a.y + (line.b.y - line.a.y) * t
-			local bend = 3 * math.sin(t * math.pi)
-			x += math.noise(x / 17, y / 17, 9.4) * bend; y += math.noise(x / 17, y / 17, 12.8) * bend
-			local i = Shape.CellAt(land, x, y)
-			if i and coast[i] > 5 then land.road[i] = true; land.road[i + 1] = true end
-		end
-	end
-	pause()
 
 	local random = Random.new(20261216)
 	local function put(model: string, x: number, y: number, scale: number)
@@ -328,19 +326,34 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 		return if i then field[i] else 0
 	end
 	-- Mountains: largest first, close together so they read as a range. `size` is the model's half width in map units.
-	local peaks = {}
+	local peaks: { { x: number, y: number, size: number, model: string, home: number } } = {}
 	local kinds = { "MountainRidge", "MountainPeak", "MountainTwin" }
+	local ends: { { Point } } = {}
 	for index, info in infos do
-		local wanted = if info.terrain == "Mountain" then { 34, 30, 26, 22, 19, 16, 14, 12, 11, 10 } else {}
-		for order, size in wanted do
+		ends[index] = {}
+		for _, leg in legs do
+			for _, stop in { leg.a, leg.b } do
+				if stop.x > info.x1 - 60 and stop.x < info.x2 + 60 and stop.y > info.y1 - 60 and stop.y < info.y2 + 60 then table.insert(ends[index], stop) end
+			end
+		end
+	end
+	-- `open` says whether a mountain of this size may stand at a spot, as far as tracks are concerned.
+	local function raise(index: number, sizes: { number }, tries: number, open: (number, number, number, number) -> boolean)
+		local info = infos[index]
+		local camp = camps[info.id]
+		for order, size in sizes do
 			local bestX, bestY, bestScore = 0, 0, -math.huge
-			for _ = 1, 200 do
+			for _ = 1, tries do
 				local x, y = random:NextNumber(info.x1, info.x2), random:NextNumber(info.y1, info.y2)
 				local i = Shape.CellAt(land, x, y)
 				if not i or owner[i] ~= index or border[i] < size * 0.2 or coast[i] < size * 0.5 then continue end
-				local camp = camps[info.id]
-				if math.sqrt((x - camp.x) ^ 2 + (y - camp.y) ^ 2) < size * 0.55 + 8 then continue end
-				if roadDistance(x, y) < size * 0.5 then continue end
+				if math.sqrt((x - camp.x) ^ 2 + (y - camp.y) ^ 2) < size * FOOT + 8 then continue end
+				if not open(x, y, size, i) then continue end
+				local near = math.huge
+				for _, peak in peaks do
+					near = math.min(near, math.sqrt((x - peak.x) ^ 2 + (y - peak.y) ^ 2) / (size + peak.size))
+				end
+				if near < 0.48 then continue end
 				local free = true
 				for _, beside in spots do
 					for _, spot in beside do
@@ -348,22 +361,87 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 					end
 				end
 				if not free then continue end
-				local near = math.huge
-				for _, peak in peaks do
-					near = math.min(near, math.sqrt((x - peak.x) ^ 2 + (y - peak.y) ^ 2) / (size + peak.size))
-				end
-				if near < 0.48 then continue end
 				-- The first peak of all has nothing to stand beside.
 				local score = if near == math.huge then 0 else -math.abs(near - 0.6)
 				if score > bestScore then bestX, bestY, bestScore = x, y, score end
 			end
 			if bestScore > -math.huge then
-				table.insert(peaks, { x = bestX, y = bestY, size = size })
-				put(kinds[(index + order) % 3 + 1], bestX, bestY, size * Shape.StudsPerUnit)
+				table.insert(peaks, { x = bestX, y = bestY, size = size, model = kinds[(index + order) % 3 + 1], home = index })
 			end
+			pause()
 		end
+	end
+	for index, info in infos do
+		if info.terrain ~= "Mountain" then continue end
+		raise(index, RANGE, 200, function(x, y, size)
+			if roadDistance(x, y) < size * 0.5 then return false end
+			for _, stop in ends[index] do
+				if math.sqrt((x - stop.x) ^ 2 + (y - stop.y) ^ 2) < size * FOOT + SIDE_CLEARANCE + 2 then return false end
+			end
+			return true
+		end)
+	end
+
+	land.tracks = Tracks.Lay(legs, left, top, columns * cell, rows * cell, function(x, y)
+		local i = Shape.CellAt(land, x, y)
+		if not i or coast[i] <= 0 then return 120 end
+		-- Uneven ground, so a track across open land still wanders a little.
+		local price = 1.3 + 0.6 * math.noise(x / 19, y / 19, 9.4)
+		if coast[i] < 8 then price += 1 end
+		-- Worth going around when the way around is short. Otherwise the mountain gives way, below.
+		local deepest = 0
+		for _, peak in peaks do
+			deepest = math.max(deepest, peak.size * FOOT + SIDE_CLEARANCE - math.sqrt((x - peak.x) ^ 2 + (y - peak.y) ^ 2))
+		end
+		if deepest > 0 then price += 0.4 + deepest * 0.06 end
+		for _, spot in spots[names[owner[i]]] do
+			local past = math.max(math.abs(x - spot.x), math.abs(y - spot.y)) - spot.half - SIDE_CLEARANCE
+			if past < 1 - SIDE_CLEARANCE then price += Tracks.Blocked elseif past < 0 then price += 4 elseif past < 2 then price += 0.5 end
+		end
+		return price
+	end, pause)
+	-- Everywhere someone may ride or walk, so that nothing is put there.
+	local ridden = {}
+	local clear = table.create(count, false)
+	local function keepClear(x: number, y: number)
+		local i = Shape.CellAt(land, x, y)
+		if i then clear[i] = true end
+		table.insert(ridden, { x = x, y = y })
+	end
+	for _, track in land.tracks do
+		for _, point in track.points do
+			keepClear(point.x, point.y)
+			local i = Shape.CellAt(land, point.x, point.y)
+			if i and coast[i] > 5 then land.road[i] = true; land.road[i + 1] = true end
+		end
+	end
+	for _, info in infos do
+		local camp = camps[info.id]
+		for step = 0, 20 do keepClear(info.cx + (camp.x - info.cx) * step / 20, info.cy + (camp.y - info.cy) * step / 20) end
+	end
+	pause()
+	local toTrack = distances(columns, rows, function(i) return clear[i] end, pause)
+	-- A mountain a track couldn't get around gives way.
+	for index = #peaks, 1, -1 do
+		local peak = peaks[index]
+		local room = math.huge
+		for _, point in ridden do room = math.min(room, (point.x - peak.x) ^ 2 + (point.y - peak.y) ^ 2) end
+		peak.size = math.min(peak.size, (math.sqrt(room) - SIDE_CLEARANCE) / FOOT)
+		if peak.size < SMALLEST then table.remove(peaks, index) end
 		pause()
 	end
+	-- Then the range fills in again beside the tracks.
+	for index, info in infos do
+		if info.terrain ~= "Mountain" then continue end
+		local missing = #RANGE
+		for _, peak in peaks do if peak.home == index then missing -= 1 end end
+		raise(index, table.move(RANGE, #RANGE - missing + 1 - math.min(3, #RANGE - missing), #RANGE, 1, {}), 200, function(_, _, size, i)
+			-- The field overstates slanted distances a little.
+			return toTrack[i] * 0.92 - cell > size * FOOT + SIDE_CLEARANCE
+		end)
+	end
+	for _, peak in peaks do put(peak.model, peak.x, peak.y, peak.size * Shape.StudsPerUnit) end
+	pause()
 	local DENSITY = { Plain = -0.36, Forest = 0.08, Mountain = -0.16 }
 	for row = 1, rows do
 		for column = 1, columns do
@@ -377,7 +455,7 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 			local rock = not tree and random:NextNumber() < (if info.terrain == "Mountain" then 0.012 else 0.002)
 			if not tree and not rock then continue end
 			x += random:NextNumber(-0.9, 0.9); y += random:NextNumber(-0.9, 0.9)
-			if roadDistance(x, y) < ROAD_CLEARANCE then continue end
+			if toTrack[i] < TREE_CLEARANCE + cell then continue end
 			local camp = camps[info.id]
 			if math.abs(x - camp.x) < 19 and math.abs(y - camp.y) < 9 then continue end
 			local blocked = false

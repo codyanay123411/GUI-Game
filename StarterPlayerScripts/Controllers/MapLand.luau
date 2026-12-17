@@ -30,7 +30,7 @@ function Land.Build(map: any, kit: Folder, pause: () -> ()): (Shape.Land, Folder
 		terrain:SetMaterialSlot(FIRST_SLOT + index - 1, Enum.Material.Grass, "", Land.Meadow[province.terrain])
 	end
 	terrain:SetMaterialSlot(SAND_SLOT, Enum.Material.Sand, "", Color3.fromRGB(176, 160, 122))
-	terrain:SetMaterialSlot(TRACK_SLOT, Enum.Material.Ground, "", Color3.fromRGB(138, 122, 86))
+	terrain:SetMaterialSlot(TRACK_SLOT, Enum.Material.Ground, "", Color3.fromRGB(196, 170, 122))
 	local corner = cornerOf(land)
 	for startRow = 0, land.rows - 1, 32 do
 		for startColumn = 0, land.columns - 1, 32 do

@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Roads first, seasons later
+
+The Director put off day, night and seasons: nice to have, but too much for the map to account for now. The roads come first and must stay clear on every future map. The GUI's look can stay as it is beside the 3D map.
+
 ## 2026-12-16 — Players start apart
 
 The Director chose to start players away from each other when there is room, as AI rulers already did. Side by side, neither could build a Capital all match. Starts stay random otherwise.

@@ -1,5 +1,18 @@
 # Progress
 
+## Clear roads on every map — 2026-12-16
+
+The Director reported mountains and trees in the way of riders, and asked for a fix that holds for future maps. Every way a ruler can ride now has a real track that goes around mountains and buildings, and riders follow it. Look only: the server still times each trip along a straight line, and a rider is the same share of the way along the track, so no trip, price or rule changed. New: `MapTracks`. Changed: `MapLandShape`, `MapRiders`, `MapViewLand`, `MapLand` (lighter tracks).
+
+- **Before, measured on this map:** 36 of 74 tracks between provinces ran through a mountain, as did 14 of 62 rides to the shore, and 287 trees and rocks stood on the shore rides.
+- **How:** tracks bend around a mountain when the way around is short; otherwise the mountain shrinks or goes, and smaller ones fill the range in beside the track. Trees and rocks keep clear. Buildings leave room for the ways to neighbors and the shore. Nothing names a province, so a new map gets this from its own data.
+- **Cost:** tracks average 13% longer than straight, so riders look slightly faster. One short ride to the shore in Lowmarsh is 2.8 times longer and looks fast.
+- **Automatically tested:** sources compile; Studio and disk match; no track touches a mountain, tree or rock on seven maps: this one, all mountains, 30% smaller, turned and 40% larger, and three invented ones. On the smaller map a few tracks graze a building's edge. Land takes about 2.7 s of work to build, up from 0.8 s, spread over frames.
+- **Studio tested (Solo):** 7,921 spots along the tracks checked against the real models with every building standing: nothing in the way. Rides, turning around mid-trip, a charge into battle, the ride home and a sea trip stayed clear. No errors of ours.
+- **Multiplayer tested (three Studio clients):** identical land and tracks on every screen; three riders within half a map unit of each other mid-ride.
+- **Not tested:** phones, weak PCs, real accounts.
+- **Director acceptance:** not yet. Day, night and seasons wait, by the Director's choice.
+
 ## Players start apart — 2026-12-16
 
 The Director chose "Start them apart". A new ruler gets a random free province with nobody next door. When none is left, they get the one with the fewest neighbors, and beside AI rulers before players, because a player's realm next door blocks a Capital for the whole match. Players and AI rulers now share one rule, `TerritoryMapService.PickStart`; `AIRulerService` uses it.

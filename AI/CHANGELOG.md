@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Clear roads
+
+Roads wind around mountains and buildings, riders follow them, and nothing stands in the way, on this map or any later one. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Players start apart
 
 New players start with nobody next door when there is room, so a random start no longer costs them their Capital. [Evidence](PROGRESS.md).

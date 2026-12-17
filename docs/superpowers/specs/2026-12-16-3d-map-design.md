@@ -54,7 +54,7 @@ Each needs its own approval and leaves a working game.
 1. **The land (this design):** ground, sea, camera, realm colors, clicking, and everything the map shows today, including ships and battle fronts. The old map stays in the game behind an admin switch until the new one is accepted.
 2. **Riders:** each ruler as a character on a horse, following the trips the server already tracks. Moved ahead of buildings because riding across the land is the heart of Bannerlord's map.
 3. **Towns and castles:** 3D models made in Blender, showing their real level and damage.
-4. **Day, night and seasons.**
+4. **Day, night and seasons.** Put off by the Director, 2026-12-16.
 5. **Visiting places:** its own design.
 
 ## Balance

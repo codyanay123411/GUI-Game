@@ -54,11 +54,16 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		ground(id)
 	end)
 
+	local riders: any
 	local function rulerAt(): (number?, number?)
 		for _, ruler in State.hierarchy.rulers or {} do
 			if tonumber(ruler.userId) ~= Players.LocalPlayer.UserId then continue end
 			for _, row in State.travel.rulers or {} do
 				if row.rulerId ~= ruler.rulerId then continue end
+				if riders then
+					local x, y = riders.PlaceOf(row.rulerId)
+					if x then return x, y end
+				end
 				if row.trip then
 					local x, y = TravelPath.At(row.trip.points, workspace:GetServerTimeNow() - row.trip.startedAt)
 					return x, y
@@ -86,7 +91,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		end
 		moved()
 	end)
-	local riders = Riders.Start(map, land, folder, rulerColor, camera.Level, function(position)
+	riders = Riders.Start(map, land, folder, rulerColor, camera.Level, function(position)
 		local point, inFront = camera.Project(position)
 		local from = point - viewport.AbsolutePosition
 		return inFront and from.X > -120 and from.Y > -120 and from.X < viewport.AbsoluteSize.X + 120 and from.Y < viewport.AbsoluteSize.Y + 220

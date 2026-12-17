@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Geometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Tracks = require(ReplicatedStorage.Shared.Util.MapTracks)
 local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
 local State = require(script.Parent.MapContextState)
 local Riders = {}
@@ -52,7 +53,10 @@ local BEATS = { BackL = 0, BackR = 0.6, FrontL = 2.9, FrontR = 3.6 }
 type Figure = { folder: Folder, items: { { part: MeshPart, piece: Piece, size: Vector3 } }, scale: number, color: Color3? }
 type Rider = {
 	isLord: boolean, rider: Figure, ship: Figure?, sailing: boolean, fresh: boolean, moving: boolean,
-	baseX: number, baseY: number, offX: number, offY: number, x: number, y: number,
+	-- `base` is where the server has them, `on` the same place on the track, `off` the few steps beside it.
+	baseX: number, baseY: number, onX: number, onY: number, offX: number, offY: number, x: number, y: number,
+	-- The leg being ridden, and a charge into battle or home that the server makes at once.
+	leg: string, track: Tracks.Track?, charge: { track: Tracks.Track, fromX: number, fromY: number, share: number }?,
 	yaw: number, gait: number, phase: number, seed: number, head: Vector3,
 }
 
@@ -71,6 +75,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 	if not complete then
 		warn("[Territory] MapRiders is missing pieces; rulers show as crests only")
 		function api.HeadOf(_: string): (Vector3?, boolean) return nil, false end
+		function api.PlaceOf(_: string): (number?, number?) return nil, nil end
 		function api.SetActive(_: boolean) end
 		return api
 	end
@@ -212,7 +217,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			if not rider or rider.isLord ~= isLord then
 				if rider then rider.rider.folder:Destroy(); if rider.ship then rider.ship.folder:Destroy() end end
 				rider = { isLord = isLord, rider = figure("Rider_" .. row.rulerId, PIECES, isLord), ship = nil, sailing = false, fresh = true, moving = false,
-					baseX = 0, baseY = 0, offX = 0, offY = 0, x = 0, y = 0, yaw = 0, gait = 0, phase = 0, seed = #row.rulerId * 1.7 + row.rulerId:byte(-1), head = Vector3.zero }
+					baseX = 0, baseY = 0, onX = 0, onY = 0, leg = "", track = nil, charge = nil, offX = 0, offY = 0, x = 0, y = 0, yaw = 0, gait = 0, phase = 0, seed = #row.rulerId * 1.7 + row.rulerId:byte(-1), head = Vector3.zero }
 				riders[row.rulerId] = rider
 			end
 
@@ -224,19 +229,43 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 				baseX, baseY, index = TravelPath.At(row.trip.points, elapsed)
 				local stop = row.trip.points[index]
 				sailing = stop.sea == true and elapsed < stop.seconds
+				local leg = row.trip.startedAt .. "|" .. index
+				if rider.leg ~= leg then
+					rider.leg = leg
+					rider.track = if stop.sea then nil else Tracks.For(land.tracks, row.trip.points[math.max(1, index - 1)], stop)
+				end
 			else
+				rider.leg = ""; rider.track = nil
 				local center = centers[row.provinceId]
 				baseX, baseY, wantX, wantY = center.x, center.y, stand.x, stand.y
 			end
 			local jumpX, jumpY = rider.baseX - baseX, rider.baseY - baseY
 			local jump = math.sqrt(jumpX ^ 2 + jumpY ^ 2)
+			local onX, onY = baseX, baseY
+			if rider.track then onX, onY = Tracks.At(rider.track, baseX, baseY) end
 			if rider.fresh or not animated or sailing then
 				rider.offX, rider.offY = wantX, wantY
+				rider.charge = nil
 			else
 				if jump > 4 then
 					-- Joining or leaving a battle moves a ruler at once, so they charge in or ride back.
+					local track = if row.trip then nil else Tracks.For(land.tracks, { x = rider.baseX, y = rider.baseY }, { x = baseX, y = baseY })
 					local overLand = jump < LONGEST_CHARGE and Shape.ProvinceAt(land, baseX + jumpX / 2, baseY + jumpY / 2) ~= nil
-					if overLand then rider.offX += jumpX; rider.offY += jumpY else rider.offX, rider.offY = wantX, wantY; rider.fresh = true end
+					rider.charge = nil
+					if track then rider.charge = { track = track, fromX = rider.baseX, fromY = rider.baseY, share = 0 }
+					elseif overLand then rider.offX += rider.onX - onX; rider.offY += rider.onY - onY
+					else rider.offX, rider.offY = wantX, wantY; rider.fresh = true end
+				elseif rider.charge and row.trip then
+					-- Off again before getting there.
+					rider.offX += rider.onX - onX; rider.offY += rider.onY - onY
+					rider.charge = nil
+				end
+				local charge = rider.charge
+				if charge then
+					local length = charge.track.length
+					charge.share = math.min(1, charge.share + math.max(6, (1 - charge.share) * length * 1.4) * dt / length)
+					onX, onY = Tracks.At(charge.track, charge.fromX + (baseX - charge.fromX) * charge.share, charge.fromY + (baseY - charge.fromY) * charge.share)
+					if charge.share < 0.9 then wantX, wantY = 0, 0 elseif charge.share >= 1 then rider.charge = nil end
 				end
 				local gapX, gapY = wantX - rider.offX, wantY - rider.offY
 				local gap = math.sqrt(gapX ^ 2 + gapY ^ 2)
@@ -244,7 +273,8 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 				rider.offX += gapX * share; rider.offY += gapY * share
 			end
 			rider.baseX, rider.baseY = baseX, baseY
-			local x, y = baseX + rider.offX, baseY + rider.offY
+			rider.onX, rider.onY = onX, onY
+			local x, y = onX + rider.offX, onY + rider.offY
 			local stepX, stepY = x - rider.x, y - rider.y
 			if rider.fresh or rider.sailing ~= sailing then stepX, stepY = 0, 0 end
 			local speed = math.sqrt(stepX ^ 2 + stepY ^ 2) / math.max(dt, 1e-3)
@@ -320,6 +350,12 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 		local rider = riders[rulerId]
 		if not active or not rider or level() >= HIDE_LEVEL then return nil, false end
 		return rider.head, rider.moving
+	end
+	-- Where a ruler is drawn, for the camera to follow.
+	function api.PlaceOf(rulerId: string): (number?, number?)
+		local rider = riders[rulerId]
+		if not active or not rider then return nil, nil end
+		return rider.onX, rider.onY
 	end
 	function api.SetActive(on: boolean)
 		if active == on then return end
