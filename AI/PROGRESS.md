@@ -1,5 +1,18 @@
 # Progress
 
+## Second GUI polish, step 4: map marks — 2026-12-16
+
+The Director had the green "+" attack marks removed as redundant: players learn what they can attack by clicking around. Presentation only; what can be attacked hasn't changed. Changed: `TerritoryMapController`, `MapRulerCrests`.
+
+- **Map:** the "+" marks and "Can attack" in the map key are gone, and so is the check of all 32 provinces every second that drew them. Crests stay centered over the name, or go below it when an alert is there.
+- **Recenter** sizes itself to its text, and the map key stops short of it.
+- **Studio tested (Solo, made-up rulers):** map and key at normal size and at 1.1 text and UI scale with 0.8 opacity; two crests in one province; a crest beside an offer alert; unclaimed neighboring land still offered Conquer; Recenter clicked after zooming. No errors of ours.
+- **Automatically tested:** both sources compile; Studio and disk match.
+- **Not tested:** real accounts, phone.
+- **Director acceptance:** not yet.
+- **Noticed, not changed:** a notice briefly covers part of the map key.
+- **Next:** this was the last step of the second GUI polish. Then a small design for the first step of the 3D map, for the Director to approve.
+
 ## Second GUI polish, step 3: who's who in Messages and Logs — 2026-12-16
 
 The Director asked for names to carry their territory color and their highest status, like Discord roles, for observed chat in the admin Logs to look the same, and for staff to stand out there by name color alone. Delivery, membership and privacy rules are unchanged. New: `Shared/Util/ChatIdentity` (one formatter for both places). Changed: `CommunicationsPolicy`, `CommunicationsService`, `TerritoryMapService` (`GetColorIndex`), `CommunicationsController`, `ObserverLog`, `CommunicationsConfig`, `RealmColors`.

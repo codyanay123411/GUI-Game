@@ -110,16 +110,11 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 			local gap = 3 * density
 			local width = -gap
 			for _, view in group do width += view.size + gap end
-			-- Just above the province's name. An alert or attack cue already there keeps its place:
-			-- one crest fits beside the cue, otherwise crests go below the name.
+			-- Just above the province's name, or below it when an alert is already there.
 			local center = name.Position.X.Offset - offset.X
 			local left = center - width / 2
 			local alert = attention and attention:FindFirstChild("Attention_" .. provinceId)
-			local cue = stage:FindFirstChild("Eligibility_" .. provinceId)
-			local alerted = alert ~= nil and alert:IsA("GuiObject") and alert.Visible
-			local cued = cue ~= nil and cue:IsA("GuiObject") and cue.Visible
-			local below = alerted or (cued and #group > 1)
-			if cued and not below then left = center + 8 * density end
+			local below = alert ~= nil and alert:IsA("GuiObject") and alert.Visible
 			local edge = name.Position.Y.Offset - offset.Y + (if below then 1 else -1) * (nameHeight / 2 + 2)
 			for _, view in group do
 				view.badge.Visible = true

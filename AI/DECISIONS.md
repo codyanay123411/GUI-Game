@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — No attack marks on the map
+
+The Director removed the green "+" on provinces you can attack: players work that out by clicking around, and the province menu already shows it.
+
 ## 2026-12-16 — Chat names show territory color and highest status
 
 Director direction: a speaker's title takes their territory's color and the highest status wins, like Discord roles. This replaces the earlier tag rule (Liege/Subject, then Ally, and title only in Council and Allies chats). In the admin Logs a staff member's name takes their staff rank's color and everyone else's is white.

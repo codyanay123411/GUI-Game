@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Cleaner map
+
+The green "+" attack marks are gone from the map and its key. Recenter fits its text. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Who's who in Messages and Logs
 
 Names carry their map color and one status badge. Observed chat in the admin Logs matches, and staff names there use their rank's color. [Evidence](PROGRESS.md).

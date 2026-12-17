@@ -143,17 +143,12 @@ function TerritoryMapController.Start()
 	end
 	local realmSwatch = swatch(legendItem(1, "YourRealm", "Your realm"))
 	local unclaimedSwatch = swatch(legendItem(2, "Unclaimed", "Unclaimed"))
-	local attackCue = caption("Cue")
-	attackCue.LayoutOrder = 1; attackCue.Text = "+"; attackCue.TextSize = 16; attackCue.Size = UDim2.fromOffset(14, 18)
-	attackCue.TextXAlignment = Enum.TextXAlignment.Center; attackCue.TextYAlignment = Enum.TextYAlignment.Center
-	attackCue.TextColor3 = Color3.fromRGB(123, 245, 174)
-	attackCue.Parent = legendItem(3, "CanAttack", "Can attack")
-	local borderSwatch = swatch(legendItem(4, "BorderOwner", "Border: who holds it"))
+	local borderSwatch = swatch(legendItem(3, "BorderOwner", "Border: who holds it"))
 	borderSwatch.BackgroundTransparency = 1
 	local borderStroke = Instance.new("UIStroke"); borderStroke.Thickness = 2; borderStroke.Parent = borderSwatch
 	borderSwatch.Size = UDim2.fromOffset(10, 10)
 	-- The same gold ring as your crest.
-	local crestSwatch = swatch(legendItem(5, "YourCrest", "You"))
+	local crestSwatch = swatch(legendItem(4, "YourCrest", "You"))
 	crestSwatch.BackgroundTransparency = 1; crestSwatch.Size = UDim2.fromOffset(11, 11)
 	local crestRound = crestSwatch:FindFirstChildWhichIsA("UICorner") :: UICorner
 	crestRound.CornerRadius = UDim.new(0.5, 0)
@@ -161,6 +156,11 @@ function TerritoryMapController.Start()
 	local decision = caption("ProvinceDecision")
 	decision.Position = UDim2.new(0, 8, 1, -92); decision.Size = UDim2.new(1, -16, 0, 88)
 	decision.TextSize = 12; decision.Text = "Select a province to see who rules it and what you can do."
+	local recenter = Instance.new("TextButton")
+	recenter.Name = "RecenterMap"; recenter.Text = "Recenter"; recenter.TextSize = 11; recenter.Font = Enum.Font.Gotham
+	recenter.AnchorPoint = Vector2.new(1, 0); recenter.Position = UDim2.new(1, -8, 0, 8); recenter.Size = UDim2.fromOffset(74, 28)
+	recenter.ZIndex = 4; recenter:SetAttribute("BlocksMapInput", true); recenter.Parent = mapStage
+	Theme.applyPrimaryButton(recenter, true)
 	-- Caption height follows supported font/scale settings and the drawer's width.
 	-- Keep this space outside the map viewport so text never becomes a map hitbox.
 	local function layoutCaptions()
@@ -170,11 +170,15 @@ function TerritoryMapController.Start()
 			return math.max(minimum, TextService:GetTextSize(label.Text, label.TextSize, label.Font,
 				Vector2.new(math.max(1, width - inset), 100000)).Y + 4)
 		end
+		-- Recenter fits its text at every font size, and the key stops short of it.
+		local words = TextService:GetTextSize(recenter.Text, recenter.TextSize, recenter.Font, Vector2.new(1000, 1000))
+		local recenterWidth = math.ceil(words.X) + 24
+		recenter.Size = UDim2.fromOffset(recenterWidth, math.max(28, math.ceil(words.Y) + 12))
 		local legendHeight = math.max(24, math.ceil(legendLayout.AbsoluteContentSize.Y))
 		-- Reserve three lines so ordinary selections never resize the map under the pointer.
 		local reserved = TextService:GetTextSize("A\nA\nA", decision.TextSize, decision.Font, Vector2.new(1000, 1000)).Y + 4
 		local decisionHeight = height(decision, 16, reserved)
-		legend.Size = UDim2.new(1, -104, 0, legendHeight)
+		legend.Size = UDim2.new(1, -recenterWidth - 28, 0, legendHeight)
 		decision.Position = UDim2.new(0, 8, 1, -decisionHeight - 4)
 		decision.Size = UDim2.new(1, -16, 0, decisionHeight)
 		local mapTop = legendHeight + 20
@@ -186,12 +190,10 @@ function TerritoryMapController.Start()
 	for _, property in { "Text", "TextSize", "FontFace" } do
 		decision:GetPropertyChangedSignal(property):Connect(layoutCaptions)
 	end
+	for _, property in { "TextSize", "FontFace" } do
+		recenter:GetPropertyChangedSignal(property):Connect(layoutCaptions)
+	end
 	task.defer(layoutCaptions)
-	local recenter = Instance.new("TextButton")
-	recenter.Name = "RecenterMap"; recenter.Text = "Recenter"; recenter.TextSize = 11; recenter.Font = Enum.Font.Gotham
-	recenter.Position = UDim2.new(1, -82, 0, 8); recenter.Size = UDim2.fromOffset(74, 28)
-	recenter.ZIndex = 4; recenter:SetAttribute("BlocksMapInput", true); recenter.Parent = mapStage
-	Theme.applyPrimaryButton(recenter, true)
 	local selectedValue = gui:WaitForChild("PresentationState"):WaitForChild("SelectedTerritoryId") :: StringValue
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -309,7 +311,6 @@ function TerritoryMapController.Start()
 	viewport.CurrentCamera = camera
 	-- Noninteractive province names use the same projection as map picking.
 	local provinceLabels = {}
-	local eligibilityLabels = {}
 	for _, t in mapDef.territories do
 		local label = Instance.new("TextLabel")
 		label.Name = "ProvinceName_" .. t.id
@@ -325,12 +326,6 @@ function TerritoryMapController.Start()
 		label.ZIndex = 2
 		label.Parent = mapStage
 		provinceLabels[t.id] = label
-		local cue = caption("Eligibility_" .. t.id)
-		cue.Text = "+"; cue.TextSize = 16; cue.TextColor3 = Color3.fromRGB(123, 245, 174)
-		cue.TextStrokeTransparency = 0.2; cue.TextStrokeColor3 = Color3.fromRGB(15, 30, 25)
-		cue.AnchorPoint = Vector2.new(0.5, 1); cue.TextXAlignment = Enum.TextXAlignment.Center
-		cue.Size = UDim2.fromOffset(20, 20); cue.Visible = false
-		eligibilityLabels[t.id] = cue
 	end
 
 	local function rulerOf(rulerId: string?): any?
@@ -445,14 +440,6 @@ function TerritoryMapController.Start()
 			lookZ = midY
 		end
 		camera.CFrame = CFrame.lookAt(Vector3.new(lookX, h, lookZ), Vector3.new(lookX, 0, lookZ), Vector3.new(0, 0, -1))
-		for _, t in mapDef.territories do
-			local cx, cy = MapGeometry.Centroid(t.polygon)
-			local px = (0.5 + (cx - lookX) / (2 * halfX)) * size.X
-			local py = (0.5 + (cy - lookZ) / (2 * halfZ)) * size.Y
-			local cue = eligibilityLabels[t.id]
-			cue.Position = UDim2.fromOffset(px, py + mapTop - 8)
-			cue.Visible = cue:GetAttribute("Eligible") == true and px > 10 and py > 20 and px < size.X - 10 and py < size.Y - 10
-		end
 		layoutNames(size, mapTop, halfX, halfZ)
 		TerritoryMapController.CameraChanged:Fire()
 	end
@@ -562,10 +549,6 @@ function TerritoryMapController.Start()
 	local function updateDecision()
 		local ended = gui:GetAttribute("MatchEnded") == true
 		local now = workspace:GetServerTimeNow()
-		for _, definition in mapDef.territories do
-			local context = Resolver.Resolve(State, mapDef.territories, definition.id, player.UserId, ended, now, mapDef)
-			eligibilityLabels[definition.id]:SetAttribute("Eligible", context and (context.canDeclare == true or context.canNaval == true))
-		end
 		local context = selectedId and Resolver.Resolve(State, mapDef.territories, selectedId, player.UserId, ended, now, mapDef)
 		decision.Text = if context then Resolver.SelectionText(context) else (if ended then "Match ended · Select a province to see who held it." else "Select a province to see who rules it and what you can do.")
 		applyCamera()
