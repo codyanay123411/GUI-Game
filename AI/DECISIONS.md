@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — AI stays where it is; players are the game
+
+The Director turned down [deals with AI rulers](../docs/superpowers/specs/2026-12-16-ai-deals-design.md) and paused new AI features. The game is about players dealing with players; AI only fills gaps where players aren't present, and must never become the main element or slow the game down. Today's AI lords and AI rulers stay as built, with fixes only. This also pauses lords switching sides, AI attacking first and random AI events. The order now is: finish polishing the GUI, then move the map toward a 3D one in the style of Bannerlord. People in castles and farms are a later idea for that 3D world. Each 3D step still needs its own approval.
+
 ## 2026-12-16 — Be there to recruit and build
 
 The Director asked for, then approved, the [design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md): what happens in a province needs its ruler there, so leaving the front is a choice with a risk. It supersedes "build, recruit and appoint lords from anywhere" in the ruler travel design, and the Town recruit prices 9.8 to 9 become 9 to 5.

@@ -1,5 +1,13 @@
 # Progress
 
+## New direction: AI paused, GUI then the 3D map — 2026-12-16
+
+No game code changed. The Director turned down deals with AI rulers and paused new AI features; see [Decisions](DECISIONS.md). AI lords and AI rulers stay as built, fixes only.
+
+- **Where the GUI stands:** all seven polish steps were done on 2026-12-15. About a dozen features since then added to those screens, each checked on its own, but the screens haven't been looked over together since.
+- **Next:** one more polish pass over the screens those features changed, then a small design for the first step of the 3D map.
+- **Still waiting on the Director's test:** councils and buying land, regions, admin Logs, being there to recruit and build, and alliances.
+
 ## Alliances, step 3: helping an ally attack — 2026-12-16
 
 When an ally attacks another ruler, you can ride there and fight beside them. The land goes to whoever started the attack. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-alliances-design.md). Changed: `MilitaryService`, `RulerTravelService`, `WarfareService`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `AllyHelpNotice`.

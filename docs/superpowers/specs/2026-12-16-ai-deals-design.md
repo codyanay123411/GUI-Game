@@ -1,6 +1,6 @@
 # Deals with AI rulers
 
-Status: **proposed, 2026-12-16.** Nothing is built.
+Status: **not approved, 2026-12-16.** The Director ruled that AI stays where it is: it fills gaps where players aren't, and isn't the main part of the game. Nothing was built. Kept only for its measurements.
 
 ## Why
 
