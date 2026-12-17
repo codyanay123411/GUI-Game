@@ -1,6 +1,6 @@
 # 3D map, third step: towns and castles
 
-Status: **proposed 2026-12-16, waiting for the Director.** Nothing is modeled, uploaded or built. Follows the [3D map design](2026-12-16-3d-map-design.md) and [riders](2026-12-16-riders-design.md).
+Status: **approved by the Director 2026-12-16.** The pieces are modeled; the look and the upload wait for the Director. Nothing is in the game yet. Follows the [3D map design](2026-12-16-3d-map-design.md) and [riders](2026-12-16-riders-design.md).
 
 ## What it is and why
 
@@ -41,6 +41,12 @@ Each leaves a working game.
 
 1. **The look:** the pieces made in Blender and shown as a picture: all four buildings at every level, damaged, and as a ruin. Nothing is uploaded until the Director approves it, because uploads are permanent.
 2. **On the map:** every building at its real level, with banners, damage, ruins, icons from far away, and hovering.
+
+## The models
+
+37 pieces, made by one script in `Oathbound-3D/source`, outside this repository. More than the 20 planned, because 12 are burnt or broken versions and some join several buildings into one to keep a full province cheap.
+
+A province with all four buildings at level 5 uses 40 pieces and 5,713 triangles, inside the limits under Risks. The script stops if an arrangement doesn't fit its spot or a level can't look damaged. Not yet seen in Roblox.
 
 ## Balance
 

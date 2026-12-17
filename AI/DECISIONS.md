@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Towns and castles on the map
+
+The Director approved the [towns and castles design](../docs/superpowers/specs/2026-12-16-towns-and-castles-design.md): Farms, Towns, Castles and Capitals stand on the 3D map as Blender models that show their real level, holder, damage and ruins. Look only; no rule changes. The models still need approval before they are uploaded.
+
 ## 2026-12-16 — Riders on the map
 
 The Director approved the [riders design](../docs/superpowers/specs/2026-12-16-riders-design.md): every ruler is a medieval rider in their map color, not their Roblox avatar, and sails in a ship on every sea trip. Look only; no rule changes.
