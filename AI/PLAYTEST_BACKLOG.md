@@ -289,6 +289,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Price and vote are clear to everyone, gold and land always move together, and losing land this way feels fair. The vote card isn't a nuisance in a fight.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
 
+### DIP-MP-01 — Peace between allies (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Make an alliance from the offer card, try to attack each other, then break it. Attack as soon as it ends.
+- **Expected:** No attack is possible until the minute is up, both see the countdown, and a third player is unaffected.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
+
 ### REGION-MP-01 — Holding regions (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

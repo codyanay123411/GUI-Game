@@ -44,7 +44,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		if (a.leftRulerId == localRoot and a.rightRulerId == targetRoot)
 			or (a.rightRulerId == localRoot and a.leftRulerId == targetRoot) then agreement = a end
 	end
-	if agreement then relation = if agreement.nap then "Non-Aggression Pact" elseif agreement.alliance then "Ally" else relation end
+	if agreement then relation = if agreement.alliance then "Ally" elseif agreement.nap then "Non-Aggression Pact" else relation end
 	local war, contested = nil, false
 	for _, w in state.warfare.wars or {} do
 		if w.targetTerritoryId == territoryId then contested = true end
@@ -66,12 +66,16 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	local landAdjacent = Adjacency.IsTargetAdjacentToOwned(definitions, territoryId, lands)
 	local navalRoute = if mapDef and me and not landAdjacent then Routes.Closest(mapDef, personal, territoryId) else nil
 	local navalDepartures = if navalRoute then { { id = navalRoute.departureId, route = navalRoute } } else {}
+	local peace, peaceEndsAt = nil, 0
+	if holder and me then peace, peaceEndsAt = Domain.Peace(state.hierarchy.rulers, state.diplomacy.agreements or {}, me.rulerId, holder.rulerId) end
 	local reason = nil
 	if ended then reason = "Match ended"
 	elseif not me or not province then reason = "Waiting for authoritative state"
 	elseif not me.independent and not capabilities.war then reason = capabilities.warReason or "Waiting for your liege permissions"
 	elseif holder and targetRoot == localRoot and not betrayal then reason = "Target belongs to your realm"
-	elseif holder and me and Domain.TreatyApplies(state.hierarchy.rulers, state.diplomacy.agreements or {}, me.rulerId, holder.rulerId) then reason = "Non-Aggression Pact blocks war"
+	elseif peace then
+		reason = if peaceEndsAt > 0 then string.format("Peace here ends in %s.", LandPurchasePolicy.Clock(peaceEndsAt - now))
+			elseif peace == "Alliance" then "Alliance blocks war" else "Non-Aggression Pact blocks war"
 	elseif contested then reason = "Province is already contested"
 	elseif not holder and (typeof(province.neutralDefense) ~= "table" or typeof(province.neutralDefense.current) ~= "number") then reason = "Waiting for militia state" end
 	if not reason then
@@ -122,6 +126,11 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		if (me.independent or capabilities.diplomacy) and root and not root.isAI and (targetRoot ~= localRoot or ownAgreement ~= nil) then
 			for _, kind in { "Alliance", "NAP" } do
 				local exists = actionableAgreement and (if kind == "Alliance" then actionableAgreement.alliance else actionableAgreement.nap)
+				local endsAt = if not exists then 0 else tonumber(if kind == "Alliance" then actionableAgreement.allianceEndsAt else actionableAgreement.napEndsAt) or 0
+				if endsAt > 0 then
+					table.insert(diplomacy, { note = (if kind == "Alliance" then "Your alliance" else "Your pact") .. " ends in " .. LandPurchasePolicy.Clock(endsAt - now) .. "." })
+					continue
+				end
 				local pending = false
 				for _, r in state.diplomacy.requests or {} do
 					if r.agreementType == kind and ((r.fromRulerId == me.rulerId and r.toRulerId == diplomacyTarget)
@@ -226,6 +235,7 @@ local SELECTION_REASONS = {
 	["Target belongs to your realm"] = "This province is already part of your realm.",
 	["Province is already contested"] = "Another battle is already happening here.",
 	["Non-Aggression Pact blocks war"] = "A Non-Aggression Pact blocks attacks here.",
+	["Alliance blocks war"] = "You're allied, so you can't attack here.",
 	["Waiting for authoritative state"] = "Loading…",
 	["Waiting for militia state"] = "Loading…",
 	["Waiting for your liege permissions"] = "Loading…",

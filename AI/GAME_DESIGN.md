@@ -669,6 +669,10 @@ Players should be able to interact politically without warfare. Diplomacy should
 
 Long-term design may later include marriage diplomacy, guarantees, tributaries, coalitions, opinion, trust, and similar. Those remain unspecified. Do not implement a full diplomacy system from the long-term list.
 
+### Alliances — Director-approved 2026-12-16
+
+An alliance includes everything a Non-Aggression Pact does: neither side, nor anyone below them, can attack the other. Breaking either deal takes 1 minute, and the peace holds until then; losing independence or leaving still ends it at once. This replaces the immediate break below. Helping an ally defend and attack is approved but not built. [Design](../docs/superpowers/specs/2026-12-16-alliances-design.md).
+
 ### Diplomacy V0.1
 
 Specified design checkpoint. **Accepted / complete** after director Local Server multiplayer verification. Do not reopen Political Hierarchy V0.1, Territory / Map Foundation V0.1, Title Progression V0.1, or Diplomacy V0.1. Do not implement deferred military systems, economy, AI, relationships/opinion, or vassal diplomatic autonomy from this Diplomacy section.

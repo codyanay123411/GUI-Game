@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Alliances matter
+
+The Director approved the [design](../docs/superpowers/specs/2026-12-16-alliances-design.md): allies are at peace, breaking a deal takes a minute, and one ally on each side can ride to a battle and fight in it. Built in three steps: peace, helping defend, helping attack. This supersedes "breaking has no delay" and "no military help" in Diplomacy V0.1.
+
 ## 2026-12-16 — No time limit on matches until there is a lobby
 
 The Director turned down a [match ending design](../docs/superpowers/specs/2026-12-16-match-ending-design.md) built around 30 minutes, because it limits players. Once the lobby exists, players choose the length there, such as 30 minutes or an hour. This supersedes the fixed 30-minute maximum in Game Design.

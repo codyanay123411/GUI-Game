@@ -9,6 +9,8 @@ export type DiplomacyAgreementSnapshot = {
 	rightRulerId: string,
 	alliance: boolean,
 	nap: boolean,
+	allianceEndsAt: number, -- Server time, or 0 while it isn't ending.
+	napEndsAt: number,
 }
 
 export type DiplomacyRequestSnapshot = {

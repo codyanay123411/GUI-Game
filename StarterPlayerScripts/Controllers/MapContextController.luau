@@ -29,6 +29,7 @@ local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local EconomyConfig = require(ReplicatedStorage.Shared.Config.EconomyConfig)
 local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
+local DiplomacyConfig = require(ReplicatedStorage.Shared.Config.DiplomacyConfig)
 local TitleConfig = require(ReplicatedStorage.Shared.Config.TitleProgressionConfig)
 local Controller = {}
 local started = false
@@ -584,7 +585,16 @@ function Controller.Start()
 			end, currentReview and context.canBetray and not blocked and not busy(), true)
 		elseif mode == "Diplomacy" then
 			table.insert(lines, Resolver.ShortRelation(context.relation))
+			local warned = false
 			for _, item in context.diplomacy do
+				if item.note then
+					table.insert(lines, item.note)
+					continue
+				end
+				if not warned and string.sub(item.action, 1, 5) == "Break" then
+					warned = true
+					table.insert(lines, "A broken deal holds for " .. LandPurchasePolicy.Clock(DiplomacyConfig.BreakNoticeSeconds) .. " more.")
+				end
 				action(item.label, function()
 					local latest = resolve()
 					if not latest then return end
@@ -708,9 +718,14 @@ function Controller.Start()
 		plan = data
 		if attacking() then redraw() end
 	end)
+	local function dealEnding(): boolean
+		local context = if mode == "Diplomacy" then resolve() else nil
+		if context then for _, item in context.diplomacy do if item.note then return true end end end
+		return false
+	end
 	-- Ride times change as you move and as land changes hands.
 	task.spawn(function()
-		while task.wait(1) do if attacking() then askPlan() elseif mode == "Buy" then redraw() end end
+		while task.wait(1) do if attacking() then askPlan() elseif mode == "Buy" or dealEnding() then redraw() end end
 	end)
 	MatchIntent.ConnectPush(remotes:WaitForChild("BuildingsServerEvent") :: RemoteEvent, function(kind, payload)
 		if kind ~= "FarmResult" and kind ~= "BuildingResult" then return end

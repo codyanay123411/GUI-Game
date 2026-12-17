@@ -372,8 +372,8 @@ function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritory
 	elseif not isGreaterRealmAdjacent(attackerRootId, targetTerritoryId) then
 		return false, "Cannot declare war: target not adjacent."
 	end
-	if not neutral and Diplomacy.HasNonAggressionPact(attackerRootId, ownerId) then
-		return false, "Cannot declare war: Non-Aggression Pact active."
+	if not neutral and Diplomacy.AtPeace(attackerRootId, ownerId) then
+		return false, "You have a peace deal here."
 	end
 	if activeWarOnTerritory(targetTerritoryId) then
 		return false, "Territory is already contested."
@@ -503,7 +503,7 @@ function WarfareService.IsTransportCurrent(warId: string): (boolean, string)
 	local eligible, reason = Permissions.Can(war.attackerRootId, "War")
 	if not eligible then return false, reason end
 	local targetOwner = Territory.GetOwnerRulerId(war.targetTerritoryId)
-	if targetOwner and Diplomacy.HasNonAggressionPact(war.attackerRootId, targetOwner) then return false, "Non-Aggression Pact blocks landing" end
+	if targetOwner and Diplomacy.AtPeace(war.attackerRootId, targetOwner) then return false, "a peace deal blocks the landing" end
 	return true, ""
 end
 

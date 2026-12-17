@@ -5,7 +5,8 @@
 
 	Server-authoritative Alliance and NAP between independent root rulers.
 	Consumes Political Hierarchy; does not duplicate the tree.
-	No warfare, map, or title effects.
+	Either one stops attacks between the two sides; WarfareService asks here.
+	A broken deal holds for a minute more. No map or title effects.
 ]]
 
 local HttpService = game:GetService("HttpService")
@@ -30,6 +31,8 @@ type Agreement = {
 	alliance: boolean,
 	allianceInstanceId: string?,
 	nap: boolean,
+	allianceEndsAt: number,
+	napEndsAt: number,
 	scope: string,
 }
 
@@ -138,6 +141,8 @@ local function getOrCreateAgreement(a: string, b: string): Agreement
 		rightId = right,
 		alliance = false,
 		nap = false,
+		allianceEndsAt = 0,
+		napEndsAt = 0,
 		scope = if isIndependentRoot(findRuler(a)) and isIndependentRoot(findRuler(b)) then "Root" else "Domain",
 	}
 	agreementsByKey[key] = created
@@ -173,6 +178,8 @@ local function buildSnapshot()
 				alliance = agreement.alliance,
 				allianceInstanceId = agreement.allianceInstanceId or "",
 				nap = agreement.nap,
+				allianceEndsAt = agreement.allianceEndsAt,
+				napEndsAt = agreement.napEndsAt,
 				scope = agreement.scope,
 			})
 		end
@@ -246,8 +253,9 @@ function DiplomacyService.AreAllied(rulerA: string, rulerB: string): boolean
 	return agreement ~= nil and agreement.alliance == true
 end
 
-function DiplomacyService.HasNonAggressionPact(rulerA: string, targetOwner: string): boolean
-	return Domain.TreatyApplies(Hierarchy.GetSnapshot().rulers, buildSnapshot().agreements, rulerA, targetOwner)
+-- An alliance or a pact, including one that is ending.
+function DiplomacyService.AtPeace(rulerA: string, targetOwner: string): boolean
+	return Domain.Peace(Hierarchy.GetSnapshot().rulers, buildSnapshot().agreements, rulerA, targetOwner) ~= nil
 end
 
 local function dissolveInvolving(rulerId: string, reason: string)
@@ -299,10 +307,10 @@ function DiplomacyService.Offer(fromRulerId: string, toRulerId: string, agreemen
 	if fromRuler.rootRulerId == toRuler.rootRulerId then return false, "External diplomacy requires a different greater realm." end
 	local agreement = agreementsByKey[pairKey(fromRulerId, toRulerId)]
 	if agreementType == "Alliance" and agreement and agreement.alliance then
-		return false, "Alliance already exists."
+		return false, if agreement.allianceEndsAt > 0 then "Wait until the old alliance is over." else "Alliance already exists."
 	end
 	if agreementType == "NAP" and agreement and agreement.nap then
-		return false, "Non-Aggression Pact already exists."
+		return false, if agreement.napEndsAt > 0 then "Wait until the old pact is over." else "Non-Aggression Pact already exists."
 	end
 	if findPendingSameType(fromRulerId, toRulerId, agreementType) then
 		return false, "A matching offer is already pending."
@@ -415,36 +423,62 @@ function DiplomacyService.Accept(requestId: string, actorRulerId: string): (bool
 	return true, label .. " accepted."
 end
 
+local function nameOf(rulerId: string): string
+	local ruler = findRuler(rulerId)
+	return if ruler then ruler.displayName else "them"
+end
+
+-- Skipped if the deal ended some other way first.
+local function finishBreak(agreement: Agreement, agreementType: string, endsAt: number)
+	if MatchState.IsEnded() or agreementsByKey[pairKey(agreement.leftId, agreement.rightId)] ~= agreement then return end
+	if agreementType == "Alliance" then
+		if agreement.allianceEndsAt ~= endsAt then return end
+		agreement.alliance, agreement.allianceInstanceId, agreement.allianceEndsAt = false, nil, 0
+	else
+		if agreement.napEndsAt ~= endsAt then return end
+		agreement.nap, agreement.napEndsAt = false, 0
+	end
+	pruneEmpty(agreement)
+	pushState()
+	local label = typeLabel(agreementType)
+	noticeRulerId(agreement.leftId, "Your " .. label .. " with " .. nameOf(agreement.rightId) .. " is over.")
+	noticeRulerId(agreement.rightId, "Your " .. label .. " with " .. nameOf(agreement.leftId) .. " is over.")
+end
+
+-- Either side can break a deal alone, but it holds for the notice time.
 function DiplomacyService.Break(fromRulerId: string, toRulerId: string, agreementType: string): (boolean, string)
 	if MatchState.IsEnded() then return false, "Match ended." end
 	if agreementType ~= "Alliance" and agreementType ~= "NAP" then
 		return false, "Unknown agreement type."
 	end
-	local fromRuler = findRuler(fromRulerId)
 	local permitted, reason = Permissions.Can(fromRulerId, "Diplomacy")
 	if not permitted then return false, reason end
 	local agreement = agreementsByKey[pairKey(fromRulerId, toRulerId)]
 	if not agreement then
 		return false, "No such agreement."
 	end
+	local seconds = Config.BreakNoticeSeconds
+	local endsAt = workspace:GetServerTimeNow() + seconds
 	if agreementType == "Alliance" then
 		if not agreement.alliance then
 			return false, "No Alliance with that realm."
 		end
-		agreement.alliance = false
-		agreement.allianceInstanceId = nil
+		if agreement.allianceEndsAt > 0 then return false, "It's already ending." end
+		agreement.allianceEndsAt = endsAt
 	else
 		if not agreement.nap then
 			return false, "No Non-Aggression Pact with that realm."
 		end
-		agreement.nap = false
+		if agreement.napEndsAt > 0 then return false, "It's already ending." end
+		agreement.napEndsAt = endsAt
 	end
-	pruneEmpty(agreement)
+	task.delay(seconds, finishBreak, agreement, agreementType, endsAt)
 	pushState()
 	local label = typeLabel(agreementType)
-	noticeRulerId(fromRulerId, label .. " broken.")
-	noticeRulerId(toRulerId, label .. " broken.")
-	return true, label .. " broken."
+	local wait = if seconds == 60 then "1 minute" else seconds .. " seconds"
+	noticeRulerId(fromRulerId, "Your " .. label .. " with " .. nameOf(toRulerId) .. " ends in " .. wait .. ".")
+	noticeRulerId(toRulerId, nameOf(fromRulerId) .. " is ending your " .. label .. ". It's over in " .. wait .. ".")
+	return true, label .. " ends in " .. wait .. "."
 end
 
 local function onClientIntent(player: Player, action: any, a: any, b: any)

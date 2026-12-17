@@ -1,5 +1,17 @@
 # Progress
 
+## Alliances, step 1: peace — 2026-12-16
+
+Allies can't attack each other by land or sea, and neither can their vassals, the same as with a Non-Aggression Pact. Breaking either deal now takes a minute; both sides are told and the peace holds until then. From the approved [design](../docs/superpowers/specs/2026-12-16-alliances-design.md). Changed: `PoliticalDomain.Peace`, `DiplomacyService`, `DiplomacyConfig`, `DiplomacyTypes`, `WarfareService`, `ContextActionResolver`, `RealmOverviewView`, `MapContextController`.
+
+- **Settled while building:** the alliance chat also stays until the minute is up. Breaking a deal can't be undone; a new one can be offered once the old one is over. A deal between two rulers never touches a battle already being fought on land, but it calls off ships still at sea, as pacts did.
+- **Balance:** no number changes. An alliance now does what a pact already did, so the design's "peace only" figures apply.
+- **Studio tested (Solo, made-up rulers):** 25 of 25: both directions, vassals, an outsider, refused repeats, alliance and pact together, a new deal after an old one, serving someone, leaving, ships at sea with troops returned, and a restart. The wait was shortened for these; one full minute was checked on the screen.
+- **Screens (1111 wide, text and density 1.1):** the Diplomacy panel, map text and messages. No errors of ours.
+- **Not tested:** two real players, an accepted offer through the card, phone, published server (DIP-MP-01).
+- **Director acceptance:** not yet.
+- **Next:** step 2, helping an ally defend.
+
 ## Regions, step 2: names and islands — 2026-12-16
 
 A ruler who holds a whole region is named after it, "Lord Vee of Ashmark". Holding a whole island names them after that instead, and everyone is told. With several, the one held longest counts. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-regions-design.md). New: `RegionService`. Changed: `MapRegions`, `PoliticalRankRules` (`FullName`), `PoliticalTypes`, `PoliticalHierarchyService`, `EconomyService`, `PoliticalPermissionsService`, `MatchReplayService`, `ContextActionResolver`, `MapContextController`, `PoliticalHierarchyController`, `PoliticalPermissionsController`, `RealmOverviewView`, `RealmOverviewController` and the server bootstrap.

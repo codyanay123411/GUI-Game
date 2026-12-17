@@ -46,7 +46,7 @@ function View.Build(connected: { any }, localUserId: number, states: any, sortMo
 			elseif ruler.liegeId == me.rulerId then relation = "Your subject"
 			elseif root == localRoot then relation = "Your realm"
 			elseif war then relation = "At war"
-			elseif allied then relation = if nap then "Ally / NAP" else "Ally"
+			elseif allied then relation = "Ally"
 			elseif nap then relation = "NAP" end
 		end
 		local independent = ruler ~= nil and ruler.independent == true

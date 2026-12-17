@@ -192,6 +192,7 @@ Political Hierarchy V0.1 remains the source of liege/vassal/root-ruler truth. Ma
 
 ## Diplomacy (V0.1 — accepted / complete)
 
+- **Peace (2026-12-16):** `PoliticalDomain.Peace` is the one rule for whether an alliance or pact stops an attack, for `WarfareService` (through `DiplomacyService.AtPeace`) and the screens. A broken deal keeps its flag and gets an end time; it is removed when that passes.
 - **Server:** `DiplomacyService` Alliance/NAP flags on unordered independent-root pairs; 30s pending requests; intents Ready / OfferAlliance / OfferNAP / Accept / Decline / BreakAlliance / BreakNAP. Consumes `PoliticalHierarchyService` for independence/root. Dissolves on `StateChanged` (loss of independence) and `RulerRemoving` (disconnect). Query `AreAllied` / `HasNonAggressionPact` (resolve via root ids). JSON snapshot on `DiplomacyServerEvent`.
 - **Client:** `DiplomacyController` + `DiplomacyPanel` (fixed 380×148 above Title) and `DiplomacyOfferOverlay` (ZIndex 31). Subjects see the root realm’s relations read-only. Toasts for notices.
 - **Must not:** implement wars as Diplomacy gameplay, map recolor, title/Prestige effects, vassal autonomy, opinion. **Warfare / Conquest V0.1** (implemented) **queries** this state: NAP blocks declaration; Alliance does not auto-join.
