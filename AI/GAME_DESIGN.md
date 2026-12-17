@@ -133,7 +133,7 @@ Every ruler is somewhere on the map, shown to everyone as a crest. A ruler can g
 - Sea attacks carry the ruler from the port with the quickest total trip. They can't turn back or defend while sailing.
 - Castle guards come only from an army that is there.
 
-**Be there to act — Director-approved 2026-12-16.** A ruler must be in a province to recruit, build, upgrade, repair, place or move a Capital, or appoint a lord there, and can't while riding, sailing or fighting elsewhere. Messages, diplomacy, votes and giving or buying land work from anywhere. Ten troops cost 10 gold, less 1 for each level of the Town there. AI rulers will follow the same rule in step 2; until then they act from anywhere. [Design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md).
+**Be there to act — Director-approved 2026-12-16.** A ruler must be in a province to recruit, build, upgrade, repair, place or move a Capital, or appoint a lord there, and can't while riding, sailing or fighting elsewhere. Messages, diplomacy, votes and giving or buying land work from anywhere. Ten troops cost 10 gold, less 1 for each level of the Town there. AI rulers follow the same rule. [Design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md).
 
 ## Multiplayer
 

@@ -73,7 +73,14 @@ local function canGrow(rulerId: string): boolean
 	return #Territory.GetOwnedTerritoryIds(rulerId) < Config.MaxProvinces and #unclaimed() > Config.KeepUnclaimed
 end
 
-local function spend(rulerId: string)
+-- Where they stand, or nil on the road and in battles elsewhere.
+local function standingIn(rulerId: string): string?
+	for _, id in Territory.GetOwnedTerritoryIds(rulerId) do if not Travel.MustGo(rulerId, id) then return id end end
+	return nil
+end
+
+-- Buys one thing where they are. Returns the province to ride to when the next thing they can afford is elsewhere.
+local function spend(rulerId: string): string?
 	local provinces: { Policy.Province } = {}
 	for _, id in Territory.GetOwnedTerritoryIds(rulerId) do
 		local levels, damaged = {}, {}
@@ -84,14 +91,16 @@ local function spend(rulerId: string)
 		table.insert(provinces, { id = id, levels = levels, damaged = damaged })
 	end
 	local troops, limit, gold = Military.GetTotalTroops(rulerId), Buildings.GetArmyCap(rulerId), Economy.GetBalance(rulerId)
-	local goal = Policy.Goal({ growing = canGrow(rulerId) or next(rulers[rulerId].lost) ~= nil, troops = troops, limit = limit, provinces = provinces })
-	if not goal or gold < goal.price then return end
+	local goal = Policy.Goal({ growing = canGrow(rulerId) or next(rulers[rulerId].lost) ~= nil, troops = troops, limit = limit, here = standingIn(rulerId), provinces = provinces })
+	if not goal or gold < goal.price then return nil end
+	if Travel.MustGo(rulerId, goal.provinceId) then return goal.provinceId end
 	if goal.action == "Recruit" then
 		local batches = RecruitmentPolicy.Batches(gold, troops, limit, Buildings.GetEffectiveLevel(goal.provinceId, "Town"))
 		if batches > 0 then Military.Recruit(rulerId, batches * BuildingConfig.RecruitBatchTroops, goal.provinceId) end
 	elseif goal.building then
 		Buildings.PurchaseForRuler(rulerId, goal.building, goal.provinceId, if goal.action == "Repair" then "Repair" else "Purchase")
 	end
+	return nil
 end
 
 -- Leads one defense at a time: the one that ends soonest among those they can reach. True while anything of theirs is attacked.
@@ -190,10 +199,13 @@ local function act(rulerId: string)
 		if war.attackerRootId == rulerId then Military.CommitAll(rulerId, war.warId) end
 	end
 	local attacked = defend(rulerId, wars)
-	spend(rulerId)
+	local errand = spend(rulerId)
 	if attacked then return end
 	if next(ruler.lost) then retake(rulerId)
 	elseif os.clock() >= ruler.nextAttackAt then grow(rulerId) end
+	-- An attack comes first; a ride to spend waits until they are free.
+	local position = if errand then Travel.GetPosition(rulerId) else nil
+	if errand and position and not position.trip and not Travel.IsFighting(rulerId) then Travel.Go(rulerId, errand) end
 end
 
 local function step()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — AI rulers ride to recruit and build
+
+They follow the same "be there" rule as players. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Be there to recruit and build
 
 Recruiting, building and appointing lords need you in the province, and Towns make troops much cheaper. [Evidence](PROGRESS.md).

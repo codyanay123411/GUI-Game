@@ -1,5 +1,15 @@
 # Progress
 
+## Be there to recruit and build, step 2: AI rulers — 2026-12-16
+
+AI rulers now ride to a province before they recruit, build or repair there, which finishes the approved [design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md). They buy what is useful where they stand, then ride to the next place they can afford something. Defending and attacking still come first. Changed: `RulerTravelService.MustGo`, `AIRulerPolicy`, `AIRulerService`.
+
+- **Balance (400 simulated matches each with 1, 2, 3 and 5 players):** almost nothing changes. Won within 45 minutes goes from 77, 64, 56 and 56% to 76, 64, 54 and 55%, and their land stays the same. Each makes about 4 or 5 such rides in a 45-minute match.
+- **Studio tested (Solo, made-up rival):** refused from afar, stays put without gold, builds up three provinces in 4 rides, drops an errand to lead a defense, attacks with gold still to spend, and returns after a restart. In one setup check the test itself counted captured land as a purchase; a corrected four-minute run with three AI rulers saw 33 purchases, none from afar. No errors of ours.
+- **Not tested:** real players, published server (HERE-MP-01).
+- **Director acceptance:** not yet.
+- **Next:** alliances step 2, helping an ally defend.
+
 ## Be there to recruit and build, step 1 — 2026-12-16
 
 You have to be in a province to recruit, build, upgrade, repair, place or move a Capital, or appoint a lord there. Anywhere else, the screens offer **Go here** with the ride time. Each Town level now takes 1 gold off 10 troops: 9, 8, 7, 6, 5 instead of 9.8 to 9. From the approved [design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md). New: `RideHere`. Changed: `RulerTravelService.MustGo`, `BuildingService`, `MilitaryService`, `LordService`, `BuildingConfig`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `StrategyPresentationController`.

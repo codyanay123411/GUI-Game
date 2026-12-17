@@ -176,9 +176,9 @@ function Service.IsPresent(rulerId: string, territoryId: string): boolean
 	return Territory.GetOwnerRulerId(territoryId) == rulerId and Hierarchy.IsLord(rulerId)
 end
 
--- Recruiting, building and appointing happen in person. AI rulers still do it from anywhere for now.
+-- Recruiting, building and appointing happen in person, for players and AI rulers alike.
 function Service.MustGo(rulerId: string, territoryId: string): boolean
-	return not Service.IsPresent(rulerId, territoryId) and not Hierarchy.IsAI(rulerId)
+	return not Service.IsPresent(rulerId, territoryId)
 end
 
 -- Where a new trip would begin, or why the ruler can't leave.
