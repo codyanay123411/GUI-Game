@@ -1,5 +1,18 @@
 # Progress
 
+## Horses, ship lanes and log search — 2026-12-16
+
+The Director's screenshots showed horses put together wrong, and asked for log search to follow the normal log colors. Changed: `MapLandShape` (`ModelTurn`, `Lane`), `MapTracks` (`Trim`), `MapRiders`, `MapSettlements`, `ObserverLog`. Look only; no rule, price or trip time changed.
+
+- **Horses, cause:** Roblox's importer turned every Blender model half a circle around its own middle. Each horse piece was in the right place facing backward, so nothing met. The earlier riders and buildings checks missed this. Every piece with a front is now turned back. All 49 models in the three kits were measured against their Blender files and show the same turn.
+- **Buildings:** they had the same fault. Gates, doors, the church and the windmill's sails now face front. Mountains and trees stand at random turns, so they needed nothing.
+- **Ships, found while checking:** a straight crossing scraped coasts, 393 mid-sea spots on this map. Ships now follow lanes clear of land, worked out while the ruler rides to the shore, and set out a little off the beach. Any map gets this from its own data.
+- **Log search:** results look like ordinary rows, with the same colors, and the searched words underlined. This uses the existing hook around Kohl's `RenderItem`; no vendor file changed. Words found only in the hidden date or chat tag are matched but not underlined.
+- **Automatically tested:** sources compile; Studio and disk match.
+- **Studio tested (Solo):** a rider standing and galloping, seen close from both sides; farm, town, castle and Capital at level 5; all 60 lanes on this map, with nothing touched mid-crossing and only the beach at each landing (lanes average the same length as before, 12% longer at most); one crossing followed for 790 frames, never over land; log search with five searches, including `<`, `&`, a staff name, an ordinary name and observed chat. No errors of ours.
+- **Not tested:** lanes with several clients or on other maps, AI lords' figures up close, damaged buildings up close, phones, real accounts.
+- **Director acceptance:** not yet.
+
 ## Clear roads on every map — 2026-12-16
 
 The Director reported mountains and trees in the way of riders, and asked for a fix that holds for future maps. Every way a ruler can ride now has a real track that goes around mountains and buildings, and riders follow it. Look only: the server still times each trip along a straight line, and a rider is the same share of the way along the track, so no trip, price or rule changed. New: `MapTracks`. Changed: `MapLandShape`, `MapRiders`, `MapViewLand`, `MapLand` (lighter tracks).

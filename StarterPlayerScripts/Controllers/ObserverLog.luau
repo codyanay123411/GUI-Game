@@ -9,6 +9,7 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local ObserverLog = {}
 
 local MATCH_SECONDS = 15
+local ENTITIES: { [string]: string } = { ["&lt;"] = "<", ["&gt;"] = ">", ["&amp;"] = "&", ["&quot;"] = "\"", ["&apos;"] = "'" }
 local K: any = nil
 local waiting: { any } = {} -- Our lines whose plain copy has not arrived yet.
 
@@ -36,6 +37,32 @@ local function faded(text: string): string
 	return "<font transparency=\"0.5\">" .. text .. "</font>"
 end
 
+-- Underlines the first place the searched words show, leaving every color as it was.
+local function underlined(rich: string, wanted: string): string
+	local pieces: { string }, visible: { number }, plain: { string } = {}, {}, {}
+	local at = 1
+	while at <= #rich do
+		local tag = string.match(rich, "^<[^>]*>", at)
+		local entity = if tag then nil else string.match(rich, "^&%a+;", at)
+		local piece = tag or entity or string.sub(rich, at, at)
+		table.insert(pieces, piece)
+		if not tag then
+			table.insert(visible, #pieces)
+			table.insert(plain, if entity then ENTITIES[entity] or "?" else string.lower(piece))
+		end
+		at += #piece
+	end
+	local from, to = string.find(table.concat(plain), wanted, 1, true)
+	if not from or not to then return rich end
+	for index = from, to do
+		local here, before, after = visible[index], visible[index - 1], visible[index + 1]
+		-- A tag in between ends the underline, so tags never cross.
+		if index == from or before ~= here - 1 then pieces[here] = "<u>" .. pieces[here] end
+		if index == to or after ~= here + 1 then pieces[here] ..= "</u>" end
+	end
+	return table.concat(pieces)
+end
+
 -- Kohl draws each line first, then this colors it. If the hook ever goes missing,
 -- lines still read the same, just uncolored.
 local painted = false
@@ -46,10 +73,8 @@ local function paint(): boolean
 	if typeof(hook) ~= "table" or typeof(hook._value) ~= "function" then return false end
 	painted = true
 	local base = hook._value
-	hook._value = function(self: any, item: any, line: any)
-		base(self, item, line)
-		local label = item._instance:FindFirstChild("TextLabel")
-		if not label or not line[5] then return end
+	local function color(item: any, label: any, line: any)
+		if not line[5] then return end
 		if line.observed then
 			local _, name = Identity.Name(line.speaker, logName(line[4], line.speaker.name))
 			local _, badge = Identity.Badge(line.speaker)
@@ -67,6 +92,18 @@ local function paint(): boolean
 		if from and to then
 			label.Text = string.sub(label.Text, 1, from - 1) .. logName(line[4], line[5]) .. ":" .. string.sub(label.Text, to + 1)
 		end
+	end
+	hook._value = function(self: any, item: any, line: any)
+		-- Kohl draws search results in gray with no names colored, so they are drawn as ordinary lines instead.
+		local searching = self._noFilter == nil or self._noFilter == false
+		if searching then self._noFilter = true end
+		local ok, problem = pcall(base, self, item, line)
+		if searching then self._noFilter = false end
+		if not ok then error(problem, 0) end
+		local label = item._instance:FindFirstChild("TextLabel")
+		if not label then return end
+		color(item, label, line)
+		if searching and self._filter and self._filter ~= "" then label.Text = underlined(label.Text, self._filter) end
 	end
 	return true
 end

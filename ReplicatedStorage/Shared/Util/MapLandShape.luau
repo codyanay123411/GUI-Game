@@ -14,6 +14,8 @@ Shape.CellUnits = 2
 -- Well away from where Roblox characters stand. A multiple of the voxel size.
 Shape.Origin = Vector3.new(6000, 0, 0)
 Shape.SeaFloor = -14
+-- Roblox's importer turns every Blender model half a circle. Anything with a front needs this after its position.
+Shape.ModelTurn = CFrame.Angles(0, math.pi, 0)
 -- Roblox draws terrain half a voxel above its fill.
 local SURFACE = 2
 local MARGIN_CELLS = 32
@@ -29,6 +31,9 @@ local FITS = {
 	{ 1, 5, 5, 5, 5 }, { 1, 3, 4, 5, 4 }, { 1, 1, 3, 4, 3 }, { 1, 3, 4, 5 }, { 1, 1, 3, 4 }, { 1, 1, 3, 1.5 },
 	{ 0.9, 3, 3, 3 }, { 0.8, 2, 3, 3 }, { 0.7, 2, 3, 2 }, { 0.6, 1, 2, 2 }, { 0.5, 1, 2, 1.5 }, { 0.4, 1, 1, 1.5 }, { 0.3, 0.5, 1, 1.5 },
 }
+
+-- How near a ship may come to a coast, and how much room it likes, in map units.
+local SHIP_CLEARANCE, SHIP_ROOM = 5, 14
 
 type Point = { x: number, y: number }
 export type Scenery = { model: string, x: number, y: number, turn: number, scale: number }
@@ -502,6 +507,20 @@ function Shape.HeightAt(land: Land, x: number, y: number): number
 	local i = row * land.columns + column + 1
 	local h = land.height
 	return SURFACE + (h[i] * (1 - u) + h[i + 1] * u) * (1 - v) + (h[i + land.columns] * (1 - u) + h[i + land.columns + 1] * u) * v
+end
+
+-- A ship's way between two shores, clear of every coast. Like a track, only for the eye.
+function Shape.Lane(land: Land, a: Point, b: Point, pause: () -> ()): Tracks.Track
+	local function toCoast(x: number, y: number): number
+		local i = Shape.CellAt(land, x, y)
+		return if i then -land.coast[i] else SHIP_ROOM
+	end
+	local size = Shape.CellUnits
+	local lane = Tracks.Lay({ { a = a, b = b, shore = false } }, land.left, land.top, land.columns * size, land.rows * size, function(x, y)
+		local far = toCoast(x, y)
+		return if far < SHIP_CLEARANCE then Tracks.Blocked + (SHIP_CLEARANCE - far) * 4 else 1 + math.max(0, SHIP_ROOM - far) * 0.25
+	end, pause)[1]
+	return Tracks.Trim(lane, function(x, y) return toCoast(x, y) >= SHIP_CLEARANCE * 1.5 end)
 end
 
 -- A map point in the world, standing on the ground or floating on the sea.

@@ -360,7 +360,7 @@ Presentation only, built on each client; the server sends nothing new. `Territor
 | Module | Owns |
 | --- | --- |
 | `Shared/Util/MapLandShape` | The shape of the land and where scenery stands, worked out from the map data; conversions between map units and studs (2 studs a unit, far from the world origin) |
-| `Shared/Util/MapTracks` | A track for every leg `TravelPath` allows, around mountains and buildings, and where on it someone is. For the eye only; the server never uses it. `MapLandShape` keeps scenery off every track |
+| `Shared/Util/MapTracks` | A track for every leg `TravelPath` allows, around mountains and buildings, and where on it someone is. For the eye only; the server never uses it. `MapLandShape` keeps scenery off every track, and `Shape.Lane` does the same for ships. Roblox's importer turns Blender models half a circle, so place any model that has a front with `Shape.ModelTurn` |
 | `MapLand` | Writes the ground, sea and scenery. Terrain slots 23 to 61 are province colors, 62 sand, 63 tracks, so a map can have up to 39 provinces |
 | `MapLandCamera` | Move, turn, zoom and follow, through the Input Action System |
 | `MapLandMarks` | Borders, selection and battle lines |

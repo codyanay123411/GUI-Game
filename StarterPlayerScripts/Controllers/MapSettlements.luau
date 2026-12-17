@@ -133,7 +133,7 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 				local stretch = (if mesh == "Palisade" then Vector3.new(size, 1, 1) else Vector3.one * size) * spot.scale
 				local new = meshes[mesh]:Clone()
 				new.Size = meshes[mesh].Size * stretch
-				local goal = root * CFrame.new(Looks.Middles[mesh] * stretch)
+				local goal = root * CFrame.new(Looks.Middles[mesh] * stretch) * Shape.ModelTurn
 				new.CFrame = goal
 				if grew then
 					rising[new] = { goal = goal, depth = new.Size.Y + 1, at = os.clock() }
@@ -226,7 +226,7 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 		if animated then
 			for part, hub in sails do
 				if rising[part] then continue end
-				table.insert(parts, part); table.insert(frames, hub * CFrame.Angles(0, 0, now * SAIL_SPEED % (2 * math.pi)))
+				table.insert(parts, part); table.insert(frames, hub * CFrame.Angles(0, 0, -now * SAIL_SPEED % (2 * math.pi)))
 			end
 		end
 		if #parts > 0 then workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged) end

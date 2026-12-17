@@ -112,6 +112,25 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 		end
 	end
 
+	-- Ship lanes, worked out over a few frames once a trip needs one. Both ways share a lane.
+	local lanes: { [string]: Tracks.Track | false } = {}
+	local function laneFor(from: Tracks.Point, to: Tracks.Point): Tracks.Track?
+		local a, b = from, to
+		if b.x < a.x or (b.x == a.x and b.y < a.y) then a, b = b, a end
+		local key = ("%.1f|%.1f|%.1f|%.1f"):format(a.x, a.y, b.x, b.y)
+		local lane = lanes[key]
+		if lane == nil then
+			lanes[key] = false
+			task.spawn(function()
+				local last = os.clock()
+				lanes[key] = Shape.Lane(land, a, b, function()
+					if os.clock() - last > 0.004 then task.wait(); last = os.clock() end
+				end)
+			end)
+		end
+		return lanes[key] or nil
+	end
+
 	local riders: { [string]: Rider } = {}
 	local parts: { BasePart }, frames: { CFrame } = {}, {}
 
@@ -155,7 +174,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 				end
 			end
 			table.insert(parts, entry.part)
-			table.insert(frames, placed * CFrame.new(piece.middle * scale))
+			table.insert(frames, placed * CFrame.new(piece.middle * scale) * Shape.ModelTurn)
 		end
 	end
 
@@ -233,7 +252,11 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 				if rider.leg ~= leg then
 					rider.leg = leg
 					rider.track = if stop.sea then nil else Tracks.For(land.tracks, row.trip.points[math.max(1, index - 1)], stop)
+					for ahead = math.max(2, index), #row.trip.points do
+						if row.trip.points[ahead].sea then laneFor(row.trip.points[ahead - 1], row.trip.points[ahead]) end
+					end
 				end
+				if stop.sea and not rider.track and index > 1 then rider.track = laneFor(row.trip.points[index - 1], stop) end
 			else
 				rider.leg = ""; rider.track = nil
 				local center = centers[row.provinceId]

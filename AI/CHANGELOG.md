@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Horses, ship lanes and log search
+
+Fixed horses and buildings whose pieces faced backward. Ships keep clear of coasts. Log search keeps the normal colors and underlines the match. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Clear roads
 
 Roads wind around mountains and buildings, riders follow them, and nothing stands in the way, on this map or any later one. [Evidence](PROGRESS.md).

@@ -55,6 +55,16 @@ local function measure(a: Point, b: Point, points: { Point }): Track
 	return { a = a, b = b, points = points, along = along, length = length }
 end
 
+-- The same track without the ends that aren't clear, such as a ship's first moments against the shore.
+function Tracks.Trim(track: Track, isClear: (number, number) -> boolean): Track
+	local points = track.points
+	local first, last, most = 1, #points, #points // 3
+	while first < most and not isClear(points[first].x, points[first].y) do first += 1 end
+	while last > #points - most and not isClear(points[last].x, points[last].y) do last -= 1 end
+	if last <= first then return track end
+	return measure(track.a, track.b, table.move(points, first, last, 1, {}))
+end
+
 -- Evenly spaced points with the corners rounded off. The ends never move.
 local function smooth(rough: { Point }, rounds: number): { Point }
 	local line = measure(rough[1], rough[#rough], rough)
@@ -142,11 +152,14 @@ function Tracks.Lay(legs: { Leg }, left: number, top: number, width: number, dep
 			heap[at], rank[at] = node, value
 			return first
 		end
+		local visited = 0
 		while #heap > 0 do
 			local node = pop()
 			if node == goal then break end
 			if closed[node] then continue end
 			closed[node] = true
+			visited += 1
+			if visited % 200 == 0 then pause() end
 			local column, row = (node - 1) % columns, (node - 1) // columns
 			for stepRow = -1, 1 do
 				for stepColumn = -1, 1 do
