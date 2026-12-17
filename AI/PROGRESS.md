@@ -14,7 +14,7 @@
 - **Multiplayer tested (three Studio clients):** each built the same land in about 11 seconds with all three building at once, and switched to the flat map and back.
 - **Not tested:** phones, touch and gamepad controls, weak PCs, real accounts. Ships are simple shapes until their own model is made.
 - **Director acceptance:** not yet. Game Design still describes a 2D map; its lines change when this is accepted.
-- **Next:** the Director plays with it, then step 2 (riders) needs its own approval.
+- **Next:** the Director plays with it. Step 2 has a [proposed riders design](../docs/superpowers/specs/2026-12-16-riders-design.md), waiting for approval; nothing of it is built.
 
 ## Second GUI polish, step 4: map marks — 2026-12-16
 
