@@ -18,20 +18,23 @@ local known: { [number]: boolean } = {} -- Has had a place in this match, so may
 local removed: { [number]: boolean } = {}
 local cameFrom: { [number]: string } = {} -- The player-bought private server someone should go back to.
 local hostTaken = false
+local invitation: string? = nil -- Roblox carries this to the friends who are invited.
+local lastInvite: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 local function row(): any
 	local hostId = Setup.GetHostId()
 	local host = if hostId then Players:GetPlayerByUserId(hostId) else nil
 	local phase = if Match.IsWaiting() then "waiting" elseif Match.IsEnded() then "ended" else "playing"
 	local startedAt = if phase == "playing" then require(script.Parent.VictoryService).GetSnapshot().startedAt else 0
-	return { key = key, matchId = Role.MatchId(), host = if host then host.DisplayName else "Someone", hostId = hostId or 0,
+	return { key = key, matchId = Role.MatchId(), host = if host then host.DisplayName else "Someone", hostId = hostId or 0, hostless = Setup.IsHostless(),
 		players = #Match.GetConnectedPlayers(), capacity = Settings.Get("players"), length = Settings.Get("length"),
 		join = Settings.Get("join"), late = Settings.Get("late"), phase = phase, startedAt = math.floor(startedAt), updatedAt = os.time() }
 end
 
 local function sendAway(player: Player, reason: string)
 	-- The lobby shows this again, because the trip can take a while.
-	Directory.WriteTicket(player.UserId, { note = reason })
+	-- Someone who was removed isn't shown this match again.
+	Directory.WriteTicket(player.UserId, { note = reason, avoid = if removed[player.UserId] then key else nil })
 	if player.Parent ~= Players then return end
 	Moves.ToLobby(player, cameFrom[player.UserId], reason .. " Going back to the lobby…", reason, function() player:Kick(reason) end)
 end
@@ -55,7 +58,7 @@ local function arrive(player: Player)
 	end
 	if player.Parent ~= Players then return end
 	-- Nothing below yields, so two people can't take the last place.
-	local first = Setup.GetHostId() == nil
+	local first = Setup.IsEmpty()
 	local reason: string? = nil
 	if removed[userId] then reason = "The host removed you from that match."
 	elseif not first then
@@ -68,9 +71,11 @@ local function arrive(player: Player)
 			hostTaken = true
 			Setup.SetHost(userId)
 			for setting, value in if typeof(ticket.settings) == "table" then ticket.settings else {} do Settings.Set(setting, value) end
+		elseif first and ticket.play == true then
+			Setup.SetHostless()
 		elseif first and not read and not RunService:IsStudio() then
-			-- They may have asked for friends only, so start with the closed door.
-			Settings.Set("join", "friends")
+			-- They may have asked for invite only, so start with the closed door.
+			Settings.Set("join", "invite")
 			Setup.SetNotice("Your settings didn't come through. Check them before you start.")
 		end
 	end
@@ -93,8 +98,21 @@ function Service.Leave(player: Player)
 	Moves.ToLobby(player, cameFrom[player.UserId], "Going to the lobby…", "Couldn't reach the lobby. Try again.")
 end
 
+-- Gives this player what Roblox's invite window needs. MatchSetupService has checked that they may invite.
+function Service.Invite(player: Player)
+	if os.clock() - (lastInvite[player] or -math.huge) < 2 then return end
+	lastInvite[player] = os.clock()
+	local invite = invitation or HttpService:GenerateGUID(false)
+	invitation = invite
+	local written = Directory.WriteInvite(invite, key)
+	if player.Parent == Players and Match.IsAdmitted(player) then
+		Moves.GetRemote():FireClient(player, "Invite", { invite = if written then invite else nil })
+	end
+end
+
 -- Everyone left, so whoever comes next starts fresh.
 function Service.Reset()
+	Setup.Reset()
 	table.clear(known)
 	table.clear(removed)
 	hostTaken = false

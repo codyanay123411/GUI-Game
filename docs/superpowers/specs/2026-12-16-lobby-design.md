@@ -1,6 +1,6 @@
 # Lobby: pick a match, gather, start together
 
-Status: **approved, 2026-12-16.** Steps 1 and 2 are built ([evidence](../../../AI/PROGRESS.md)). Step 3 waits for the Director's go.
+Status: **approved, 2026-12-16.** All three steps are built ([evidence](../../../AI/PROGRESS.md)), except the check on the published game.
 
 ## Why
 

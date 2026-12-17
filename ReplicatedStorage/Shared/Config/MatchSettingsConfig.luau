@@ -25,7 +25,7 @@ Config.Rows = {
 		{ value = 4, text = "4" }, { value = 8, text = "8" }, { value = 12, text = "12" }, { value = 16, text = "16" },
 	} },
 	{ key = "join", name = "Who can join", default = "anyone", choices = {
-		{ value = "anyone", text = "Anyone" }, { value = "friends", text = "Friends" },
+		{ value = "anyone", text = "Anyone" }, { value = "friends", text = "Friends" }, { value = "invite", text = "Invite only" },
 	} },
 	{ key = "late", name = "Join after the start", default = true, choices = {
 		{ value = true, text = "Yes" }, { value = false, text = "No" },

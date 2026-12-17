@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Play and invites
+
+The lobby has a Play button that finds or opens a match. Matches without a host start when everyone is ready or after a countdown. Friends can be invited from the waiting room, and a match can be invite only. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — The lobby
 
 The game opens on a lobby with a list of matches. Host one, join one, or return to the one you left. Hosts pick the player limit, who can join and whether people can join late, and can remove someone while waiting. [Evidence](PROGRESS.md).

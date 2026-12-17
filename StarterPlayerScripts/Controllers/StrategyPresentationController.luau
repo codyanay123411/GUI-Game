@@ -130,7 +130,7 @@ function Controller.Start()
 		if room and room:IsA("GuiObject") then
 			-- Waiting room, then the map, then the chat. A small screen keeps the panel and drops the map.
 			local space = w-drawer-36
-			local roomWidth = if space < 520 then space else math.clamp(space*0.5, 300, 440*density)
+			local roomWidth = if space < 520 then space else math.clamp(space*0.5, 300*density, 440*density)
 			position(room,12,above,roomWidth,tall)
 			if gui:GetAttribute("WaitingRoom") then position(map,roomWidth+24,above,math.max(180,space-roomWidth-12),tall) end
 		end

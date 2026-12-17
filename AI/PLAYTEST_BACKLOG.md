@@ -8,6 +8,8 @@
 | LOBBY-02 timed ending in a real match | Simulation; clock jumped in Solo and three Studio clients ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — pace and tension of the last ten minutes with real players. No Director acceptance. |
 | LOBBY-04 host, list, join, return, lobby buttons | Solo and six Studio clients, each side tested separately ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — a whole round trip needs the place saved first (Ctrl+S). No Director acceptance. |
 | LOBBY-05 published moves: two accounts in one match, friends only, Roblox private servers, timeouts, staff join and `;newserver` | Studio only | NOT TESTABLE IN CURRENT ENVIRONMENT — needs the published game. |
+| LOBBY-06 Play, ready and countdown | Solo and four Studio clients ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — is 45 seconds right, and is it clear how the match starts. No Director acceptance. |
+| LOBBY-07 Roblox's invite window and a real invitation to a waiting, running and ended match | The game's side, with made-up invitations | NOT TESTABLE IN CURRENT ENVIRONMENT — needs the published game and two accounts. |
 | LOBBY-03 pre-roll ads and slow loading | Late joining with three Studio clients | NOT TESTABLE IN CURRENT ENVIRONMENT — needs the published game. |
 
 ## 3D map — 2026-12-16

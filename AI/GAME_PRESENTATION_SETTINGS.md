@@ -118,11 +118,11 @@ Known and left for later steps: the radial menu covers the key/caption near map 
 
 ## Lobby — 2026-12-16
 
-`LobbyController` fills one standard panel on the left with the map beside it: the reason someone was sent back (gold), Your match, Host a match, Open matches. Gold means it works now; a full match's Return button is dark. `PanelWidgets.Choices` is a row of choices and `PanelWidgets.ActionRow` a name, a detail line and a button; use them for new lists. `MoveNotice` covers the whole screen in any server during a move, and shows OK only when the move failed. Leaving a match and removing someone take two presses. Before a match, screens shorter than 500 pixels use the space of the hidden top bar.
+`LobbyController` fills one standard panel on the left with the map beside it: the reason someone was sent back (gold), Your match, Play (the tallest button), Host a match, Open matches. Gold means it works now; a full match's Return button is dark. `PanelWidgets.Choices` is a row of choices and `PanelWidgets.ActionRow` a name, a detail line and a button; use them for new lists. `MoveNotice` covers the whole screen in any server during a move, and shows OK only when the move failed. Leaving a match and removing someone take two presses. Before a match, screens shorter than 500 pixels use the space of the hidden top bar.
 
 ## Waiting room — 2026-12-16
 
-`WaitingRoomController` fills a standard panel built from `PanelWidgets`. `StrategyPresentationController` places it: panel left, map in the middle, Messages right; a small screen drops the map and the settings scroll. Gold is the chosen setting and Start; the other choices use the secondary button. Guests see the settings as plain lines. The `WaitingRoom` attribute hides the top bar, navigation, map key and province text. The match clock sits beside the land needed in the top bar, as "· 18:20 left" or, in the last two minutes before a drop, "· 16 in 1:59".
+`WaitingRoomController` fills a standard panel built from `PanelWidgets`. `StrategyPresentationController` places it: panel left, map in the middle, Messages right; a small screen drops the map and the settings scroll. Gold is the chosen setting and Start; the other choices use the secondary button. Guests see the settings as plain lines, and so does everyone in a match without a host, where the bottom button is Ready (gold) or Not ready (secondary). Invite sits beside Lobby and shows only to those who may invite. The `WaitingRoom` attribute hides the top bar, navigation, map key and province text. The match clock sits beside the land needed in the top bar, as "· 18:20 left" or, in the last two minutes before a drop, "· 16 in 1:59".
 
 ## Who's who in chat — 2026-12-16
 

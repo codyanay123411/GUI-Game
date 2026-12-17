@@ -106,7 +106,7 @@ function Controller.Start()
 	title.Parent = panel
 	local content = Widgets.Content(panel)
 	local intent: RemoteEvent? = nil
-	local function ask(action: string, value: any) if intent then intent:FireServer(action, value) end end
+	local function ask(action: string, value: any?) if intent then intent:FireServer(action, value) end end
 
 	-- Why the last match sent them back.
 	local reason = Widgets.Note(content, "Reason", 1)
@@ -118,16 +118,25 @@ function Controller.Start()
 	backTitle.Text = "Your match"
 	local back = Widgets.ActionRow(content, "Back", 3, true, function() ask("Join", backKey) end)
 
-	Widgets.Section(content, "HostTitle", 4).Text = "Host a match"
+	local play = Instance.new("TextButton")
+	play.Name = "PlayButton"
+	play.Text = "Play"
+	play.LayoutOrder = 4
+	play.ZIndex = Z
+	Theme.applyPrimaryButton(play, true)
+	play.Parent = content
+	play.Activated:Connect(function() ask("Play") end)
+
+	Widgets.Section(content, "HostTitle", 5).Text = "Host a match"
 	local join = Config.Find("join") :: any
 	local texts, picked = {}, 1
 	for index, choice in join.choices do
 		table.insert(texts, choice.text)
 		if choice.value == join.default then picked = index end
 	end
-	Widgets.Note(content, "WhoNote", 5).Text = join.name .. ". You pick the rest in the waiting room."
+	Widgets.Note(content, "WhoNote", 6).Text = join.name .. ". You pick the rest in the waiting room."
 	local who: any
-	who = Widgets.Choices(content, "Who", 6, texts, function(index)
+	who = Widgets.Choices(content, "Who", 7, texts, function(index)
 		picked = index
 		who.Set(picked)
 	end)
@@ -135,24 +144,28 @@ function Controller.Start()
 	local host = Instance.new("TextButton")
 	host.Name = "HostButton"
 	host.Text = "Host"
-	host.LayoutOrder = 7
+	host.LayoutOrder = 8
 	host.ZIndex = Z
 	Theme.applyPrimaryButton(host, true)
 	host.Parent = content
 	host.Activated:Connect(function() ask("Host", join.choices[picked].value) end)
-	local function resize() host.Size = UDim2.new(1, 0, 0, math.ceil(38 * Theme.Presentation.UIScale)) end
+	local function resize()
+		play.Size = UDim2.new(1, 0, 0, math.ceil(46 * Theme.Presentation.UIScale))
+		host.Size = UDim2.new(1, 0, 0, math.ceil(38 * Theme.Presentation.UIScale))
+	end
 	Theme.PresentationChanged.Event:Connect(resize)
 	resize()
 
-	local count = Widgets.Section(content, "Count", 8)
-	local empty = Widgets.Note(content, "Empty", 9)
+	local count = Widgets.Section(content, "Count", 9)
+	local empty = Widgets.Note(content, "Empty", 10)
 	local rows: { any } = {}
 	local keys: { string } = {}
 
 	local function describe(match: any): string
 		local parts = { string.format("%d of %d players", match.players, match.capacity), Config.Text("length", match.length) or "",
 			if match.phase == "waiting" then "Waiting" else string.format("%d min in", match.elapsed // 60) }
-		if match.friends then table.insert(parts, "Friends only") end
+		if match.join == "friends" then table.insert(parts, "Friends only")
+		elseif match.join == "invite" then table.insert(parts, "Invite only") end
 		return table.concat(parts, "  ·  ")
 	end
 
@@ -164,22 +177,22 @@ function Controller.Start()
 		back.Root.Visible = returning ~= nil
 		if returning then
 			backKey = returning.key
-			back.Set(returning.host .. "'s match", describe(returning) .. (if returning.full then "  ·  Full" else ""), "Return")
+			back.Set(returning.title, describe(returning) .. (if returning.full then "  ·  Full" else ""), "Return")
 			back.Button.Active = not returning.full
 			Theme.applyPrimaryButton(back.Button, back.Button.Active)
 		end
 		count.Text = if #data.matches > 0 then string.format("Open matches (%d)", #data.matches) else "Open matches"
 		empty.Visible = #data.matches == 0
-		empty.Text = if data.reachable then "None right now. Host one!" else "Can't load the list. Trying again…"
+		empty.Text = if data.reachable then "None right now. Press Play to open one." else "Can't load the list. Trying again…"
 		for index, match in data.matches do
 			keys[index] = match.key
 			local row = rows[index]
 			if not row then
-				row = Widgets.ActionRow(content, "Match" .. index, 9 + index, true, function() ask("Join", keys[index]) end)
+				row = Widgets.ActionRow(content, "Match" .. index, 10 + index, true, function() ask("Join", keys[index]) end)
 				rows[index] = row
 			end
 			row.Root.Visible = true
-			row.Set(match.host .. "'s match", describe(match), "Join")
+			row.Set(match.title, describe(match), "Join")
 		end
 		for index = #data.matches + 1, #rows do rows[index].Root.Visible = false end
 	end

@@ -1,5 +1,20 @@
 # Progress
 
+## Lobby, third step: Play and invites — 2026-12-16
+
+[Design](../docs/superpowers/specs/2026-12-16-lobby-design.md). Everything in step 3 is built except the check on the published game. Changed: `LobbyService`, `MatchDirectory`, `MatchListPolicy`, `MatchDoorService`, `MatchSetupService`, `MatchSettingsConfig`, `LobbyController`, `WaitingRoomController`, `StrategyPresentationController`.
+
+- **Play** joins the fullest waiting match open to anyone, or else one still in its first third, or else opens a new one. Two people pressing it at the same moment end up in the same new match.
+- **Matches without a host** start when everyone is ready, or 45 seconds after a second player arrives. Alone, you start when you like. Play again works the same way. The list calls them "Open match".
+- **Invites:** a button in the waiting room opens Roblox's own invite window. A friend who accepts goes straight to that match. "Invite only" matches never show in the list.
+- **Agent's calls:** with "Friends" or "Invite only", only the host can invite. For a match with no time limit, Play counts the first 10 minutes as early. Someone removed from a match isn't shown it again on that visit to the lobby. If one of two players leaves, the other's Ready is cleared.
+- **Automatically tested:** sources compile; Studio and disk match; in Studio, pure checks of which match Play picks and who is refused.
+- **Studio tested (Solo):** Play opening a match and arriving in it; starting alone with 3 AI rulers; Play joining a listed match; following a good, an ended and an oversized invitation; two claims on a new match leading to the same one; largest text and scale with 0.8 opacity; phone-sized screen. No errors of ours.
+- **Multiplayer tested (four Studio clients):** countdown, ready and not ready; nobody having host powers; a player leaving and returning; both ready; Play again, then the full countdown starting a match; invite only, with a guest's invite refused, an uninvited player turned away and an invited one let in. Arrivals were held, leaving was simulated, and the trips back were recorded rather than made.
+- **Not tested:** a whole round trip between servers (the copy saved on Roblox doesn't have the lobby yet), Roblox's invite window itself and a real invitation, the published game, real phones, 16 players.
+- **Director acceptance:** not yet.
+- **Next:** the Director saves with Ctrl+S for a round trip in Studio; the published check needs the Director's request to publish.
+
 ## Lobby, second step: the lobby itself — 2026-12-16
 
 [Design](../docs/superpowers/specs/2026-12-16-lobby-design.md). A public server is now the lobby: host a match, join one from the list, or return to the one you left. Each match is its own reserved server of the same place. New: `ServerRole`, `ServerMoves`, `MatchDirectory`, `MatchListPolicy`, `MatchDoorService`, `LobbyService`, `LobbyController`. Changed: `MatchState` (who has a place in the match), `MatchSetupService`, `MatchReplayService`, hierarchy, communications, staff servers, `PanelWidgets`, `WaitingRoomController`, `VictoryController`, `StrategyPresentationController`.

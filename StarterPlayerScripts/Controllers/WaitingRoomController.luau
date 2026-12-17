@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
+local SocialService = game:GetService("SocialService")
 local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Config = require(ReplicatedStorage.Shared.Config.MatchSettingsConfig)
@@ -48,6 +49,14 @@ function Controller.Start()
 	Theme.applySecondaryButton(leave, true)
 	leave.Parent = panel
 	leave.Activated:Connect(function() MatchIntent.Send(intent, "Leave") end)
+	local invite = Instance.new("TextButton")
+	invite.Name = "InviteButton"
+	invite.Text = "Invite"
+	invite.AnchorPoint = Vector2.new(1, 0)
+	invite.ZIndex = Z + 1
+	Theme.applySecondaryButton(invite, true)
+	invite.Parent = panel
+	invite.Activated:Connect(function() MatchIntent.Send(intent, "Invite") end)
 	local content = Widgets.Content(panel)
 	local begin = Instance.new("TextButton")
 	begin.Name = "StartButton"
@@ -88,7 +97,32 @@ function Controller.Start()
 		local control = math.ceil(38 * scale)
 		begin.Size = UDim2.new(1, 0, 0, control)
 		leave.Size = UDim2.fromOffset(math.ceil(76 * scale), math.ceil(28 * scale))
+		invite.Position = UDim2.new(1, -leave.Size.X.Offset - 8, 0, -4)
+		invite.Size = leave.Size
 		content.Size = UDim2.new(1, 0, 1, -30 - control - 12)
+	end
+
+	-- Roblox's own window, where the player picks friends. The server sends what it needs.
+	local function showInvite(data: any)
+		local opened = typeof(data.invite) == "string" and pcall(function()
+			assert(SocialService:CanSendGameInviteAsync(player))
+			local options = Instance.new("ExperienceInviteOptions")
+			options.PromptMessage = "Invite friends to this match"
+			options.LaunchData = data.invite
+			SocialService:PromptGameInvite(player, options)
+		end)
+		if opened then return end
+		invite.Text = "Can't now"
+		task.delay(3, function() invite.Text = "Invite" end)
+	end
+	local moves = remotes:WaitForChild("LobbyServerEvent") :: RemoteEvent
+	moves.OnClientEvent:Connect(function(kind, data) if kind == "Invite" and typeof(data) == "table" then showInvite(data) end end)
+
+	-- How a match without a host starts.
+	local function countdown(): string
+		if #setup.people < 2 then return "Start now, or wait for others to join." end
+		local left = if setup.startsAt then math.max(0, math.ceil(setup.startsAt - workspace:GetServerTimeNow())) else 0
+		return string.format("Starts in %d seconds, or when everyone is ready.", left)
 	end
 
 	local render: () -> ()
@@ -116,19 +150,22 @@ function Controller.Start()
 		if not panel.Visible then return end
 		local hosting = setup.hostId == player.UserId
 		local host = "the host"
+		local ready = false
 		for index, guest in setup.people do
 			local isHost = guest.userId == setup.hostId
 			if isHost then host = guest.name end
+			if guest.userId == player.UserId then ready = guest.ready end
 			ids[index] = guest.userId
 			local row = person(index)
 			row.Root.Visible = true
 			local sure = removing == guest.userId
-			row.Set(guest.name .. (if isHost then "  (host)" elseif not guest.here then "  (joining)" else ""), "",
+			row.Set(guest.name .. (if isHost then "  (host)" elseif not guest.here then "  (joining)" elseif guest.ready then "  (ready)" else ""), "",
 				if not hosting or isHost then nil elseif sure then "Sure?" else "Remove")
 			if sure then Theme.applyDangerButton(row.Button) else Theme.applySecondaryButton(row.Button, true) end
 		end
 		for index = #setup.people + 1, #people do people[index].Root.Visible = false end
-		role.Text = if hosting then "You're the host. Pick the settings, then start." else host .. " picks the settings and starts the match."
+		invite.Visible = hosting or setup.settings.join == "anyone"
+		role.Text = if setup.hostless then countdown() elseif hosting then "You're the host. Pick the settings, then start." else host .. " picks the settings and starts the match."
 		notice.Text = setup.notice or ""
 		notice.Visible = setup.notice ~= nil and hosting
 		for _, item in rows do
@@ -145,14 +182,22 @@ function Controller.Start()
 		ending.Text = if setup.settings.length == 0 then "The match lasts until someone holds enough land."
 			else "Near the end, winning takes less and less land."
 		count.Text = string.format("Players (%d of %d)", #setup.people, setup.settings.players)
-		begin.Active = hosting and not starting
-		Theme.applyPrimaryButton(begin, begin.Active)
-		begin.Text = if starting then "Starting…" elseif hosting then "Start match" else "Waiting for " .. host
+		begin.Active = (hosting or setup.hostless) and not starting
+		if setup.hostless and ready then Theme.applySecondaryButton(begin, begin.Active) else Theme.applyPrimaryButton(begin, begin.Active) end
+		begin.Text = if starting then "Starting…"
+			elseif setup.hostless and #setup.people > 1 then (if ready then "Not ready" else "Ready")
+			elseif hosting or setup.hostless then "Start match" else "Waiting for " .. host
 		layout()
 	end
 
 	begin.Activated:Connect(function()
 		if not begin.Active then return end
+		if setup.hostless then
+			local ready = false
+			for _, guest in setup.people do if guest.userId == player.UserId then ready = guest.ready end end
+			MatchIntent.Send(intent, "SetReady", #setup.people < 2 or not ready)
+			return
+		end
 		starting = true
 		render()
 		MatchIntent.Send(intent, "StartMatch")
@@ -174,6 +219,12 @@ function Controller.Start()
 		render()
 	end)
 	Theme.PresentationChanged.Event:Connect(function() task.defer(render) end)
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			if panel.Visible and setup and setup.hostless then role.Text = countdown() end
+		end
+	end)
 	panel.Parent = gui
 	layout()
 	MatchIntent.Send(intent, "Ready")
