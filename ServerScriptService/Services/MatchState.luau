@@ -4,6 +4,8 @@ local MatchState = {}
 local final: any = nil
 local generation = 1
 local resetting = false
+-- In the waiting room: nobody has land yet, and nothing may change the match.
+local waiting = true
 local Players = game:GetService("Players")
 local leaving: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 Players.PlayerRemoving:Connect(function(player) leaving[player] = true end)
@@ -21,9 +23,12 @@ function MatchState.Send(remote: RemoteEvent, player: Player?, kind: string, pay
 	else remote:FireAllClients(kind, payload, generation) end
 end
 function MatchState.IsResetting(): boolean return resetting end
-function MatchState.BeginReset(): boolean
-	if not final or resetting then return false end
+function MatchState.IsWaiting(): boolean return waiting end
+-- `gather` leads to the waiting room, and otherwise straight into a match.
+function MatchState.BeginReset(gather: boolean): boolean
+	if not (final or waiting) or resetting then return false end
 	resetting = true
+	waiting = gather
 	generation += 1
 	game:GetService("ReplicatedStorage"):SetAttribute("MatchGeneration", generation)
 	return true
@@ -59,8 +64,9 @@ function MatchState.SetPrestigeFreeze(callback: (number) -> ())
 	prestigeFreeze = callback
 end
 
+-- True whenever play is stopped, including before it starts.
 function MatchState.IsEnded(): boolean
-	return final ~= nil or resetting
+	return final ~= nil or resetting or waiting
 end
 
 function MatchState.GetFinal(): any
@@ -68,7 +74,7 @@ function MatchState.GetFinal(): any
 end
 
 function MatchState.End(snapshot: any): boolean
-	if final then return false end
+	if final or waiting then return false end
 	final = snapshot
 	if prestigeFreeze then prestigeFreeze(snapshot.endedAt) end
 	if councilFreeze then councilFreeze(snapshot.endedAt) end

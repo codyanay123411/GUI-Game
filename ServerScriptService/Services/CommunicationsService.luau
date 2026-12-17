@@ -33,6 +33,15 @@ local observers: { [number]: boolean } = {} -- Admins who turned observer on; la
 local snapshotValue: StringValue
 
 local function world(): any
+	if MatchState.IsWaiting() then
+		-- Nobody rules anything yet, so everyone is simply a guest with a name.
+		local guests = {}
+		for _, player in Players:GetPlayers() do
+			table.insert(guests, { rulerId = "Guest_" .. player.UserId, rootRulerId = "Guest_" .. player.UserId, liegeId = "", vassalIds = {},
+				userId = player.UserId, hasUser = true, independent = true, displayName = player.DisplayName, titleName = "" })
+		end
+		return Policy.World(guests, {}, function() return {} end, Territory.AreAdjacent)
+	end
 	return Policy.World(Hierarchy.GetSnapshot().rulers, Diplomacy.GetSnapshot().agreements,
 		Territory.GetOwnedTerritoryIds, Territory.AreAdjacent)
 end
@@ -176,7 +185,8 @@ end
 
 local function sync()
 	local w = world()
-	create("diplomatic", "diplomatic", "Diplomatic")
+	if MatchState.IsWaiting() then create("diplomatic", "waiting", "Waiting room")
+	else create("diplomatic", "diplomatic", "Diplomatic") end
 	for _, ruler in w.rulers do
 		local hasPlayerVassal = false
 		for _, id in ruler.vassalIds do if w.rulers[id] and not w.rulers[id].isAI then hasPlayerVassal = true end end

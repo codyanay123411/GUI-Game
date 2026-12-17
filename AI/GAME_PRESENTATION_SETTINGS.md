@@ -116,6 +116,10 @@ Known and left for later steps: the radial menu covers the key/caption near map 
 
 **Not tested:** a player leaving or joining with the form open (the existing handlers refresh the list), more than one page of recorded players, phone-size windows, real storage and a published server. Not Director-accepted.
 
+## Waiting room — 2026-12-16
+
+`WaitingRoomController` fills a standard panel built from `PanelWidgets`. `StrategyPresentationController` places it: panel left, map in the middle, Messages right; a small screen drops the map and the settings scroll. Gold is the chosen setting and Start; the other choices use the secondary button. Guests see the settings as plain lines. The `WaitingRoom` attribute hides the top bar, navigation, map key and province text. The match clock sits beside the land needed in the top bar, as "· 18:20 left" or, in the last two minutes before a drop, "· 16 in 1:59".
+
 ## Who's who in chat — 2026-12-16
 
 `Shared/Util/ChatIdentity` formats speakers for Messages and the admin Logs; don't color names elsewhere by hand. Ruler colors come from `RealmColors.Readable`, which brightens the map color only as far as dark panels need. Badge names and colors live in `CommunicationsConfig.Badges`. The server picks the badge (`CommunicationsPolicy.Badge` for players, `Standing` for observers). Player text must go through `ChatIdentity.Typed` and `Safe` before rich text. The shared theme turns rich text off on the transcript, so `CommunicationsController` turns it back on.

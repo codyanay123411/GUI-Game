@@ -194,7 +194,7 @@ function Service.Start()
 		task.defer(function() if player.Parent then pushPlayer(player, true) end end)
 	end)
 	refresh(now())
-	if MatchState.IsEnded() then freeze(MatchState.GetFinal().endedAt) end
+	if MatchState.GetFinal() then freeze(MatchState.GetFinal().endedAt) end
 	task.spawn(function()
 		while started do
 			task.wait(Config.EvaluationIntervalSeconds)

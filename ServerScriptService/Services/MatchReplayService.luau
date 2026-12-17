@@ -4,6 +4,8 @@ local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local Match = require(script.Parent.MatchState)
 local Votes = require(script.Parent.RestartVotes)
+local Settings = require(script.Parent.MatchSettings)
+local Setup = require(script.Parent.MatchSetupService)
 local Service = {}
 local started = false
 local ledger = Votes.New()
@@ -21,16 +23,18 @@ end
 function Service.SendStatus(player: Player)
 	local row = Votes.Snapshot(ledger, player.UserId)
 	row.revision = revision;row.generation = Match.GetGeneration()
-	row.description = "Vote to restart this shared match. Everyone stays in this server."
+	row.description = "When half of you want to play again, everyone goes back to the waiting room."
 	row.message = failure or string.format("%d / %d votes · %d connected · %d more needed", row.votes, row.required, row.connected, row.needed)
 	Match.Send(push, player, "ReplayStatus", HttpService:JSONEncode(row))
 end
 function Service.GetSnapshot(player: Player?): any
 	return Votes.Snapshot(ledger, if player then player.UserId else nil)
 end
-local function restart(): boolean
+-- Into the waiting room when `gather` is true, and otherwise straight into a new match.
+local function restart(gather: boolean): boolean
+	local card = Match.GetFinal()
 	ledger.restarting = true;publish()
-	if not Match.BeginReset() then return false end
+	if not Match.BeginReset(gather) then return false end
 	-- No yields: observers/requests cannot enter a partially reset match.
 	local ok, err = pcall(function()
 		local function reset(name: string) require(script.Parent[name]).ResetMatch() end
@@ -53,8 +57,10 @@ local function restart(): boolean
 		warn("[MatchRestart] reset failed", tostring(err))
 		-- Retain the already-public result card and display a failed-closed status.
 		-- Do not resume a partially reset match or claim another vote can repair it.
-		local final = table.clone(Match.GetFinal());final.generation = Match.GetGeneration()
-		push:FireAllClients("State", HttpService:JSONEncode(final), Match.GetGeneration())
+		if card then
+			local final = table.clone(card);final.generation = Match.GetGeneration()
+			push:FireAllClients("State", HttpService:JSONEncode(final), Match.GetGeneration())
+		end
 		publish();return false
 	end
 	ledger = Votes.New();membership();failure = nil
@@ -68,16 +74,22 @@ local function restart(): boolean
 	end
 	require(script.Parent.PoliticalPermissionsService).Refresh()
 	require(script.Parent.VictoryService).Restarted()
+	Setup.Publish()
 	publish()
 	return true
 end
 local function evaluate()
-	if not Match.IsEnded() or Match.IsResetting() or not Votes.ShouldRestart(ledger) then return end
-	restart()
+	if not Match.IsEnded() or Match.IsWaiting() or Match.IsResetting() or not Votes.ShouldRestart(ledger) then return end
+	restart(true)
+end
+-- The host pressed Start.
+function Service.Begin()
+	if not Match.IsWaiting() or Match.IsResetting() then return end
+	if restart(false) then print("[MatchSetup] match started; generation", Match.GetGeneration(), HttpService:JSONEncode(Settings.GetAll())) end
 end
 -- Restart without a winner or a vote.
 -- An unfinished match is closed the way a victory closes it, so wars unwind before the reset.
-local function closeAndRestart(): boolean
+local function closeAndRestart(gather: boolean): boolean
 	if not Match.IsEnded() then
 		local current = require(script.Parent.VictoryService).GetSnapshot()
 		-- Players see this card only if the reset below fails and the match stays frozen.
@@ -87,20 +99,22 @@ local function closeAndRestart(): boolean
 		require(script.Parent.MilitaryService).FreezeMatch()
 		require(script.Parent.WarfareService).FreezeMatch()
 	end
-	return restart()
+	return restart(gather)
 end
--- Tester restart. Reached only through AdminBridge.
+-- Tester restart: straight into a new match with the same settings. Reached only through AdminBridge.
 function Service.ForceRestart(): (boolean, string)
 	if Match.IsResetting() then return false, "An earlier restart failed. Start a new server." end
-	if not closeAndRestart() then return false, "Restart failed. Check the server output, then start a new server." end
+	if not closeAndRestart(false) then return false, "Restart failed. Check the server output, then start a new server." end
 	print("[MatchRestart] forced by tester; generation", Match.GetGeneration())
 	return true, "Map restarted for everyone."
 end
--- An empty server starts over, so whoever joins next gets a new match.
--- Someone joining in the same moment is included in the new match.
+-- An empty server starts over, so whoever joins next gets a waiting room with the normal settings.
+-- Someone joining in the same moment is included.
 local function restartEmptied()
 	if Match.IsResetting() then return end
-	if closeAndRestart() then print("[MatchRestart] everyone left; generation", Match.GetGeneration()) end
+	Settings.Reset()
+	if Match.IsWaiting() then Setup.Publish();return end
+	if closeAndRestart(true) then print("[MatchRestart] everyone left; generation", Match.GetGeneration()) end
 end
 function Service.Start(serverPush: RemoteEvent)
 	if started then return end
@@ -113,7 +127,7 @@ function Service.Start(serverPush: RemoteEvent)
 	end)
 end
 function Service.Request(player: Player)
-	if not Match.IsEnded() or Match.IsResetting() then Service.SendStatus(player);return end
+	if not Match.IsEnded() or Match.IsWaiting() or Match.IsResetting() then Service.SendStatus(player);return end
 	membership()
 	Votes.Cast(ledger, player.UserId)
 	publish();evaluate()

@@ -53,12 +53,15 @@ result = Domination.Evaluate(map, rulers, owned(16, "root"))
 check(result.total == 15 and result.required == 11 and result.winner.controlled == 15, "nonconquerable land excluded from both counts")
 local tie = owned(8, "root")
 for i = 9, 16 do table.insert(tie, { territoryId = tostring(i), ownerRulerId = "other" }) end
-check(Domination.Evaluate(mapOf(16, 0.50), rulers, tie).winner.rootId == "other", "deterministic equal candidate fallback")
+check(Domination.Evaluate(mapOf(16, 0.50), rulers, tie).winner == nil, "a tie wins nothing")
 for _, percent in { 0, -1, 1.1, math.huge, 0 / 0 } do
 	check(not pcall(Domination.Evaluate, mapOf(16, percent), rulers, split), "invalid threshold rejected")
 end
 check(not pcall(Domination.Evaluate, mapOf(0, 0.70), rulers, {}), "empty map rejected")
 local State = require("../../ServerScriptService/Services/MatchState")
+check(State.IsWaiting() and State.IsEnded(), "server begins in the waiting room")
+check(State.BeginReset(false), "waiting room leads into a match")
+State.FinishReset()
 check(not State.IsEnded(), "match begins active")
 local final = { ended = true, winnerRootId = "root" }
 check(State.End(final) and State.IsEnded(), "first result ends match")

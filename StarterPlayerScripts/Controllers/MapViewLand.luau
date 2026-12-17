@@ -12,6 +12,7 @@ local Riders = require(script.Parent.MapRiders)
 local Settlements = require(script.Parent.MapSettlements)
 local Sky = require(script.Parent.MapSky)
 local State = require(script.Parent.MapContextState)
+local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
 local View = {}
 
 -- Work per frame while the land is built.
@@ -162,15 +163,22 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	view.Reset = camera.Reset
 	view.Refresh = moved
 
-	-- The match opens on your ruler, like riding out; Recenter shows everything.
-	local opened = false
+	-- Every match opens on your ruler, like riding out. The waiting room and Recenter show everything.
+	local opening = 0
 	local function open()
+		opening += 1
+		local current = opening
+		if gui:GetAttribute("WaitingRoom") == true then camera.Reset(); return end
 		for _ = 1, 60 do
+			-- First a moment for the new match's positions to arrive.
+			task.wait(0.5)
+			if current ~= opening then return end
 			local x, y = rulerAt()
 			if x and y then camera.Focus(x, y); return end
-			task.wait(0.5)
 		end
 	end
+	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(open)
+	MatchIntent.OnChanged(function() task.spawn(open) end)
 
 	local standing: BasePart? = nil
 	local function hold(character: Model?)
@@ -189,7 +197,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		settlements.SetActive(on)
 		camera.SetActive(on)
 		if on then
-			if not opened then opened = true; task.spawn(open) end
+			if opening == 0 then task.spawn(open) end
 			task.spawn(hold, Players.LocalPlayer.Character)
 		elseif standing then
 			standing.Anchored = false; standing = nil

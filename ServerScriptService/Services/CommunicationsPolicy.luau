@@ -42,7 +42,7 @@ function Policy.Member(world: any, context: any, ruler: any): boolean
 	if not ruler then
 		return false
 	end
-	if context.kind == "diplomatic" then
+	if context.kind == "diplomatic" or context.kind == "waiting" then
 		return true
 	elseif context.kind == "council" then
 		return world.rulers[context.owner] ~= nil and (ruler.rulerId == context.owner or ruler.liegeId == context.owner)

@@ -1,6 +1,6 @@
 # Match ending: less land to win as time runs out
 
-Status: **not approved, 2026-12-16.** The Director ruled against a time limit for now: it limits players. Once there is a lobby, players choose the match length there, such as 30 minutes or an hour. Kept as a starting point for that; the times below would then follow the chosen length.
+Status: **replaced by the approved [lobby design](2026-12-16-lobby-design.md).** First turned down, 2026-12-16. The Director ruled against a time limit for now: it limits players. Once there is a lobby, players choose the match length there, such as 30 minutes or an hour. Kept as a starting point for that; the times below would then follow the chosen length.
 
 ## Why
 

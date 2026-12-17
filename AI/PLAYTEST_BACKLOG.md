@@ -1,5 +1,13 @@
 # V0.5 Playtest Verification Backlog
 
+## Lobby — 2026-12-16
+
+| Scenario | Actual evidence | Remaining status |
+| --- | --- | --- |
+| LOBBY-01 waiting room, settings and start | Solo and three Studio clients ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — is it clear who starts and what the settings do. No Director acceptance. |
+| LOBBY-02 timed ending in a real match | Simulation; clock jumped in Solo and three Studio clients ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — pace and tension of the last ten minutes with real players. No Director acceptance. |
+| LOBBY-03 pre-roll ads and slow loading | Late joining with three Studio clients | NOT TESTABLE IN CURRENT ENVIRONMENT — needs the published game. |
+
 ## 3D map — 2026-12-16
 
 | Scenario | Actual evidence | Remaining status |

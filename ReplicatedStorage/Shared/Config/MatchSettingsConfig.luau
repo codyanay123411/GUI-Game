@@ -1,0 +1,53 @@
+--!strict
+-- What the host can choose before a match. The server accepts only the choices listed here.
+-- A new map appears by itself once MapCatalog lists it.
+local MapCatalog = require(script.Parent.MapCatalog)
+local AIRulerConfig = require(script.Parent.AIRulerConfig)
+local Config = {}
+
+export type Choice = { value: any, text: string }
+export type Row = { key: string, name: string, choices: { Choice }, default: any }
+
+local maps: { Choice } = {}
+for _, map in MapCatalog.List() do table.insert(maps, { value = map.mapId, text = map.displayName:split(" · ")[1] }) end
+
+Config.Rows = {
+	{ key = "map", name = "Map", choices = maps, default = MapCatalog.GetDefault().mapId },
+	-- Seconds. Zero has no limit.
+	{ key = "length", name = "Length", default = 1800, choices = {
+		{ value = 1800, text = "30 minutes" }, { value = 3600, text = "1 hour" }, { value = 0, text = "No limit" },
+	} },
+	{ key = "aiRulers", name = "AI rulers", default = AIRulerConfig.Count, choices = {
+		{ value = 0, text = "None" }, { value = 3, text = "3" }, { value = 6, text = "6" },
+	} },
+} :: { Row }
+
+-- In a match with a limit, winning takes less land late on.
+-- `after` is the part of the match played, `share` the part of the map then needed.
+Config.Ending = {
+	{ after = 20 / 30, share = 0.625 },
+	{ after = 22 / 30, share = 0.5 },
+	{ after = 24 / 30, share = 0.4 },
+	{ after = 26 / 30, share = 0.3 },
+	{ after = 28 / 30, share = 0.25 },
+}
+
+function Config.Find(key: any): Row?
+	for _, row in Config.Rows do if row.key == key then return row end end
+	return nil
+end
+
+-- What this value is called, or nil when it isn't one of the choices.
+function Config.Text(key: any, value: any): string?
+	local row = Config.Find(key)
+	if row then for _, choice in row.choices do if choice.value == value then return choice.text end end end
+	return nil
+end
+
+function Config.Defaults(): { [string]: any }
+	local values = {}
+	for _, row in Config.Rows do values[row.key] = row.default end
+	return values
+end
+
+return Config

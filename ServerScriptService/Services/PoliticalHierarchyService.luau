@@ -706,6 +706,14 @@ local function onClientIntent(player: Player, action: any, a: any, b: any)
 end
 
 local function onPlayerAdded(player: Player)
+	-- Still loading, or watching an ad: they get their land once they can see it.
+	if player.Presence ~= Enum.PlayerPresence.Connected then
+		pushState(player)
+		player:GetPropertyChangedSignal("Presence"):Once(function()
+			if player.Parent and not rulerIdByUserId[player.UserId] then onPlayerAdded(player) end
+		end)
+		return
+	end
 	if MatchState.IsEnded() then pushState(player); return end
 	local existing = rulerIdByUserId[player.UserId]
 	if existing then
@@ -802,7 +810,9 @@ function PoliticalHierarchyService.ResetMatch()
 	assert(MatchState.IsResetting())
 	for _, request in requestsById do cancelExpire(request) end
 	rulersById, rulerIdByUserId, requestsById = {}, {}, {}
+	if MatchState.IsWaiting() then return end
 	for _, player in MatchState.GetConnectedPlayers() do
+		if player.Presence ~= Enum.PlayerPresence.Connected then continue end -- onPlayerAdded is waiting for them.
 		createRuler({ rulerId = "Player_" .. tostring(player.UserId) .. "_M" .. tostring(MatchState.GetGeneration()),
 			userId = player.UserId, player = player, displayName = player.DisplayName, titleRank = RankRules.Lord, isMock = false }, true)
 	end

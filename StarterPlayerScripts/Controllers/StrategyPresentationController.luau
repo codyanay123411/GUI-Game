@@ -73,6 +73,14 @@ function Controller.Start()
 		if name == "Military" then Transitions.Show(gui.MilitaryWorkflowPanel, true) end
 	end
 	Controller.OpenSystem = gotoPanel
+	-- Before a match there is only the waiting room and its chat.
+	local function waitingRoom()
+		local waiting = gui:GetAttribute("WaitingRoom") == true
+		top.Visible = not waiting
+		nav.Visible = not waiting
+		hint.Visible = not waiting
+		gotoPanel(if waiting then "Communications" else "Map")
+	end
 	local function layer(item: Instance, z: number)
 		if item:IsA("GuiObject") then item.ZIndex = z end
 		for _, child in item:GetDescendants() do
@@ -113,6 +121,14 @@ function Controller.Start()
 		top.Brand.Size = top.Ruler.Size
 		top.Brand.TextSize = if w < 760 then 12 else 16
 		position(map,left,76,mapWidth,math.max(160,h-108))
+		local room = gui:FindFirstChild("WaitingRoom")
+		if room and room:IsA("GuiObject") then
+			-- Waiting room, then the map, then the chat. A small screen keeps the panel and drops the map.
+			local space = w-drawer-36
+			local roomWidth = if space < 520 then space else math.clamp(space*0.5, 300, 440*density)
+			position(room,12,76,roomWidth,math.max(180,h-108))
+			if gui:GetAttribute("WaitingRoom") then position(map,roomWidth+24,76,math.max(180,space-roomWidth-12),math.max(160,h-108)) end
+		end
 		position(hint,left,h-26,mapWidth,20)
 		hint.Text = if gui:GetAttribute("MatchEnded") then "MATCH ENDED · Inspect map / Match result"
 			elseif gui:GetAttribute("LandMap") then "Drag or WASD: move · Scroll: zoom · Q / E: turn · V: find you" else "Drag to move · Scroll to zoom"
@@ -239,11 +255,12 @@ function Controller.Start()
 			else (rulerTitle or "Ruler") .. "  ·  " .. (rulerName or "Connecting")
 		local controlled = top:GetAttribute("DominationControlled")
 		local provinces = (if controlled then RulerWeight.Text(controlled) else "—") .. " of " .. tostring(top:GetAttribute("DominationRequired") or "—")
-		top.Brand.Text = if ended then "Final realm: " .. provinces .. " provinces" else provinces .. " provinces to win"
+		top.Brand.Text = if ended then "Final realm: " .. provinces .. " provinces"
+			else provinces .. " provinces to win" .. (top:GetAttribute("MatchClock") or "")
 
 	end
-	gui:GetAttributeChangedSignal("MatchEnded"):Connect(summaries)
-	for _, attribute in { "DominationControlled", "DominationRequired" } do top:GetAttributeChangedSignal(attribute):Connect(summaries) end
+	gui:GetAttributeChangedSignal("MatchEnded"):Connect(function() summaries(); layout() end)
+	for _, attribute in { "DominationControlled", "DominationRequired", "MatchClock" } do top:GetAttributeChangedSignal(attribute):Connect(summaries) end
 	for _, attribute in { "PersonalGold", "PersonalGoldIncome", "RulerName", "RulerTitle" } do gui:GetAttributeChangedSignal(attribute):Connect(summaries) end
 	local function style(inst: Instance)
 		Theme.StyleControl(inst)
@@ -287,7 +304,8 @@ function Controller.Start()
 	nav.MatchResult:GetPropertyChangedSignal("Visible"):Connect(layout)
 	local tabHeld = false
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode ~= Bindings.HoldRealmOverview or processed or UserInputService:GetFocusedTextBox() then return end
+		if input.KeyCode ~= Bindings.HoldRealmOverview or processed or UserInputService:GetFocusedTextBox()
+			or gui:GetAttribute("WaitingRoom") then return end
 		tabHeld = true
 		Overview.SetOpen(true)
 	end)
@@ -299,7 +317,8 @@ function Controller.Start()
 	end)
 	UserInputService.WindowFocusReleased:Connect(function() tabHeld = false; Overview.SetOpen(false) end)
 	UserInputService.TextBoxFocused:Connect(function() if tabHeld then tabHeld = false; Overview.SetOpen(false) end end)
+	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(waitingRoom)
 	summaries()
-	gotoPanel("Map")
+	waitingRoom()
 end
 return Controller

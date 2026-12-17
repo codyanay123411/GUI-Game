@@ -656,6 +656,14 @@ function TerritoryMapController.Start()
 		textBacking.Position = UDim2.new(0, 0, 1, -height); textBacking.Size = UDim2.new(1, 0, 0, height)
 	end
 	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBackings)
+	-- In the waiting room the map is only a view: no key, no province text and no Recenter.
+	local function showKeys()
+		local shown = gui:GetAttribute("WaitingRoom") ~= true
+		legend.Visible = shown; decision.Visible = shown; recenter.Visible = shown
+		keyBacking.Visible = shown and view.IsLand; textBacking.Visible = shown and view.IsLand
+	end
+	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(showKeys)
+	showKeys()
 	local function hideBackdrops()
 		local art = player.PlayerGui:FindFirstChild("StrategyBackground")
 		if art and art:IsA("ScreenGui") then art.Enabled = not view.IsLand end
@@ -674,7 +682,7 @@ function TerritoryMapController.Start()
 		mapStage.BackgroundTransparency = if view.IsLand then 1 else 0
 		viewport.BackgroundTransparency = if view.IsLand then 1 else 0
 		if stroke then stroke.Enabled = not view.IsLand end
-		keyBacking.Visible = view.IsLand; textBacking.Visible = view.IsLand
+		showKeys()
 		layoutBackings()
 		hideBackdrops()
 		gui:SetAttribute("LandMap", view.IsLand)

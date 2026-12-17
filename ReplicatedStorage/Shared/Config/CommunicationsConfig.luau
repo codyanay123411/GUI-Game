@@ -12,6 +12,7 @@ CommunicationsConfig.Badges = {
 	Vassal = { text = "Your vassal", color = Color3.fromRGB(140, 194, 236) },
 }
 CommunicationsConfig.Help = {
+	waiting = "Everyone in this match can read this.",
 	diplomatic = "Public chat. Rulers of nearby realms can read this.",
 	council = "Private chat for a ruler and their vassals.",
 	alliance = "Private chat for the rulers in this alliance.",

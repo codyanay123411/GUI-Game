@@ -1,7 +1,7 @@
 --!strict
 -- Independent AI rulers who start the match with their own land. Simulated before building; initial playtest tuning.
 return table.freeze({
-	-- A map may set its own `aiRulers`.
+	-- Until the host picks another number; see MatchSettingsConfig.
 	Count = 3,
 	MaxProvinces = 3,
 	-- They leave about this many empty provinces for people who join late.

@@ -1,5 +1,22 @@
 # Progress
 
+## Lobby, first step: waiting room, settings and the timed ending — 2026-12-16
+
+[Design](../docs/superpowers/specs/2026-12-16-lobby-design.md), approved by the Director. A server now opens in a waiting room. The host picks the settings and starts the match. After a match, Play again leads back there. New: `MatchSettingsConfig`, `MatchClock`, `MatchSettings`, `MatchSetupService`, `WaitingRoomController`. Changed: `MatchState`, `MatchReplayService`, `VictoryService`, `Domination`, hierarchy, council, AI rulers, communications, admin, and the map, victory and top bar screens.
+
+- **Settings now:** length (30 minutes, 1 hour, no limit) and AI rulers (none, 3, 6). The map shows as one choice until there are more.
+- **Waits for the lobby (steps 2 and 3):** number of players, who can join, joining after the start, removing someone, and starting without a host. Until then the first person in is the host, and the one who waited longest takes over.
+- **Timed ending:** winning takes 23, then 20, 16, 13, 10 and 8 of 32 provinces at 20, 22, 24, 26 and 28 minutes of 30, and at the same fractions of an hour. The top bar counts down, and everyone is warned two minutes before each drop. A tie plays on. An AI ruler can't win. No limit stays at 23.
+- **Others:** `;restartmap` skips the waiting room and keeps the settings. An emptied server returns to the waiting room with the normal settings. `;matchtime <minutes>` (GameTesters) jumps the match clock.
+- **Also changed:** every match, not only the first, opens the camera on your ruler; the sea reaches further, because the waiting room views the map from further back.
+- **Balance, simulated (200 matches per row, 2 to 16 players, 0/3/6 AI rulers):** 30-minute matches end in time 91 to 100% of the time, usually at 21 to 26 minutes; 1-hour matches 97 to 100%; with no limit 13 to 67% are over by 30 minutes.
+- **Automatically tested:** sources compile; Studio and disk match; in Studio, pure checks of every drop for both timed lengths, no limit, a tie, the bigger realm, and an AI realm with all the land.
+- **Studio tested (Solo):** waiting room with no rulers; choosing and starting; 0, 3 and 6 AI rulers; warning, drop and win at a drop; result card; Play again; a second match; `;restartmap` through the admin bridge; `;matchtime` typed in the admin bar; emptied server; messages from an old match ignored; largest text and scale with 0.8 opacity; phone-sized screen. No errors of ours.
+- **Multiplayer tested (three Studio clients):** host and guest screens; a guest's and any invalid settings refused; shared chat; one start from a double press; a tie running into overtime and won by one more province; one vote not enough, two enough; the host leaving, and the new host starting; two players joining after the start.
+- **Not tested:** real accounts, pre-roll ads, real phones, 16 players, a full match at normal speed. The 3D view at the largest text was not seen, because Studio was minimized.
+- **Director acceptance:** not yet.
+- **Next:** step 2, the lobby itself, on the Director's go.
+
 ## Horses, ship lanes and log search — 2026-12-16
 
 The Director's screenshots showed horses put together wrong, and asked for log search to follow the normal log colors. Changed: `MapLandShape` (`ModelTurn`, `Lane`), `MapTracks` (`Trim`), `MapRiders`, `MapSettlements`, `ObserverLog`. Look only; no rule, price or trip time changed.

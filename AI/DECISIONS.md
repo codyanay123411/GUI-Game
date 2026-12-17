@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Lobby approved
+
+The Director approved the [lobby design](../docs/superpowers/specs/2026-12-16-lobby-design.md), including how timed matches end. One Roblox place holds the lobby and the matches, the host picks the settings, and timed matches take less land to win near the end. "No limit" stays a choice, so nobody is forced into a timer. This settles the match length question below. AI rulers can't win a match.
+
 ## 2026-12-16 — Roads first, seasons later
 
 The Director put off day, night and seasons: nice to have, but too much for the map to account for now. The roads come first and must stay clear on every future map. The GUI's look can stay as it is beside the 3D map.

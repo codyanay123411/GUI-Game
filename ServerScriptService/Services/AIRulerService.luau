@@ -13,6 +13,7 @@ local Travel = require(script.Parent.RulerTravelService)
 local Lords = require(script.Parent.LordService)
 local Match = require(script.Parent.MatchState)
 local Policy = require(script.Parent.AIRulerPolicy)
+local Settings = require(script.Parent.MatchSettings)
 local Config = require(ReplicatedStorage.Shared.Config.AIRulerConfig)
 local BuildingConfig = require(ReplicatedStorage.Shared.Config.BuildingConfig)
 local MilitaryConfig = require(ReplicatedStorage.Shared.Config.MilitaryConfig)
@@ -49,8 +50,7 @@ end
 -- After the players have their land, so nobody loses a start to an AI ruler.
 local function fill()
 	filledGeneration = Match.GetGeneration()
-	local map: any = Territory.GetMapDefinition()
-	for _ = 1, countOverride or map.aiRulers or Config.Count do
+	for _ = 1, countOverride or Settings.Get("aiRulers") do
 		local start = pickStart()
 		if not start then return end
 		local rulerId = Hierarchy.CreateAIRuler(Lords.PickName())
@@ -213,7 +213,7 @@ function Service.ResetMatch()
 	rulers, filledGeneration = {}, nil
 end
 
--- Tests only, and never reachable from a client. Replaces the AI rulers now; nil returns to the map's number.
+-- Tests only, and never reachable from a client. Replaces the AI rulers now; nil returns to the match's number.
 function Service.DebugSetCount(count: number?)
 	countOverride = count
 	for rulerId in table.clone(rulers) do Hierarchy.DebugRemoveRuler(rulerId) end

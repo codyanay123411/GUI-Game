@@ -18,6 +18,13 @@ function MapCatalog.Get(mapId: string)
 	return mapsById[mapId]
 end
 
+function MapCatalog.List(): { any }
+	local maps = {}
+	for _, map in mapsById do table.insert(maps, map) end
+	table.sort(maps, function(a, b) return a.displayName < b.displayName end)
+	return maps
+end
+
 function MapCatalog.GetDefault()
 	return ValePrototypeMap
 end

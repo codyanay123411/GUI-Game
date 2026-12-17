@@ -3,10 +3,11 @@
 local RulerWeight = require(script.Parent.RulerWeight)
 local Domination = {}
 
-function Domination.Evaluate(map: any, rulers: { any }, ownership: { any }): any
+-- `share` replaces the map's own part of the land needed, for matches that ask for less near the end.
+function Domination.Evaluate(map: any, rulers: { any }, ownership: { any }, share: number?): any
 	local config = map.victory
 	assert(config and config.type == "Domination", "Map must configure Domination victory")
-	local percent = config.territoryControlPercent
+	local percent = share or config.territoryControlPercent
 	assert(typeof(percent) == "number" and percent == percent and percent > 0 and percent <= 1, "Invalid domination threshold")
 	local conquerable, total = {}, 0
 	for _, territory in map.territories do
@@ -24,11 +25,12 @@ function Domination.Evaluate(map: any, rulers: { any }, ownership: { any }): any
 	local required = math.ceil(total * percent)
 	local candidates = {}
 	for id, count in counts do
-		if count >= required then table.insert(candidates, { rootId = id, controlled = count }) end
+		if count >= required and not byId[id].isAI then table.insert(candidates, { rootId = id, controlled = count }) end
 	end
-	-- Deterministic fallback for batched admin transfers / thresholds <= 50%.
+	-- The biggest wins. A tie wins nothing: play goes on until one pulls ahead.
 	table.sort(candidates, function(a, b) return if a.controlled ~= b.controlled then a.controlled > b.controlled else a.rootId < b.rootId end)
-	return { total = total, required = required, threshold = percent, counts = counts, winner = candidates[1] }
+	local tied = candidates[2] ~= nil and candidates[2].controlled == candidates[1].controlled
+	return { total = total, required = required, threshold = percent, counts = counts, winner = if tied then nil else candidates[1] }
 end
 
 return Domination

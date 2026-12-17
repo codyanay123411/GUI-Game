@@ -126,8 +126,10 @@ function Controller.Start()
 		local listHeight = math.floor(math.min(count, if height < 420 then 2.5 else 4.5) * (rowHeight() + 4))
 		place(list, 12, y, width, listHeight)
 		if count > 0 then y += listHeight + 6 end
+		-- Nobody has neighbors before the match starts.
+		direct.Visible = not (rows.diplomatic and rows.diplomatic.kind == "waiting")
 		local actions = height - 12 - control
-		local entry = actions - 8 - control
+		local entry = if direct.Visible then actions - 8 - control else actions
 		local wide = math.ceil(64 * scale)
 		place(input, 12, entry, width - wide - 8, control)
 		place(send, 12 + width - wide, entry, wide, control)

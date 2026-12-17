@@ -107,7 +107,7 @@ Further pillars specified by directors:
 
 ## Match Structure
 
-**Ruling (Director, 2026-12-16):** matches have no time limit for now. Once the lobby exists, players choose the length there, such as 30 minutes or an hour. This replaces the fixed 30-minute maximum below.
+**Ruling (Director, 2026-12-16):** matches have no time limit for now. Once the lobby exists, players choose the length there, such as 30 minutes or an hour. This replaces the fixed 30-minute maximum below. **Approved 2026-12-16:** the [lobby design](../docs/superpowers/specs/2026-12-16-lobby-design.md) settles the lengths and how a timed match ends.
 
 Target **maximum match duration: approximately 30 minutes**. A normal match should reach a meaningful conclusion in that window.
 

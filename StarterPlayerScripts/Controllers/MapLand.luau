@@ -11,7 +11,8 @@ local LAYERS = 12
 -- Slots 1-22 belong to Roblox. The last two free ones are the beach and the tracks.
 local FIRST_SLOT, LAST_SLOT = 23, 61
 local SAND_SLOT, TRACK_SLOT = 62, 63
-local SEA_REACH = 2000
+-- Far enough that the waiting room, which views the map from further back, never shows where the sea stops.
+local SEA_REACH = 3200
 Land.Meadow = { Plain = Color3.fromRGB(128, 132, 76), Forest = Color3.fromRGB(104, 120, 66), Mountain = Color3.fromRGB(118, 118, 82) }
 
 local function slotOf(land: Shape.Land, i: number): number

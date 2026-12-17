@@ -1,6 +1,6 @@
 # Lobby: pick a match, gather, start together
 
-Status: **proposed, 2026-12-16.** The Director asked for the design. Nothing is built.
+Status: **approved, 2026-12-16.** Step 1 is built ([evidence](../../../AI/PROGRESS.md)). Steps 2 and 3 wait for the Director's go.
 
 ## Why
 

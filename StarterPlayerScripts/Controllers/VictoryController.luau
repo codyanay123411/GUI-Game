@@ -9,6 +9,7 @@ local State = require(script.Parent.MapContextState)
 local Domination = require(ReplicatedStorage.Shared.Util.Domination)
 local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
+local Clock = require(ReplicatedStorage.Shared.Util.MatchClock)
 local View = require(ReplicatedStorage.Shared.Util.PlayerRelevantView)
 local Controller = {}
 local started = false
@@ -32,7 +33,7 @@ function Controller.Start()
 	inspectButton.Text = "Inspect final map"
 	local replay = Instance.new("TextButton")
 	replay.Name = "PlayAgainButton"
-	replay.Text = "Vote to restart"
+	replay.Text = "Play again"
 	replay.ZIndex = inspectButton.ZIndex
 	Theme.applyPrimaryButton(replay, false)
 	replay.Parent = panel
@@ -56,14 +57,14 @@ function Controller.Start()
 	feedback.TextXAlignment = Enum.TextXAlignment.Left
 	feedback.TextYAlignment = Enum.TextYAlignment.Top
 	feedback.ZIndex = body.ZIndex
-	feedback.Text = "Vote to restart together. Everyone stays in this server."
+	feedback.Text = "When half of you want to play again, everyone goes back to the waiting room."
 	Theme.applyText(feedback, "Caption")
 	feedback.Parent = content
 	local function replayEnabled(): boolean return state ~= nil and state.ended == true and not requestPending and not voted end
 	local function styleReplay()
 		replay.Active = replayEnabled()
 		Theme.applyPrimaryButton(replay, replay.Active)
-		replay.Text = if requestPending then "Restarting…" elseif voted then "Vote recorded" else "Vote to restart"
+		replay.Text = if requestPending then "One moment…" elseif voted then "Vote recorded" else "Play again"
 	end
 	local function progress()
 		local root = View.LocalRootRulerId(State.hierarchy.rulers, player.UserId)
@@ -77,6 +78,71 @@ function Controller.Start()
 	end
 	State.Changed.Event:Connect(function(system, kind)
 		if kind == "State" and (system == "hierarchy" or system == "territory") then progress() end
+	end)
+	-- A match with a time limit: the countdown in the top bar, and a warning before winning takes less land.
+	local WARNING_SECONDS = 120
+	local baseShare = Catalog.GetDefault().victory.territoryControlPercent
+	local warnedAt: number? = nil
+	local toastToken = 0
+	local function toast(message: string)
+		toastToken += 1
+		local token, generation = toastToken, MatchIntent.GetGeneration()
+		gui.ResultToast.Label.Text = message
+		gui.ResultToast.Visible = true
+		task.delay(8, function()
+			if token == toastToken and generation == MatchIntent.GetGeneration() and gui.ResultToast.Label.Text == message then gui.ResultToast.Visible = false end
+		end)
+	end
+	local function minutes(seconds: number): string
+		local whole = math.max(0, math.ceil(seconds))
+		return string.format("%d:%02d", whole // 60, whole % 60)
+	end
+	local function timed(): boolean
+		return state ~= nil and not state.ended and not state.waiting and (state.length or 0) > 0
+	end
+	-- Names the realm that already has enough, so the others know whom to stop.
+	local function warn(required: number)
+		local counts = Domination.Evaluate(Catalog.GetDefault(), State.hierarchy.rulers, State.territory.territories).counts
+		local leader, best, second = nil, 0, 0
+		for id, held in counts do
+			if held > best then leader, best, second = id, held, best else second = math.max(second, held) end
+		end
+		local message = string.format("In 2 minutes, winning takes only %d provinces.", required)
+		if leader and best >= required and best > second then
+			for _, ruler in State.hierarchy.rulers do
+				if ruler.rulerId ~= leader or ruler.isAI then continue end
+				message = if leader == View.LocalRootRulerId(State.hierarchy.rulers, player.UserId)
+					then "Your realm wins in 2 minutes unless someone takes your land!"
+					else ruler.displayName .. " wins in 2 minutes unless someone takes their land!"
+			end
+		end
+		toast(message)
+	end
+	local function tick()
+		local text = ""
+		if timed() then
+			local elapsed = workspace:GetServerTimeNow() - state.startedAt
+			local at, share = Clock.Next(baseShare, state.length, elapsed)
+			local left = state.length - elapsed
+			if at and share and at - elapsed <= WARNING_SECONDS then
+				local required = Clock.Required(state.total, share)
+				text = string.format("  ·  %d in %s", required, minutes(at - elapsed))
+				if warnedAt ~= at then
+					warnedAt = at
+					-- Someone who joins later sees the countdown, not an old message.
+					if at - elapsed > WARNING_SECONDS - 5 then warn(required) end
+				end
+			else
+				text = if left > 0 then "  ·  " .. minutes(left) .. " left" else "  ·  Overtime"
+			end
+		end
+		gui.StrategyTopbar:SetAttribute("MatchClock", text)
+	end
+	task.spawn(function()
+		while true do
+			tick()
+			task.wait(0.5)
+		end
 	end)
 	local function layout()
 		local w, h = math.min(600, gui.AbsoluteSize.X - 32), math.min(430, gui.AbsoluteSize.Y - 32)
@@ -134,13 +200,16 @@ function Controller.Start()
 	for _, item in gui:GetDescendants() do watch(item) end
 	gui.DescendantAdded:Connect(watch)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
-	overlay:GetPropertyChangedSignal("Visible"):Connect(function() gui:SetAttribute("VictoryOverlayOpen", overlay.Visible) end)
+	-- The result card and the waiting room both hold the map still behind them.
+	local function cover() gui:SetAttribute("VictoryOverlayOpen", overlay.Visible or gui:GetAttribute("WaitingRoom") == true) end
+	overlay:GetPropertyChangedSignal("Visible"):Connect(cover)
+	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(cover)
 	inspectButton.Activated:Connect(function() overlay.Visible = false end)
 	replay.Activated:Connect(function()
 		if not replayEnabled() then return end
 		requestPending = true
 		requestFloorRevision = replayRevision
-		feedback.Text = "Submitting your restart vote. Keep inspecting until the vote passes."
+		feedback.Text = "Sending your vote."
 		styleReplay(); layout()
 		MatchIntent.Send(intent, "PlayAgain")
 		-- Resynchronize only; never unlock or start a second transfer on a guessed timeout.
@@ -164,10 +233,17 @@ function Controller.Start()
 		if kind ~= "State" then return end
 		local ok, decoded = pcall(function() return HttpService:JSONDecode(payload) end)
 		if not ok or typeof(decoded) ~= "table" then return end
+		local before = if timed() then state.required else nil
 		state = decoded
+		if before and timed() and state.required < before then
+			local elapsed = workspace:GetServerTimeNow() - state.startedAt
+			local at = Clock.Next(baseShare, state.length, elapsed)
+			-- When the next drop is just as close, its warning says enough.
+			if not at or at - elapsed > WARNING_SECONDS + 5 then toast(string.format("Winning now takes %d provinces.", state.required)) end
+		end
+		tick()
 		local ended = state.ended == true
 		gui:SetAttribute("MatchEnded", ended)
-		gui.MapHint.Text = if ended then "MATCH ENDED  ·  Inspect the map  ·  Players  ·  Match result" else string.format("DOMINATION: %d / %d territories required  ·  Expand your greater realm", state.required, state.total)
 		gui.StrategyNavigation.MatchResult.Visible = ended
 		gui.StrategyTopbar:SetAttribute("DominationRequired", state.required)
 		progress()
@@ -178,6 +254,7 @@ function Controller.Start()
 		panel.Heading.Text = if state.winnerUserId == player.UserId then "VICTORY" elseif member then "REALM VICTORY" else "DEFEAT"
 		panel.Winner.Text = state.winnerTitle .. " " .. state.winnerName
 		body.Text = state.realmName .. "\n\n" .. string.format("%s / %d territories  ·  %.1f%% controlled", RulerWeight.Text(state.controlled), state.total, state.controlPercent * 100)
+			.. string.format("\n%d provinces were needed. The match lasted %d min.", state.required, math.max(1, math.round((state.durationSeconds or 0) / 60)))
 			.. "\n\nThe match is over. You can still look around and chat."
 		if not shown then overlay.Visible = true; shown = true end
 		layout()
@@ -188,7 +265,7 @@ function Controller.Start()
 	end
 	for _, button in { inspectButton, replay } do button:GetPropertyChangedSignal("TextSize"):Connect(layout) end
 	MatchIntent.OnChanged(function()
-		state = nil;shown = false;requestPending = false;voted = false
+		state = nil;warnedAt = nil;shown = false;requestPending = false;voted = false
 		replayRevision, requestFloorRevision = -1, -1
 		overlay.Visible = false;gui:SetAttribute("MatchEnded", false)
 		gui.StrategyNavigation.MatchResult.Visible = false

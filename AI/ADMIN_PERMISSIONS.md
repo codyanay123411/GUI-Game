@@ -41,6 +41,7 @@ Mixed-use tools retained deliberately: `name` updates shared display identity as
 | `;seedbattle <integer 0..2147483647 or clear>` | Explicit DEBUG-only setup through MilitaryService.DebugSetSeed for repeatable future battle RNG. Same seed/input reproduces rolls; no rewriting resolved outcomes. Clear restores normal randomness. Runtime only; rejected after match end. |
 | `;observer [on\|off]` | Show every chat in this server in your own Logs, with its chat, title and relationship. Empty switches. Added 2026-12-16. |
 | `;restartmap` (`;restartmatch`) | DEBUG: restart the match for everyone in this server, during or after a match, through MatchReplayService.ForceRestart. No vote needed. Added 2026-12-15. |
+| `;matchtime <minutes>` | DEBUG: jump this match's clock, to test the timed ending |
 | `;newserver [Name1,Name2]` | Make a new private server of this place and go there, alone or with named players, through StaffServerService.CreateAndJoin. The current match keeps running. Added 2026-12-15. |
 
 All three use the existing addon → AdminBridge.Execute → authoritative APIs and central GameTester rule (allowlisted UserId OR trusted effective SuperAdmin+). No client mutation remote, hidden ordinary-player data, rank change or freeze override was added. Seed errors are validated before calling Military. Invalid inspectterritory IDs now fail cleanly instead of appearing unclaimed.

@@ -33,6 +33,8 @@ end
 -- Both return the plain words, then the colored version.
 -- Title in the realm's map color, name in the ruler's own. The admin Logs color the name by staff rank.
 function ChatIdentity.Name(speaker: any, richName: string?): (string, string)
+	-- Nobody has a title before the match starts.
+	if speaker.title == "" then return speaker.name, richName or ChatIdentity.Tint(speaker.name, ChatIdentity.RulerColor(nil)) end
 	return "[" .. speaker.title .. "] " .. speaker.name,
 		ChatIdentity.Tint("[" .. speaker.title .. "] ", ChatIdentity.RulerColor(speaker.realmColor or speaker.color))
 		.. (richName or ChatIdentity.Tint(speaker.name, ChatIdentity.RulerColor(speaker.color)))

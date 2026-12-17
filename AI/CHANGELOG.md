@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Waiting room and match length
+
+Matches begin in a waiting room where the host picks the length and AI rulers. Timed matches take less land to win near the end. Play again leads back to the waiting room. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Horses, ship lanes and log search
 
 Fixed horses and buildings whose pieces faced backward. Ships keep clear of coasts. Log search keeps the normal colors and underlines the match. [Evidence](PROGRESS.md).

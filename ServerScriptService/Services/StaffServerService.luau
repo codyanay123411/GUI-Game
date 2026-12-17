@@ -133,7 +133,7 @@ local function heartbeat()
 	local kind = Policy.Kind(game.PrivateServerId, game.PrivateServerOwnerId)
 	local code = if kind == "Reserved" then reservedCode(game.PrivateServerId, game.PlaceId) else nil
 	local row = { id = game.JobId, placeId = game.PlaceId, kind = kind, privateId = game.PrivateServerId, players = #Players:GetPlayers(), capacity = Players.MaxPlayers,
-		updatedAt = os.time(), ended = Match.IsEnded(), joinable = kind == "Public" or (kind == "Reserved" and code ~= nil),
+		updatedAt = os.time(), ended = Match.IsEnded() and not Match.IsWaiting(), joinable = kind == "Public" or (kind == "Reserved" and code ~= nil),
 		note = if kind == "Private" then "Owner invitation required" elseif kind == "Reserved" and not code then "Credential unavailable" else "Roblox validates destination access" }
 	local ok = pcall(function() registry:SetAsync(game.JobId, row, Policy.ExpirySeconds, row.updatedAt) end)
 	if not ok then warn("[StaffServers] heartbeat unavailable; entry will expire") end

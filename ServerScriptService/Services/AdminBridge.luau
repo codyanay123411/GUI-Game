@@ -67,7 +67,8 @@ function AdminBridge.HelpText(): string
 		";inspectrealm <player|rulerId> — read realm membership, personal land and victory progress",
 		";checkledgers — read troop reservations and territory-index invariants; no mutation",
 		";seedbattle <integer 0..2147483647|clear> — DEBUG future battle RNG; clear restores normal randomness",
-		";restartmap — DEBUG restart the match for everyone in this server; no vote or winner needed",
+		";restartmap — DEBUG restart the match for everyone in this server with the same settings; skips the waiting room",
+		";matchtime <minutes> — DEBUG jump to this many minutes into a match that has a time limit",
 		";flatmap [on|off] — show everyone in this server the old flat map, or the 3D one again",
 		";newserver [names] — make a new private server and go there, alone or with players you name (Name1,Name2); this match keeps running",
 		"All inspections are admin-only and remain available after match end. Mutations except restartmap are blocked after match end.",
@@ -423,7 +424,7 @@ local function inspectRealm(ref: any): (boolean, string)
 	end
 	table.sort(members)
 	local victory = require(script.Parent.VictoryService).GetSnapshot()
-	local progress = require(ReplicatedStorage.Shared.Util.Domination).Evaluate(Territory.GetMapDefinition(), rulers, Territory.GetSnapshot().territories)
+	local progress = require(ReplicatedStorage.Shared.Util.Domination).Evaluate(Territory.GetMapDefinition(), rulers, Territory.GetSnapshot().territories, victory.threshold)
 	return true, string.format("Realm root: %s\nRequested ruler: %s\nMembers: %d; all holdings: %d\nDomination conquerable holdings: %s / %d required (%d total)\nMatch: %s\n%s",
 		rulerLabel(rootId), rulerLabel(rulerId), #members, holdings, require(ReplicatedStorage.Shared.Util.RulerWeight).Text(progress.counts[rootId] or 0), progress.required, progress.total,
 		if victory.ended then "ENDED — final result frozen" else "ACTIVE", table.concat(members, "\n"))
@@ -528,7 +529,7 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		return done(fail("Need operation."))
 	end
 	local op = operation
-	if MatchState.IsEnded() and ({ SetOwner = true, SetPosition = true, SetLoyalty = true, SetPrestige = true, SetGold = true, AddGold = true, SpendGold = true, SetTroops = true, AddTroops = true, ResolveWar = true, SetNeutralDefense = true, SeedBattle = true })[op] then return done(false, "Match ended.") end
+	if MatchState.IsEnded() and ({ SetOwner = true, SetPosition = true, SetLoyalty = true, SetPrestige = true, SetGold = true, AddGold = true, SpendGold = true, SetTroops = true, AddTroops = true, ResolveWar = true, SetNeutralDefense = true, SeedBattle = true })[op] then return done(false, if MatchState.IsWaiting() then "Start the match first." else "Match ended.") end
 	print("[Admin] Execute", actorUserId or "studio", op, a, b, c)
 	if op == "Help" then
 		return done(true, AdminBridge.HelpText())
@@ -538,6 +539,10 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		return done(checkLedgers())
 	elseif op == "RestartMap" then
 		return done(require(script.Parent.MatchReplayService).ForceRestart())
+	elseif op == "MatchTime" then
+		local minutes = tonumber(a)
+		if not minutes or minutes ~= minutes or minutes < 0 or minutes > 600 then return done(false, "Use matchtime and a number of minutes, such as matchtime 19.") end
+		return done(require(script.Parent.VictoryService).SetElapsed(minutes * 60))
 	elseif op == "FlatMap" then
 		local word = if a == nil then "" else string.lower(tostring(a))
 		if word ~= "" and word ~= "on" and word ~= "off" then return done(false, "Use flatmap on or flatmap off.") end
