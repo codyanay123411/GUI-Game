@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Players start apart
+
+New players start with nobody next door when there is room, so a random start no longer costs them their Capital. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Towns and castles on the map
 
 Farms, Towns, Castles and Capitals stand on the 3D map at their real level, with the holder's banners, damage and ruins. Building rules are unchanged. Fixed: some ruins could never hold a new Capital. [Evidence](PROGRESS.md).

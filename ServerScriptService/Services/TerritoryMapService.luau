@@ -59,15 +59,23 @@ local function definitionById()
 	return byId
 end
 
-local function unclaimedIds(): { string }
-	local list = {}
-	for _, t in mapDef.territories do
-		if ownerByTerritory[t.id] == nil then
-			table.insert(list, t.id)
+-- A random free province for a new ruler, away from everyone when there is room. When there isn't, the fewest
+-- neighbors, and AI rulers before players: a player's realm next door blocks a Capital for the whole match.
+function TerritoryMapService.PickStart(allowed: ((any) -> boolean)?): string?
+	local roots = {}
+	for _, ruler in Hierarchy.GetSnapshot().rulers do roots[ruler.rulerId] = ruler.rootRulerId end
+	local choices, fewest = {}, math.huge
+	for _, province in mapDef.territories do
+		if ownerByTerritory[province.id] or (allowed and not allowed(province)) then continue end
+		local crowding = 0
+		for _, id in province.adjacentIds do
+			local owner = ownerByTerritory[id]
+			if owner then crowding += if Hierarchy.IsAI(roots[owner] or owner) then 1 else 100 end
 		end
+		if crowding < fewest then choices, fewest = {}, crowding end
+		if crowding == fewest then table.insert(choices, province.id) end
 	end
-	table.sort(list)
-	return list
+	return if #choices > 0 then choices[math.random(1, #choices)] else nil
 end
 
 local function ensureColor(rulerId: string)
@@ -157,12 +165,11 @@ local function assignStartingTerritory(rulerId: string, resetting: boolean?)
 	if existing and #existing > 0 then
 		return
 	end
-	local free = unclaimedIds()
-	if #free == 0 then
+	local pick = TerritoryMapService.PickStart()
+	if not pick then
 		warn("[Territory] no free starting territory for", rulerId)
 		return
 	end
-	local pick = free[math.random(1, #free)]
 	accountOwnership(pick, nil, rulerId)
 	ensureColor(rulerId)
 	revisionByTerritory[pick] = (revisionByTerritory[pick] or 0) + 1

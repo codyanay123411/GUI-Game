@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Players start apart
+
+The Director chose to start players away from each other when there is room, as AI rulers already did. Side by side, neither could build a Capital all match. Starts stay random otherwise.
+
 ## 2026-12-16 — Towns and castles on the map
 
 The Director approved the [towns and castles design](../docs/superpowers/specs/2026-12-16-towns-and-castles-design.md): Farms, Towns, Castles and Capitals stand on the 3D map as Blender models that show their real level, holder, damage and ruins. Look only; no rule changes. The Director approved the models and their upload the same day.

@@ -1,5 +1,26 @@
 # Progress
 
+## Players start apart — 2026-12-16
+
+The Director chose "Start them apart". A new ruler gets a random free province with nobody next door. When none is left, they get the one with the fewest neighbors, and beside AI rulers before players, because a player's realm next door blocks a Capital for the whole match. Players and AI rulers now share one rule, `TerritoryMapService.PickStart`; `AIRulerService` uses it.
+
+- **Measured on the real map (4,000 simulated matches each, three AI rulers):**
+
+| Players | Matches where someone started unable to build a Capital, before | After | Free provinces next to each player, before | After |
+| --- | --- | --- | --- | --- |
+| 2 | 14% | 0% | 4.49 | 4.58 |
+| 3 | 41% | 0% | 4.31 | 4.52 |
+| 6 | 95% | 0% | 3.86 | 4.29 |
+| 8 | 100% | 10% | 3.50 | 3.91 |
+| 12 | 100% | 100% | 2.71 | 3.20 |
+
+- **Balance:** early growth barely changes in small matches. From about 10 players this map has no room to keep everyone apart.
+- **Automatically tested:** both sources compile; Studio and disk match.
+- **Studio tested (Solo):** player and three AI rulers start apart; no errors.
+- **Multiplayer tested (three Studio clients):** joining and 25 match restarts, nobody touching and every player allowed a Capital each time, over 31 different starting provinces. Crowded map: the spot beside an AI ruler was chosen over the one beside a player 50 of 50 times. Full map: no start, as before.
+- **Not tested:** real accounts, joining late into a busy match.
+- **Director acceptance:** not yet.
+
 ## 3D map, third step: towns and castles built — 2026-12-16
 
 [Design](../docs/superpowers/specs/2026-12-16-towns-and-castles-design.md). Farms, Towns, Castles and Capitals stand on the 3D map at their real level. Look only, apart from one fix below; no balance effect. New: `MapSettlements`, `SettlementLooks`. Changed: `MapLandShape` (clear building spots, so some trees and mountains moved again), `MapLand` (bare earth around buildings), `MapViewLand`, `MapBuildingMarkers`, `TerritoryMapController`, `BuildingService` (the fix).
@@ -12,7 +33,7 @@
 - **Studio tested (Solo):** every kind bought from level 1 to 5 through the real purchase path; damage, smoke, repair, a ruin, land losing its owner, hovering and clicking a building, zooming out to icons, `flatmap` both ways, match restart, smoke off with Animations off, 1.1 text and UI scale with 0.8 opacity. All 32 provinces full (1,280 pieces): 60 frames a second on the Director's PC, worst frame 29 ms, with one 117 ms hitch when all 128 buildings appeared at once. No errors of ours.
 - **Multiplayer tested (three Studio clients):** same buildings, places, banner colors, damage and ruin on every screen while buildings were bought, a Capital moved, a province was captured, and a Capital was rebuilt on the ruin.
 - **Not tested:** phones, weak PCs, real accounts, a battle beside buildings, land bought or given through its own menu (the change of owner was tested directly).
-- **Open question for the Director:** players start on fully random provinces, so two can start side by side, and then neither may ever build a Capital. Seen in a three-client test. AI rulers already start apart. Not changed.
+- **Found while testing:** players could start side by side and lose the right to a Capital. Changed the same day, above.
 - **Director acceptance:** not yet.
 - **Next:** the Director plays with it. Steps 4 (day, night, seasons) and 5 (visiting) need their own designs and approval.
 

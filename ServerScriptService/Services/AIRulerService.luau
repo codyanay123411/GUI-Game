@@ -42,18 +42,8 @@ local function unclaimed(): { any }
 	return free
 end
 
--- Away from every other ruler when there is room.
 local function pickStart(): string?
-	local free, apart = {}, {}
-	for _, province in unclaimed() do
-		if Warfare.IsContested(province.id) then continue end
-		table.insert(free, province.id)
-		local alone = true
-		for _, id in province.adjacentIds do if Territory.GetOwnerRulerId(id) then alone = false end end
-		if alone then table.insert(apart, province.id) end
-	end
-	local choices = if #apart > 0 then apart else free
-	return if #choices > 0 then choices[math.random(1, #choices)] else nil
+	return Territory.PickStart(function(province) return province.conquerable ~= false and not Warfare.IsContested(province.id) end)
 end
 
 -- After the players have their land, so nobody loses a start to an AI ruler.
