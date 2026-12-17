@@ -1,5 +1,21 @@
 # Progress
 
+## 3D map, third step: towns and castles built — 2026-12-16
+
+[Design](../docs/superpowers/specs/2026-12-16-towns-and-castles-design.md). Farms, Towns, Castles and Capitals stand on the 3D map at their real level. Look only, apart from one fix below; no balance effect. New: `MapSettlements`, `SettlementLooks`. Changed: `MapLandShape` (clear building spots, so some trees and mountains moved again), `MapLand` (bare earth around buildings), `MapViewLand`, `MapBuildingMarkers`, `TerritoryMapController`, `BuildingService` (the fix).
+
+- **Models:** 37 Blender pieces, uploaded with the Director's approval as "Map Settlement Kit" (122233322223169), owned by the group.
+- **Shown:** levels 1 to 5, banners in the holder's color, burnt roofs and smoke when damaged, broken walls for a ruin, a windmill that turns. A new level rises out of the ground in about a second.
+- **Far out and on the flat map:** the icons, as before. Provinces now switch between dots and level numbers together.
+- **Fixed, older than this step:** a Capital that was captured and damaged at once left hidden damage in its ruin, so no one could build a Capital there again. The damage now goes with the Capital.
+- **Automatically tested:** all eight sources compile; Studio and disk match; all four buildings fit at full size in all 32 provinces, with none in the sea.
+- **Studio tested (Solo):** every kind bought from level 1 to 5 through the real purchase path; damage, smoke, repair, a ruin, land losing its owner, hovering and clicking a building, zooming out to icons, `flatmap` both ways, match restart, smoke off with Animations off, 1.1 text and UI scale with 0.8 opacity. All 32 provinces full (1,280 pieces): 60 frames a second on the Director's PC, worst frame 29 ms, with one 117 ms hitch when all 128 buildings appeared at once. No errors of ours.
+- **Multiplayer tested (three Studio clients):** same buildings, places, banner colors, damage and ruin on every screen while buildings were bought, a Capital moved, a province was captured, and a Capital was rebuilt on the ruin.
+- **Not tested:** phones, weak PCs, real accounts, a battle beside buildings, land bought or given through its own menu (the change of owner was tested directly).
+- **Open question for the Director:** players start on fully random provinces, so two can start side by side, and then neither may ever build a Capital. Seen in a three-client test. AI rulers already start apart. Not changed.
+- **Director acceptance:** not yet.
+- **Next:** the Director plays with it. Steps 4 (day, night, seasons) and 5 (visiting) need their own designs and approval.
+
 ## 3D map, second step: riders and ships built — 2026-12-16
 
 [Design](../docs/superpowers/specs/2026-12-16-riders-design.md). Every ruler is now a rider on the 3D map, and a ship at sea. Look only: the server, trips, times and rules are unchanged, so there is no balance effect. New: `MapRiders`. Changed: `MapViewLand`, `MapRulerCrests`, `TerritoryMapController`, `MapLandMarks` (its simple ship is gone), `MapLandShape` (a clear standing spot in each province, so some trees and mountains moved).
@@ -15,7 +31,7 @@
 - **Multiplayer tested (three Studio clients):** riders stood, rode and faced off within one stud of each other on every screen; one left and their rider went.
 - **Not tested:** phones, weak PCs, real accounts, a peaceful sea trip, a lost attack's ride home, several allies in one battle.
 - **Director acceptance:** not yet.
-- **Next:** the Director plays with it. Step 3 of the map, [towns and castles](../docs/superpowers/specs/2026-12-16-towns-and-castles-design.md), was approved 2026-12-16. Its 37 Blender pieces are modeled; the look and the upload wait for the Director's approval. Nothing is in the game yet.
+- **Next:** the Director plays with it. Step 3, towns and castles, is above.
 
 ## 3D map, first step: built — 2026-12-16
 

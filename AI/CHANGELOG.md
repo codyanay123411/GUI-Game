@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Towns and castles on the map
+
+Farms, Towns, Castles and Capitals stand on the 3D map at their real level, with the holder's banners, damage and ruins. Building rules are unchanged. Fixed: some ruins could never hold a new Capital. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Riders and ships on the map
 
 Every ruler rides across the 3D map in their own color, sails in a ship, and faces the enemy in battle. Rules are unchanged. [Evidence](PROGRESS.md).

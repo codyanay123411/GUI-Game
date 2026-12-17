@@ -254,6 +254,7 @@ Uses the province panel, its action buttons and the shared commitment bar with s
 - Selection is gold and its region near-white, as on the flat map. A failed attack outlines the province in `danger`.
 - Riders, sails and banners wear the ruler's own crest color. Crests float above them and never cover the name of the province they stand in.
 - With Animations off, the camera and battle lines jump instead of moving; riders and ships keep their place on the trip but hold still.
+- Buildings show their level by size, not numbers; hovering gives the exact level. Level numbers appear for the whole map at once when icons take over. With Animations off, new levels appear at once, windmills stop and damage shows without smoke.
 - The section below describes the flat map, still available through `flatmap`.
 
 ## Map look — 2026-12-15

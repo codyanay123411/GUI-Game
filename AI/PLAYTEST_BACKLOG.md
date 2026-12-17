@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | MAP3D-01 feel and look | Solo and three Studio clients ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — camera feel, readability during a real match. No Director acceptance. |
 | MAP3D-03 riders and ships | Solo and three Studio clients ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — size, gallop and readability in a real match, including a peaceful sea trip, a lost attack's ride home and several allies in one battle. No Director acceptance. |
+| MAP3D-04 towns and castles | Solo and three Studio clients ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — size, telling levels apart, and readability in a real match, including a battle beside buildings. No Director acceptance. |
 | MAP3D-02 phones, touch, gamepad, weak PCs | None | NOT TESTABLE IN CURRENT ENVIRONMENT — needs real devices for speed, loading time and memory. Touch and gamepad bindings for the camera come first. |
 
 ## Basic cloud access resolved — 2026-10-16

@@ -14,6 +14,13 @@ local SAND_SLOT, TRACK_SLOT = 62, 63
 local SEA_REACH = 2000
 Land.Meadow = { Plain = Color3.fromRGB(128, 132, 76), Forest = Color3.fromRGB(104, 120, 66), Mountain = Color3.fromRGB(118, 118, 82) }
 
+local function slotOf(land: Shape.Land, i: number): number
+	return if land.coast[i] < 4.5 then SAND_SLOT elseif land.road[i] then TRACK_SLOT else FIRST_SLOT + land.province[i] - 1
+end
+local function cornerOf(land: Shape.Land): Vector3
+	return Shape.Origin + Vector3.new(land.left * Shape.StudsPerUnit, BOTTOM, land.top * Shape.StudsPerUnit)
+end
+
 -- `pause` is called often, so the game keeps running while the land is built.
 function Land.Build(map: any, kit: Folder, pause: () -> ()): (Shape.Land, Folder)
 	assert(#map.territories <= LAST_SLOT - FIRST_SLOT + 1, "Too many provinces for terrain colors")
@@ -24,7 +31,7 @@ function Land.Build(map: any, kit: Folder, pause: () -> ()): (Shape.Land, Folder
 	end
 	terrain:SetMaterialSlot(SAND_SLOT, Enum.Material.Sand, "", Color3.fromRGB(176, 160, 122))
 	terrain:SetMaterialSlot(TRACK_SLOT, Enum.Material.Ground, "", Color3.fromRGB(138, 122, 86))
-	local corner = Shape.Origin + Vector3.new(land.left * Shape.StudsPerUnit, BOTTOM, land.top * Shape.StudsPerUnit)
+	local corner = cornerOf(land)
 	for startRow = 0, land.rows - 1, 32 do
 		for startColumn = 0, land.columns - 1, 32 do
 			local index, solid, water = table.create(32), table.create(32), table.create(32)
@@ -36,8 +43,8 @@ function Land.Build(map: any, kit: Folder, pause: () -> ()): (Shape.Land, Folder
 				end
 				for z = 1, 32 do
 					local i = (startRow + z - 1) * land.columns + startColumn + x
-					local height, coast = land.height[i], land.coast[i]
-					local slot = if coast < 4.5 then SAND_SLOT elseif land.road[i] then TRACK_SLOT else FIRST_SLOT + land.province[i] - 1
+					local height = land.height[i]
+					local slot = slotOf(land, i)
 					for layer = 1, LAYERS do
 						local fill = math.clamp((height - BOTTOM) / VOXEL - (layer - 1), 0, 1)
 						if fill <= 0 then break end
@@ -104,6 +111,33 @@ function Land.Build(map: any, kit: Folder, pause: () -> ()): (Shape.Land, Folder
 		if number % 150 == 0 then pause() end
 	end
 	return land, folder
+end
+
+-- Bare earth around a building, where `isYard` holds for a spot in the world. Everything else there grows back.
+function Land.SetYard(land: Shape.Land, spot: Shape.Spot, isYard: (number, number) -> boolean)
+	local reach = spot.half + 3
+	local column1 = math.max(0, math.floor((spot.x - reach - land.left) / Shape.CellUnits))
+	local column2 = math.min(land.columns, math.ceil((spot.x + reach - land.left) / Shape.CellUnits))
+	local row1 = math.max(0, math.floor((spot.y - reach - land.top) / Shape.CellUnits))
+	local row2 = math.min(land.rows, math.ceil((spot.y + reach - land.top) / Shape.CellUnits))
+	if column2 <= column1 or row2 <= row1 then return end
+	local corner = cornerOf(land)
+	local region = Region3.new(corner + Vector3.new(column1 * VOXEL, 0, row1 * VOXEL), corner + Vector3.new(column2 * VOXEL, LAYERS * VOXEL, row2 * VOXEL))
+	local terrain = workspace.Terrain
+	local voxels = terrain:ReadVoxelChannels(region, VOXEL, { "SolidMaterialIndex", "SolidOccupancy", "LiquidOccupancy" })
+	local changed = false
+	for x, layers in voxels.SolidMaterialIndex do
+		for z = 1, row2 - row1 do
+			local slot = slotOf(land, (row1 + z - 1) * land.columns + column1 + x)
+			if slot ~= SAND_SLOT and isYard(corner.X + (column1 + x - 0.5) * VOXEL, corner.Z + (row1 + z - 0.5) * VOXEL) then slot = TRACK_SLOT end
+			for layer = 1, LAYERS do
+				if voxels.SolidOccupancy[x][layer][z] > 0 and layers[layer][z] ~= slot then layers[layer][z] = slot; changed = true end
+			end
+		end
+	end
+	if not changed then return end
+	terrain:WriteVoxelChannels(region, VOXEL,
+		{ SolidMaterialIndex = voxels.SolidMaterialIndex, SolidOccupancy = voxels.SolidOccupancy, LiquidOccupancy = voxels.LiquidOccupancy })
 end
 
 function Land.Paint(index: number, color: Color3)

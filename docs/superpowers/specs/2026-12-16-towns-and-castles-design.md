@@ -1,6 +1,6 @@
 # 3D map, third step: towns and castles
 
-Status: **approved by the Director 2026-12-16.** The pieces are modeled; the look and the upload wait for the Director. Nothing is in the game yet. Follows the [3D map design](2026-12-16-3d-map-design.md) and [riders](2026-12-16-riders-design.md).
+Status: **approved by the Director 2026-12-16.** Built and tested; not yet accepted by the Director ([evidence](../../../AI/PROGRESS.md)). Follows the [3D map design](2026-12-16-3d-map-design.md) and [riders](2026-12-16-riders-design.md).
 
 ## What it is and why
 
@@ -31,9 +31,9 @@ Clicking a building selects its province, as today. Nothing new is revealed: eve
 
 ## How a province fits together
 
-- The buildings share one clear spot around the province's tracks, with room between them.
+- Each building has its own clear spot beside the province's tracks, on bare earth.
 - Riders keep their own standing spot beside it, so nobody stands inside a house.
-- Small provinces use the same buildings at a slightly smaller size.
+- All 32 provinces fit all four buildings at full size.
 
 ## Steps
 
@@ -46,7 +46,7 @@ Each leaves a working game.
 
 37 pieces, made by one script in `Oathbound-3D/source`, outside this repository. More than the 20 planned, because 12 are burnt or broken versions and some join several buildings into one to keep a full province cheap.
 
-A province with all four buildings at level 5 uses 40 pieces and 5,713 triangles, inside the limits under Risks. The script stops if an arrangement doesn't fit its spot or a level can't look damaged. Not yet seen in Roblox.
+A province with all four buildings at level 5 uses 40 pieces and 5,713 triangles, inside the limits under Risks. The script stops if an arrangement doesn't fit its spot or a level can't look damaged.
 
 ## Balance
 

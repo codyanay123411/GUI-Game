@@ -91,6 +91,8 @@ function Service.AcceptBattleCapture(receipt: string, id: string, previous: stri
 	end
 	if capitalOwner then
 		local boundary = settleCapital(capitalOwner);capitals[capitalOwner] = nil;ruins[id] = true
+		-- Damage goes with the Capital. Left behind, it would block building on the ruin, with nothing to repair.
+		if damage[id] then damage[id].Capital = nil end
 		require(script.Parent.TitleProgressionService).RefreshCapital(capitalOwner, boundary)
 	end
 	refreshEffects(previous)

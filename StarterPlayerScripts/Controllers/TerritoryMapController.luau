@@ -331,7 +331,16 @@ function TerritoryMapController.Start()
 		local point, inFront = view.ToScreen(x, y)
 		return if inFront then viewport.AbsolutePosition - mapStage.AbsolutePosition + point else nil
 	end
-	require(script.Parent.MapBuildingMarkers).Start(mapStage,mapDef,gui,TerritoryMapController.ProjectMapPoint,TerritoryMapController.CameraChanged)
+	-- Up close the buildings stand on the 3D land; their icons take over from far out and on the flat map.
+	local function buildingsStand(): boolean
+		return view.BuildingsStand ~= nil and view.BuildingsStand()
+	end
+	local function buildingAt(cursor: Vector2): (string?, string?)
+		local from = cursor - viewport.AbsolutePosition
+		if from.X < 0 or from.Y < 0 or from.X > viewport.AbsoluteSize.X or from.Y > viewport.AbsoluteSize.Y then return nil, nil end
+		return view.BuildingAt(from)
+	end
+	require(script.Parent.MapBuildingMarkers).Start(mapStage,mapDef,gui,TerritoryMapController.ProjectMapPoint,TerritoryMapController.CameraChanged,buildingsStand,buildingAt)
 	-- Crests ride above the 3D figures, when there are any.
 	local function riderHead(rulerId: string): (Vector2?, boolean)
 		if not view.RiderHead then return nil, false end

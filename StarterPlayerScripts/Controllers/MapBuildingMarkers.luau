@@ -1,5 +1,6 @@
 --!strict
 -- Read-only markers. Every descendant is decorative and passes map input through.
+-- Up close on the 3D land the buildings themselves stand there: `standing` says so, and `under` finds the one at a screen point.
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local UIS=game:GetService("UserInputService")
 local GuiService=game:GetService("GuiService")
@@ -8,7 +9,10 @@ local Theme=require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Layout=require(ReplicatedStorage.Shared.Util.BuildingMarkerLayout)
 local State=require(script.Parent.MapContextState)
 local Markers={}
-function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,number)->Vector2?,changed: BindableEvent)
+-- Pixels per map unit from which icons show their level. One rule for the whole map, so provinces never mix icons and dots.
+local DETAIL_SCALE=.55
+local DETAIL_SIZE=12
+function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,number)->Vector2?,changed: BindableEvent,standing: ()->boolean,under: (Vector2)->(string?,string?))
 	if stage:FindFirstChild("BuildingMarkers") then return end
 	local layer=Instance.new("Frame");layer.Name="BuildingMarkers";layer.Size=UDim2.fromScale(1,1)
 	layer.BackgroundTransparency=1;layer.Active=false;layer.ClipsDescendants=true;layer.ZIndex=2;layer.Parent=stage
@@ -61,19 +65,25 @@ function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,num
 		for _,object in Players.LocalPlayer.PlayerGui:GetGuiObjectsAtPosition(cursor.X,cursor.Y) do
 			if object~=stage and not object:IsDescendantOf(stage) and (object:IsA("TextButton") or object:IsA("ImageButton") or object.Active) then return end
 		end
+		local function tell(text: string)
+			tooltip.Text=text;tooltip.Visible=true
+			tooltip.Position=UDim2.fromOffset(math.clamp(cursor.X-stage.AbsolutePosition.X+10,0,math.max(0,stage.AbsoluteSize.X-190)),math.clamp(cursor.Y-stage.AbsolutePosition.Y+12,0,math.max(0,stage.AbsoluteSize.Y-tooltip.AbsoluteSize.Y)))
+		end
+		if standing() then
+			local id,kind=under(cursor)
+			if id and kind then for _,view in views[id] do if view.kind==kind then tell(view.description) end end end
+			return
+		end
 		for id,group in views do for _,view in group do
 			local root=view.root;local p,s=root.AbsolutePosition,root.AbsoluteSize
-			if root.Visible and cursor.X>=p.X and cursor.X<=p.X+s.X and cursor.Y>=p.Y and cursor.Y<=p.Y+s.Y then
-				tooltip.Text=view.description;tooltip.Visible=true
-				tooltip.Position=UDim2.fromOffset(math.clamp(cursor.X-stage.AbsolutePosition.X+10,0,math.max(0,stage.AbsoluteSize.X-190)),math.clamp(cursor.Y-stage.AbsolutePosition.Y+12,0,math.max(0,stage.AbsoluteSize.Y-tooltip.AbsoluteSize.Y)))
-				return
-			end
+			if root.Visible and cursor.X>=p.X and cursor.X<=p.X+s.X and cursor.Y>=p.Y and cursor.Y<=p.Y+s.Y then tell(view.description);return end
 		end end
 	end
 	local function render()
 		local viewport=stage:FindFirstChild("MapView") :: GuiObject
 		local lower=viewport.AbsolutePosition-stage.AbsolutePosition
 		local upper=lower+viewport.AbsoluteSize
+		local models=standing()
 		local presenting={};for _,war in State.military.wars or {} do if war.phase=="present" then presenting[war.targetTerritoryId]=true end end
 		for id,group in views do
 			local row=rows[id];local anchor=anchors[id]
@@ -84,8 +94,9 @@ function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,num
 			if row then for _,kind in kinds do if (row[string.lower(kind).."Level"] or 0)>0 or row.ruin then occupied=true end end end
 			local center=project(anchor.x,anchor.y);local extent=project(anchor.x+anchor.unit,anchor.y)
 			local extentSize=if center and extent then (extent-center).Magnitude else 0
-			if occupied and extentSize>=12 and center then
-				local offset=math.min(extentSize,32)*1.3+10
+			local detailed=extentSize>=anchor.unit*DETAIL_SCALE
+			if occupied and not models and detailed and center then
+				local offset=math.clamp(extentSize,DETAIL_SIZE,32)*1.3+10
 				local nameY=if center.Y-offset>=lower.Y+12 then center.Y-offset else center.Y+offset
 				if nameY<upper.Y-12 then name.Position=UDim2.fromOffset(center.X,nameY) end
 			end
@@ -96,11 +107,12 @@ function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,num
 				local x,y=Layout.Slot(anchor.x,anchor.y,anchor.unit,index)
 				local p=project(x,y);local edge=project(x+anchor.unit,y)
 				local size=if p and edge then (edge-p).Magnitude else 0
+				if detailed and p and center and size>0 and size<DETAIL_SIZE then p=center+(p-center)*(DETAIL_SIZE/size);size=DETAIL_SIZE end
 				size=math.min(size,32)
-				view.root.Visible=(level>0 or ruin==true) and p~=nil and size>=2 and p.X>=lower.X+size*.5 and p.Y>=lower.Y+size*.5 and p.X<upper.X-size*.5 and p.Y<upper.Y-size*.5
+				view.root.Visible=not models and (level>0 or ruin==true) and p~=nil and size>=2 and p.X>=lower.X+size*.5 and p.Y>=lower.Y+size*.5 and p.X<upper.X-size*.5 and p.Y<upper.Y-size*.5
 				if p then view.root.Position=UDim2.fromOffset(p.X-size*.5,p.Y-size*.5);view.root.Size=UDim2.fromOffset(size,size) end
-				local detail=size>=12 and not presenting[id]
-				view.art.Visible=detail;view.presence.Visible=not detail;view.badge.Visible=detail and size>=12 and not ruin
+				local detail=detailed and not presenting[id]
+				view.art.Visible=detail;view.presence.Visible=not detail;view.badge.Visible=detail and not ruin
 				view.badge.TextScaled=true;view.badge.Text=tostring(level);view.badge.TextColor3=if level==5 then Theme.Colors.accentGold else Theme.Colors.textPrimary
 				view.repair.Visible=damaged==true and detail;view.crack.Visible=(damaged==true or ruin==true) and detail
 				for _,part in view.art:GetChildren() do if part:IsA("Frame") then part.BackgroundTransparency=if damaged or ruin then .6 else 0; if part.Name=="Gem" then part.Visible=not ruin end end end

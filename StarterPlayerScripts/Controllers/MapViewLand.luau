@@ -9,6 +9,7 @@ local Land = require(script.Parent.MapLand)
 local LandCamera = require(script.Parent.MapLandCamera)
 local Marks = require(script.Parent.MapLandMarks)
 local Riders = require(script.Parent.MapRiders)
+local Settlements = require(script.Parent.MapSettlements)
 local Sky = require(script.Parent.MapSky)
 local State = require(script.Parent.MapContextState)
 local View = {}
@@ -68,6 +69,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		end
 		return nil, nil
 	end
+	local settlements = Settlements.Start(map, land, folder)
 	local active = false
 	local camera: any
 	camera = LandCamera.Start(land, viewport, rulerAt, function()
@@ -75,6 +77,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	end, function()
 		local level = camera.Level()
 		Sky.SetHeight(level)
+		settlements.SetLevel(level)
 		-- Close in the land looks natural; from high up it wears its realm's color.
 		local wanted = math.round((0.06 + 0.66 * math.clamp((level - 0.35) / 0.45, 0, 1)) * 50) / 50
 		if wanted ~= tint then
@@ -92,7 +95,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	local view = { IsLand = true }
 	local rays = RaycastParams.new()
 	rays.FilterType = Enum.RaycastFilterType.Include
-	rays.FilterDescendantsInstances = { workspace.Terrain, folder:WaitForChild("Scenery") }
+	rays.FilterDescendantsInstances = { workspace.Terrain, folder:WaitForChild("Scenery"), settlements.Layer }
 	rays.IgnoreWater = true
 
 	-- Screen points are measured from the map window's corner, like every other map view.
@@ -111,19 +114,38 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		local _, inFront, scale = camera.Project(Shape.ToWorld(land, x, y))
 		return if inFront then scale * Shape.StudsPerUnit else 0
 	end
-	function view.Pick(point: Vector2): string?
+	local function cast(point: Vector2): RaycastResult?
 		local now = workspace.CurrentCamera
 		if not now then return nil end
 		local at = point + viewport.AbsolutePosition
 		local ray = now:ScreenPointToRay(at.X, at.Y)
-		local hit = workspace:Raycast(ray.Origin, ray.Direction * 12000, rays)
+		return workspace:Raycast(ray.Origin, ray.Direction * 12000, rays)
+	end
+	-- The building under a screen point: its province and kind.
+	local function buildingOf(hit: RaycastResult): (string?, string?)
+		local owner = hit.Instance.Parent
+		if not owner or owner.Parent ~= settlements.Layer then return nil, nil end
+		return owner:GetAttribute("Territory") :: string?, owner:GetAttribute("Kind") :: string?
+	end
+	function view.BuildingAt(point: Vector2): (string?, string?)
+		local hit = cast(point)
+		if not hit then return nil, nil end
+		return buildingOf(hit)
+	end
+	-- Whether buildings stand as models now, instead of icons.
+	view.BuildingsStand = settlements.Stand
+	function view.Pick(point: Vector2): string?
+		local hit = cast(point)
 		if not hit then return nil end
-		return Shape.ProvinceAt(land, Shape.ToMap(hit.Position))
+		return buildingOf(hit) or Shape.ProvinceAt(land, Shape.ToMap(hit.Position))
 	end
 	function view.Colorize(looks: { [string]: any }, selectedId: string?, selectColor: Color3, region: any, regionColor: Color3)
 		shownColors = looks
 		for id in looks do ground(id) end
 		marks.SetBorders(looks)
+		local banners: { [string]: Color3 } = {}
+		for id, look in looks do if look.held then banners[id] = rulerColor(look.holder) end end
+		settlements.SetHolders(banners)
 		marks.Select(selectedId, selectColor)
 		marks.SelectRegion(region, regionColor)
 	end
@@ -159,6 +181,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		if on then Sky.Show(folder) else Sky.Hide() end
 		marks.SetActive(on)
 		riders.SetActive(on)
+		settlements.SetActive(on)
 		camera.SetActive(on)
 		if on then
 			if not opened then opened = true; task.spawn(open) end
