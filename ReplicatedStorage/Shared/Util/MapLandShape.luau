@@ -23,7 +23,7 @@ export type Land = {
 	columns: number, rows: number, left: number, top: number,
 	minX: number, minY: number, maxX: number, maxY: number,
 	provinces: { string }, province: { number }, coast: { number }, border: { number }, height: { number }, road: { boolean },
-	scenery: { Scenery },
+	scenery: { Scenery }, camps: { [string]: Point },
 }
 
 -- Nudges straight authored edges so coasts and borders look natural.
@@ -47,6 +47,24 @@ local function segmentDistance(px: number, py: number, a: Point, b: Point): numb
 	local length2 = dx * dx + dy * dy
 	local t = if length2 > 0 then math.clamp(((px - a.x) * dx + (py - a.y) * dy) / length2, 0, 1) else 0
 	return math.sqrt((px - a.x - t * dx) ^ 2 + (py - a.y - t * dy) ^ 2)
+end
+
+-- Open ground where rulers stand: behind the province's name and clear of its buildings.
+local function campAt(polygon: { Point }, cx: number, cy: number, ax: number, ay: number, unit: number): Point
+	local best, bestScore = { x = cx, y = cy }, -math.huge
+	for radius = 10, 24, 2 do
+		for step = 0, 23 do
+			local angle = step / 24 * 2 * math.pi
+			local x, y = cx + math.cos(angle) * radius, cy + math.sin(angle) * radius
+			if not Geometry.PointInPolygon(x, y, polygon) then continue end
+			local edge = math.huge
+			for index, a in polygon do edge = math.min(edge, segmentDistance(x, y, a, polygon[index % #polygon + 1])) end
+			local free = math.max(math.abs(x - ax), math.abs(y - ay)) - unit * 1.5
+			local score = math.min(edge, 14) + 1.5 * math.min(free, 8) - radius * 0.35 - 4 * math.sin(angle)
+			if score > bestScore then best, bestScore = { x = x, y = y }, score end
+		end
+	end
+	return best
 end
 
 -- Distance from every cell to the nearest cell where `isEdge` holds, in map units.
@@ -105,7 +123,7 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 		local ax, ay, unit = Layout.Anchor(province.polygon)
 		names[index] = province.id
 		infos[index] = { polygon = province.polygon, terrain = province.terrain, x1 = x1, y1 = y1, x2 = x2, y2 = y2,
-			cx = cx, cy = cy, ax = ax, ay = ay, unit = unit, id = province.id }
+			cx = cx, cy = cy, ax = ax, ay = ay, unit = unit, id = province.id, camp = campAt(province.polygon, cx, cy, ax, ay, unit) }
 	end
 	pause()
 
@@ -181,7 +199,7 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 
 	local land: Land = {
 		columns = columns, rows = rows, left = left, top = top, minX = minX, minY = minY, maxX = maxX, maxY = maxY,
-		provinces = names, province = owner, coast = coast, border = border, height = height, road = table.create(count, false), scenery = {},
+		provinces = names, province = owner, coast = coast, border = border, height = height, road = table.create(count, false), scenery = {}, camps = {},
 	}
 	for _, line in roads do
 		local length = math.sqrt((line.b.x - line.a.x) ^ 2 + (line.b.y - line.a.y) ^ 2)
@@ -196,6 +214,7 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 	end
 	pause()
 
+	for _, info in infos do land.camps[info.id] = info.camp end
 	local random = Random.new(20261216)
 	local function put(model: string, x: number, y: number, scale: number)
 		table.insert(land.scenery, { model = model, x = x, y = y, turn = random:NextNumber(0, math.pi * 2), scale = scale })
@@ -216,6 +235,7 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 				local i = Shape.CellAt(land, x, y)
 				if not i or owner[i] ~= index or border[i] < size * 0.2 or coast[i] < size * 0.5 then continue end
 				if math.sqrt((x - info.ax) ^ 2 + (y - info.ay) ^ 2) < size * 0.55 + info.unit * 0.9 then continue end
+				if math.sqrt((x - info.camp.x) ^ 2 + (y - info.camp.y) ^ 2) < size * 0.55 + 8 then continue end
 				if roadDistance(x, y) < size * 0.5 then continue end
 				local near = math.huge
 				for _, peak in peaks do
@@ -248,6 +268,7 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 			x += random:NextNumber(-0.9, 0.9); y += random:NextNumber(-0.9, 0.9)
 			if roadDistance(x, y) < ROAD_CLEARANCE then continue end
 			if math.max(math.abs(x - info.ax), math.abs(y - info.ay)) < info.unit * 1.4 then continue end
+			if math.abs(x - info.camp.x) < 19 and math.abs(y - info.camp.y) < 9 then continue end
 			local blocked = false
 			for _, peak in peaks do
 				if (x - peak.x) ^ 2 + (y - peak.y) ^ 2 < (peak.size * 0.72) ^ 2 then blocked = true; break end

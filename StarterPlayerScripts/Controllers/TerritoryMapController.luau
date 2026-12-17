@@ -332,7 +332,13 @@ function TerritoryMapController.Start()
 		return if inFront then viewport.AbsolutePosition - mapStage.AbsolutePosition + point else nil
 	end
 	require(script.Parent.MapBuildingMarkers).Start(mapStage,mapDef,gui,TerritoryMapController.ProjectMapPoint,TerritoryMapController.CameraChanged)
-	require(script.Parent.MapRulerCrests).Start(mapStage, gui, TerritoryMapController.ProjectMapPoint, TerritoryMapController.CameraChanged, ownerColor)
+	-- Crests ride above the 3D figures, when there are any.
+	local function riderHead(rulerId: string): (Vector2?, boolean)
+		if not view.RiderHead then return nil, false end
+		local point, moving = view.RiderHead(rulerId)
+		return if point then viewport.AbsolutePosition - mapStage.AbsolutePosition + point else nil, moving
+	end
+	require(script.Parent.MapRulerCrests).Start(mapStage, gui, TerritoryMapController.ProjectMapPoint, TerritoryMapController.CameraChanged, ownerColor, riderHead)
 	function TerritoryMapController.Focus(territoryId: string): boolean
 		local definition = byId[territoryId]
 		if not definition then return false end
@@ -670,7 +676,7 @@ function TerritoryMapController.Start()
 	local function prepare()
 		if not land and not building and workspace:GetAttribute("FlatMap") ~= true then
 			building = true
-			local ok, result = pcall(require(script.Parent.MapViewLand).Start, viewport, mapDef, gui, battleColors, moved)
+			local ok, result = pcall(require(script.Parent.MapViewLand).Start, viewport, mapDef, gui, battleColors, moved, ownerColor)
 			building = false
 			if ok then land = result else warn("[Territory] 3D land failed; keeping the flat map:", result) end
 		end

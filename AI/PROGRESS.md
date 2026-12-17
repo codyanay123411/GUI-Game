@@ -1,5 +1,22 @@
 # Progress
 
+## 3D map, second step: riders and ships built — 2026-12-16
+
+[Design](../docs/superpowers/specs/2026-12-16-riders-design.md). Every ruler is now a rider on the 3D map, and a ship at sea. Look only: the server, trips, times and rules are unchanged, so there is no balance effect. New: `MapRiders`. Changed: `MapViewLand`, `MapRulerCrests`, `TerritoryMapController`, `MapLandMarks` (its simple ship is gone), `MapLandShape` (a clear standing spot in each province, so some trees and mountains moved).
+
+- **Models:** 14 Blender pieces, uploaded with the Director's approval as "Map Rider Kit" (114157989438918), owned by the group.
+- **Riding:** gallops along the trip at the real speed and leans with the hills. Only the few steps beside the province's name are added.
+- **Standing:** rulers in one province stand side by side. AI lords are slightly smaller and have no cloak.
+- **Sea:** every sea trip shows the ship in the ruler's color; an attack by sea shows one ship.
+- **Battles:** the attacker stands on the side they rode in from and faces whoever is there defending. They face off at the province's standing spot; they do not follow the moving battle line.
+- **Crests:** float above the rider with the seconds left beside them, and line up above the province's name if they would cover it. From far out, and on the flat map, only crests show, as before.
+- **Automatically tested:** all six sources compile; Studio and disk match.
+- **Studio tested (Solo, made-up rulers):** riding, turning around mid-trip, standing pairs, a battle with its defender present, an attack by sea from launch to landing, zooming to the whole map, a ruler removed, a province lost, match restart, `flatmap` both ways, Animations off, 1.1 text and UI scale with 0.8 opacity, clicking a crest. Speed stays near 50 studs a second, with a brief 65 when setting out. 19 riders moving at once: 60 frames a second on the Director's PC, worst frame 37 ms. No errors of ours.
+- **Multiplayer tested (three Studio clients):** riders stood, rode and faced off within one stud of each other on every screen; one left and their rider went.
+- **Not tested:** phones, weak PCs, real accounts, a peaceful sea trip, a lost attack's ride home, several allies in one battle.
+- **Director acceptance:** not yet.
+- **Next:** the Director plays with it. Step 3 of the map, 3D towns and castles, needs its own design and approval.
+
 ## 3D map, first step: built — 2026-12-16
 
 [Design](../docs/superpowers/specs/2026-12-16-3d-map-design.md). The map is now 3D land modeled on Bannerlord's campaign map. Look and behavior only; no rule, price, distance or balance changed. New: `MapLandShape`, `MapLand`, `MapLandCamera`, `MapLandMarks`, `MapSky`, `MapViewLand`, `MapViewFlat`. Changed: `TerritoryMapController`, `StrategyPresentationController` (key text), and the three admin files for `flatmap`.
@@ -14,7 +31,7 @@
 - **Multiplayer tested (three Studio clients):** each built the same land in about 11 seconds with all three building at once, and switched to the flat map and back.
 - **Not tested:** phones, touch and gamepad controls, weak PCs, real accounts. Ships are simple shapes until their own model is made.
 - **Director acceptance:** not yet. Game Design still describes a 2D map; its lines change when this is accepted.
-- **Next:** the Director plays with it. Step 2, [riders](../docs/superpowers/specs/2026-12-16-riders-design.md), is approved. Its 14 Blender pieces (`rider_kit.py`, outside the repository) are modeled and shown to the Director; nothing is uploaded or in the game yet.
+- **Next:** step 2, riders, is built; see above.
 
 ## Second GUI polish, step 4: map marks — 2026-12-16
 

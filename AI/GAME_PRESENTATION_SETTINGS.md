@@ -252,7 +252,8 @@ Uses the province panel, its action buttons and the shared commitment bar with s
 - Province names sit on a `panel` plate at 0.3 transparency, in their realm's readable color mixed with white. This plate is the exception to plain map text.
 - Land shows natural colors up close and takes on realm colors as you zoom out. Border strength shows the tie: realm, vassal, same ruler.
 - Selection is gold and its region near-white, as on the flat map. A failed attack outlines the province in `danger`.
-- With Animations off, the camera, ships and battle lines jump instead of moving.
+- Riders, sails and banners wear the ruler's own crest color. Crests float above them and never cover the name of the province they stand in.
+- With Animations off, the camera and battle lines jump instead of moving; riders and ships keep their place on the trip but hold still.
 - The section below describes the flat map, still available through `flatmap`.
 
 ## Map look — 2026-12-15

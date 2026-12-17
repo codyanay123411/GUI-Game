@@ -362,12 +362,13 @@ Presentation only, built on each client; the server sends nothing new. `Territor
 | `Shared/Util/MapLandShape` | The shape of the land and where scenery stands, worked out from the map data; conversions between map units and studs (2 studs a unit, far from the world origin) |
 | `MapLand` | Writes the ground, sea and scenery. Terrain slots 23 to 61 are province colors, 62 sand, 63 tracks, so a map can have up to 39 provinces |
 | `MapLandCamera` | Move, turn, zoom and follow, through the Input Action System |
-| `MapLandMarks` | Borders, selection, ships and battle lines |
+| `MapLandMarks` | Borders, selection and battle lines |
+| `MapRiders` | Every ruler's rider or ship, posed from the public `State.travel` and `TravelPath.At`. Updates just before the camera; `MapRulerCrests` updates just after it and asks `RiderHead` where to float |
 | `MapSky` | The map's light, haze and water; later weather and time of day belong here |
 
 The workspace attribute `FlatMap`, set by the admin command `flatmap` through AdminBridge, switches every client between views. Nothing may assume north is up, because the camera turns.
 
-**Studio only, not in Git:** `ReplicatedStorage.MapScenery`, 9 MeshParts from the group's asset 128974190890850. Their source is a Blender script outside this repository. Without this folder the flat map is used.
+**Studio only, not in Git:** `ReplicatedStorage.MapScenery`, 9 MeshParts from the group's asset 128974190890850. Their source is a Blender script outside this repository. Without this folder the flat map is used. `ReplicatedStorage.MapRiders`, 14 MeshParts from the group's asset 114157989438918, is the same; without it rulers show as crests only. `MapRiders` (the module) holds each piece's joint, because Roblox centers pieces on import.
 
 ### Province building markers — 2026-10-14
 

@@ -11,8 +11,10 @@ local State = require(script.Parent.MapContextState)
 local Crests = {}
 
 local REFRESH_SECONDS = 0.5
+local STEP = "CampaignMapCrests"
 
-function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) -> Vector2?, changed: BindableEvent, colorOf: (string) -> Color3)
+-- `riderHead` is the point above a ruler's 3D figure and whether it is moving, or nothing without one.
+function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) -> Vector2?, changed: BindableEvent, colorOf: (string) -> Color3, riderHead: (string) -> (Vector2?, boolean))
 	if stage:FindFirstChild("RulerCrests") then return end
 	local viewport = stage:WaitForChild("MapView") :: ViewportFrame
 	local layer = Instance.new("Frame")
@@ -61,6 +63,7 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 		local rulers = {}
 		for _, ruler in State.hierarchy.rulers or {} do rulers[ruler.rulerId] = ruler end
 		local groups: { [string]: { any } } = {}
+		local crowds: { [string]: { any } } = {}
 		local shown: { [string]: boolean } = {}
 		traveling = false
 		countdown.Visible = false
@@ -80,21 +83,32 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 			badge.ZIndex = if mine then 4 else 3
 			view.stroke.Thickness = if mine then 2 else 1
 			view.stroke.Color = if mine then Theme.Colors.accentGold else Theme.Colors.textPrimary
+			local head, moving = riderHead(row.rulerId)
+			if head then
+				head -= offset + Vector2.new(0, size / 2 + 2)
+				if moving then traveling = true end
+			end
 			if row.trip then
 				traveling = true
 				local x, y = TravelPath.At(row.trip.points, now - row.trip.startedAt)
-				local point = project(x, y)
+				local flat = if head then nil else project(x, y)
+				local point = head or (if flat then flat - offset else nil)
 				badge.Visible = point ~= nil
 				if point then
-					badge.Position = UDim2.fromOffset(point.X - offset.X, point.Y - offset.Y)
+					badge.Position = UDim2.fromOffset(point.X, point.Y)
 					if mine then
 						countdown.Text = string.format(" %ds ", math.max(0, math.ceil(row.trip.arrivesAt - now)))
 						countdown.Size = UDim2.fromOffset(0, countdown.TextSize + 2)
-						countdown.AnchorPoint = Vector2.new(0.5, 0)
-						countdown.Position = UDim2.fromOffset(point.X - offset.X, point.Y - offset.Y + size / 2 + 2)
+						-- Beside the crest when a rider is under it.
+						countdown.AnchorPoint = if head then Vector2.new(0, 0.5) else Vector2.new(0.5, 0)
+						countdown.Position = if head then UDim2.fromOffset(point.X + size / 2 + 4, point.Y) else UDim2.fromOffset(point.X, point.Y + size / 2 + 2)
 						countdown.Visible = true
 					end
 				end
+			elseif head then
+				view.at = head
+				crowds[row.provinceId] = crowds[row.provinceId] or {}
+				table.insert(crowds[row.provinceId], view)
 			else
 				groups[row.provinceId] = groups[row.provinceId] or {}
 				table.insert(groups[row.provinceId], if mine then 1 else #groups[row.provinceId] + 1, view)
@@ -102,6 +116,32 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 		end
 		for rulerId, view in views do
 			if not shown[rulerId] then view.badge:Destroy(); views[rulerId] = nil end
+		end
+		-- Above their riders, moved apart where riders stand closer than crests are wide.
+		for provinceId, crowd in crowds do
+			table.sort(crowd, function(a, b) return a.at.X < b.at.X end)
+			local gap, pushed = 3 * density, 0
+			local places = {}
+			for index, view in crowd do
+				local x = view.at.X
+				if index > 1 then x = math.max(x, places[index - 1] + (crowd[index - 1].size + view.size) / 2 + gap) end
+				places[index] = x; pushed += x - view.at.X
+			end
+			-- The province's name stays readable: if a crest would cover it, the group lines up above it.
+			local name = stage:FindFirstChild("ProvinceName_" .. provinceId) :: TextLabel?
+			local row: number? = nil
+			for index, view in crowd do
+				places[index] -= pushed / #crowd
+				if not name or not name.Visible then continue end
+				local nameX, nameY = name.Position.X.Offset - offset.X, name.Position.Y.Offset - offset.Y
+				local top, bottom = nameY - name.Size.Y.Offset / 2, nameY + name.Size.Y.Offset / 2
+				local across = math.abs(places[index] - nameX) < (view.size + name.Size.X.Offset) / 2
+				if across and view.at.Y + view.size / 2 > top and view.at.Y - view.size / 2 < bottom then row = top - 2 end
+			end
+			for index, view in crowd do
+				view.badge.Visible = true
+				view.badge.Position = UDim2.fromOffset(places[index], if row then row - view.size / 2 else view.at.Y)
+			end
 		end
 		local attention = gui:FindFirstChild("MapAttentionLayer")
 		for provinceId, group in groups do
@@ -153,8 +193,8 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 	UserInputService.InputChanged:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseMovement then hover() end
 	end)
-	-- Names and alerts settle first; crests follow them at the end of the same frame.
-	RunService.Heartbeat:Connect(function(dt)
+	-- After the camera, riders, names and alerts, so crests never trail behind them.
+	RunService:BindToRenderStep(STEP, Enum.RenderPriority.Last.Value + 1, function(dt)
 		elapsed += dt
 		if not dirty and not traveling and elapsed < REFRESH_SECONDS then return end
 		dirty = false; elapsed = 0

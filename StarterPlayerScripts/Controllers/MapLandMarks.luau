@@ -1,5 +1,5 @@
 --!strict
--- What is drawn on the campaign map's land: borders, the selected province, its region, ships and battles.
+-- What is drawn on the campaign map's land: borders, the selected province, its region and battles.
 -- Cosmetic. Only actor-scoped Military results drive battles; public travel contains no force count.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -132,31 +132,6 @@ function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui,
 		end)
 	end
 
-	-- A small ship: hull, mast and a sail in its ruler's color.
-	local ships: { [string]: { hull: Part, mast: Part, sail: Part } } = {}
-	local function sail(war: any, at: number)
-		local ship = ships[war.warId]
-		if not ship then
-			local made = Instance.new("Folder")
-			made.Name = "Ship_" .. war.warId; made.Parent = layer
-			ship = { hull = block("Hull", Color3.fromRGB(92, 64, 42), false, made), mast = block("Mast", Color3.fromRGB(70, 50, 34), false, made), sail = block("Sail", Theme.Colors.accentGold, false, made) }
-			ship.hull.Size = Vector3.new(7, 4, 18); ship.mast.Size = Vector3.new(0.8, 16, 0.8); ship.sail.Size = Vector3.new(11, 9, 0.6)
-			for _, part in ship do part.CastShadow = true end
-			ships[war.warId] = ship
-		end
-		if war.attackerRootId then ship.sail.Color = colors(war.attackerRootId) end
-		local trip = war.travel
-		local progress = if Theme.Presentation.AnimationsEnabled then math.clamp((at - trip.launchedAt) / (trip.arrivesAt - trip.launchedAt), 0, 1) else 0
-		local a, b = trip.from, trip.to
-		local from, to = Shape.ToWorld(land, a.x, a.y), Shape.ToWorld(land, b.x, b.y)
-		local point = from:Lerp(to, progress)
-		point = Vector3.new(point.X, Shape.Origin.Y + 1.5 + math.sin(at * 1.6) * 0.3, point.Z)
-		local frame = CFrame.lookAt(point, Vector3.new(to.X, point.Y, to.Z) + Vector3.new(0, 0, 0.01)) * CFrame.Angles(0, 0, math.sin(at * 1.1) * 0.05)
-		ship.hull.CFrame = frame
-		ship.mast.CFrame = frame * CFrame.new(0, 8, 0)
-		ship.sail.CFrame = frame * CFrame.new(0, 10, -0.8)
-	end
-
 	-- A battle: the taken land turns the attacker's color behind a bright moving line. A failed one flashes the border red.
 	local fronts: { [string]: { folder: Folder, parts: { Part }, provinceId: string } } = {}
 	local function fight(war: any, at: number)
@@ -195,8 +170,7 @@ function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui,
 		for index = used + 1, #front.parts do front.parts[index].Transparency = 1 end
 	end
 
-	local function clear(alive: { [string]: boolean }, marching: { [string]: boolean })
-		for id, ship in ships do if not alive[id] then (ship.hull.Parent :: Instance):Destroy(); ships[id] = nil end end
+	local function clear(marching: { [string]: boolean })
 		for id, front in fronts do
 			if not marching[id] then front.folder:Destroy(); fronts[id] = nil; showBattle(front.provinceId, nil, 0) end
 		end
@@ -205,27 +179,26 @@ function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui,
 	local function render()
 		if not active then return end
 		local at = workspace:GetServerTimeNow()
-		local alive, marching = {}, {}
+		local marching = {}
 		if gui:GetAttribute("MatchEnded") ~= true then
-			for _, war in State.warfare.wars or {} do if war.travel then alive[war.warId] = true; sail(war, at) end end
 			for _, war in State.military.wars or {} do
 				if war.phase == "present" and war.visualResult and at < war.visualResult.endsAt then marching[war.warId] = true; fight(war, at) end
 			end
 		end
-		clear(alive, marching)
+		clear(marching)
 	end
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
 		elapsed += dt
-		-- Ships glide; battle lines only need a few steps a second.
-		if elapsed < (if next(ships) then 1 / 30 else 0.1) then return end
+		-- Battle lines only need a few steps a second.
+		if elapsed < 0.1 then return end
 		elapsed = 0
 		render()
 	end)
-	require(ReplicatedStorage.Shared.Util.MatchIntent).OnChanged(function() clear({}, {}) end)
+	require(ReplicatedStorage.Shared.Util.MatchIntent).OnChanged(function() clear({}) end)
 	function api.SetActive(on: boolean)
 		active = on
-		if not on then clear({}, {}) end
+		if not on then clear({}) end
 	end
 	return api
 end

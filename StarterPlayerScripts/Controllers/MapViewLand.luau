@@ -8,6 +8,7 @@ local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
 local Land = require(script.Parent.MapLand)
 local LandCamera = require(script.Parent.MapLandCamera)
 local Marks = require(script.Parent.MapLandMarks)
+local Riders = require(script.Parent.MapRiders)
 local Sky = require(script.Parent.MapSky)
 local State = require(script.Parent.MapContextState)
 local View = {}
@@ -16,7 +17,7 @@ local View = {}
 local FRAME_BUDGET = 0.01
 
 -- Yields until the land stands.
-function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (string) -> (Color3, Color3), moved: () -> ())
+function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (string) -> (Color3, Color3), moved: () -> (), rulerColor: (string) -> Color3)
 	local kit = ReplicatedStorage:WaitForChild("MapScenery", 30) :: Folder?
 	assert(kit, "MapScenery is missing from ReplicatedStorage")
 	local last = os.clock()
@@ -82,6 +83,11 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		end
 		moved()
 	end)
+	local riders = Riders.Start(map, land, folder, rulerColor, camera.Level, function(position)
+		local point, inFront = camera.Project(position)
+		local from = point - viewport.AbsolutePosition
+		return inFront and from.X > -120 and from.Y > -120 and from.X < viewport.AbsoluteSize.X + 120 and from.Y < viewport.AbsoluteSize.Y + 220
+	end)
 
 	local view = { IsLand = true }
 	local rays = RaycastParams.new()
@@ -93,6 +99,13 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	function view.ToScreen(x: number, y: number): (Vector2, boolean)
 		local point, inFront = camera.Project(Shape.ToWorld(land, x, y))
 		return point - viewport.AbsolutePosition, inFront
+	end
+	-- Just above a ruler's rider or ship, and whether it is moving. Nothing while only crests show.
+	function view.RiderHead(rulerId: string): (Vector2?, boolean)
+		local head, moving = riders.HeadOf(rulerId)
+		if not head then return nil, false end
+		local point, inFront = camera.Project(head)
+		return if inFront then point - viewport.AbsolutePosition else Vector2.new(-1000, -1000), moving
 	end
 	function view.Scale(x: number, y: number): number
 		local _, inFront, scale = camera.Project(Shape.ToWorld(land, x, y))
@@ -145,6 +158,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		folder.Parent = if on then workspace else nil
 		if on then Sky.Show(folder) else Sky.Hide() end
 		marks.SetActive(on)
+		riders.SetActive(on)
 		camera.SetActive(on)
 		if on then
 			if not opened then opened = true; task.spawn(open) end
