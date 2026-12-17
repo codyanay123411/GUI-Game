@@ -1,5 +1,21 @@
 # Progress
 
+## Staff can join any server — 2026-12-17
+
+The Director hit "Attempted to teleport to a place that is restricted (773)" from the admin panel's Servers tab, and asked that staff always get in, even into a full server. Changed: `StaffServerService`, `StaffServerPolicy`, `MatchDoorService`, `ModerationService`, `ModerationController`, `CurrentServerKohlClient`, `AdminKohlAddon` (command descriptions).
+
+- **Cause:** the installed Kohl's Admin lists matches beside lobbies, all named "Oathbound Realms", and joins every one by instance ID. Roblox refuses that for a match, which is a reserved server. Read from the installed source; the failure itself was not reproduced, because Studio can't make that move.
+- **Fix:** the Join button now asks `StaffServerService`, which opens a match by its private ID. Kohl's own join no longer fires from the list. Rows say Lobby or Match, and waiting, playing or ended.
+- **Match rules don't stop staff:** full, friends only, invite only, already started and removed by the host. A staff member comes in above the match's player limit, so nobody loses a place.
+- **A server at Roblox's own limit (60):** it disconnects the last player to arrive who isn't staff, with a message, then lets the staff member in. A match never reaches 60, so in practice this is a full lobby.
+- **Agent's calls:** "staff" is everyone who can already use the Servers tab, moderators included. Staff joining a running match get land like any late joiner. Player-bought private servers are tried by their private ID.
+- **Automatically tested:** sources compile; Studio and disk match; in Studio, pure checks of the route for each kind of server and of who gives up a place.
+- **Studio tested (Solo):** the real service with Studio's block lifted and the move recorded instead of made: a match by private ID with a staff ticket, a lobby by instance ID, a private server, a closed server, a non-staff request, requests too close together, no private IDs in the list, a full server that never answers, and one that frees a place. In the panel: the row labels, and a press on Join reaching the service and not Kohl's remote.
+- **Multiplayer tested (three Studio clients):** in an invite-only match, the host and the staff member were let in and a stranger was not; with room left nobody was disconnected; at the limit the last non-staff player was, and the staff member stayed.
+- **Not tested:** any real move between servers, the message between two real servers, Roblox's answer for a private server, the published game.
+- **Director acceptance:** not yet.
+- **Next:** the Director saves, publishes when ready, and joins a match from the Servers tab.
+
 ## Phone layout and touch — 2026-12-16
 
 Asked for by the Director after seeing a friend's phone: the interface covered most of the map. Presentation and input only; no balance effect. New: `DeviceController`. Changed: `StrategyPresentationController`, `TerritoryMapController`, `MapLandCamera`, `MapViewLand`, `MapViewFlat`, `MapContextController`, `ContextRadialController`, `CommitmentBar`, `CommunicationsController`, `RealmOverviewController`, `MapAttentionController`, `Bootstrap`.

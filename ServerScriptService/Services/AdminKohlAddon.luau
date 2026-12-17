@@ -188,12 +188,12 @@ return function(_K)
 		end
 		context._K.Remote.Notify:Fire(context.fromPlayer, { Text = tostring(message):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;") })
 	end
-	staffCommand({ name = "strategyservers", description = "Staff: list active project public/private/reserved instances. Credentials stay server-only; inaccessible routes are explained.", args = {},
+	staffCommand({ name = "strategyservers", description = "Staff: list active project public/private/reserved instances. Credentials stay server-only.", args = {},
 		run = function(context)
 			if not RunService:IsServer() then return end
 			local ok, result = require(ServerScriptService.Services.StaffServerService).List(context.fromPlayer);staffFeedback(context, ok, result)
 		end })
-	staffCommand({ name = "joinstrategyserver", description = "Staff: leave this server and join a listed instance. Roblox access/full/closed checks apply, and a match still checks full, friends only and already started.",
+	staffCommand({ name = "joinstrategyserver", description = "Staff: leave this server and join a listed instance. Works for full, friends-only and started matches.",
 		args = { { type = "rawString", name = "instanceId", description = "ID from strategyservers; never an access code" } },
 		run = function(context, id)
 			if not RunService:IsServer() then return end

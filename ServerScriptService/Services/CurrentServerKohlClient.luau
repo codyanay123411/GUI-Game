@@ -1,6 +1,7 @@
 --!strict
 -- Project addon for installed Kohl's native Servers/ScrollerFast contracts.
--- No vendor source changes, new browser, discovery requests or join privileges.
+-- No vendor source changes or new browser. Join goes through StaffServerService, because Kohl's own
+-- join uses the instance ID, which Roblox refuses for matches.
 return function(K)
 	if not K.IsClient then return end
 	local Players = game:GetService("Players")
@@ -59,19 +60,46 @@ return function(K)
 	search._input:GetPropertyChangedSignal("Text"):Connect(function()if search._input.Text=="" then applySearch()end end)
 	-- Native Servers installs its initial filter with task.defer; mount ours afterwards.
 	task.defer(function()browser:filter(filter)end)
+	local notes: { [string]: string } = {} -- What each server is, from our own registry.
+	local joining = false
+	local function join(jobId)
+		if joining or typeof(jobId) ~= "string" then return end
+		joining = true
+		status.Text = "Joining…"
+		require(Players.LocalPlayer.PlayerScripts.Controllers.ModerationController).JoinServer(jobId, function(ok, result)
+			joining = false
+			status.Text = tostring(result.message or (if ok then "Joining…" else "Couldn't join. Try again."))
+		end)
+	end
 	local original = browser.RenderItem._value
 	browser.RenderItem(function(self, item, jobId)
 		local current = jobId == key
+		local place = item._instance.Place
+		if not item._instance:GetAttribute("StaffJoin") then
+			item._instance:SetAttribute("StaffJoin", true)
+			for _, child in item._instance:GetChildren() do
+				if child:IsA("GuiButton") then child.Activated:Connect(function() join(item._instance:GetAttribute("JoinId")) end) end
+			end
+			-- Kohl writes the place's name here, sometimes late. It is the same for every server.
+			place:GetPropertyChangedSignal("Text"):Connect(function()
+				local note = item._instance:GetAttribute("Note")
+				if note and place.Text ~= note then place.Text = note end
+			end)
+		end
+		item._instance:SetAttribute("JoinId", if current then nil else jobId)
+		item._instance:SetAttribute("Note", if current then nil else notes[jobId])
 		if current then
 			item.lastRender = nil
 			item.jobId, item.placeId = nil, nil -- native Activated cannot route this row
 			item._instance.Id.Text = "Current server"
-			item._instance.Place.Text = if studio then "Studio session" elseif not usableId then "No routable ID" else tostring(metadata:GetAttribute("_CurrentServerKind") or "Server") .. " · Place " .. game.PlaceId
+			item._instance.Place.Text = if studio then "Studio session" elseif not usableId then "No routable ID" elseif metadata:GetAttribute("InLobby") then "Lobby" else "Match"
 			item._instance.Count.Text = tostring(#Players:GetPlayers())
 			item._instance.Age.Text = K.Util.Time.clock(math.max(0, os.time() - startedAt))
 			item._instance:SetAttribute("CurrentServer", true)
 		else
 			original(self, item, jobId)
+			item.jobId, item.placeId = nil, nil -- Our Join replaces Kohl's.
+			if notes[jobId] then place.Text = notes[jobId] end
 			item._instance:SetAttribute("CurrentServer", false)
 		end
 		-- Native virtual rows can be recycled: restore other rows' normal Join state.
@@ -127,12 +155,24 @@ return function(K)
 		if stateConnection and typeof(stateConnection.Disconnect) == "function" then stateConnection:Disconnect() end
 	end)
 	refresh()
+	local function learn()
+		require(Players.LocalPlayer.PlayerScripts.Controllers.ModerationController).Servers(function(ok, result)
+			if not ok or not result.ok or not alive then return end
+			table.clear(notes)
+			for _, row in result.rows do notes[row.id] = row.note end
+			browser:refreshList()
+		end)
+	end
+	browser._instance:GetPropertyChangedSignal("Visible"):Connect(function() if browser._instance.Visible then learn() end end)
 	task.spawn(function()
 		-- The native component may mount after this addon: initial nil Parent is not destruction.
 		while alive do
 			task.wait(15)
 			if not alive then break end
-			if browser._instance.Visible then refresh() end
+			if browser._instance.Visible then
+				refresh()
+				learn()
+			end
 		end
 	end)
 	print("[CurrentServer] Extended native Kohl Servers list.")

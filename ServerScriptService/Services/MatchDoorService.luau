@@ -52,7 +52,7 @@ local function arrive(player: Player)
 	if typeof(ticket.private) == "string" then cameFrom[userId] = ticket.private end
 	-- The host or the setting can change during a lookup, so ask until the answer fits.
 	local asked: number?, friend: boolean? = nil, false
-	while Settings.Get("join") == "friends" and not known[userId] and ticket.invited ~= true and asked ~= Setup.GetHostId() do
+	while Settings.Get("join") == "friends" and not known[userId] and ticket.invited ~= true and ticket.staff ~= true and asked ~= Setup.GetHostId() do
 		asked = Setup.GetHostId()
 		if asked then friend = friends(player, asked) end
 	end
@@ -60,7 +60,8 @@ local function arrive(player: Player)
 	-- Nothing below yields, so two people can't take the last place.
 	local first = Setup.IsEmpty()
 	local reason: string? = nil
-	if removed[userId] then reason = "The host removed you from that match."
+	if ticket.staff == true then removed[userId] = nil -- Written by StaffServerService, which checked them. No rule here applies.
+	elseif removed[userId] then reason = "The host removed you from that match."
 	elseif not first then
 		reason = Policy.Refuse(row(), { friend = friend == true, invited = ticket.invited == true, returning = known[userId] == true })
 		if reason and friend == nil and Policy.Refuse(row(), { friend = true }) == nil then reason = "Roblox couldn't check the host's friends. Try again." end

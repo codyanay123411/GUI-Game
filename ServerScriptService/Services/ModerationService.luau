@@ -295,6 +295,14 @@ local function handle(player, action, payload)
 	payload = if typeof(payload) == "table" then payload else {}
 	if action == "Status" then return Service.Status(player) end
 	if action == "Open" then Service.Open(player);return Service.Status(player) end
+	-- The Servers tab. StaffServerService checks staff itself and changes nothing in a match.
+	if action == "Servers" then
+		local ok,result = require(script.Parent.StaffServerService).List(player)
+		return { ok = ok, rows = if ok then result else nil, message = if ok then nil else result }
+	elseif action == "JoinServer" then
+		local ok,text = require(script.Parent.StaffServerService).Join(player,payload.id)
+		return { ok = ok, message = text }
+	end
 	if action == "Prepare" then
 		local kind = payload.kind
 		assert(kind == "Report" or kind == "Warning","Invalid record type.")

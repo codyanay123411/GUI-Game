@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 — Staff can join any server
+
+The Servers tab's Join now works for matches, whatever their rules, and shows which server is a lobby and which a match. A server at Roblox's limit makes room for staff. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Phone layout and touch
 
 Players pick phone, tablet or computer when they join. Phones get a layout that leaves the screen to the map, and the map and troop sliders work with fingers. [Evidence](PROGRESS.md).

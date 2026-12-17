@@ -17,10 +17,18 @@ function Policy.Public(row: any): any
 		ended = row.ended, joinable = row.joinable, note = row.note }
 end
 function Policy.Route(row: any): (string?, string)
-	if row.players >= row.capacity then return nil, "Destination is full." end
 	if row.kind == "Public" then return "Instance", "" end
-	if row.kind == "Reserved" and typeof(row.privateId) == "string" and row.privateId ~= "" then return "Reserved", "" end
-	return nil, if row.kind == "Reserved" then "That match has no usable address."
-		else "Roblox does not provide this project a private-server invitation bypass. Use the owner's Roblox access invitation."
+	-- Roblox refuses these by instance ID ("restricted", 773). They open only by their private ID.
+	if typeof(row.privateId) == "string" and row.privateId ~= "" then return row.kind, "" end
+	return nil, "That server has no usable address."
+end
+-- Counts are up to a heartbeat old, so this asks a little early. The other server checks for itself.
+function Policy.NearlyFull(row: any): boolean
+	return row.players >= row.capacity - 3
+end
+-- Who gives up a place: the last to arrive who isn't staff.
+function Policy.GivesWay(arrivals: { any }, isStaff: (any) -> boolean): any?
+	for index = #arrivals, 1, -1 do if not isStaff(arrivals[index]) then return arrivals[index] end end
+	return nil
 end
 return Policy

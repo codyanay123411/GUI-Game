@@ -387,6 +387,8 @@ BuildingMarkerLayout owns pure interior/slot placement; MapBuildingMarkers is re
 
 ### Native current-server browser and engine input default — 2026-10-14
 
+**Staff joins (2026-12-17).** The Servers tab's Join goes through the existing staff request (`ModerationService` actions "Servers" and "JoinServer") to `StaffServerService.Join`; Kohl's own `TeleportToServer` is left unused, because an instance ID can't open a reserved server. A `staff` ticket, which only a server can write, passes every rule at `MatchDoorService`. A server at `Players.MaxPlayers` is asked over `MessagingService` to free a place and answers through its registry row. Private IDs never leave the server.
+
 CurrentServerKohlClient wraps the installed native Kohl Servers RenderItem/list with a local current row; AdminService clones this project addon into supported copied folders. StaffServerService exposes safe session metadata on ReplicatedStorage; reserved credentials, registry lookup and joining remain server-only under existing staff gates. No vendor source/new browser or admin mutation route. Current Studio dictionary key has no teleport destination. [Compatibility and verification](../AI/ADMIN_PERMISSIONS.md#native-kohl-current-server-row--2026-10-14).
 
 Script Sync covers Luau, not arbitrary StarterPlayer property serialization. PresentationBindings.EnableMouseLockOption=false is the tracked input default; thin server bootstrap applies it before player startup. Studio edit StarterPlayer.EnableMouseLockOption is also set false and can be preserved in an ignored local place export. Existing Tab/map controls stay intact. Fresh Solo player property and native Shift input were checked; this is not a published/client-device matrix.

@@ -626,6 +626,9 @@ function Controller.Attach(interface)
 	end
 	request("Status",{},function(ok,result)if ok then applyPermissions(result)end end)
 end
+-- For the Servers tab. The server decides who may ask.
+function Controller.Servers(callback) if K then request("Servers",{},callback)end end
+function Controller.JoinServer(id:string,callback) if K then request("JoinServer",{id=id},callback)end end
 function Controller.CanRead():boolean return permissions.read==true end
 function Controller.CanSubmit():boolean return permissions.submit==true end
 return Controller

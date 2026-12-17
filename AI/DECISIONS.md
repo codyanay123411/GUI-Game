@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-17 — Staff get into any server
+
+The Director: staff must reach any server whatever the other players, and a full server may remove someone to make room. This replaces the 2026-12-16 call that staff follow a match's door rules. The agent removes someone only at Roblox's own limit; a match above its own player limit just takes the staff member as one more.
+
 ## 2026-12-16 — Lobby approved
 
 The Director approved the [lobby design](../docs/superpowers/specs/2026-12-16-lobby-design.md), including how timed matches end. One Roblox place holds the lobby and the matches, the host picks the settings, and timed matches take less land to win near the end. "No limit" stays a choice, so nobody is forced into a timer. This settles the match length question below. AI rulers can't win a match.
