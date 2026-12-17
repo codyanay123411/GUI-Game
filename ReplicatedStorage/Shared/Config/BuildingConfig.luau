@@ -5,7 +5,8 @@ return table.freeze({
 	FarmIncome = table.freeze({ 2, 5, 9, 14, 20 }),
 	TownCosts = table.freeze({ 10, 15, 20, 30, 40 }),
 	TownCapacity = table.freeze({ 100, 250, 450, 700, 1000 }),
-	TownPriceTenths = table.freeze({ 98, 96, 94, 92, 90 }),
+	-- Cheap enough to be worth leaving the front for: you have to be there to recruit.
+	TownPriceTenths = table.freeze({ 90, 80, 70, 60, 50 }),
 	BaseArmyCap = 500,
 	RecruitBatchTroops = 10,
 	BaseRecruitPriceTenths = 100,

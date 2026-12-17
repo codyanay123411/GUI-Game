@@ -758,14 +758,21 @@ function MilitaryService.LaunchTransport(rulerId: string, warId: string, amount:
 	return true, "Transport force locked."
 end
 
+-- Where this ruler can recruit right now, for calls that don't name a province.
+local function recruitingIn(rulerId: string): string?
+	for _, row in recruitmentRows(rulerId) do if not Travel.MustGo(rulerId, row.territoryId) then return row.territoryId end end
+	return nil
+end
+
 function MilitaryService.Recruit(rulerId: string, troopAmount: any, provinceId: any?, revision: any?, expectedTown: any?): (boolean, string)
 	if MatchState.IsEnded() then return false, "Match ended." end
 	if totalByRuler[rulerId] == nil then return false, "No troop state." end
 	if typeof(troopAmount) ~= "number" or troopAmount ~= troopAmount or troopAmount <= 0 or troopAmount == math.huge or troopAmount % BuildingConfig.RecruitBatchTroops ~= 0 then return false, "Recruit in whole 10-Troop batches." end
-	-- Legacy server/debug calls use a deterministic personal province; ordinary requests must supply selection.
-	if provinceId == nil then local rows = recruitmentRows(rulerId); provinceId = if rows[1] then rows[1].territoryId else nil end
+	-- Server and debug calls may leave the province out; ordinary requests must name it.
+	if provinceId == nil then provinceId = recruitingIn(rulerId) end
 	if typeof(provinceId) ~= "string" or Territory.GetOwnerRulerId(provinceId) ~= rulerId then return false, "Select a personally owned recruitment province." end
 	if revision ~= nil and revision ~= Territory.GetOwnershipRevision(provinceId) then return false, "Recruitment province changed. Review again." end
+	if Travel.MustGo(rulerId, provinceId) then return false, "You have to be there." end
 	local town = Buildings.GetEffectiveLevel(provinceId, "Town")
 	if expectedTown ~= nil and expectedTown ~= town then return false, "Local Town price changed. Review again." end
 	local cap = Buildings.GetArmyCap(rulerId)
@@ -779,9 +786,9 @@ function MilitaryService.Recruit(rulerId: string, troopAmount: any, provinceId: 
 end
 
 function MilitaryService.RecruitMax(rulerId: string, provinceId: any?): (boolean, string)
-	if provinceId == nil then local rows = recruitmentRows(rulerId); provinceId = if rows[1] then rows[1].territoryId else nil end
+	if provinceId == nil then provinceId = recruitingIn(rulerId) end
 	if typeof(provinceId) ~= "string" or Territory.GetOwnerRulerId(provinceId) ~= rulerId then return false, "Personal recruitment province required." end
-	local _, amount = RecruitmentPolicy.Preview(Economy.GetBalance(rulerId),100,MilitaryService.GetTotalTroops(rulerId),Buildings.GetArmyCap(rulerId),Buildings.GetLevel(provinceId,"Town"))
+	local _, amount = RecruitmentPolicy.Preview(Economy.GetBalance(rulerId),100,MilitaryService.GetTotalTroops(rulerId),Buildings.GetArmyCap(rulerId),Buildings.GetEffectiveLevel(provinceId,"Town"))
 	if amount == 0 then return false, "No affordable whole batch or army room." end
 	return MilitaryService.Recruit(rulerId, amount, provinceId)
 end

@@ -136,6 +136,11 @@ function Controller.Start()
 			y += military.CostLabel.Size.Y.Offset + 12
 			position(military.RecruitButton,12,y,drawer-44,36)
 			y += 48
+			local cheaper = military:FindFirstChild("CheaperButton")
+			if cheaper then
+				position(cheaper,12,y-4,drawer-44,36)
+				if cheaper.Visible then y += 44 end
+			end
 		end
 		position(military.CommitBody,12,y,drawer-44,textHeight(military.CommitBody,36))
 		if military.CommitBody.Text ~= "" then y += military.CommitBody.Size.Y.Offset + 12 end
@@ -238,7 +243,7 @@ function Controller.Start()
 	for _, attribute in { "PersonalGold", "PersonalGoldIncome", "RulerName", "RulerTitle" } do gui:GetAttributeChangedSignal(attribute):Connect(summaries) end
 	local function style(inst: Instance)
 		Theme.StyleControl(inst)
-		if inst.Name == "CommitmentBar" and inst:IsA("GuiObject") then
+		if (inst.Name == "CommitmentBar" or inst.Name == "CheaperButton") and inst:IsA("GuiObject") then
 			inst:GetPropertyChangedSignal("Visible"):Connect(layout)
 			task.defer(layout)
 		end

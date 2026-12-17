@@ -1,6 +1,6 @@
 # Be there to recruit and build
 
-Status: **proposed, 2026-12-16.** Not approved and not built. "Ruled" marks what the Director asked for.
+Status: **approved by the Director, 2026-12-16.** Step 1 is built; step 2 is next. "Ruled" marks what the Director asked for.
 
 ## What it is and why
 

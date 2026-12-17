@@ -212,6 +212,10 @@ A leaving lord uses the shared notice at the top and a gold "!" marker that stay
 
 Uses the province panel and its action buttons, one button per player vassal. The offer reuses the vassalage offer card and overlay with the header "Land offer"; the overlay shows one card at a time. Economy rows are "From your vassals" (AI lords and players) and "Paid to your liege". A council vote uses the same card with "Yes" and "No"; its time left goes in the title because the card fits two lines of text. Buying land uses the province panel.
 
+### Go here — 2026-12-16
+
+Build, Recruit and Appoint lord stay open from anywhere, so you can look before riding. Away from the province they say "You have to be here to …" and the first button is "Go here (13s)". On the way they count down, and turn back into the normal panel on arrival. Recruit also has a "Cheaper in …" button, which reuses the primary button style.
+
 ### Regions — 2026-12-16
 
 Selecting a province outlines its whole region in near-white, a purposeful exception like the gold ring, and nothing is drawn when nothing is selected. The caption's first line and the Info panel say who holds it; Info also has a line for the island. Place names show in the top bar, province panel, Realm page and player list, where they go on a second line. Map layers need a clear height gap (the outline sits at twice the land's thickness), or they hide parts of each other from the map camera.

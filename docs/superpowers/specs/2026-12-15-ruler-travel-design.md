@@ -42,7 +42,7 @@ You are somewhere on the map, and your army is with you. To fight, you have to b
 - Castles still add their strength. With no army behind it, a castle gives a quarter of its strength, as today.
 - AI lords are always home. Their own troops defend, with the same minimum of 100.
 
-**What you can do from anywhere:** build, recruit, use diplomacy and messages, give land, and appoint lords. New troops join your army directly.
+*(Changed 2026-12-16: see [be there to act](2026-12-16-be-there-to-act-design.md).)* **What you can do from anywhere:** build, recruit, use diplomacy and messages, give land, and appoint lords. New troops join your army directly.
 
 ## Balance, measured before building
 

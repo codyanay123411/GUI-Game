@@ -15,6 +15,7 @@ local Radial = require(script.Parent.ContextRadialController)
 local Strategy = require(script.Parent.StrategyPresentationController)
 local Communications = require(script.Parent.CommunicationsController)
 local Military = require(script.Parent.MilitaryController)
+local Ride = require(script.Parent.RideHere)
 local MilitaryCombat = require(ReplicatedStorage.Shared.Util.MilitaryCombat)
 local CommitmentPolicy = require(ReplicatedStorage.Shared.Util.CommitmentPolicy)
 local CommitmentBar = require(script.Parent.CommitmentBar)
@@ -301,7 +302,10 @@ function Controller.Start()
 		beginActions()
 		retiredAmount.Visible = false
 		bar.Root.Visible = mode == "War" or mode == "Betrayal" or mode == "Naval"
-		lordBar.Root.Visible = mode == "Lord" and context.lordReason == nil
+		-- Building and appointing happen in person, so from elsewhere these panels offer the ride instead.
+		local ride = if mode == "Build" or mode == "Lord" then Ride.Status(selected :: string) else nil
+		local away = ride ~= nil and not ride.here
+		lordBar.Root.Visible = mode == "Lord" and context.lordReason == nil and not away
 		local pool = if mode == "Betrayal" and betrayalQuote then betrayalQuote.availableAfter else context.available
 		local preview = CommitmentPolicy.Amount(pool, selectedPercent)
 		bar.Set(selectedPercent, string.format("%d troops (%d%%)", preview, selectedPercent), (context.canDeclare or (mode == "Naval" and context.canNaval) or (mode == "Betrayal" and context.canBetray and betrayalQuote ~= nil)) and not busy())
@@ -343,6 +347,12 @@ function Controller.Start()
 		local function note(text: string)
 			table.insert(lines, ""); table.insert(lines, text)
 		end
+		local function offerRide(purpose: string)
+			if not ride then return end
+			note("You have to be here to " .. purpose .. ".")
+			if ride.note then table.insert(lines, ride.note) end
+			if ride.label then action(ride.label, function() Ride.Go(selected :: string) end) end
+		end
 		if mode == "Build" then
 			lines = { "You have " .. tostring(State.economy.gold or "—") .. " gold" }
 			if overLimit then table.insert(lines, "Over your limit: earns no gold") end
@@ -352,6 +362,8 @@ function Controller.Start()
 			local gold = tonumber(State.economy.gold) or 0
 			local own = context.me and holder and context.me.rulerId == holder.rulerId
 			local ended = gui:GetAttribute("MatchEnded") == true
+			local mustGo = away and own == true and not ended
+			if mustGo then offerRide("build") end
 			for _, kind in { "Farm", "Town", "Castle", "Capital" } do
 				local level = if row then row[string.lower(kind) .. "Level"] or 0 else 0
 				local costs = BuildingConfig[kind .. "Costs"]
@@ -365,12 +377,13 @@ function Controller.Start()
 					enabled = own == true and not ended and gold >= price
 					reason = if ended then "Match ended" elseif own ~= true then "You don't own this province" else string.format("Need %g more gold", price - gold)
 				end
+				if mustGo then enabled = false; reason = "" end
 				local placing = kind == "Capital" and (level == 0 or relocate) and not damaged
 				if placing and State.buildings.placementReason ~= "" then enabled = false; reason = State.buildings.placementReason or "Loading…" end
 				if farmPending then enabled = false; reason = "Working…" end
 				local function benefit(at: number): string
 					if kind == "Farm" then return string.format("+%d gold per minute", FarmPolicy.Income(at)) end
-					if kind == "Town" then return string.format("+%d army limit · cheaper troops", BuildingConfig.TownCapacity[at] or 0) end
+					if kind == "Town" then return string.format("+%d army limit · 10 troops for %g gold", BuildingConfig.TownCapacity[at] or 0, BuildingPolicy.PriceTenths(at) / 10) end
 					if kind == "Castle" then
 						local strength = BuildingConfig.CastleStrength[at] or 0
 						return string.format("%g defense · %g with %g spare troops", strength * .25, strength, strength * .75)
@@ -395,7 +408,7 @@ function Controller.Start()
 				end
 				if kind == "Capital" then label ..= "\nLose it and you serve whoever takes it" end
 				if placing and enabled then label ..= "\nPlace it before a rival reaches you" end
-				if not enabled and (level < 5 or damaged or relocate or farmPending) then label ..= "\n" .. reason end
+				if not enabled and reason ~= "" and (level < 5 or damaged or relocate or farmPending) then label ..= "\n" .. reason end
 				action(label, function()
 					if farmPending or not row or not enabled then return end
 					farmSequence += 1
@@ -437,9 +450,10 @@ function Controller.Start()
 						break
 					end
 				end
-				note(if lordFeedback ~= "" then lordFeedback elseif lordPending then "Appointing…" else "You can't take it back.")
+				if away then offerRide("appoint a lord")
+				else note(if lordFeedback ~= "" then lordFeedback elseif lordPending then "Appointing…" else "You can't take it back.") end
 			end
-			action(if amount > 0 then string.format("Appoint with %d troops", amount) else "Appoint with no troops", function()
+			if reason or not away then action(if amount > 0 then string.format("Appoint with %d troops", amount) else "Appoint with no troops", function()
 				local latest = resolve()
 				if lordPending or not latest or latest.lordReason or not row then redraw(); return end
 				lordSequence += 1
@@ -450,7 +464,7 @@ function Controller.Start()
 				task.delay(8, function()
 					if lordPending == token then lordPending = nil; lordFeedback = "That took too long. Try again."; if mode == "Lord" then redraw() end end
 				end)
-			end, reason == nil and lordPending == nil)
+			end, reason == nil and lordPending == nil) end
 		elseif mode == "Grant" then
 			local open = nil
 			for _, offer in State.grants.requests or {} do
@@ -723,9 +737,11 @@ function Controller.Start()
 		if context then for _, item in context.diplomacy do if item.note then return true end end end
 		return false
 	end
+	local function inPerson(): boolean return mode == "Build" or mode == "Lord" end
+	Ride.Changed.Event:Connect(function() if inPerson() then redraw() end end)
 	-- Ride times change as you move and as land changes hands.
 	task.spawn(function()
-		while task.wait(1) do if attacking() then askPlan() elseif mode == "Buy" or dealEnding() then redraw() end end
+		while task.wait(1) do if attacking() then askPlan() elseif mode == "Buy" or inPerson() or dealEnding() then redraw() end end
 	end)
 	MatchIntent.ConnectPush(remotes:WaitForChild("BuildingsServerEvent") :: RemoteEvent, function(kind, payload)
 		if kind ~= "FarmResult" and kind ~= "BuildingResult" then return end

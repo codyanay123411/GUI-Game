@@ -176,6 +176,11 @@ function Service.IsPresent(rulerId: string, territoryId: string): boolean
 	return Territory.GetOwnerRulerId(territoryId) == rulerId and Hierarchy.IsLord(rulerId)
 end
 
+-- Recruiting, building and appointing happen in person. AI rulers still do it from anywhere for now.
+function Service.MustGo(rulerId: string, territoryId: string): boolean
+	return not Service.IsPresent(rulerId, territoryId) and not Hierarchy.IsAI(rulerId)
+end
+
 -- Where a new trip would begin, or why the ruler can't leave.
 local function setOut(rulerId: string): (Path.Point?, any, string)
 	local position = positions[rulerId]

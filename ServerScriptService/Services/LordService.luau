@@ -320,6 +320,7 @@ function Service.Appoint(liegeId: string, territoryId: any, troops: any, revisio
 	if reason then return false, reason end
 	if Hierarchy.IsAI(liegeId) then return false, "AI lords can't appoint lords." end
 	if revision ~= Territory.GetOwnershipRevision(territoryId) then return false, "This province changed. Try again." end
+	if Travel.MustGo(liegeId, territoryId) then return false, "You have to be there." end
 	local army = Military.GetInspect(liegeId)
 	if not army then return false, "You have no army yet." end
 	if typeof(troops) ~= "number" or troops ~= troops or troops < 0 or troops % 1 ~= 0 then return false, "Choose how many troops to leave." end

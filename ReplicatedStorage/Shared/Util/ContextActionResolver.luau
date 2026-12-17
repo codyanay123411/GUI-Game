@@ -284,7 +284,7 @@ function Resolver.SelectionText(context: any): string
 		elseif context.canBetray then "You can betray your liege here. You'll see the cost first."
 		elseif context.canNaval and not context.canDeclare then "You can attack by sea. You sail with your troops."
 		elseif context.canDeclare then (if holder then "You can declare war here." else "You can conquer this province.")
-		elseif mine then "You can build here or manage your troops."
+		elseif mine then (if context.presence == "You are here" then "You can build and recruit here." else "Go here to build or recruit.")
 		else SELECTION_REASONS[context.warReason] or context.warReason or "Loading…")
 	-- Say nothing when diplomacy is available; the province menu already offers it.
 	if holder and context.me and not mine and not context.diplomacyAllowed and context.warReason ~= "Match ended" then

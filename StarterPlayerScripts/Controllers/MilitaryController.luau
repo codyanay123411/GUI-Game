@@ -20,6 +20,8 @@ local CommitmentPolicy = require(ReplicatedStorage.Shared.Util.CommitmentPolicy)
 local CommitmentBar = require(script.Parent.CommitmentBar)
 local RecruitmentPolicy = require(ReplicatedStorage.Shared.Util.RecruitmentPolicy)
 local State = require(script.Parent.MapContextState)
+local Ride = require(script.Parent.RideHere)
+local Map = require(script.Parent.TerritoryMapController)
 local MilitaryController = {}
 
 local started = false
@@ -71,6 +73,11 @@ function MilitaryController.Start()
 	local costLabel = panel:WaitForChild("CostLabel") :: TextLabel
 	local recruitButton = panel:WaitForChild("RecruitButton") :: TextButton
 	local maxRecruitButton = panel:WaitForChild("MaxRecruitButton") :: TextButton
+	-- Points to your cheapest town when it isn't the province on screen.
+	local cheaperButton = recruitButton:Clone()
+	cheaperButton.Name = "CheaperButton"
+	cheaperButton.Visible = false
+	cheaperButton.Parent = panel
 	recruitBox.Visible = false; recruitBox.Active = false; recruitBox.TextEditable = false
 	maxRecruitButton.Visible = false; maxRecruitButton.Active = false
 	local recruitBar: any
@@ -101,6 +108,18 @@ function MilitaryController.Start()
 	local function recruitmentProvince(): any
 		for _, row in recruitmentProvinces do if row.territoryId == selectedValue.Value then return row end end
 		return nil
+	end
+	local function cheaperProvince(): any
+		local shown = recruitmentProvince()
+		local best = shown
+		for _, row in recruitmentProvinces do if not best or row.priceTenths < best.priceTenths then best = row end end
+		return if best ~= shown then best else nil
+	end
+	-- Nil unless this screen is open on one of your provinces.
+	local function recruitRide(): Ride.Status?
+		local province = recruitmentProvince()
+		if not province or not shell.Visible or gui:GetAttribute("MilitaryContextMode") ~= "Recruit" or gui:GetAttribute("MatchEnded") == true then return nil end
+		return Ride.Status(province.territoryId)
 	end
 	local total = 0
 	local available = 0
@@ -135,12 +154,17 @@ function MilitaryController.Start()
 		local cost, amount = RecruitmentPolicy.Preview(spendableGold or 0, recruitPercent, total, cap, if province then province.townLevel else 0)
 		local ended = gui:GetAttribute("MatchEnded") == true
 		local canEdit = hasState and spendableGold ~= nil and not ended and recruitFlight == nil and province ~= nil
+		local ride = recruitRide()
+		local away = ride ~= nil and not ride.here and recruitFlight == nil
 		recruitBar.Set(recruitPercent, string.format("%d troops for %g gold", amount, cost), canEdit)
 		local lines = {}
 		if ended then table.insert(lines, "The match is over.")
 		elseif recruitFlight then table.insert(lines, "Recruiting…")
 		elseif not hasState or spendableGold == nil then table.insert(lines, "Loading…")
 		elseif not province then table.insert(lines, "Pick one of your own provinces to recruit.")
+		elseif ride and away then
+			table.insert(lines, "You have to be here to recruit.")
+			if ride.note then table.insert(lines, ride.note) end
 		elseif total >= cap then table.insert(lines, "Army full. Build a Town to raise your limit.")
 		elseif cost == 0 then table.insert(lines, "Not enough gold or army room for 10 troops.")
 		end
@@ -149,7 +173,15 @@ function MilitaryController.Start()
 		costLabel.Text = table.concat(lines, "\n")
 		recruitButton.Text = if recruitFlight then "Recruiting…" elseif amount > 0 then string.format("Recruit %d troops", amount) else "Recruit"
 		recruitButton.Active = canEdit and cost >= 1
+		if ride and away then
+			recruitButton.Active = ride.label ~= nil
+			if ride.label then recruitButton.Text = ride.label end
+		end
 		PrototypeGuiTheme.applyPrimaryButton(recruitButton, recruitButton.Active)
+		local cheaper = cheaperProvince()
+		cheaperButton.Visible = cheaper ~= nil and not ended and gui:GetAttribute("MilitaryContextMode") == "Recruit"
+		if cheaper then cheaperButton.Text = string.format("Cheaper in %s: %g gold per 10", territoryNames[cheaper.territoryId] or cheaper.territoryId, cheaper.priceTenths / 10) end
+		PrototypeGuiTheme.applyPrimaryButton(cheaperButton, true)
 	end
 	recruitBar = CommitmentBar.Create(panel, "RecruitmentBar", recruitButton.ZIndex, function(percent: number, _final: boolean)
 		recruitPercent = percent
@@ -576,6 +608,8 @@ function MilitaryController.Start()
 	recruitButton.MouseButton1Click:Connect(function()
 		if recruitFlight or not recruitButton.Active or gui:GetAttribute("MatchEnded") or spendableGold == nil then return end
 		local province = recruitmentProvince(); if not province then return end
+		local ride = recruitRide()
+		if ride and not ride.here then Ride.Go(province.territoryId); return end
 		local cost, amount = RecruitmentPolicy.Preview(spendableGold, recruitPercent, total, cap, province.townLevel)
 		if cost < 1 then return end
 		recruitSequence += 1
@@ -583,6 +617,10 @@ function MilitaryController.Start()
 		recruitStatus = ""
 		updateCost()
 		MatchIntent.Send(intent, "Recruit", amount, recruitSequence, selectedValue.Value, province.ownershipRevision, province.townLevel)
+	end)
+	cheaperButton.MouseButton1Click:Connect(function()
+		local cheaper = cheaperProvince()
+		if cheaper then Map.Select(cheaper.territoryId, "silent") end
 	end)
 	local economyIntent = remotes:WaitForChild("EconomyClientEvent") :: RemoteEvent
 	local economyPush = remotes:WaitForChild("EconomyServerEvent") :: RemoteEvent
@@ -607,6 +645,7 @@ function MilitaryController.Start()
 	end)
 
 	selectedValue:GetPropertyChangedSignal("Value"):Connect(function()
+		recruitStatus = ""
 		syncCommitInputToSession()
 		render()
 	end)

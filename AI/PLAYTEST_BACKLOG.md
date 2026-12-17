@@ -289,6 +289,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** Price and vote are clear to everyone, gold and land always move together, and losing land this way feels fair. The vote card isn't a nuisance in a fight.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
 
+### HERE-MP-01 — Leaving the front to recruit (two or three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Build up a Town away from the border, ride back to recruit, and have a rival attack while you are gone.
+- **Expected:** The trip feels worth the price, the risk feels fair, and matches don't stall.
+- **Agent evidence:** The rule passed in Studio Solo with made-up rulers on 2026-12-16; match length was simulated.
+
 ### DIP-MP-01 — Peace between allies (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

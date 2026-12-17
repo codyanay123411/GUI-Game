@@ -7,6 +7,7 @@ local Territory = require(script.Parent.TerritoryMapService)
 local Hierarchy = require(script.Parent.PoliticalHierarchyService)
 local Economy = require(script.Parent.EconomyService)
 local Match = require(script.Parent.MatchState)
+local Travel = require(script.Parent.RulerTravelService)
 local Config = require(ReplicatedStorage.Shared.Config.BuildingConfig)
 local Buildings = require(ReplicatedStorage.Shared.Util.BuildingPolicy)
 local Policy = require(ReplicatedStorage.Shared.Util.FarmPolicy)
@@ -135,6 +136,7 @@ end
 local function purchase(rulerId: string?, result: any, kind: string, id: string, expected: number, revision: number, operation: string, expectedCapital: number?)
 	local owned = rulerId ~= nil and Territory.GetOwnerRulerId(id) == rulerId
 	if kind == "Capital" and expectedCapital ~= nil and (not rulerId or expectedCapital ~= (capitalRevision[rulerId] or 0)) then result.message = "Capital changed. Review again.";return end
+	if owned and not Match.IsEnded() and Travel.MustGo(rulerId :: string, id) then result.message = "You have to be there.";return end
 	local level = Service.GetLevel(id, kind)
 	local capitalId = if rulerId then capitals[rulerId] else nil
 	if kind == "Capital" and ruins[id] then level = 0 end

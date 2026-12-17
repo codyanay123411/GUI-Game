@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Be there to recruit and build
+
+Recruiting, building and appointing lords need you in the province, and Towns make troops much cheaper. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Capital blocked after rejoining, fixed
 
 Rejoining no longer brings back an old "a rival realm has reached your land". [Evidence](PROGRESS.md).

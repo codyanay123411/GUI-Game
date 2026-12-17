@@ -1,5 +1,18 @@
 # Progress
 
+## Be there to recruit and build, step 1 — 2026-12-16
+
+You have to be in a province to recruit, build, upgrade, repair, place or move a Capital, or appoint a lord there. Anywhere else, the screens offer **Go here** with the ride time. Each Town level now takes 1 gold off 10 troops: 9, 8, 7, 6, 5 instead of 9.8 to 9. From the approved [design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md). New: `RideHere`. Changed: `RulerTravelService.MustGo`, `BuildingService`, `MilitaryService`, `LordService`, `BuildingConfig`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `StrategyPresentationController`.
+
+- **Settled while building:** the recruit screen's cheapest-town button shows that town, with its own ride time, rather than setting off at once. A battle you lead elsewhere also stops you recruiting at home.
+- **Balance (300 simulated matches a row, in the design):** won within 45 minutes goes from 71, 67, 63 and 67% to 77, 63, 55 and 54% with 1, 2, 3 and 5 players. The opening is unchanged. AI lords also pay the new prices, which is not measured; they only build a Town once their army is full. AI rulers never build Towns.
+- **Also fixed:** recruiting the most you can used a damaged Town's cheaper price to work out the amount, then charged the full price.
+- **Studio tested (Solo, made-up rulers):** 29 of 29: every action refused away at no cost and accepted in place, riding, fighting elsewhere, lost land, AI lords, an AI ruler and a restart.
+- **Screens (text and density 1.1):** build, recruit and appoint panels away, riding and arrived, clicked through for real. No errors of ours.
+- **Not tested:** real players, phone, published server, how players use the chance to strike (HERE-MP-01).
+- **Director acceptance:** not yet.
+- **Next:** step 2, AI rulers riding to spend. Until then they act from anywhere.
+
 ## Capital wrongly blocked after rejoining — 2026-12-16
 
 Reported by the Director: after rejoining and taking land back with the admin command, a Capital was refused because "a rival realm has reached your land", with no rival near. The game keeps that mark for the whole match, and a player who rejoins gets the same ruler ID, so the old mark was waiting for them. It is now cleared when a ruler leaves. Moving land with the admin command also makes the game look at the map again, for everyone. Changed: `BuildingService`, `AdminBridge`.

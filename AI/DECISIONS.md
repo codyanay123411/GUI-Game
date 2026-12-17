@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Be there to recruit and build
+
+The Director asked for, then approved, the [design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md): what happens in a province needs its ruler there, so leaving the front is a choice with a risk. It supersedes "build, recruit and appoint lords from anywhere" in the ruler travel design, and the Town recruit prices 9.8 to 9 become 9 to 5.
+
 ## 2026-12-16 — Alliances matter
 
 The Director approved the [design](../docs/superpowers/specs/2026-12-16-alliances-design.md): allies are at peace, breaking a deal takes a minute, and one ally on each side can ride to a battle and fight in it. Built in three steps: peace, helping defend, helping attack. This supersedes "breaking has no delay" and "no military help" in Diplomacy V0.1.
