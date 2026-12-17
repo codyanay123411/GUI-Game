@@ -10,6 +10,7 @@ local HttpService = game:GetService("HttpService")
 local Hierarchy = require(script.Parent.PoliticalHierarchyService)
 local Territory = require(script.Parent.TerritoryMapService)
 local Diplomacy = require(script.Parent.DiplomacyService)
+local Council = require(script.Parent.PoliticalCouncilService)
 local AdminConfig = require(script.Parent.AdminConfig)
 local Policy = require(script.Parent.CommunicationsPolicy)
 local MatchState = require(script.Parent.MatchState)
@@ -44,17 +45,25 @@ local function eligible(w: any, context: Context, player: Player): boolean
 	return not excluded[player.UserId] and Policy.Member(w, context, w.users[player.UserId])
 end
 
--- For admin logs: which chat it was, then who the sender is. Never "you" or "yours".
-local function observed(w: any, context: Context, sender: any): (string, string)
+-- Who is speaking, in the map's own colors. The badge depends on who reads it.
+local function speaker(w: any, sender: any, badgeFor: (onCouncil: boolean) -> (string?, string?)): any
+	local seats = if sender.liegeId ~= "" then Council.GetCouncilMembers(sender.liegeId) else {}
+	local badge, badgeText = badgeFor(table.find(seats, sender.rulerId) ~= nil)
+	return {
+		title = sender.titleName, name = sender.displayName, badge = badge, badgeText = badgeText,
+		color = Territory.GetColorIndex(sender.rulerId), realmColor = Territory.GetColorIndex(sender.rootRulerId),
+	}
+end
+
+-- For admin logs: which chat it was, and the sender without any "you" or "yours".
+local function observed(w: any, context: Context, from: Player): (string, any)
+	local sender = w.users[from.UserId]
 	local other = if context.kind == "direct"
 		then w.users[if sender.userId == context.left then context.right else context.left] else nil
-	if not other then
-		return "[" .. string.gsub(context.label, " — ", ": ", 1) .. "] ", " (" .. sender.titleName .. ")"
-	end
-	local relation = if other.liegeId == sender.rulerId then "liege of " .. other.displayName
-		elseif sender.liegeId == other.rulerId then "vassal of " .. other.displayName
-		else "neighbor"
-	return "[Direct: " .. other.displayName .. "] ", " (" .. sender.titleName .. ", " .. relation .. ")"
+	local who = speaker(w, sender, function(onCouncil) return Policy.Standing(w, context, sender, onCouncil) end)
+	-- Moderators need the account, which can differ from the name players see.
+	if who.name ~= from.Name then who.account = from.Name end
+	return "[" .. (if other then "Direct: " .. other.displayName else (string.gsub(context.label, " — ", ": ", 1))) .. "]", who
 end
 
 -- Nil when this recipient may not see the message. Never yields or uses cached membership.
@@ -63,13 +72,14 @@ local function identityFor(context: Context, from: Player, to: Player, messageId
 	local ordinary = Policy.Deliver(w, context, from.UserId, to.UserId, false)
 	local observing = observer(to) and Policy.Deliver(w, context, from.UserId, to.UserId, true)
 	if not ordinary and not observing then return nil end
-	local chat, note
-	if observing then chat, note = observed(w, context, w.users[from.UserId]) end
+	local sender, reader = w.users[from.UserId], w.users[to.UserId]
+	local chat, observedSpeaker
+	if observing then chat, observedSpeaker = observed(w, context, from) end
 	return {
 		messageId = messageId, contextId = context.id, kind = context.kind,
 		label = context.label, ordinary = ordinary, observing = observing,
-		prefix = Policy.Prefix(w, context, from.UserId, to.UserId),
-		observedName = if observing then from.Name else nil, observedChat = chat, observedNote = note,
+		speaker = if ordinary then speaker(w, sender, function(onCouncil) return Policy.Badge(w, sender, reader, onCouncil), nil end) else nil,
+		observedChat = chat, observedSpeaker = observedSpeaker,
 	}
 end
 
@@ -142,17 +152,21 @@ end
 
 local function stateFor(player: Player, w: any): any
 	local rows, contacts = {}, {}
+	local me = w.users[player.UserId]
 	for _, context in contexts do
 		if eligible(w, context, player) then
-			table.insert(rows, { id = context.id, kind = context.kind, label = context.label,
+			local label, whose = Policy.Label(w, context, me)
+			table.insert(rows, { id = context.id, kind = context.kind, label = label,
+				color = if whose then Territory.GetColorIndex(whose) else nil,
 				channelName = context.channel and context.channel.Name or "", canSend = true,
 				platformBlocked = context.platformBlocked == true })
 		end
 	end
-	local me = w.users[player.UserId]
 	for _, other in Players:GetPlayers() do
-		if other ~= player and not excluded[other.UserId] and Policy.Direct(w, me, w.users[other.UserId]) then
-			table.insert(contacts, { userId = other.UserId, name = other.Name })
+		local ruler = w.users[other.UserId]
+		if other ~= player and not excluded[other.UserId] and Policy.Direct(w, me, ruler) then
+			table.insert(contacts, { userId = other.UserId, name = ruler.displayName, title = ruler.titleName,
+				color = Territory.GetColorIndex(ruler.rulerId) })
 		end
 	end
 	table.sort(rows, function(a, b) return a.id < b.id end)

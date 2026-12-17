@@ -37,4 +37,22 @@ function RealmColors.ByIndex(index: number): Color3
 	return RealmColors.Palette[i]
 end
 
+local function light(color: Color3): number
+	local function channel(value: number): number
+		return if value <= 0.04045 then value / 12.92 else ((value + 0.055) / 1.055) ^ 2.4
+	end
+	return 0.2126 * channel(color.R) + 0.7152 * channel(color.G) + 0.0722 * channel(color.B)
+end
+
+-- The same color as text: brightened only as far as dark panels need.
+function RealmColors.Readable(index: number): Color3
+	local color = RealmColors.ByIndex(index)
+	local shown = color
+	for step = 1, 10 do
+		if light(shown) >= 0.24 then break end
+		shown = color:Lerp(Color3.new(1, 1, 1), step / 12)
+	end
+	return shown
+end
+
 return RealmColors

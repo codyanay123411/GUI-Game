@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
 local TextService = game:GetService("TextService")
 local Config = require(ReplicatedStorage.Shared.Config.CommunicationsConfig)
+local Identity = require(ReplicatedStorage.Shared.Util.ChatIdentity)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local ObserverLog = require(script.Parent.ObserverLog)
 local Controller = {}
@@ -44,7 +45,7 @@ function Controller.Start()
 	local push = remotes:WaitForChild("CommunicationsServerEvent") :: RemoteEvent
 	local channels = TextChatService:WaitForChild("TextChannels")
 	local rows: { [string]: any } = {}
-	local logs: { [string]: { string } } = {}
+	local logs: { [string]: { any } } = {} -- { head, plain, rich }; rich is what shows.
 	local shown: { [string]: boolean } = {}
 	local unread: { [string]: number } = {}
 	local identity: { [string]: any } = {}
@@ -60,6 +61,11 @@ function Controller.Start()
 	local noticeToken = 0
 	local listRows: { [string]: TextButton } = {}
 	local labels: { [string]: string } = {}
+	local dots: { [string]: number } = {}
+	local plainText = ""
+	body.RichText = true
+	-- The shared theme turns rich text off when it styles the panel.
+	body:GetPropertyChangedSignal("RichText"):Connect(function() body.RichText = true end)
 
 	-- Conversations sit directly on the panel; only the transcript is a filled box.
 	list.BackgroundTransparency = 1
@@ -146,23 +152,23 @@ function Controller.Start()
 			arrange()
 		end)
 	end
-	-- Server label, with your own name left out of one-to-one chats.
+	-- A dot in the other ruler's map color, then the chat's name.
+	local function dotted(color: any, text: string): string
+		return "<font size=\"22\">" .. Identity.Tint("●", if typeof(color) == "number" then Identity.RulerColor(color) else Theme.Colors.textMuted)
+			.. "</font>  " .. Identity.Safe(text)
+	end
 	local function labelFor(id: string): string
 		local row = rows[id]
 		if row then
-			local short = row.label
-			if row.kind == "direct" then
-				short = string.gsub(short, player.Name .. " ↔ ", "", 1)
-				short = string.gsub(short, " ↔ " .. player.Name .. "$", "", 1)
-			end
-			labels[id] = (string.gsub(short, " — ", ": ", 1))
-			return labels[id]
+			labels[id] = row.label
+			dots[id] = row.color
+			return dotted(row.color, row.label)
 		end
-		return (labels[id] or "Old chat") .. " (ended)"
+		return dotted(dots[id], (labels[id] or "Old chat") .. " (ended)")
 	end
 
 	local function fitTranscript()
-		local height = TextService:GetTextSize(body.Text, body.TextSize, body.Font,
+		local height = TextService:GetTextSize(plainText, body.TextSize, body.Font,
 			Vector2.new(math.max(1, transcript.AbsoluteSize.X - 26), 100000)).Y + 8
 		body.AutomaticSize = Enum.AutomaticSize.None
 		body.Position = UDim2.fromOffset(10, 8)
@@ -201,23 +207,41 @@ function Controller.Start()
 		send.Text = if sending then "…" else "Send"
 		-- The highlighted conversation already names the chat, and the input says when it is closed.
 		status.Text = if notice ~= "" then notice else standingStatus()
-		body.Text = table.concat(logs[selected] or {}, "\n\n")
+		-- Lines in a row from one speaker share a single name line.
+		local plain, rich = {}, {}
+		local last = nil
+		for _, entry in logs[selected] or {} do
+			local same = entry.head ~= nil and last ~= nil and last.head == entry.head
+			if last and not same then table.insert(plain, ""); table.insert(rich, "") end
+			if entry.head and not same then table.insert(plain, entry.plainHead); table.insert(rich, entry.head) end
+			table.insert(plain, entry.plain)
+			table.insert(rich, entry.rich)
+			last = entry
+		end
+		plainText = table.concat(plain, "\n")
+		body.Text = table.concat(rich, "\n")
 		fitTranscript()
 		arrange()
 		task.defer(function()
 			transcript.CanvasPosition = Vector2.new(0, math.max(0, transcript.AbsoluteCanvasSize.Y - transcript.AbsoluteWindowSize.Y))
 		end)
 	end
-	local function append(id: string, line: string)
+	local function append(id: string, text: string, speaker: any?)
 		local log = logs[id]
 		if not log then log = {}; logs[id] = log end
-		table.insert(log, line)
+		local entry: any = { plain = text, rich = Identity.Tint(text, if speaker then Theme.Colors.textPrimary else Theme.Colors.textMuted) }
+		if speaker then
+			local name, richName = Identity.Name(speaker)
+			local badge, richBadge = Identity.Badge(speaker)
+			entry.plainHead, entry.head = name .. badge, richName .. richBadge
+		end
+		table.insert(log, entry)
 		while #log > Config.HistoryLimit do table.remove(log, 1) end
 	end
 	local function explain()
 		local row = rows[selected]
 		if row then
-			append(selected, "[SYSTEM] " .. (Config.Help[row.kind] or "This context is unavailable."))
+			append(selected, "System: " .. (Config.Help[row.kind] or "This context is unavailable."))
 			shown[selected] = true
 		end
 		refresh()
@@ -242,6 +266,7 @@ function Controller.Start()
 		local item = Instance.new("TextButton")
 		item.Size = UDim2.new(1, -8, 0, rowHeight())
 		item.LayoutOrder = order
+		item.RichText = true
 		item.Text = text
 		item.ZIndex = panel.ZIndex + 1
 		item.TextTruncate = Enum.TextTruncate.AtEnd
@@ -305,7 +330,7 @@ function Controller.Start()
 	Theme.PresentationChanged.Event:Connect(function() task.defer(renderList) end)
 	local function show(id: string, meta: any, text: string, userId: number?)
 		if meta.ordinary then
-			append(meta.contextId, meta.prefix .. text)
+			append(meta.contextId, Identity.Typed(text), meta.speaker)
 			if userId ~= player.UserId and (selected ~= meta.contextId or not panel.Visible) then
 				unread[meta.contextId] = (unread[meta.contextId] or 0) + 1
 				if userId then
@@ -313,7 +338,7 @@ function Controller.Start()
 				end
 			end
 		end
-		if meta.observing and userId then ObserverLog.Add(userId, meta.observedName, meta.observedChat, text, meta.observedNote) end
+		if meta.observing and userId then ObserverLog.Add(userId, meta.observedChat, text, meta.observedSpeaker) end
 		renderList()
 		refresh()
 	end
@@ -417,13 +442,13 @@ function Controller.Start()
 		contacts.Visible = not contacts.Visible
 		transcript.Visible = not contacts.Visible
 		for _, child in contacts:GetChildren() do if child:IsA("TextButton") then child:Destroy() end end
-		for i, contact in availableContacts do button(contacts, contact.name, i, function() MatchIntent.Send(intent, "OpenDirect", contact.userId) end) end
+		for i, contact in availableContacts do button(contacts, dotted(contact.color, contact.title .. " " .. contact.name), i, function() MatchIntent.Send(intent, "OpenDirect", contact.userId) end) end
 		refresh()
 	end)
 	MatchIntent.OnChanged(function()
 		rows, logs, shown, unread, identity, pending, seen, submitted = {}, {}, {}, {}, {}, {}, {}, {}
 		availableContacts = {};selected = "diplomatic";sending = false
-		labels = {};notice = "";noticeToken += 1
+		labels, dots = {}, {};notice = "";noticeToken += 1
 		input.Text = "";renderList();refresh()
 	end)
 	MatchIntent.Send(intent, "Ready")

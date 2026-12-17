@@ -3,6 +3,9 @@
 -- Shows observed chat in the admin panel's Logs tab, on this admin's screen only.
 -- Kohl already logs every chat line without saying which chat it was in, so each
 -- observed message takes that line's place instead of appearing twice.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Identity = require(ReplicatedStorage.Shared.Util.ChatIdentity)
+local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local ObserverLog = {}
 
 local MATCH_SECONDS = 15
@@ -19,18 +22,70 @@ local function isPlainChat(line: any): boolean
 	return not line.observed and line[6] == nil and line[4] ~= nil and K.Logger:decode(line[2]) == "CHAT"
 end
 
+-- Staff names are bold in their Kohl rank's color; everyone else is white.
+local function logName(userId: number?, name: string): string
+	local ok, rank, role = pcall(K.Auth.getRank, userId or 0)
+	local mod = K.Data.roles and K.Data.roles.mod
+	if ok and userId and mod and role and role.color and rank >= mod._rank then
+		return "<b><font color=\"" .. role.color .. "\">" .. Identity.Safe(name) .. "</font></b>"
+	end
+	return Identity.Tint(name, Color3.new(1, 1, 1))
+end
+
+local function faded(text: string): string
+	return "<font transparency=\"0.5\">" .. text .. "</font>"
+end
+
+-- Kohl draws each line first, then this colors it. If the hook ever goes missing,
+-- lines still read the same, just uncolored.
+local painted = false
+local function paint(): boolean
+	local logs = K.client and K.client.dashboard and K.client.dashboard.Logs
+	local hook = logs and logs.RenderItem
+	if painted then return true end
+	if typeof(hook) ~= "table" or typeof(hook._value) ~= "function" then return false end
+	painted = true
+	local base = hook._value
+	hook._value = function(self: any, item: any, line: any)
+		base(self, item, line)
+		local label = item._instance:FindFirstChild("TextLabel")
+		if not label or not line[5] then return end
+		if line.observed then
+			local _, name = Identity.Name(line.speaker, logName(line[4], line.speaker.name))
+			local _, badge = Identity.Badge(line.speaker)
+			-- The green chat name stands in for Kohl's CHAT tag, leaving more room for the message.
+			local text = faded(os.date("%X", line[3]) :: string) .. " <font color=\"#0f8\">" .. Identity.Safe(line.chat) .. "</font> " .. name .. ": " .. Identity.Tint(line.said, Theme.Colors.textPrimary)
+				.. badge .. Identity.Tint(line.account, Theme.Colors.textMuted)
+			label.Text = text
+			item._instance.Text = os.date("%X", line[3]) .. " " .. line[5] .. ": " .. line[1] -- What copying a row gives.
+			item.tipText = faded(os.date("%y-%m-%d", line[3]) :: string) .. " " .. text
+			return
+		end
+		-- Every other line keeps Kohl's layout; only the name changes.
+		local old = "<font transparency='0.5'>" .. line[5] .. ":</font>"
+		local from, to = string.find(label.Text, old, 1, true)
+		if from and to then
+			label.Text = string.sub(label.Text, 1, from - 1) .. logName(line[4], line[5]) .. ":" .. string.sub(label.Text, to + 1)
+		end
+	end
+	return true
+end
+
 local function refresh()
 	local dashboard = K.client and K.client.dashboard
 	if dashboard and dashboard.Logs then dashboard.Logs:updateList() end
 end
 
--- Rows are one line, so the message comes before the details about its sender.
-function ObserverLog.Add(userId: number, name: string, chat: string, text: string, note: string)
+-- Same colors as the Messages tab. Rows are one line, so the message comes before
+-- the sender's badge and account; hovering a row shows all of it.
+function ObserverLog.Add(userId: number, chat: string, text: string, speaker: any)
 	if not K then return end
-	text = K.Util.String.unescapeRichText(text)
+	text = Identity.Typed(text)
 	local now, logs = workspace:GetServerTimeNow(), K.Data.logs
-	local line: any = { chat .. text .. note, K.Logger:encode("CHAT"), now, math.abs(userId), name }
-	line.observed = true
+	local account = if speaker.account then "  @" .. speaker.account else ""
+	local line: any = { text .. (Identity.Badge(speaker)) .. account, K.Logger:encode("CHAT"), now, math.abs(userId),
+		chat .. " " .. (Identity.Name(speaker)) }
+	line.observed, line.chat, line.speaker, line.said, line.account = true, chat, speaker, text, account
 	for index = #logs, 1, -1 do
 		local other = logs[index]
 		if now - other[3] > MATCH_SECONDS then break end
@@ -70,6 +125,13 @@ function ObserverLog.Attach(interface: any)
 	if K then return end
 	K = interface
 	K.Remote.Log:Connect(function(line) task.defer(plainArrived, line) end)
+	-- Kohl builds its Logs tab a little after this runs.
+	task.spawn(function()
+		for _ = 1, 60 do
+			if paint() then refresh(); return end
+			task.wait(1)
+		end
+	end)
 end
 
 return ObserverLog

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Who's who in Messages and Logs
+
+Names carry their map color and one status badge. Observed chat in the admin Logs matches, and staff names there use their rank's color. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Clearer buttons, panels and council votes
 
 Gold buttons work from where you are, dark ones don't yet. Tidier province panels. The Realm tab explains the council and shows votes live. [Evidence](PROGRESS.md).

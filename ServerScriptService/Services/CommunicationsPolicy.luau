@@ -79,28 +79,68 @@ function Policy.Deliver(world: any, context: any, senderId: number, recipientId:
 	return true
 end
 
-function Policy.Prefix(world: any, context: any, senderId: number, viewerId: number): string
-	local sender, viewer = world.users[senderId], world.users[viewerId]
-	if not sender then
-		return ""
+-- The highest thing a speaker is to the reader, like the top role in a chat server.
+-- onCouncil says whether the speaker sits on the council of their own liege.
+function Policy.Badge(world: any, sender: any, viewer: any, onCouncil: boolean): string?
+	if not sender or not viewer then
+		return nil
 	end
-	local tag = ""
-	if viewer and (context.kind == "diplomatic" or context.kind == "direct") then
-		if viewer.liegeId == sender.rulerId then
-			tag = " [Liege]"
-		elseif sender.liegeId == viewer.rulerId then
-			tag = " [Subject]"
-		else
-			for _, agreement in world.agreements do
-				if agreement.alliance and ((agreement.leftRulerId == sender.rulerId and agreement.rightRulerId == viewer.rulerId)
-					or (agreement.rightRulerId == sender.rulerId and agreement.leftRulerId == viewer.rulerId)) then
-					tag = " [Ally]"
-					break
-				end
-			end
+	if sender.rulerId == viewer.rootRulerId then
+		return if #sender.vassalIds > 0 then "Leader" else Policy.AllyBadge(world, sender, viewer)
+	elseif viewer.liegeId == sender.rulerId then
+		return "Liege"
+	elseif onCouncil and (sender.liegeId == viewer.rulerId or sender.liegeId == viewer.liegeId) then
+		return "Council"
+	elseif sender.liegeId == viewer.rulerId then
+		return "Vassal"
+	end
+	return Policy.AllyBadge(world, sender, viewer)
+end
+
+function Policy.AllyBadge(world: any, sender: any, viewer: any): string?
+	for _, agreement in world.agreements do
+		if agreement.alliance and ((agreement.leftRulerId == sender.rulerId and agreement.rightRulerId == viewer.rulerId)
+			or (agreement.rightRulerId == sender.rulerId and agreement.leftRulerId == viewer.rulerId)) then
+			return "Ally"
 		end
 	end
-	return "[" .. sender.titleName .. "]" .. tag .. " " .. sender.displayName .. ": "
+	return nil
+end
+
+-- The same for an admin observer, who is neutral: it names the other ruler, never "you".
+function Policy.Standing(world: any, context: any, sender: any, onCouncil: boolean): (string?, string?)
+	local liege = world.rulers[sender.liegeId]
+	if context.kind == "direct" then
+		local other = world.users[if sender.userId == context.left then context.right else context.left]
+		if other and other.liegeId == sender.rulerId then
+			return "Liege", "Liege of " .. other.displayName
+		elseif other and Policy.AllyBadge(world, sender, other) then
+			return "Ally", "Ally of " .. other.displayName
+		end
+	end
+	if not liege then
+		return if #sender.vassalIds > 0 then "Leader" else nil, nil
+	end
+	return if onCouncil then "Council" else "Vassal", (if onCouncil then "Council of " else "Vassal of ") .. liege.displayName
+end
+
+-- What this member calls the chat, and whose color marks it.
+function Policy.Label(world: any, context: any, viewer: any): (string, string?)
+	if context.kind == "council" then
+		local owner = world.rulers[context.owner]
+		return if owner.rulerId == viewer.rulerId then "Your council" else owner.displayName .. "'s council", owner.rulerId
+	elseif context.kind == "alliance" then
+		for _, agreement in world.agreements do
+			if agreement.alliance and agreement.allianceInstanceId == context.instanceId then
+				local other = world.rulers[if agreement.leftRulerId == viewer.rulerId then agreement.rightRulerId else agreement.leftRulerId]
+				return "Ally: " .. other.displayName, other.rulerId
+			end
+		end
+	elseif context.kind == "direct" then
+		local other = world.users[if viewer.userId == context.left then context.right else context.left]
+		return "Direct: " .. other.displayName, other.rulerId
+	end
+	return context.label, nil
 end
 
 return Policy

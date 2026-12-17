@@ -200,6 +200,11 @@ function TerritoryMapService.GetOwnerRulerId(territoryId: string): string?
 	return ownerByTerritory[territoryId]
 end
 
+-- Nil until a ruler first holds land.
+function TerritoryMapService.GetColorIndex(rulerId: string): number?
+	return colorIndexByRuler[rulerId]
+end
+
 function TerritoryMapService.GetOwnedTerritoryIds(rulerId: string): { string }
 	local owned = territoriesByRuler[rulerId]
 	if not owned then

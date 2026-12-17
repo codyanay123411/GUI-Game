@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-16 — Chat names show territory color and highest status
+
+Director direction: a speaker's title takes their territory's color and the highest status wins, like Discord roles. This replaces the earlier tag rule (Liege/Subject, then Ally, and title only in Council and Allies chats). In the admin Logs a staff member's name takes their staff rank's color and everyone else's is white.
+
 ## 2026-12-16 — The council stays automatic
 
 Offered the choice of rulers picking their council, the Director kept it automatic, the strongest connected player vassals with land, and asked for it to be explained better in the Realm tab. Button color now means what you can do from where you are: gold works, dark doesn't.

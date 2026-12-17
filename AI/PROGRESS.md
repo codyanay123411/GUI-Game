@@ -1,5 +1,21 @@
 # Progress
 
+## Second GUI polish, step 3: who's who in Messages and Logs — 2026-12-16
+
+The Director asked for names to carry their territory color and their highest status, like Discord roles, for observed chat in the admin Logs to look the same, and for staff to stand out there by name color alone. Delivery, membership and privacy rules are unchanged. New: `Shared/Util/ChatIdentity` (one formatter for both places). Changed: `CommunicationsPolicy`, `CommunicationsService`, `TerritoryMapService` (`GetColorIndex`), `CommunicationsController`, `ObserverLog`, `CommunicationsConfig`, `RealmColors`.
+
+- **Messages:** the title is in the realm's map color and the name in the ruler's own, so a vassal shows both. One badge follows, the highest of Realm leader, Your liege, Council, Ally, Your vassal. Lines in a row from one person share a name line.
+- **Chat names:** "Your council", "Vee's council", "Ally: Vee", "Direct: Bram", each with a dot in that ruler's color. Neighbors to message get the dot and title too.
+- **Logs, observed chat:** same colors, with a neutral badge ("Vassal of Vee", never "Your vassal"). The message comes before the badge and account name; hovering a row shows all of it. The green chat name replaces the CHAT tag.
+- **Logs, every line:** staff names (Moderator and up) are bold in their Kohl rank's color, everyone else's white. `ObserverLog` wraps Kohl's `RenderItem` while running; no vendor file changed, and if that hook goes missing the lines stay readable, uncolored. While searching, Kohl's own highlight replaces the name color on ordinary lines.
+- **Player text** is made safe before it is shown in color: a real native message with `<b>` and `&` appeared as typed. Roblox delivers that text already escaped.
+- **Automatically tested:** 22 badge cases; all sources compile; Studio and disk match.
+- **Studio tested (Solo):** Messages, neighbor list and Logs viewed with made-up rulers and staff; Messages also at 1.1 text and UI scale with 0.8 opacity; one real message sent and listed once in Logs; hover and search. No errors of ours.
+- **Multiplayer tested (three Studio clients, test chat):** each saw the right names, colors and badges in public chat, and council members in the council's. An observer's Logs got the public, council and direct messages with neutral badges; nobody else's did, and nothing from before it was turned on.
+- **Not tested:** real accounts, real staff below Game Creator, phone.
+- **Director acceptance:** not yet.
+- **Next:** (4) map marks: the attack "+" is small and can sit under a crest, and Recenter is tight at the largest text.
+
 ## Second GUI polish, step 2: button colors, province panels, council votes — 2026-12-16
 
 The Director asked for gold to mean "you can do this from where you are" and dark to mean you can't, for the province panels to be tidied, and for the council and its votes to be clear in the Realm tab. The council itself stays automatic, the Director's choice. No rules, prices or balance changed. Changed: `ContextActionResolver` (`ready` on each action), `ContextRadialController`, `MapContextController`, `PoliticalHierarchyController`, `PoliticalPermissionsController`, `CouncilVoteService`.

@@ -116,13 +116,17 @@ Known and left for later steps: the radial menu covers the key/caption near map 
 
 **Not tested:** a player leaving or joining with the form open (the existing handlers refresh the list), more than one page of recorded players, phone-size windows, real storage and a published server. Not Director-accepted.
 
+## Who's who in chat — 2026-12-16
+
+`Shared/Util/ChatIdentity` formats speakers for Messages and the admin Logs; don't color names elsewhere by hand. Ruler colors come from `RealmColors.Readable`, which brightens the map color only as far as dark panels need. Badge names and colors live in `CommunicationsConfig.Badges`. The server picks the badge (`CommunicationsPolicy.Badge` for players, `Standing` for observers). Player text must go through `ChatIdentity.Typed` and `Safe` before rich text. The shared theme turns rich text off on the transcript, so `CommunicationsController` turns it back on.
+
 ## Messages and Players — 2026-12-15
 
 **Messages**
 
 - `CommunicationsController` now lays out its own panel; `StrategyPresentationController` only sizes the drawer. The chat box takes whatever space the conversation list leaves.
 - Conversations are left-aligned rows ordered Diplomatic, Council, Allies, Direct, then ended chats. The open one is gold; others show "2 new" when unread. Rows stay in place between updates. They own their colors, so `ThemeRole` is cleared on them.
-- Direct rows show only the other player's name. Ended chats keep their name instead of showing an internal ID.
+- Chat names and speaker colors: see "Who's who in chat" below. Ended chats keep their name instead of showing an internal ID.
 - The line repeating the open chat's name is gone. Notices ("No neighbors to message yet.") clear after six seconds.
 - Help moved beside the title. The `[SYSTEM]` channel explanation and `help` command are unchanged, as the design requires.
 
