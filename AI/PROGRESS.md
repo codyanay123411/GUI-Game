@@ -15,7 +15,7 @@
 - **Multiplayer tested (three Studio clients):** riders stood, rode and faced off within one stud of each other on every screen; one left and their rider went.
 - **Not tested:** phones, weak PCs, real accounts, a peaceful sea trip, a lost attack's ride home, several allies in one battle.
 - **Director acceptance:** not yet.
-- **Next:** the Director plays with it. Step 3 of the map, 3D towns and castles, needs its own design and approval.
+- **Next:** the Director plays with it. Step 3 of the map, [towns and castles](../docs/superpowers/specs/2026-12-16-towns-and-castles-design.md), is designed and waits for the Director's approval.
 
 ## 3D map, first step: built — 2026-12-16
 
