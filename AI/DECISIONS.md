@@ -2,7 +2,7 @@
 
 ## 2026-12-16 — Bannerlord is the goal for the 3D map
 
-The Director wants the 3D map to behave and look as close to Mount & Blade II: Bannerlord's campaign map as possible, and liked the first preview. The [design](../docs/superpowers/specs/2026-12-16-3d-map-design.md) was revised to match and still needs approval.
+The Director wants the 3D map to behave and look as close to Mount & Blade II: Bannerlord's campaign map as possible, and liked the first preview. This covers the map's look and behavior only; travel, battles and every other rule stay as built, so riders can't be chased in the open. Step 1 of the [design](../docs/superpowers/specs/2026-12-16-3d-map-design.md) has the go-ahead.
 
 ## 2026-12-16 — No attack marks on the map
 

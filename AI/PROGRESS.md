@@ -1,13 +1,13 @@
 # Progress
 
-## 3D map, first step: design proposed — 2026-12-16
+## 3D map, first step: started — 2026-12-16
 
-[Design](../docs/superpowers/specs/2026-12-16-3d-map-design.md), waiting for the Director. Nothing is built. Revised the same day to follow Bannerlord's map: a camera that turns and follows, natural land up close, and riders before buildings.
+[Design](../docs/superpowers/specs/2026-12-16-3d-map-design.md). The Director gave the go-ahead for the map's look and behavior only. No map code is written yet. The first scenery kit (9 models) is made in Blender and waits for the Director to approve the look and the upload. Revised the same day to follow Bannerlord's map: a camera that turns and follows, natural land up close, and riders before buildings.
 
 - **Tried in a Studio Play session (Solo), then discarded:** terrain from the real province shapes, tilted camera, two ways to show realm colors. 60 frames a second and 4.0 seconds to build on the Director's PC; 42 of 42 test clicks found the right province.
 - **Not tested:** phones, weak PCs, several clients, the game's screens over the new map.
 - **Blender 5.3.1** builds and exports models by script. Studio has an approved upload folder outside the repository. No model has been uploaded; uploads belong to the owning group and can't be deleted by the agent, so ask first.
-- **Next:** the Director approves or changes the design.
+- **Next:** the Director approves the look and the upload of the kit, then the land, camera and map overlays are built.
 
 ## Second GUI polish, step 4: map marks — 2026-12-16
 

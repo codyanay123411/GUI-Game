@@ -1,6 +1,6 @@
 # 3D map, first step
 
-Status: **proposed 2026-12-16, waiting for the Director.** Revised the same day after the Director set the goal: the map should behave and look as close to Mount & Blade II: Bannerlord's as we can get. Nothing is built. A throwaway version was tried in Studio, which the Director liked, and removed.
+Status: **step 1 given the go-ahead by the Director 2026-12-16**, for how the map looks and behaves only. Game rules stay as built. Revised the same day after the Director set the goal: the map should behave and look as close to Mount & Blade II: Bannerlord's as we can get. Nothing is built. A throwaway version was tried in Studio, which the Director liked, and removed.
 
 ## What it is and why
 
@@ -26,7 +26,7 @@ The flat map becomes real 3D land: hills, mountains, forests, coasts and sea, se
 | Day, night and seasons | Looks only, never too dark to read | Step 4 |
 | Click a place to enter it | Visiting | Its own design |
 | Time stops when you stop | Not possible with several players | Never |
-| Ride to any spot and catch others in the open | **Open question.** Today rulers ride from province to province and can't be caught. | Decide before step 2 |
+| Ride to any spot and catch others in the open | No. The Director settled this 2026-12-16: travel and battles stay as they are. | Never |
 
 Camera controls were checked against [published control lists](https://www.gamepressure.com/mount-blade-ii-bannerlord/keybindings-controls/zdd0f3). The other Bannerlord entries are from general knowledge, so the Director should correct anything that is off.
 
@@ -59,13 +59,23 @@ Each needs its own approval and leaves a working game.
 
 ## Balance
 
-No effect in step 1. Distances, travel times, battles, income and the land limit use the same map data as now. Hills and forests are only for looks, as terrain is today. Riding anywhere and catching other rulers would be a real rule change, and would need its own design and measurements.
+No effect. Distances, travel times, battles, income and the land limit use the same map data as now. Hills and forests are only for looks, as terrain is today.
 
 ## Approaches
 
 - **Real 3D world with Roblox terrain (recommended):** has shadows, water and grass, and later riders and visits use the same world. The most work, because the camera, clicks and labels must be moved over.
 - **Tilt the map we have:** quick, but its window can't draw shadows or Roblox terrain. It would never look or feel like Bannerlord, and riders would mean starting over.
 - **Model the whole map in Blender:** the most control over the look, but each new map would be made by hand, and changing who owns land is harder. Blender is better used for buildings and riders.
+
+## Made to last
+
+The Director wants a solid first version, not one that is remade again and again.
+
+- **Blender makes the pieces:** mountains, trees and rocks in step 1, then buildings and riders in their steps. Roblox terrain makes only the ground and sea, because it recolors at once and keeps clicks exact.
+- **Separate parts:** map data, land, scenery models, camera, and what is drawn on top. A better tree or a new map replaces one part and leaves the rest alone.
+- **The look is agreed first**, from a Blender picture, before models are uploaded or map code is written.
+
+The first kit has 9 models: 4 trees and 2 rocks of 80 to 152 triangles, and 3 mountains of 2,610 to 3,230. It is rebuilt by one script in `Oathbound-3D/source`, outside this repository.
 
 ## Risks
 
