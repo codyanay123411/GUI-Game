@@ -42,7 +42,7 @@ Mixed-use tools retained deliberately: `name` updates shared display identity as
 | `;observer [on\|off]` | Show every chat in this server in your own Logs, with its chat, title and relationship. Empty switches. Added 2026-12-16. |
 | `;restartmap` (`;restartmatch`) | DEBUG: restart the match for everyone in this server, during or after a match, through MatchReplayService.ForceRestart. No vote needed. Added 2026-12-15. |
 | `;matchtime <minutes>` | DEBUG: jump this match's clock, to test the timed ending |
-| `;newserver [Name1,Name2]` | Make a new private server of this place and go there, alone or with named players, through StaffServerService.CreateAndJoin. The current match keeps running. Added 2026-12-15. |
+| `;newserver [Name1,Name2]` | Open a new match, for friends only, and go there, alone or with named players, through StaffServerService.CreateAndJoin. The current match keeps running. Added 2026-12-15. |
 
 All three use the existing addon → AdminBridge.Execute → authoritative APIs and central GameTester rule (allowlisted UserId OR trusted effective SuperAdmin+). No client mutation remote, hidden ordinary-player data, rank change or freeze override was added. Seed errors are validated before calling Military. Invalid inspectterritory IDs now fail cleanly instead of appearing unclaimed.
 
@@ -131,6 +131,8 @@ CurrentServerKohlClient extends the installed Servers/ScrollerFast RenderItem an
 Repeated mount is guarded; membership and native discovery updates refresh existing rows. A bounded15s visible-row refresh updates age/count, survives initial unparented native UI and stops/disconnects listeners on destruction. Compatibility depends on installed native handles; unsupported handles warn, and Kohl upgrades require rechecking this scoped adapter.16 actual-client assertions passed with empty/synthetic discovery updates, deduplication, accurate current count, disabled current destination/label, retained other row/routing/enabled Join and restore to current-only. One final16s bounded-age assertion passed after correcting initial UI mount handling. Synthetic other entry did not execute a teleport. Published public/private/reserved discovery, Roblox access and credential routing remain NOT TESTABLE IN CURRENT ENVIRONMENT; not current passes. [Evidence](../docs/verification/prices-servers-input-runtime-2026-10-14.json).
 
 ## New server command — 2026-12-15
+
+**Changed 2026-12-16 with the lobby:** `;newserver` opens a match with the requester as host and "Friends" as who can join; people named in the command get in either way. `ServerMoves` now does every teleport. `joinstrategyserver` reaches a match by its server ID, kept in the server-only registry, so access codes and `RegisterReservedCredential` are gone. A match's door treats staff like anyone else: full, friends only, already started and removed still apply. The text below is the older record.
 
 **What:** `;newserver` uses the normal GameTester gate, rechecked in `StaffServerService.CreateAndJoin`. The server makes a fresh `TeleportOptions.ReservedServerId` and teleports the requester, plus any guests they name, to the same PlaceId. Guests are whole usernames or display names separated by commas; an unknown, shared or busy name refuses the whole request. The ID is never sent to clients or logged. It shares the staff-join protections: one pending join per player, a 3-second wait, and failure and 60-second timeout messages. It works during or after a match and changes no match state directly; the admin leaves the old server normally.
 

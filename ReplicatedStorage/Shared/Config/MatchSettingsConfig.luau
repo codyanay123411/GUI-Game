@@ -20,6 +20,16 @@ Config.Rows = {
 	{ key = "aiRulers", name = "AI rulers", default = AIRulerConfig.Count, choices = {
 		{ value = 0, text = "None" }, { value = 3, text = "3" }, { value = 6, text = "6" },
 	} },
+	-- The map has 32 provinces, so more than 16 rulers would have no room to grow.
+	{ key = "players", name = "Player limit", default = 12, choices = {
+		{ value = 4, text = "4" }, { value = 8, text = "8" }, { value = 12, text = "12" }, { value = 16, text = "16" },
+	} },
+	{ key = "join", name = "Who can join", default = "anyone", choices = {
+		{ value = "anyone", text = "Anyone" }, { value = "friends", text = "Friends" },
+	} },
+	{ key = "late", name = "Join after the start", default = true, choices = {
+		{ value = true, text = "Yes" }, { value = false, text = "No" },
+	} },
 } :: { Row }
 
 -- In a match with a limit, winning takes less land late on.

@@ -706,6 +706,7 @@ local function onClientIntent(player: Player, action: any, a: any, b: any)
 end
 
 local function onPlayerAdded(player: Player)
+	if not MatchState.IsAdmitted(player) then pushState(player); return end
 	-- Still loading, or watching an ad: they get their land once they can see it.
 	if player.Presence ~= Enum.PlayerPresence.Connected then
 		pushState(player)
@@ -753,6 +754,7 @@ function PoliticalHierarchyService.Start()
 
 	MatchState.ConnectIntent(clientIntent, onClientIntent)
 	Players.PlayerAdded:Connect(onPlayerAdded)
+	MatchState.OnAdmission(function(player, inside) if inside then onPlayerAdded(player) end end)
 	Players.PlayerRemoving:Connect(onPlayerRemoving)
 	for _, player in Players:GetPlayers() do
 		onPlayerAdded(player)

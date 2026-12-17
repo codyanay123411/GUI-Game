@@ -8,6 +8,7 @@ local Bindings = require(ReplicatedStorage.Shared.Config.PresentationBindings)
 local Overview = require(script.Parent.RealmOverviewController)
 local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
 local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
 local Map = require(script.Parent.TerritoryMapController)
 local Controller = {}
@@ -79,7 +80,7 @@ function Controller.Start()
 		top.Visible = not waiting
 		nav.Visible = not waiting
 		hint.Visible = not waiting
-		gotoPanel(if waiting then "Communications" else "Map")
+		gotoPanel(if waiting and not gui:GetAttribute("InLobby") then "Communications" else "Map")
 	end
 	local function layer(item: Instance, z: number)
 		if item:IsA("GuiObject") then item.ZIndex = z end
@@ -101,7 +102,7 @@ function Controller.Start()
 		position(top,8,4,w-16,64)
 		position(nav,8,76,rail,math.max(120,h-108))
 		local navY = 4
-		for _, name in { "Map", "Realm", "Titles", "Economy", "Communications", "Players", "MatchResult" } do
+		for _, name in { "Map", "Realm", "Titles", "Economy", "Communications", "Players", "MatchResult", "Lobby" } do
 			local button = buttons[name]
 			if button then
 				button.Size = UDim2.new(1, -8, 0, 42 * density)
@@ -121,13 +122,24 @@ function Controller.Start()
 		top.Brand.Size = top.Ruler.Size
 		top.Brand.TextSize = if w < 760 then 12 else 16
 		position(map,left,76,mapWidth,math.max(160,h-108))
+		-- Before a match there is no top bar, so a short screen gives its room to the panels.
+		local short = gui:GetAttribute("WaitingRoom") == true and h < 500
+		local above = if short then 12 else 76
+		local tall = if short then h-24 else math.max(180,h-108)
 		local room = gui:FindFirstChild("WaitingRoom")
 		if room and room:IsA("GuiObject") then
 			-- Waiting room, then the map, then the chat. A small screen keeps the panel and drops the map.
 			local space = w-drawer-36
 			local roomWidth = if space < 520 then space else math.clamp(space*0.5, 300, 440*density)
-			position(room,12,76,roomWidth,math.max(180,h-108))
-			if gui:GetAttribute("WaitingRoom") then position(map,roomWidth+24,76,math.max(180,space-roomWidth-12),math.max(160,h-108)) end
+			position(room,12,above,roomWidth,tall)
+			if gui:GetAttribute("WaitingRoom") then position(map,roomWidth+24,above,math.max(180,space-roomWidth-12),tall) end
+		end
+		local lobby = gui:FindFirstChild("LobbyPanel")
+		if lobby and lobby:IsA("GuiObject") then
+			-- The lobby, then the map. A small screen gives the lobby everything.
+			local width = if w < 700 then w-24 else math.clamp(w*0.42, 360, 520*density)
+			position(lobby,12,above,width,tall)
+			position(map,width+24,above,math.max(180,w-width-36),tall)
 		end
 		position(hint,left,h-26,mapWidth,20)
 		hint.Text = if gui:GetAttribute("MatchEnded") then "MATCH ENDED · Inspect map / Match result"
@@ -137,7 +149,7 @@ function Controller.Start()
 		hint.TextSize = 11
 		for _, name in panels do
 			local panel = gui:FindFirstChild(name) :: GuiObject
-			position(panel,w-drawer-12,76,drawer,math.max(180,h-108))
+			position(panel,w-drawer-12,above,drawer,tall)
 			layer(panel,20)
 		end
 		local military = gui.MilitaryWorkflowPanel.Content
@@ -196,8 +208,28 @@ function Controller.Start()
 		end
 	end
 	gui:GetAttributeChangedSignal("LandMap"):Connect(function() layout() end)
+	-- Leaving takes two presses, because it gives up the player's place.
+	local leave = nav.Players:Clone()
+	leave.Name = "Lobby"
+	leave.Text = "Lobby"
+	leave.BackgroundTransparency = 0
+	leave.Parent = nav
+	buttons.Lobby = leave
+	local sure = false
+	local function styleLeave()
+		leave.Text = if sure then "Leave?" else "Lobby"
+		leave.BackgroundColor3 = if sure then C.danger else C.well
+		leave.TextColor3 = if sure then C.dangerText else C.textSecondary
+	end
+	leave.Activated:Connect(function()
+		if sure then MatchIntent.Send(ReplicatedStorage.Remotes.VictoryClientEvent, "Leave") end
+		sure = not sure
+		styleLeave()
+		task.delay(4, function() sure = false;styleLeave() end)
+	end)
+	styleLeave()
 	for _, button in nav:GetChildren() do
-		if button:IsA("TextButton") then
+		if button:IsA("TextButton") and button ~= leave then
 			local name = button.Name
 			buttons[name] = button
 			button.Activated:Connect(function()
@@ -318,6 +350,7 @@ function Controller.Start()
 	UserInputService.WindowFocusReleased:Connect(function() tabHeld = false; Overview.SetOpen(false) end)
 	UserInputService.TextBoxFocused:Connect(function() if tabHeld then tabHeld = false; Overview.SetOpen(false) end end)
 	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(waitingRoom)
+	gui:GetAttributeChangedSignal("InLobby"):Connect(waitingRoom)
 	summaries()
 	waitingRoom()
 end

@@ -11,12 +11,20 @@
 	Economy starts after Territory (ownership/config) and Hierarchy (ruler lifecycle).
 	Military starts after Warfare (war lifecycle) and Economy (Gold spend).
 
+	A server is either the lobby or one match (ServerRole). The lobby starts the same services, which then
+	stay in MatchState's waiting phase for good: nobody has a place in a match there, so nothing can change.
+
 	Do not put gameplay, GUI, or client-trusted logic in this file.
 	Keep it an orchestrator so systems stay in their own modules.
 ]]
 
 local inputDefaults = require(game:GetService("ReplicatedStorage").Shared.Config.PresentationBindings)
 game:GetService("StarterPlayer").EnableMouseLockOption = inputDefaults.EnableMouseLockOption
+
+local ServerRole = require(script.Parent.Services.ServerRole)
+ServerRole.Resolve()
+if ServerRole.IsLobby() then require(script.Parent.Services.MatchState).SetLobby() end
+require(script.Parent.Services.ServerMoves).Start()
 
 local PoliticalHierarchyService = require(script.Parent.Services.PoliticalHierarchyService)
 local TerritoryMapService = require(script.Parent.Services.TerritoryMapService)
@@ -50,3 +58,4 @@ require(script.Parent.Services.ModerationService).Start()
 AdminService.Start()
 require(script.Parent.Services.StaffServerService).Start()
 require(script.Parent.Services.GameSettingsService).Start()
+if ServerRole.IsLobby() then require(script.Parent.Services.LobbyService).Start() else require(script.Parent.Services.MatchDoorService).Start() end

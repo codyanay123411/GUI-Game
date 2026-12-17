@@ -36,7 +36,7 @@ local function world(): any
 	if MatchState.IsWaiting() then
 		-- Nobody rules anything yet, so everyone is simply a guest with a name.
 		local guests = {}
-		for _, player in Players:GetPlayers() do
+		for _, player in MatchState.GetConnectedPlayers() do
 			table.insert(guests, { rulerId = "Guest_" .. player.UserId, rootRulerId = "Guest_" .. player.UserId, liegeId = "", vassalIds = {},
 				userId = player.UserId, hasUser = true, independent = true, displayName = player.DisplayName, titleName = "" })
 		end
@@ -357,6 +357,7 @@ function Service.Start()
 	Territory.OwnershipChanged:Connect(queueSync)
 	Diplomacy.StateChanged:Connect(queueSync)
 	Players.PlayerAdded:Connect(function(player) excluded[player.UserId] = nil; queueSync() end)
+	MatchState.OnAdmission(queueSync)
 	Players.PlayerRemoving:Connect(function(player) excluded[player.UserId] = true; lastIntent[player.UserId] = nil; observers[player.UserId] = nil; queueSync() end)
 	MatchState.ConnectIntent(intent, function(player, action, arg)
 		local now = os.clock()

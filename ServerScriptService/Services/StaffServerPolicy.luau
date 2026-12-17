@@ -16,11 +16,11 @@ function Policy.Public(row: any): any
 	return { id = row.id, placeId = row.placeId, kind = row.kind, players = row.players, capacity = row.capacity,
 		ended = row.ended, joinable = row.joinable, note = row.note }
 end
-function Policy.Route(row: any, code: string?): (string?, string)
+function Policy.Route(row: any): (string?, string)
 	if row.players >= row.capacity then return nil, "Destination is full." end
 	if row.kind == "Public" then return "Instance", "" end
-	if row.kind == "Reserved" and code and code ~= "" then return "Reserved", "" end
-	return nil, if row.kind == "Reserved" then "Reserved access credentials are unavailable. Staff rank cannot recover them."
+	if row.kind == "Reserved" and typeof(row.privateId) == "string" and row.privateId ~= "" then return "Reserved", "" end
+	return nil, if row.kind == "Reserved" then "That match has no usable address."
 		else "Roblox does not provide this project a private-server invitation bypass. Use the owner's Roblox access invitation."
 end
 return Policy

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — The lobby
+
+The game opens on a lobby with a list of matches. Host one, join one, or return to the one you left. Hosts pick the player limit, who can join and whether people can join late, and can remove someone while waiting. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Waiting room and match length
 
 Matches begin in a waiting room where the host picks the length and AI rulers. Timed matches take less land to win near the end. Play again leads back to the waiting room. [Evidence](PROGRESS.md).

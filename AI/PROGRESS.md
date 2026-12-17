@@ -1,5 +1,22 @@
 # Progress
 
+## Lobby, second step: the lobby itself — 2026-12-16
+
+[Design](../docs/superpowers/specs/2026-12-16-lobby-design.md). A public server is now the lobby: host a match, join one from the list, or return to the one you left. Each match is its own reserved server of the same place. New: `ServerRole`, `ServerMoves`, `MatchDirectory`, `MatchListPolicy`, `MatchDoorService`, `LobbyService`, `LobbyController`. Changed: `MatchState` (who has a place in the match), `MatchSetupService`, `MatchReplayService`, hierarchy, communications, staff servers, `PanelWidgets`, `WaitingRoomController`, `VictoryController`, `StrategyPresentationController`.
+
+- **New settings:** player limit (4, 8, 12, 16), who can join (anyone, friends), join after the start. The host can also remove someone while waiting.
+- **Ways back:** a Lobby button in the waiting room, on the result card and in the side menu (two presses during a match).
+- **The match decides who comes in,** whatever the lobby said: full, friends only, already started or removed. Anyone refused goes back to the lobby with the reason.
+- **Different from the design:** a lobby server starts every service but never leaves the waiting phase, instead of starting a chosen few. Nobody there has a place in a match, so there are no rulers, chat or votes.
+- **Agent's calls:** matches made with `;newserver` are open to friends only, plus the people named in the command. Staff joining a match follow the same door rules as everyone.
+- **Automatically tested:** sources compile; Studio and disk match.
+- **Studio tested (Solo), real MemoryStore:** the list with waiting and running matches; full, ended, closed and friends-only ones hidden, and refused when asked for directly; a missing match, a broken row and junk requests; Return to match; hosting with "Friends", and the choice arriving in the match; the match listing itself and changing to running; match requests and `;restartmap` doing nothing in the lobby; largest text; phone-sized lobby, waiting room and result card. No errors of ours.
+- **Multiplayer tested (six Studio clients):** one host; a guest's requests refused; a full match, friends only, an invited guest, removal, and arriving after the start; turned-away people have no ruler and can't chat; the host leaving; a move that fails, with its message. Arrivals were held and the trips back recorded rather than made, so each case could be set up.
+- **Moves between servers:** both directions were made for real in Studio, but Studio opens the copy last saved to Roblox, which didn't have the lobby yet. Arriving was tested separately. A whole round trip on this code has not been seen.
+- **Not tested:** the published game, real friends, Roblox private servers, real phones, 16 players, a move that times out, and unreadable storage.
+- **Director acceptance:** not yet.
+- **Next:** the Director saves with Ctrl+S, then a full round trip in Studio. Step 3 (Play, matches without a host, invites, published check) on the Director's go.
+
 ## Lobby, first step: waiting room, settings and the timed ending — 2026-12-16
 
 [Design](../docs/superpowers/specs/2026-12-16-lobby-design.md), approved by the Director. A server now opens in a waiting room. The host picks the settings and starts the match. After a match, Play again leads back there. New: `MatchSettingsConfig`, `MatchClock`, `MatchSettings`, `MatchSetupService`, `WaitingRoomController`. Changed: `MatchState`, `MatchReplayService`, `VictoryService`, `Domination`, hierarchy, council, AI rulers, communications, admin, and the map, victory and top bar screens.

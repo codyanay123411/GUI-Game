@@ -194,6 +194,93 @@ function Widgets.Progress(parent: Instance, name: string, order: number)
 	return api
 end
 
+-- One choice out of a few, side by side. Gold is the pick; a dark one can't be picked.
+function Widgets.Choices(parent: Instance, name: string, order: number, texts: { string }, onPick: (number) -> ())
+	local root = Instance.new("Frame")
+	root.Name = name
+	root.BackgroundTransparency = 1
+	root.BorderSizePixel = 0
+	root.LayoutOrder = order
+	root.ZIndex = Z
+	local buttons: { TextButton } = {}
+	for index, choice in texts do
+		local button = Instance.new("TextButton")
+		button.Name = "Choice" .. index
+		button.Text = choice
+		button.Position = UDim2.new((index - 1) / #texts, if index == 1 then 0 else 4, 0, 0)
+		button.Size = UDim2.new(1 / #texts, if index == 1 or index == #texts then -4 else -8, 1, 0)
+		button.ZIndex = Z
+		Theme.applySecondaryButton(button, true)
+		button.Parent = root
+		button.Activated:Connect(function() if button.Active then onPick(index) end end)
+		table.insert(buttons, button)
+	end
+	local function resize() root.Size = UDim2.new(1, 0, 0, math.ceil(34 * Theme.Presentation.UIScale)) end
+	Theme.PresentationChanged.Event:Connect(resize)
+	resize()
+	root.Parent = parent
+	local api = { Root = root }
+	function api.Set(current: number, blocked: ((number) -> boolean)?)
+		for index, button in buttons do
+			button.Active = index == current or not (blocked and blocked(index))
+			if index == current then Theme.applyPrimaryButton(button, true) else Theme.applySecondaryButton(button, button.Active) end
+		end
+	end
+	return api
+end
+
+-- A name, an optional line under it, and an optional button on the right. `card` gives it its own surface.
+function Widgets.ActionRow(parent: Instance, name: string, order: number, card: boolean, onPress: () -> ())
+	local root = stack(parent, name, 2)
+	root.LayoutOrder = order
+	local pad = Instance.new("UIPadding")
+	if card then
+		root.BackgroundTransparency = 0
+		root.BackgroundColor3 = Theme.Colors.well
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 6)
+		corner.Parent = root
+		for _, side in { "PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight" } do (pad :: any)[side] = UDim.new(0, 8) end
+	end
+	pad.Parent = root
+	local line = Instance.new("Frame")
+	line.Name = "Row"
+	line.BackgroundTransparency = 1
+	line.Size = UDim2.fromScale(1, 0)
+	line.AutomaticSize = Enum.AutomaticSize.Y
+	line.ZIndex = Z
+	line.Parent = root
+	local words = stack(line, "Words", 2)
+	local title, detail = text(words, "Title", "Body"), text(words, "Detail", "Caption")
+	title.LayoutOrder, detail.LayoutOrder = 1, 2
+	title.TextColor3 = Theme.Colors.textPrimary
+	local button = Instance.new("TextButton")
+	button.Name = "Action"
+	button.AnchorPoint = Vector2.new(1, 0)
+	button.Position = UDim2.fromScale(1, 0)
+	button.ZIndex = Z
+	Theme.applyPrimaryButton(button, true)
+	button.Parent = line
+	button.Activated:Connect(function() if button.Active then onPress() end end)
+	local function resize()
+		local scale = Theme.Presentation.UIScale
+		local width = math.ceil(96 * scale)
+		button.Size = UDim2.fromOffset(width, math.ceil((if card then 34 else 24) * scale))
+		words.Size = UDim2.new(1, if button.Visible then -width - 10 else 0, 0, 0)
+	end
+	Theme.PresentationChanged.Event:Connect(resize)
+	local api = { Root = root, Button = button }
+	function api.Set(titleText: string, detailText: string, buttonText: string?)
+		title.Text = titleText
+		detail.Text = detailText
+		detail.Visible = detailText ~= ""
+		button.Visible = buttonText ~= nil
+		button.Text = buttonText or ""
+		resize()
+	end
+	return api
+end
+
 -- Equal steps in a row, with the current one highlighted.
 function Widgets.Ladder(parent: Instance, name: string, order: number, names: { string })
 	local root = Instance.new("Frame")

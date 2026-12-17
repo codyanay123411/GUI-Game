@@ -1,6 +1,6 @@
 # Lobby: pick a match, gather, start together
 
-Status: **approved, 2026-12-16.** Step 1 is built ([evidence](../../../AI/PROGRESS.md)). Steps 2 and 3 wait for the Director's go.
+Status: **approved, 2026-12-16.** Steps 1 and 2 are built ([evidence](../../../AI/PROGRESS.md)). Step 3 waits for the Director's go.
 
 ## Why
 
@@ -88,13 +88,13 @@ The same dark panels, gold buttons and text as the rest of the game. Gold means 
 
 ## For the builder
 
-- Server kind: `PrivateServerId ~= "" and PrivateServerOwnerId == 0` is a match; anything else is a lobby. Player-bought private servers are lobbies and need `VipServerId` on the way back. Studio leaves both empty, so Play in Studio stays a match, with a Studio-only switch to open the lobby.
-- A lobby server starts only the lobby, moderation, admin and settings services. Match services need a match.
+- Server kind: `PrivateServerId ~= "" and PrivateServerOwnerId == 0` is a match; anything else is a lobby. Player-bought private servers are lobbies and need `VipServerId` on the way back. Studio leaves both empty, so Play in Studio stays a match, with a Studio-only switch to open the lobby (the attribute `StudioLobby` on ServerScriptService).
+- A lobby server starts only the lobby, moderation, admin and settings services. Match services need a match. *Built differently:* every service starts, and the lobby stays in the waiting phase for good.
 - Move players with `TeleportOptions.ReservedServerId`, a new ID for each match made on the server. Retry failures and say so on screen. Kohl's `SafeTeleport` also retries, as `StaffServerService` already handles.
 - The waiting room is a new `MatchState` phase. Nothing may change the match in it. Starting goes through the same reset as Play again, which already gives out land to everyone at once. It reads the settings first.
 - Wait for `Player.Presence` to be `Connected` before counting someone as ready or giving them land.
 - Each match publishes a row to a MemoryStore sorted map with an expiry, like `StaffServerService`'s list. Clients get a short public key, never the server ID. Invite-only rows are never sent to clients.
-- The host's first settings wait in a MemoryStore hash map under the match ID. Nothing from teleport data or a client is trusted beyond looking that up. If they can't be read, the match opens with the normal settings and says so.
+- The host's first settings wait in a MemoryStore hash map under the match ID (built: under the player's ID). Nothing from teleport data or a client is trusted beyond looking that up. If they can't be read, the match opens with the normal settings and says so.
 - The match checks for itself who may join: full, friends, invited, removed, or started without late joining. Anyone refused goes back to the lobby with the reason.
 - An invite carries a key made by the server, good for that match only.
 - Everyone in the waiting room needs a chat. Public chat today assumes every sender is a ruler.

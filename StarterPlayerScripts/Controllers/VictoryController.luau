@@ -37,6 +37,13 @@ function Controller.Start()
 	replay.ZIndex = inspectButton.ZIndex
 	Theme.applyPrimaryButton(replay, false)
 	replay.Parent = panel
+	local lobby = Instance.new("TextButton")
+	lobby.Name = "LobbyButton"
+	lobby.Text = "Lobby"
+	lobby.ZIndex = inspectButton.ZIndex
+	Theme.applySecondaryButton(lobby, true)
+	lobby.Parent = panel
+	lobby.Activated:Connect(function() MatchIntent.Send(intent, "Leave") end)
 	local content = Instance.new("ScrollingFrame")
 	content.Name = "ResultContent"
 	content.BackgroundTransparency = 1
@@ -172,9 +179,10 @@ function Controller.Start()
 		feedback.Position = UDim2.fromOffset(0,body.Size.Y.Offset+12)
 		feedback.Size = UDim2.fromOffset(textWidth,height(feedback,40,textWidth))
 		content.CanvasSize = UDim2.fromOffset(0,feedback.Position.Y.Offset+feedback.Size.Y.Offset+8)
-		local buttonW = math.max(1,(width-12)/2)
-		inspectButton.Position = UDim2.fromOffset(24,buttonY); inspectButton.Size = UDim2.fromOffset(buttonW,buttonH)
-		replay.Position = UDim2.fromOffset(36+buttonW,buttonY); replay.Size = UDim2.fromOffset(buttonW,buttonH)
+		local buttonW = math.max(1,(width-24)/3)
+		for index, button in { inspectButton, lobby, replay } do
+			button.Position = UDim2.fromOffset(24+(index-1)*(buttonW+12),buttonY); button.Size = UDim2.fromOffset(buttonW,buttonH)
+		end
 	end
 	local function isCompetitive(button: TextButton): boolean
 		if button.Name == "BackButton" then return false end
@@ -201,7 +209,8 @@ function Controller.Start()
 	gui.DescendantAdded:Connect(watch)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	-- The result card and the waiting room both hold the map still behind them.
-	local function cover() gui:SetAttribute("VictoryOverlayOpen", overlay.Visible or gui:GetAttribute("WaitingRoom") == true) end
+	local function cover() gui:SetAttribute("VictoryOverlayOpen", overlay.Visible or gui:GetAttribute("WaitingRoom") == true or gui:GetAttribute("MoveNotice") == true) end
+	gui:GetAttributeChangedSignal("MoveNotice"):Connect(cover)
 	overlay:GetPropertyChangedSignal("Visible"):Connect(cover)
 	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(cover)
 	inspectButton.Activated:Connect(function() overlay.Visible = false end)

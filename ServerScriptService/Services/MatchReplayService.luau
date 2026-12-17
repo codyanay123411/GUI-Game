@@ -84,7 +84,7 @@ local function evaluate()
 end
 -- The host pressed Start.
 function Service.Begin()
-	if not Match.IsWaiting() or Match.IsResetting() then return end
+	if not Match.IsWaiting() or Match.IsResetting() or Match.IsLobby() then return end
 	if restart(false) then print("[MatchSetup] match started; generation", Match.GetGeneration(), HttpService:JSONEncode(Settings.GetAll())) end
 end
 -- Restart without a winner or a vote.
@@ -103,6 +103,7 @@ local function closeAndRestart(gather: boolean): boolean
 end
 -- Tester restart: straight into a new match with the same settings. Reached only through AdminBridge.
 function Service.ForceRestart(): (boolean, string)
+	if Match.IsLobby() then return false, "This is the lobby. Join a match first." end
 	if Match.IsResetting() then return false, "An earlier restart failed. Start a new server." end
 	if not closeAndRestart(false) then return false, "Restart failed. Check the server output, then start a new server." end
 	print("[MatchRestart] forced by tester; generation", Match.GetGeneration())
@@ -113,13 +114,14 @@ end
 local function restartEmptied()
 	if Match.IsResetting() then return end
 	Settings.Reset()
+	require(script.Parent.MatchDoorService).Reset()
 	if Match.IsWaiting() then Setup.Publish();return end
 	if closeAndRestart(true) then print("[MatchRestart] everyone left; generation", Match.GetGeneration()) end
 end
 function Service.Start(serverPush: RemoteEvent)
 	if started then return end
 	started = true;push = serverPush;membership()
-	Players.PlayerAdded:Connect(function() membership();publish();evaluate() end)
+	Match.OnAdmission(function() membership();publish();evaluate() end)
 	Players.PlayerRemoving:Connect(function(player)
 		membership(player);publish();evaluate()
 		-- Deferred so every other service finishes removing this player first.

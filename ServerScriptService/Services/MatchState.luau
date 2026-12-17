@@ -10,10 +10,25 @@ local Players = game:GetService("Players")
 local leaving: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 Players.PlayerRemoving:Connect(function(player) leaving[player] = true end)
 Players.PlayerAdded:Connect(function(player) leaving[player] = nil end)
+-- Who has a place in this match. MatchDoorService lets people in; in the lobby nobody has one.
+local admitted: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local admission: { (Player, boolean) -> () } = {}
+function MatchState.OnAdmission(callback: (Player, boolean) -> ()) table.insert(admission, callback) end
+function MatchState.IsAdmitted(player: Player): boolean return admitted[player] == true end
+function MatchState.SetAdmitted(player: Player, inside: boolean)
+	if (admitted[player] == true) == inside then return end
+	admitted[player] = if inside then true else nil
+	for _, callback in admission do callback(player, inside) end
+end
+-- Only people with a place in the match.
 function MatchState.GetConnectedPlayers(): { Player }
-	local result = {};for _, player in Players:GetPlayers() do if not leaving[player] then table.insert(result, player) end end
+	local result = {};for _, player in Players:GetPlayers() do if admitted[player] and not leaving[player] then table.insert(result, player) end end
 	return result
 end
+-- The lobby is the waiting phase with no match to follow.
+local lobby = false
+function MatchState.SetLobby() lobby = true end
+function MatchState.IsLobby(): boolean return lobby end
 game:GetService("ReplicatedStorage"):SetAttribute("MatchGeneration", generation)
 
 function MatchState.GetGeneration(): number return generation end
@@ -26,7 +41,7 @@ function MatchState.IsResetting(): boolean return resetting end
 function MatchState.IsWaiting(): boolean return waiting end
 -- `gather` leads to the waiting room, and otherwise straight into a match.
 function MatchState.BeginReset(gather: boolean): boolean
-	if not (final or waiting) or resetting then return false end
+	if not (final or waiting) or resetting or (lobby and not gather) then return false end
 	resetting = true
 	waiting = gather
 	generation += 1
