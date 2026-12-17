@@ -8,6 +8,7 @@ local StarterGui = game:GetService("StarterGui")
 local View = require(ReplicatedStorage.Shared.Util.RealmOverviewView)
 local RulerWeight = require(game:GetService("ReplicatedStorage").Shared.Util.RulerWeight)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Device = require(script.Parent.DeviceController)
 local Controller = {}
 local started = false
 local overlay: Frame? = nil
@@ -200,7 +201,7 @@ function Controller.Start()
 			row.Relation.TextColor3 = if data.war then Color3.fromRGB(238, 135, 128) elseif relation == "—" then C.textMuted else C.section
 		end
 		for id, row in rows do if not alive[id] then row:Destroy(); rows[id] = nil end end
-		panel.Subtitle.Text = (if #projected == 1 then "1 player" else #projected .. " players") .. "  ·  Hold Tab to view"
+		panel.Subtitle.Text = (if #projected == 1 then "1 player" else #projected .. " players") .. (if Device.UsesTouch() then "" else "  ·  Hold Tab to view")
 		layout()
 	end
 	for _, button in panel.Sorts:GetChildren() do

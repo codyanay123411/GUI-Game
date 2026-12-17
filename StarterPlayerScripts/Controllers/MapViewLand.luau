@@ -159,6 +159,8 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	view.DragTo = camera.DragTo
 	view.Zoom = camera.Zoom
 	view.Turn = camera.Turn
+	view.Pinch = camera.Pinch
+	view.Follow = camera.Follow
 	view.Focus = camera.Focus
 	view.Reset = camera.Reset
 	view.Refresh = moved

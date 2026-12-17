@@ -107,19 +107,23 @@ function Bar.Create(parent: Instance, name: string, zIndex: number, changed: (nu
 			changed(stop, final)
 		end
 	end
+	-- A mouse or one finger moves the bar.
+	local function isPress(input: InputObject): boolean
+		return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+	end
 	root.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 and enabled and visible() then
+		if isPress(input) and enabled and visible() then
 			dragging = true
 			selectAt(input.Position.X, false)
 		end
 	end)
 	Input.InputChanged:Connect(function(input)
-		if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then selectAt(input.Position.X, false) end
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then selectAt(input.Position.X, false) end
 	end)
 	Input.InputEnded:Connect(function(input)
-		if dragging and input.UserInputType == Enum.UserInputType.MouseButton1 then
+		if dragging and isPress(input) then
 			dragging = false
-			selectAt(Input:GetMouseLocation().X, true)
+			selectAt(if input.UserInputType == Enum.UserInputType.Touch then input.Position.X else Input:GetMouseLocation().X, true)
 		end
 	end)
 	Theme.PresentationChanged.Event:Connect(paint)

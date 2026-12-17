@@ -19,6 +19,7 @@ local MapGeometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
 local State = require(script.Parent.MapContextState)
+local Device = require(script.Parent.DeviceController)
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
@@ -143,6 +144,9 @@ function TerritoryMapController.Start()
 	recenter.AnchorPoint = Vector2.new(1, 0); recenter.Position = UDim2.new(1, -8, 0, 8); recenter.Size = UDim2.fromOffset(74, 28)
 	recenter.ZIndex = 4; recenter:SetAttribute("BlocksMapInput", true); recenter.Parent = mapStage
 	Theme.applyPrimaryButton(recenter, true)
+	-- For anyone without a keyboard: the same as V.
+	local findMe = recenter:Clone()
+	findMe.Name = "FindMe"; findMe.Text = "Find me"; findMe.Visible = false; findMe.Parent = mapStage
 	-- Caption height follows supported font/scale settings and the drawer's width.
 	-- Keep this space outside the map viewport so text never becomes a map hitbox.
 	local function layoutCaptions()
@@ -155,12 +159,25 @@ function TerritoryMapController.Start()
 		-- Recenter fits its text at every font size, and the key stops short of it.
 		local words = TextService:GetTextSize(recenter.Text, recenter.TextSize, recenter.Font, Vector2.new(1000, 1000))
 		local recenterWidth = math.ceil(words.X) + 24
-		recenter.Size = UDim2.fromOffset(recenterWidth, math.max(28, math.ceil(words.Y) + 12))
+		local phone = Device.IsPhone()
+		recenter.Size = UDim2.fromOffset(recenterWidth, math.max(if phone then 40 else 28, math.ceil(words.Y) + 12))
+		recenter.Position = UDim2.new(1, if phone then -4 else -8, 0, if phone then 0 else 8)
+		findMe.Size = recenter.Size
+		findMe.Position = recenter.Position - UDim2.fromOffset(recenterWidth + 6, 0)
 		local legendHeight = math.max(24, math.ceil(legendLayout.AbsoluteContentSize.Y))
+		if phone then
+			-- The map gets the whole window. The province text, or the key while Menu is open, lies over its bottom edge.
+			local tall = height(decision, 32, 16)
+			decision.Position = UDim2.new(0, 16, 1, -tall - 8); decision.Size = UDim2.new(1, -32, 0, tall)
+			legend.Position = UDim2.new(0, 16, 1, -legendHeight - 10); legend.Size = UDim2.new(1, -32, 0, legendHeight)
+			viewport.Position = UDim2.new(); viewport.Size = UDim2.fromScale(1, 1)
+			return
+		end
+		legend.Position = UDim2.fromOffset(10, 10)
 		-- Reserve three lines so ordinary selections never resize the map under the pointer.
 		local reserved = TextService:GetTextSize("A\nA\nA", decision.TextSize, decision.Font, Vector2.new(1000, 1000)).Y + 4
 		local decisionHeight = height(decision, 16, reserved)
-		legend.Size = UDim2.new(1, -recenterWidth - 28, 0, legendHeight)
+		legend.Size = UDim2.new(1, -recenterWidth - 28 - (if findMe.Visible then recenterWidth + 6 else 0), 0, legendHeight)
 		decision.Position = UDim2.new(0, 8, 1, -decisionHeight - 4)
 		decision.Size = UDim2.new(1, -16, 0, decisionHeight)
 		local mapTop = legendHeight + 20
@@ -552,16 +569,73 @@ function TerritoryMapController.Start()
 	end
 
 	local mapPress = false
+	-- Fingers on the map: one drags or taps, two zoom and turn.
+	local touches: { InputObject } = {}
+	local touchStart = Vector2.zero
+	local touchMoved = false
+	local spread, angle = 1, 0
 
 	-- Press must start on the map surface (MapStage / MapView), not on higher panels.
 	-- Drag uses inset-corrected cursor position so GuiObject vs UIS coordinates cannot cancel pan.
 	gui:GetAttributeChangedSignal("RealmOverviewOpen"):Connect(function()
-		if gui:GetAttribute("RealmOverviewOpen") then mapPress = false; dragging = false; dragStart = nil end
+		if gui:GetAttribute("RealmOverviewOpen") then table.clear(touches); mapPress = false; dragging = false; dragStart = nil end
 	end)
 	gui:GetAttributeChangedSignal("VictoryOverlayOpen"):Connect(function()
-		if gui:GetAttribute("VictoryOverlayOpen") then mapPress = false; dragging = false; dragStart = nil end
+		if gui:GetAttribute("VictoryOverlayOpen") then table.clear(touches); mapPress = false; dragging = false; dragStart = nil end
 	end)
+	local function tap(pos: Vector2)
+		if pointerOnHigherGui(pos) then return end
+		local from = pos - viewport.AbsolutePosition
+		if from.X < 0 or from.Y < 0 or from.X > viewport.AbsoluteSize.X or from.Y > viewport.AbsoluteSize.Y then return end
+		selectedId = view.Pick(from)
+		colorize()
+		TerritoryMapController.SelectionChanged:Fire(selectedId, pos)
+	end
+	local function fingerAt(input: InputObject): Vector2 return Vector2.new(input.Position.X, input.Position.Y) end
+	local function twoFingers(): (Vector2, number, number)
+		local a, b = fingerAt(touches[1]), fingerAt(touches[2])
+		local gap = b - a
+		return (a + b) / 2, math.max(20, gap.Magnitude), math.atan2(gap.Y, gap.X)
+	end
+	local function beginTouch(input: InputObject)
+		if table.find(touches, input) or #touches >= 2 then return end
+		if gui:GetAttribute("RealmOverviewOpen") or pointerOnHigherGui(fingerAt(input)) then return end
+		table.insert(touches, input)
+		if #touches == 1 then
+			touchMoved = false
+			touchStart = fingerAt(input)
+			return
+		end
+		touchMoved = true
+		local middle
+		middle, spread, angle = twoFingers()
+		view.BeginDrag(middle)
+	end
+	local function moveTouch()
+		if #touches == 2 then
+			local middle, wide, turned = twoFingers()
+			view.Pinch(wide / spread, (turned - angle + math.pi) % (2 * math.pi) - math.pi)
+			spread, angle = wide, turned
+			view.DragTo(middle)
+			return
+		end
+		local now = fingerAt(touches[1])
+		-- Fingers wobble more than a mouse.
+		if not touchMoved and (now - touchStart).Magnitude > 10 then
+			touchMoved = true
+			view.BeginDrag(touchStart)
+		end
+		if touchMoved then view.DragTo(now) end
+	end
+	local function endTouch(input: InputObject)
+		local index = table.find(touches, input)
+		if not index then return end
+		table.remove(touches, index)
+		if #touches == 1 then view.BeginDrag(fingerAt(touches[1]))
+		elseif not touchMoved and input.UserInputState ~= Enum.UserInputState.Cancel then tap(fingerAt(input)) end
+	end
 	local function beginMapPress(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.Touch then beginTouch(input); return end
 		local turning = input.UserInputType == Enum.UserInputType.MouseButton2
 		if not turning and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 			return
@@ -580,7 +654,9 @@ function TerritoryMapController.Start()
 	viewport.InputBegan:Connect(beginMapPress)
 
 	UserInputService.InputChanged:Connect(function(input, _gameProcessed)
-		if turningFrom and input.UserInputType == Enum.UserInputType.MouseMovement then
+		if input.UserInputType == Enum.UserInputType.Touch then
+			if table.find(touches, input) then moveTouch() end
+		elseif turningFrom and input.UserInputType == Enum.UserInputType.MouseMovement then
 			local x = pointerScreen().X
 			view.Turn(x - turningFrom)
 			turningFrom = x
@@ -602,6 +678,7 @@ function TerritoryMapController.Start()
 	end)
 
 	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch then endTouch(input); return end
 		if input.UserInputType == Enum.UserInputType.MouseButton2 then turningFrom = nil; return end
 		if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 			return
@@ -614,15 +691,7 @@ function TerritoryMapController.Start()
 		if not wasMapPress or wasDrag then
 			return
 		end
-		local pos = pointerScreen()
-		if pointerOnHigherGui(pos) then
-			return
-		end
-		local from = pos - viewport.AbsolutePosition
-		if from.X < 0 or from.Y < 0 or from.X > viewport.AbsoluteSize.X or from.Y > viewport.AbsoluteSize.Y then return end
-		selectedId = view.Pick(from)
-		colorize()
-		TerritoryMapController.SelectionChanged:Fire(selectedId, pos)
+		tap(pointerScreen())
 	end)
 	function TerritoryMapController.Select(territoryId: string?, contextWorkflow: string?)
 		if territoryId and not byId[territoryId] then return end
@@ -651,17 +720,41 @@ function TerritoryMapController.Start()
 	end
 	local keyBacking, textBacking = backing("KeyBacking"), backing("TextBacking")
 	local function layoutBackings()
+		if Device.IsPhone() then
+			for backed, item in { [keyBacking] = legend :: GuiObject, [textBacking] = decision :: GuiObject } do
+				backed.Position = item.Position - UDim2.fromOffset(8, 5)
+				backed.Size = item.Size + UDim2.fromOffset(16, 10)
+			end
+			return
+		end
+		keyBacking.Position = UDim2.new()
 		keyBacking.Size = UDim2.new(1, 0, 0, viewport.Position.Y.Offset - 4)
 		local height = mapStage.AbsoluteSize.Y - viewport.Position.Y.Offset - viewport.AbsoluteSize.Y - 4
 		textBacking.Position = UDim2.new(0, 0, 1, -height); textBacking.Size = UDim2.new(1, 0, 0, height)
 	end
 	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBackings)
+	for _, item in { legend :: GuiObject, decision :: GuiObject } do
+		for _, property in { "Position", "Size" } do item:GetPropertyChangedSignal(property):Connect(layoutBackings) end
+	end
 	-- In the waiting room the map is only a view: no key, no province text and no Recenter.
 	local function showKeys()
 		local shown = gui:GetAttribute("WaitingRoom") ~= true
-		legend.Visible = shown; decision.Visible = shown; recenter.Visible = shown
-		keyBacking.Visible = shown and view.IsLand; textBacking.Visible = shown and view.IsLand
+		local phone = Device.IsPhone()
+		local menu = gui:GetAttribute("MenuOpen") == true
+		legend.Visible = shown and (not phone or menu)
+		decision.Visible = shown and (not phone or (selectedId ~= nil and not menu))
+		recenter.Visible = shown
+		findMe.Visible = shown and view.IsLand and (phone or Device.UsesTouch())
+		keyBacking.Visible = legend.Visible and (view.IsLand or phone); textBacking.Visible = decision.Visible and (view.IsLand or phone)
 	end
+	gui:GetAttributeChangedSignal("MenuOpen"):Connect(showKeys)
+	TerritoryMapController.SelectionChanged.Event:Connect(showKeys)
+	findMe.Activated:Connect(function() if view.Follow then view.Follow() end end)
+	Device.Changed.Event:Connect(function()
+		showKeys()
+		layoutCaptions()
+		layoutBackings()
+	end)
 	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(showKeys)
 	showKeys()
 	local function hideBackdrops()

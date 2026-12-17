@@ -1,5 +1,21 @@
 # Progress
 
+## Phone layout and touch — 2026-12-16
+
+Asked for by the Director after seeing a friend's phone: the interface covered most of the map. Presentation and input only; no balance effect. New: `DeviceController`. Changed: `StrategyPresentationController`, `TerritoryMapController`, `MapLandCamera`, `MapViewLand`, `MapViewFlat`, `MapContextController`, `ContextRadialController`, `CommitmentBar`, `CommunicationsController`, `RealmOverviewController`, `MapAttentionController`, `Bootstrap`.
+
+- **Device card:** asks "What are you playing on?" on joining: Phone, Tablet or Computer, with a guess in gold. The choice is stored with Roblox's teleport settings, which are meant to carry it between the lobby and matches, and is forgotten on leaving the game. The Device tab reopens the card during a match.
+- **Phone layout:** the map fills the screen. The numbers are one line beside Roblox's buttons, one Menu button holds the tabs and the map key, and it turns into Close while a panel is open. Landscape only.
+- **Touch, on every layout:** one finger selects or drags, two fingers zoom and turn, troop sliders follow a finger, and a Find me button does what V does. Before this, the map and the sliders answered only to a mouse.
+- **Phone with mouse and keyboard (Director's question):** needs no setting. The choice changes only the layout; every kind of input always works, and the tips follow what the player is using.
+- **Roblox's walking controls are off.** Visiting a province should turn them back on.
+- **Agent's calls:** Tablet keeps the computer layout with touch tips; consoles are not offered.
+- **Automatically tested:** sources compile; Studio and disk match; two-finger zoom and turn keeps the land within about 3 pixels of each finger, inside the zoom limits.
+- **Studio tested (Solo), simulated iPhone 17 Pro and iPhone 7:** the card and its guess; waiting room, start, map tap and drag, menu, Realm, Messages, Players, Build, Recruit and its slider by touch; a notice, two offers at once and the match result; largest text and scale with 0.8 opacity; lobby. The message box stays above a pretend on-screen keyboard. At 1280x720: the computer layout as before, and the phone layout with mouse, wheel and WASD. No errors of ours.
+- **Not tested:** real phones and tablets, real two-finger touches, a phone's real keyboard, the choice surviving a real move between servers. Studio's window was hidden, so the 3D land was not seen behind the new layout.
+- **Director acceptance:** not yet.
+- **Next:** try it on a real phone, which needs the Director to save or publish.
+
 ## Lobby, third step: Play and invites — 2026-12-16
 
 [Design](../docs/superpowers/specs/2026-12-16-lobby-design.md). Everything in step 3 is built except the check on the published game. Changed: `LobbyService`, `MatchDirectory`, `MatchListPolicy`, `MatchDoorService`, `MatchSetupService`, `MatchSettingsConfig`, `LobbyController`, `WaitingRoomController`, `StrategyPresentationController`.

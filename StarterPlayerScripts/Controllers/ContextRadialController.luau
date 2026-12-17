@@ -4,6 +4,7 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
 local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
 local Map = require(script.Parent.TerritoryMapController)
+local Device = require(script.Parent.DeviceController)
 local Radial = {}
 local panel: CanvasGroup
 local heading: TextLabel
@@ -18,7 +19,7 @@ function Radial.Layout()
 	if not panel or not Transitions.IsOpen(panel) then return end
 	local scale = Theme.Presentation.UIScale
 	local pad, gap = 8, 6
-	local buttonWidth, buttonHeight = 104 * scale, 30 * scale
+	local buttonWidth, buttonHeight = 104 * scale, (if Device.IsPhone() or Device.UsesTouch() then 40 else 30) * scale
 	local nameHeight = math.ceil(heading.TextSize * 1.25)
 	local headingHeight = nameHeight + math.ceil(detail.TextSize * 1.3)
 	local rows = math.ceil(#buttons / 2)
@@ -76,6 +77,7 @@ function Radial.Start(screen: ScreenGui, activate: (string) -> ())
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(Radial.Layout)
 	heading:GetPropertyChangedSignal("TextSize"):Connect(Radial.Layout)
 	Map.CameraChanged.Event:Connect(Radial.Layout)
+	Device.Changed.Event:Connect(Radial.Layout)
 	Theme.PresentationChanged.Event:Connect(Radial.Layout)
 	Radial.Activate = activate
 end

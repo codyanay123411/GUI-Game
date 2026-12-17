@@ -129,10 +129,11 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 		if changed then moved() end
 	end
 
-	follow.Pressed:Connect(function()
+	function api.Follow()
 		following = true
 		goal.level = math.min(goal.level, FOLLOW_LEVEL)
-	end)
+	end
+	follow.Pressed:Connect(api.Follow)
 
 	function api.Level(): number return now.level end
 	function api.Eye(): CFrame return eye(now) end
@@ -166,6 +167,14 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 	end
 	function api.Zoom(steps: number) goal.level = math.clamp(goal.level - steps * ZOOM_STEP, 0, 1) end
 	function api.Turn(pixels: number) goal.turn -= pixels * 0.006 end
+	-- Two fingers: `ratio` is how much farther apart they are, `twist` how far they turned clockwise.
+	-- Takes effect at once, so a DragTo right after keeps the land under the fingers.
+	function api.Pinch(ratio: number, twist: number)
+		goal.level = math.clamp(now.level - math.log(ratio) / math.log(farthest() / NEAREST), 0, 1)
+		goal.turn = now.turn + twist
+		now.level, now.turn = goal.level, goal.turn
+		dirty = true
+	end
 	function api.Focus(x: number, y: number)
 		following = false
 		goal.x, goal.y = x, y

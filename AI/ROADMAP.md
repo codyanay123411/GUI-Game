@@ -4,6 +4,10 @@
 
 **Put off (Director, 2026-12-16):** day, night and seasons on the 3D map.
 
+**Consoles (Director, 2026-12-16):** undecided. Phones come first.
+
+**Visiting on a phone (Director idea, 2026-12-16, for later, not authorized):** visiting a province moves the map to the top left and turns Roblox's touch walking controls on. They are off everywhere else (`DeviceController`).
+
 **Visiting in detail (Director idea, 2026-12-16, for later, not authorized):** when a province gets its Visit button, its buildings need new, more detailed models for each level, made for walking around in. The map's models are only for the map.
 
 **Hosted events (Director idea, 2026-12-16, for later, not authorized):** a ruler makes up an event and invites other rulers to their Capital or a castle they choose. They build it from multiple-choice questions, about three categories with four questions each, and the answers combine into the event; a council meeting at the Capital is one example. A Capital costs more to host in, because of the extra guards against assassination; another castle costs less. Open: what events do for the host and guests, whether assassination is a real rule, what happens when guests can't come, and whether events need Visiting first.

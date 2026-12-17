@@ -9,6 +9,8 @@
 | LOBBY-04 host, list, join, return, lobby buttons | Solo and six Studio clients, each side tested separately ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — a whole round trip needs the place saved first (Ctrl+S). No Director acceptance. |
 | LOBBY-05 published moves: two accounts in one match, friends only, Roblox private servers, timeouts, staff join and `;newserver` | Studio only | NOT TESTABLE IN CURRENT ENVIRONMENT — needs the published game. |
 | LOBBY-06 Play, ready and countdown | Solo and four Studio clients ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — is 45 seconds right, and is it clear how the match starts. No Director acceptance. |
+| PHONE-01 A whole match on a real phone: reach, text size, pinch and twist, typing with its keyboard, notches | Simulated iPhones ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — before beta testers. Needs a real phone. |
+| PHONE-02 The device choice carried from lobby to match and back | Stored and read back in one server | NOT TESTABLE IN CURRENT ENVIRONMENT — needs the new version saved to Roblox. |
 | LOBBY-07 Roblox's invite window and a real invitation to a waiting, running and ended match | The game's side, with made-up invitations | NOT TESTABLE IN CURRENT ENVIRONMENT — needs the published game and two accounts. |
 | LOBBY-03 pre-roll ads and slow loading | Late joining with three Studio clients | NOT TESTABLE IN CURRENT ENVIRONMENT — needs the published game. |
 

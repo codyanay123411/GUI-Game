@@ -107,8 +107,10 @@ function Controller.Start()
 		local width = panel.AbsoluteSize.X - 24
 		if width < 1 then return end
 		local scale = Theme.Presentation.UIScale
-		local height = math.max(320, panel.AbsoluteSize.Y)
+		local height = math.max(250, panel.AbsoluteSize.Y)
 		panel.CanvasSize = UDim2.fromOffset(0, height)
+		-- A phone's own keyboard leaves little room; keep the line being typed in view.
+		if input:IsFocused() then panel.CanvasPosition = Vector2.new(0, height) end
 		local control = math.ceil(34 * scale)
 		local small = math.ceil(60 * scale)
 		place(panel:FindFirstChild("Header") :: GuiObject, 12, 10, width - small - 8, 26)

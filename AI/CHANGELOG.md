@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Phone layout and touch
+
+Players pick phone, tablet or computer when they join. Phones get a layout that leaves the screen to the map, and the map and troop sliders work with fingers. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Play and invites
 
 The lobby has a Play button that finds or opens a match. Matches without a host start when everyone is ready or after a countdown. Friends can be invited from the waiting room, and a match can be invite only. [Evidence](PROGRESS.md).

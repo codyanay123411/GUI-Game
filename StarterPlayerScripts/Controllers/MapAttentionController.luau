@@ -13,6 +13,7 @@ local State = require(script.Parent.MapContextState)
 local Map = require(script.Parent.TerritoryMapController)
 local Strategy = require(script.Parent.StrategyPresentationController)
 local Communications = require(script.Parent.CommunicationsController)
+local Device = require(script.Parent.DeviceController)
 local Controller = {}
 local started = false
 
@@ -101,7 +102,8 @@ function Controller.Start()
 			local position = Map.Project(id)
 			local viewport = stage:FindFirstChild("MapView") :: ViewportFrame?
 			local bounds = viewport or stage
-			local minimum = bounds.AbsolutePosition + Vector2.new(20 * density, 30 * density)
+			-- On a phone the top edge belongs to Menu and Recenter.
+			local minimum = bounds.AbsolutePosition + Vector2.new(20 * density, (if Device.IsPhone() then 70 else 30) * density)
 			local maximum = bounds.AbsolutePosition + bounds.AbsoluteSize - Vector2.new(20 * density, 20 * density)
 			maximum = Vector2.new(math.max(minimum.X, maximum.X), math.max(minimum.Y, maximum.Y))
 			button.Visible = position ~= nil and not hide

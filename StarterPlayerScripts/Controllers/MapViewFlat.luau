@@ -146,8 +146,10 @@ function View.Start(viewport: ViewportFrame, mapDef: any, gui: ScreenGui, colors
 			for _, p in selectParts[id] do p.Color = selectColor; p.Transparency = if id == selectedId then 0 else 1 end
 		end
 	end
-	function view.BeginDrag(point: Vector2) dragStart = point; lookStart = Vector2.new(lookX, lookZ) end
+	local dragAt = Vector2.zero
+	function view.BeginDrag(point: Vector2) dragStart = point; dragAt = point; lookStart = Vector2.new(lookX, lookZ) end
 	function view.DragTo(point: Vector2)
+		dragAt = point
 		local size = viewport.AbsoluteSize
 		if not dragStart or size.X < 1 or size.Y < 1 then return end
 		local halfX, halfZ = halves()
@@ -157,6 +159,10 @@ function View.Start(viewport: ViewportFrame, mapDef: any, gui: ScreenGui, colors
 	end
 	function view.Zoom(steps: number) zoom = math.clamp(zoom * 1.12 ^ steps, MIN_ZOOM, MAX_ZOOM); applyCamera() end
 	function view.Turn(_pixels: number) end
+	function view.Pinch(ratio: number, _twist: number)
+		view.Zoom(math.log(ratio) / math.log(1.12))
+		if dragStart then view.BeginDrag(dragAt) end
+	end
 	function view.Focus(x: number, y: number)
 		lookX, lookZ = x, y
 		zoom = math.clamp(math.max(zoom, 1.6), MIN_ZOOM, MAX_ZOOM)

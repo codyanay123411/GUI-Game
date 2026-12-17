@@ -11,6 +11,7 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
 local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
 local Map = require(script.Parent.TerritoryMapController)
+local Device = require(script.Parent.DeviceController)
 local Controller = {}
 local started = false
 local Widgets = require(script.Parent.PanelWidgets)
@@ -34,8 +35,13 @@ function Controller.Start()
 		prestige.Parent = top
 	end
 	for _, name in { "Gold", "Prestige", "Troops" } do top[name].RichText = true end
+	local aligned = {}
+	for _, name in { "Brand", "Gold", "Prestige", "Troops" } do aligned[name] = top[name].TextYAlignment end
 	-- Numbers and fixed copy only; never pass player-entered text through this markup.
-	local function stat(title: string, value: string, detail: string): string
+	local function stat(title: string, value: string, detail: string, short: string): string
+		if Device.IsPhone() then
+			return string.format('<b>%s  %s</b>  <font color="#%s">%s</font>', title, value, C.textSecondary:ToHex(), short)
+		end
 		return string.format('<b>%s  %s</b>\n<font color="#%s">%s</font>', title, value, C.textSecondary:ToHex(), detail)
 	end
 	local commsPanel = gui.CommunicationsPanel
@@ -50,15 +56,29 @@ function Controller.Start()
 		end
 	end
 	local buttons = {}
+	local touched = false
 	local layout: () -> ()
 	local function position(item: GuiObject, x: number, y: number, w: number, h: number)
 		item.AnchorPoint = Vector2.zero
 		item.Position = UDim2.fromOffset(x,y)
 		item.Size = UDim2.fromOffset(w,h)
 	end
+	-- On a phone the tabs live behind one button, which also closes an open panel.
+	local menu = Instance.new("TextButton")
+	menu.Name = "MenuButton"
+	menu.Visible = false
+	menu.ZIndex = 30
+	menu:SetAttribute("BlocksMapInput", true)
+	Theme.applySecondaryButton(menu, true)
+	menu.Parent = gui
+	local function showMenu(open: boolean)
+		gui:SetAttribute("MenuOpen", open)
+		layout()
+	end
 	local function gotoPanel(name: string)
 		if name ~= "Map" and not panels[name] then return end
 		selected = name
+		gui:SetAttribute("MenuOpen", false)
 		gui:SetAttribute("SelectedSystem",name)
 		for key, panelName in panels do
 			local view = gui:FindFirstChild(panelName) :: GuiObject
@@ -78,8 +98,6 @@ function Controller.Start()
 	local function waitingRoom()
 		local waiting = gui:GetAttribute("WaitingRoom") == true
 		top.Visible = not waiting
-		nav.Visible = not waiting
-		hint.Visible = not waiting
 		gotoPanel(if waiting and not gui:GetAttribute("InLobby") then "Communications" else "Map")
 	end
 	local function layer(item: Instance, z: number)
@@ -93,39 +111,83 @@ function Controller.Start()
 		local w,h = size.X,size.Y
 		if w < 1 or h < 1 then return end
 		local density = Theme.Presentation.UIScale
+		local phone = Device.IsPhone()
+		local waiting = gui:GetAttribute("WaitingRoom") == true
+		local menuOpen = gui:GetAttribute("MenuOpen") == true
 		local rail = (if w < 760 then 80 else 100) * density
-		local drawerMax = math.max(180, math.min(400, w - rail - 200))
-		local drawer = math.clamp(w * 0.34 * density, math.min(260, drawerMax), drawerMax)
+		local drawerX, drawerY, drawer, drawerTall = Device.Drawer(gui)
 		local open = selected ~= "Map" or gui.ContextWorkflowPanel:GetAttribute("ContextOpen") == true
-		local left = rail + 20
-		local mapWidth = math.max(180,w-left-12-(if open then drawer+12 else 0))
-		position(top,8,4,w-16,64)
-		position(nav,8,76,rail,math.max(120,h-108))
-		local navY = 4
-		for _, name in { "Map", "Realm", "Titles", "Economy", "Communications", "Players", "MatchResult", "Lobby" } do
-			local button = buttons[name]
-			if button then
-				button.Size = UDim2.new(1, -8, 0, 42 * density)
-				button.Position = UDim2.fromOffset(4, navY)
-				if button.Visible then navY += 42 * density + 8 end
+		local left = if phone then 4 else rail + 20
+		local mapWidth = if phone then math.max(180, (if open then drawerX - 6 else w))
+			else math.max(180,w-left-12-(if open then drawer+12 else 0))
+		nav.Visible = not waiting and (not phone or menuOpen)
+		menu.Visible = phone and not waiting
+		menu.Text = if open or menuOpen then "Close" else "Menu"
+		local barX, barY, barWidth, barHeight, below = Device.Bar(gui)
+		local names = { "Map", "Realm", "Titles", "Economy", "Communications", "Players", "MatchResult", "Device", "Lobby" }
+		for _, name in { "Brand", "Gold", "Prestige", "Troops" } do
+			top[name].TextYAlignment = if phone then Enum.TextYAlignment.Center else aligned[name]
+			top[name].TextWrapped = not phone
+		end
+		top.Ruler.Visible = not phone
+		if buttons.Map then buttons.Map.Visible = not phone end
+		if phone then
+			-- One line of numbers at the very top, then the map with nothing on it but its buttons.
+			position(top,barX,barY,barWidth,barHeight)
+			local x = 10
+			for _, item in { { "Brand", 0.27 }, { "Gold", 0.23 }, { "Prestige", 0.27 }, { "Troops", 0.23 } } do
+				local width = math.floor((barWidth-12)*(item[2] :: number))
+				position(top[item[1]],x,0,width-6,barHeight)
+				top[item[1]].TextSize = if barWidth < 520 then 11 else 12
+				x += width
 			end
+			position(menu,4,below,78*density,40)
+			local cell, row = 104*density, 42*density
+			local index = 0
+			for _, name in names do
+				local button = buttons[name]
+				if button and button.Visible then
+					button.Size = UDim2.fromOffset(cell,row)
+					button.Position = UDim2.fromOffset(6+(index%2)*(cell+6),6+math.floor(index/2)*(row+6))
+					index += 1
+				end
+			end
+			local rows = math.ceil(index/2)*(row+6)+6
+			nav.RequestNotice.Position = UDim2.fromOffset(6,rows)
+			local needed = rows + (if nav.RequestNotice.Visible then 52 else 0)
+			position(nav,4,below+46,cell*2+26,math.min(needed,h-below-100))
+			nav.CanvasSize = UDim2.fromOffset(0,needed)
+			layer(nav,30)
+			position(map,0,below,mapWidth,h-below)
+		else
+			position(top,8,4,w-16,64)
+			position(nav,8,76,rail,math.max(120,h-108))
+			local navY = 4
+			for _, name in names do
+				local button = buttons[name]
+				if button then
+					button.Size = UDim2.new(1, -8, 0, 42 * density)
+					button.Position = UDim2.fromOffset(4, navY)
+					if button.Visible then navY += 42 * density + 8 end
+				end
+			end
+			nav.RequestNotice.Position = UDim2.fromOffset(4, navY)
+			nav.CanvasSize = UDim2.fromOffset(0, navY + (if nav.RequestNotice.Visible then 52 else 0))
+			local columnStart = math.floor(w*0.36)
+			local column = math.floor((w-16-columnStart)/3)
+			for index, name in { "Gold", "Prestige", "Troops" } do
+				position(top[name],columnStart+(index-1)*column,8,column-8,48)
+				top[name].TextSize = if w < 760 then 12 else 14
+			end
+			top.Ruler.Size = UDim2.fromOffset(math.max(120,columnStart-28),22)
+			position(top.Brand,16,7,top.Ruler.Size.X.Offset,22)
+			top.Brand.TextSize = if w < 760 then 12 else 16
+			position(map,left,76,mapWidth,math.max(160,h-108))
 		end
-		nav.RequestNotice.Position = UDim2.fromOffset(4, navY)
-		nav.CanvasSize = UDim2.fromOffset(0, navY + (if nav.RequestNotice.Visible then 52 else 0))
-		local columnStart = math.floor(w*0.36)
-		local column = math.floor((w-16-columnStart)/3)
-		for index, name in { "Gold", "Prestige", "Troops" } do
-			position(top[name],columnStart+(index-1)*column,8,column-8,48)
-			top[name].TextSize = if w < 760 then 12 else 14
-		end
-		top.Ruler.Size = UDim2.fromOffset(math.max(120,columnStart-28),22)
-		top.Brand.Size = top.Ruler.Size
-		top.Brand.TextSize = if w < 760 then 12 else 16
-		position(map,left,76,mapWidth,math.max(160,h-108))
 		-- Before a match there is no top bar, so a short screen gives its room to the panels.
-		local short = gui:GetAttribute("WaitingRoom") == true and h < 500
-		local above = if short then 12 else 76
-		local tall = if short then h-24 else math.max(180,h-108)
+		local short = waiting and h < 500
+		local above = if short then 12 else drawerY
+		local tall = if short then h-24 else drawerTall
 		local room = gui:FindFirstChild("WaitingRoom")
 		if room and room:IsA("GuiObject") then
 			-- Waiting room, then the map, then the chat. A small screen keeps the panel and drops the map.
@@ -142,14 +204,18 @@ function Controller.Start()
 			position(map,width+24,above,math.max(180,w-width-36),tall)
 		end
 		position(hint,left,h-26,mapWidth,20)
+		-- A phone shows the tip until the first tap on the map; after that the province text goes there.
+		hint.Visible = not waiting and (not phone or (not touched and not menuOpen and not open))
 		hint.Text = if gui:GetAttribute("MatchEnded") then "MATCH ENDED · Inspect map / Match result"
+			elseif Device.UsesTouch() then "Tap land to select · Drag to move · Pinch to zoom" .. (if gui:GetAttribute("LandMap") then " · Twist to turn" else "")
 			elseif gui:GetAttribute("LandMap") then "Drag or WASD: move · Scroll: zoom · Q / E: turn · V: find you" else "Drag to move · Scroll to zoom"
 		hint.TextColor3 = if gui:GetAttribute("LandMap") then C.textPrimary else C.textSecondary
 		hint.TextStrokeTransparency = if gui:GetAttribute("LandMap") then 0.4 else 1
 		hint.TextSize = 11
 		for _, name in panels do
 			local panel = gui:FindFirstChild(name) :: GuiObject
-			position(panel,w-drawer-12,above,drawer,tall)
+			-- While a phone's own keyboard is up, the panel ends above it.
+			position(panel,if short then w-drawer-12 else drawerX,above,drawer,math.min(tall,math.max(90,Device.KeyboardTop()-above-4)))
 			layer(panel,20)
 		end
 		local military = gui.MilitaryWorkflowPanel.Content
@@ -157,7 +223,7 @@ function Controller.Start()
 			return math.max(minimum, TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(math.max(1, drawer - 44), 100000)).Y + 12)
 		end
 		position(military.Header,12,10,drawer-24,28)
-		position(military.Stats,12,44,drawer-24,textHeight(military.Stats,64))
+		position(military.Stats,12,44,drawer-24,textHeight(military.Stats,if phone then 36 else 64))
 		local y = 44 + military.Stats.Size.Y.Offset + 12
 		local recruitment = military:FindFirstChild("RecruitmentBar")
 		if recruitment then position(recruitment,12,y,drawer-44,96) end
@@ -189,14 +255,21 @@ function Controller.Start()
 			overlay.AnchorPoint = Vector2.new(0.5,0.5)
 			overlay.Position = UDim2.new(0.5,0,0,h/2+(if i == 1 then -93 else 93))
 			overlay.Size = UDim2.fromOffset(math.min(460,w-48),172)
+			if phone then
+				-- Two offers stand side by side; one alone takes the middle.
+				local both = gui.VassalageOfferOverlay.Visible and gui.DiplomacyOfferOverlay.Visible
+				overlay.Position = UDim2.new(if both then (if i == 1 then 0.25 else 0.75) else 0.5,0,0.5,0)
+				if both then overlay.Size = UDim2.fromOffset(w/2-8,172) end
+			end
 			layer(overlay,100+i*4)
 		end
 		local toast = gui.ResultToast
 		toast.AnchorPoint = Vector2.new(0.5,0)
 		-- Over the map's key, left of Recenter, clear of panel titles and buttons. Long notices grow down.
-		local room = mapWidth-98
-		local toastWidth = math.min(520,room)
-		toast.Position = UDim2.fromOffset(left+8+room/2,76)
+		-- On a phone they sit under the map's buttons.
+		local room = if phone then mapWidth-16 else mapWidth-98
+		local toastWidth = math.min(if phone then 400 else 520,room)
+		toast.Position = UDim2.fromOffset(if phone then mapWidth/2 else left+8+room/2,if phone then below+46 else 76)
 		toast.Size = UDim2.fromOffset(toastWidth,math.max(44,TextService:GetTextSize(toast.Label.Text,toast.Label.TextSize,toast.Label.Font,Vector2.new(math.max(1,toastWidth-28),100000)).Y+16))
 		layer(toast,140)
 		local inspect = gui:FindFirstChild("AdminInspectPanel")
@@ -208,6 +281,11 @@ function Controller.Start()
 		end
 	end
 	gui:GetAttributeChangedSignal("LandMap"):Connect(function() layout() end)
+	local device = nav.Players:Clone()
+	device.Name = "Device"
+	device.Text = "Device"
+	device.BackgroundTransparency = 0
+	device.Parent = nav
 	-- Leaving takes two presses, because it gives up the player's place.
 	local leave = nav.Players:Clone()
 	leave.Name = "Lobby"
@@ -233,8 +311,9 @@ function Controller.Start()
 			local name = button.Name
 			buttons[name] = button
 			button.Activated:Connect(function()
-				if name == "MatchResult" then return end
-				if name == "Players" then Overview.SetOpen(true); return end
+				if name == "MatchResult" then showMenu(false); return end
+				if name == "Players" then showMenu(false); Overview.SetOpen(true); return end
+				if name == "Device" then showMenu(false); Device.Open(); return end
 				if gui:GetAttribute("RealmOverviewOpen") then return end
 				gotoPanel(if selected == name then "Map" else name)
 			end)
@@ -262,11 +341,29 @@ function Controller.Start()
 	alertCorner.CornerRadius = UDim.new(1, 0)
 	alertCorner.Parent = alert
 	alert.Parent = buttons.Communications
+	-- The phone's Menu button shows it too, while the tabs are hidden.
+	local menuAlert = alert:Clone()
+	menuAlert.ZIndex = menu.ZIndex + 1
+	menuAlert.Parent = menu
 	local function showAlert()
 		local side = math.ceil(18 * Theme.Presentation.UIScale)
-		alert.Size = UDim2.fromOffset(side, side)
-		alert.Visible = gui:GetAttribute("UnreadMessages") == true
+		for _, mark in { alert, menuAlert } do
+			mark.Size = UDim2.fromOffset(side, side)
+			mark.Visible = gui:GetAttribute("UnreadMessages") == true and (mark == alert or menu.Text == "Menu")
+		end
 	end
+	menu:GetPropertyChangedSignal("Text"):Connect(showAlert)
+	menu.Activated:Connect(function()
+		if selected ~= "Map" then gotoPanel("Map")
+		elseif gui.ContextWorkflowPanel:GetAttribute("ContextOpen") == true then
+			-- Back to the province's card, like the panel's own Close.
+			Map.Select(gui.PresentationState.SelectedTerritoryId.Value)
+		else showMenu(gui:GetAttribute("MenuOpen") ~= true) end
+	end)
+	Map.SelectionChanged.Event:Connect(function()
+		touched = true
+		showMenu(false)
+	end)
 	gui:GetAttributeChangedSignal("UnreadMessages"):Connect(showAlert)
 	Theme.PresentationChanged.Event:Connect(showAlert)
 	showAlert()
@@ -276,19 +373,23 @@ function Controller.Start()
 		local prestige = gui:GetAttribute("PersonalPrestige")
 		local prestigeRate = gui:GetAttribute("PrestigePerMinute") or 0
 		top.Gold.Text = stat("Gold", if gold == nil then "—" else Widgets.Number(gold),
-			if ended then "Income stopped" elseif goldRate == nil then "Loading…" else "+" .. Widgets.Number(goldRate) .. " per minute")
+			if ended then "Income stopped" elseif goldRate == nil then "Loading…" else "+" .. Widgets.Number(goldRate) .. " per minute",
+			if ended or goldRate == nil then "" else "+" .. Widgets.Number(goldRate) .. "/min")
 		top.Prestige.Text = stat("Prestige", if prestige == nil then "—" else Widgets.Number(prestige),
-			if ended then "Income stopped" elseif prestige == nil then "Loading…" else "+" .. Widgets.Number(prestigeRate) .. " per minute")
+			if ended then "Income stopped" elseif prestige == nil then "Loading…" else "+" .. Widgets.Number(prestigeRate) .. " per minute",
+			if ended or prestige == nil then "" else "+" .. Widgets.Number(prestigeRate) .. "/min")
 		local committed = tonumber(gui:GetAttribute("MilitaryCommitted")) or 0
 		top.Troops.Text = stat("Troops", tostring(gui:GetAttribute("MilitaryAvailable") or "—"),
-			if committed == 0 then "All ready" else tostring(committed) .. (if gui:GetAttribute("MilitaryPresenting") then " finishing battle" else " more in battle"))
+			if committed == 0 then "All ready" else tostring(committed) .. (if gui:GetAttribute("MilitaryPresenting") then " finishing battle" else " more in battle"),
+			if committed == 0 then "" else "+" .. tostring(committed) .. " in battle")
 		local rulerName, rulerTitle = gui:GetAttribute("RulerName"), gui:GetAttribute("RulerTitle")
 		top.Ruler.Text = if ended and not rulerName then "Spectator  ·  Match ended"
 			else (rulerTitle or "Ruler") .. "  ·  " .. (rulerName or "Connecting")
 		local controlled = top:GetAttribute("DominationControlled")
 		local provinces = (if controlled then RulerWeight.Text(controlled) else "—") .. " of " .. tostring(top:GetAttribute("DominationRequired") or "—")
-		top.Brand.Text = if ended then "Final realm: " .. provinces .. " provinces"
-			else provinces .. " provinces to win" .. (top:GetAttribute("MatchClock") or "")
+		top.Brand.Text = if ended and Device.IsPhone() then "Ended  ·  " .. provinces
+			elseif ended then "Final realm: " .. provinces .. " provinces"
+			else provinces .. (if Device.IsPhone() then "" else " provinces to win") .. (top:GetAttribute("MatchClock") or "")
 
 	end
 	gui:GetAttributeChangedSignal("MatchEnded"):Connect(function() summaries(); layout() end)
@@ -304,6 +405,7 @@ function Controller.Start()
 	for _, item in gui:GetDescendants() do style(item) end
 	gui.DescendantAdded:Connect(style)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	Device.Changed.Event:Connect(function() summaries(); layout() end)
 	Theme.PresentationChanged.Event:Connect(layout)
 	gui:GetAttributeChangedSignal("MilitaryContextMode"):Connect(layout)
 	gui.ContextWorkflowPanel:GetAttributeChangedSignal("ContextOpen"):Connect(layout)

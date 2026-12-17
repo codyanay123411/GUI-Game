@@ -33,6 +33,7 @@ local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
 local DiplomacyConfig = require(ReplicatedStorage.Shared.Config.DiplomacyConfig)
 local TitleConfig = require(ReplicatedStorage.Shared.Config.TitleProgressionConfig)
+local Device = require(script.Parent.DeviceController)
 local Controller = {}
 local started = false
 
@@ -147,13 +148,9 @@ function Controller.Start()
 		end
 	end
 	local function layout()
-		local size = gui.AbsoluteSize
-		local density = Theme.Presentation.UIScale
-		local rail = (if size.X < 760 then 80 else 100) * density
-		local maximum = math.max(180, math.min(400, size.X - rail - 200))
-		local width = math.clamp(size.X * 0.34 * density, math.min(260, maximum), maximum)
-		shell.Position = UDim2.fromOffset(math.max(12, size.X - width - 12), 76)
-		shell.Size = UDim2.fromOffset(width, math.max(120, size.Y - 108))
+		local left, top, width, tall = Device.Drawer(gui)
+		shell.Position = UDim2.fromOffset(left, top)
+		shell.Size = UDim2.fromOffset(width, tall)
 		local y = 56 + factsHeight() + 14
 		bar.Root.Position = UDim2.fromOffset(12, y)
 		bar.Root.Size = UDim2.new(1, -24, 0, 96)
@@ -853,6 +850,7 @@ function Controller.Start()
 	-- The Map tab always returns to the plain map.
 	gui.StrategyNavigation.Map.Activated:Connect(hide)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	Device.Changed.Event:Connect(layout)
 	local laidOut = -1
 	facts:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local height = factsHeight()

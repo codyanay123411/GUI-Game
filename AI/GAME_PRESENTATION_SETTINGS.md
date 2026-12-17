@@ -116,6 +116,10 @@ Known and left for later steps: the radial menu covers the key/caption near map 
 
 **Not tested:** a player leaving or joining with the form open (the existing handlers refresh the list), more than one page of recorded players, phone-size windows, real storage and a published server. Not Director-accepted.
 
+## Phone layout — 2026-12-16
+
+Check GUI changes on a simulated phone as well (iPhone 7 is the smallest used so far), with Phone picked on the device card. On a phone: side panels are 40% of the width and nearly full height; map buttons are 40 px high; the province text is a thin strip at the bottom, shown only after a selection; the map key shows while Menu is open; notices sit under the map buttons; two offers stand side by side. New panels should take their place from `DeviceController.Drawer`.
+
 ## Lobby — 2026-12-16
 
 `LobbyController` fills one standard panel on the left with the map beside it: the reason someone was sent back (gold), Your match, Play (the tallest button), Host a match, Open matches. Gold means it works now; a full match's Return button is dark. `PanelWidgets.Choices` is a row of choices and `PanelWidgets.ActionRow` a name, a detail line and a button; use them for new lists. `MoveNotice` covers the whole screen in any server during a move, and shows OK only when the move failed. Leaving a match and removing someone take two presses. Before a match, screens shorter than 500 pixels use the space of the hidden top bar.
