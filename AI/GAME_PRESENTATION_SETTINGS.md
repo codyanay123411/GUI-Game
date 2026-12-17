@@ -246,6 +246,15 @@ Economy has a "Land limit" section with one row, such as "Land you run: 5 of 4",
 
 Uses the province panel, its action buttons and the shared commitment bar with stops 0, 25, 50, 75 and 100%. Names of AI rulers end in "(AI)" on every screen. Checked at default and at the largest font and UI scale, and at window widths of about 1460 and 960 pixels.
 
+## 3D map look — 2026-12-16
+
+- The map fills the screen behind the interface; the top bar, navigation, key and caption keep `panel` backgrounds so text stays readable over land.
+- Province names sit on a `panel` plate at 0.3 transparency, in their realm's readable color mixed with white. This plate is the exception to plain map text.
+- Land shows natural colors up close and takes on realm colors as you zoom out. Border strength shows the tie: realm, vassal, same ruler.
+- Selection is gold and its region near-white, as on the flat map. A failed attack outlines the province in `danger`.
+- With Animations off, the camera, ships and battle lines jump instead of moving.
+- The section below describes the flat map, still available through `flatmap`.
+
 ## Map look — 2026-12-15
 
 Second polish step. Presentation only; ownership, selection, eligibility and geometry rules are unchanged. Unclaimed land stays neutral gray as Game Design requires.

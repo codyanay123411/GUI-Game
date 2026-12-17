@@ -114,7 +114,10 @@ function Controller.Start()
 		top.Brand.TextSize = if w < 760 then 12 else 16
 		position(map,left,76,mapWidth,math.max(160,h-108))
 		position(hint,left,h-26,mapWidth,20)
-		hint.Text = if gui:GetAttribute("MatchEnded") then "MATCH ENDED · Inspect map / Match result" else "Drag to move · Scroll to zoom"
+		hint.Text = if gui:GetAttribute("MatchEnded") then "MATCH ENDED · Inspect map / Match result"
+			elseif gui:GetAttribute("LandMap") then "Drag or WASD: move · Scroll: zoom · Q / E: turn · V: find you" else "Drag to move · Scroll to zoom"
+		hint.TextColor3 = if gui:GetAttribute("LandMap") then C.textPrimary else C.textSecondary
+		hint.TextStrokeTransparency = if gui:GetAttribute("LandMap") then 0.4 else 1
 		hint.TextSize = 11
 		for _, name in panels do
 			local panel = gui:FindFirstChild(name) :: GuiObject
@@ -176,6 +179,7 @@ function Controller.Start()
 			layer(inspect,160)
 		end
 	end
+	gui:GetAttributeChangedSignal("LandMap"):Connect(function() layout() end)
 	for _, button in nav:GetChildren() do
 		if button:IsA("TextButton") then
 			local name = button.Name

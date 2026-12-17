@@ -2,7 +2,7 @@
 local MatchIntent = require(game:GetService("ReplicatedStorage").Shared.Util.MatchIntent)
 
 --[[
-	Prototype map renderer and input. Displays server ownership; never mutates it.
+	Map window, names and input. MapViewLand and MapViewFlat draw the land itself. Displays server ownership; never mutates it.
 ]]
 
 local Players = game:GetService("Players")
@@ -16,7 +16,6 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local MapCatalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 local RealmColors = require(ReplicatedStorage.Shared.Config.RealmColors)
 local MapGeometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
-local MapTriangles = require(ReplicatedStorage.Shared.Util.MapTriangles)
 local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
 local State = require(script.Parent.MapContextState)
@@ -27,13 +26,8 @@ local TerritoryMapController = {}
 TerritoryMapController.SelectionChanged = Instance.new("BindableEvent")
 TerritoryMapController.CameraChanged = Instance.new("BindableEvent")
 
-local MIN_ZOOM = 0.7
-local MAX_ZOOM = 2.8
-local FOV = 25
-local THICK = 6
 local SELECT_COLOR = Color3.fromRGB(255, 214, 64)
 local REGION_COLOR = Color3.fromRGB(236, 240, 245)
-local REGION_WIDTH = 5
 local SEA_COLOR = Color3.fromRGB(22, 61, 78)
 
 local started = false
@@ -51,18 +45,6 @@ local function decodeState(payload: any): any?
 		return payload
 	end
 	return nil
-end
-
-local function scaleFromCentroid(polygon: { { x: number, y: number } }, towardCenter: number)
-	local cx, cy = MapGeometry.Centroid(polygon)
-	local out = {}
-	for _, p in polygon do
-		table.insert(out, {
-			x = p.x + (cx - p.x) * towardCenter,
-			y = p.y + (cy - p.y) * towardCenter,
-		})
-	end
-	return out
 end
 
 function TerritoryMapController.Start()
@@ -202,113 +184,21 @@ function TerritoryMapController.Start()
 	local hierarchyPush = remotes:WaitForChild("HierarchyServerEvent") :: RemoteEvent
 
 	local mapDef = MapCatalog.GetDefault()
-	local polygons = {}
 	local byId = {}
 	for _, t in mapDef.territories do
 		byId[t.id] = t
-		table.insert(polygons, t.polygon)
 	end
-	local minX, minY, maxX, maxY = MapGeometry.MapBounds(polygons)
-	local spanX = math.max(maxX - minX, 1)
-	local spanY = math.max(maxY - minY, 1)
-	local midX = (minX + maxX) * 0.5
-	local midY = (minY + maxY) * 0.5
-
 	local ownership: { [string]: string } = {}
 	local colorIndex: { [string]: number } = {}
 	local hierarchyById: { [string]: any } = {}
 	local selectedId: string? = nil
 
-	local zoom = 1
-	local lookX = midX
-	local lookZ = midY
 	local dragging = false
 	local dragMoved = false
 	local dragStart: Vector2? = nil
-	local lookStart = Vector2.zero
-
-	local world = Instance.new("WorldModel")
-	world.Parent = viewport
-	require(script.Parent.MapGeography).Start(world,mapDef)
-	local folder = Instance.new("Folder")
-	folder.Name = "Territories"
-	folder.Parent = world
-	local fillParts: { [string]: { WedgePart } } = {}
-	local rimParts: { [string]: { WedgePart } } = {}
-	local selectParts: { [string]: { WedgePart } } = {}
-
-	for _, t in mapDef.territories do
-		local selectFolder = Instance.new("Folder")
-		selectFolder.Name = t.id .. "_select"
-		selectFolder.Parent = folder
-		local rim = Instance.new("Folder")
-		rim.Name = t.id .. "_rim"
-		rim.Parent = folder
-		local fill = Instance.new("Folder")
-		fill.Name = t.id .. "_fill"
-		fill.Parent = folder
-		-- Gold outline above fill/holder so selection does not replace political colors.
-		selectParts[t.id] = MapTriangles.DrawRing(
-			selectFolder,
-			t.polygon,
-			SELECT_COLOR,
-			t.id .. "select",
-			THICK,
-			10,
-			THICK * 0.75,
-			true
-		)
-		for _, p in selectParts[t.id] do
-			p.Transparency = 1
-			p.Material = Enum.Material.Neon
-			p.Color = SELECT_COLOR
-		end
-		rimParts[t.id] = MapTriangles.DrawQuad(rim, t.polygon, RealmColors.Unclaimed, t.id .. "rim", THICK, THICK * 0.2)
-		fillParts[t.id] = MapTriangles.DrawQuad(
-			fill,
-			scaleFromCentroid(t.polygon, 0.08),
-			RealmColors.Unclaimed,
-			t.id .. "fill",
-			THICK,
-			THICK * 0.55
-		)
-	end
-
-	-- The selected province's whole region. Built once, when first needed.
-	-- Well above the land: at this camera distance, closer layers hide parts of each other.
-	local regionOutlines: { [string]: Folder } = {}
-	local shownOutline: Folder? = nil
-	local function showRegion(region: MapRegions.Region?)
-		local outline = if region then regionOutlines[region.id] else nil
-		if region and not outline then
-			local created = Instance.new("Folder")
-			created.Name = region.id .. "_region"
-			for i, edge in MapRegions.Outline(mapDef, region) do
-				local along = Vector2.new(edge.b.x - edge.a.x, edge.b.y - edge.a.y)
-				if along.Magnitude < 1e-3 then continue end
-				-- Running past each end fills the corners.
-				local tip = along.Unit * REGION_WIDTH * 0.4
-				local side = Vector2.new(-along.Unit.Y, along.Unit.X) * REGION_WIDTH * 0.5
-				local a, b = Vector2.new(edge.a.x, edge.a.y) - tip, Vector2.new(edge.b.x, edge.b.y) + tip
-				local strip = {}
-				for _, p in { a + side, b + side, b - side, a - side } do table.insert(strip, { x = p.X, y = p.Y }) end
-				for _, part in MapTriangles.DrawQuad(created, strip, REGION_COLOR, "Edge" .. i, THICK, THICK * 2) do
-					part.Material = Enum.Material.Neon
-				end
-			end
-			regionOutlines[region.id] = created
-			outline = created
-		end
-		if outline == shownOutline then return end
-		if shownOutline then shownOutline.Parent = nil end
-		if outline then outline.Parent = folder end
-		shownOutline = outline
-	end
-
-	local camera = Instance.new("Camera")
-	camera.FieldOfView = FOV
-	camera.Parent = viewport
-	viewport.CurrentCamera = camera
+	local turningFrom: number? = nil
+	-- The map being shown: the flat one first, then the 3D land once it stands.
+	local view: any
 	-- Noninteractive province names use the same projection as map picking.
 	local provinceLabels = {}
 	for _, t in mapDef.territories do
@@ -322,6 +212,9 @@ function TerritoryMapController.Start()
 		label.TextColor3 = Theme.Colors.textPrimary
 		label.TextStrokeColor3 = Theme.Colors.mapStage
 		label.TextStrokeTransparency = 0.1
+		label.BackgroundColor3 = Theme.Colors.panel
+		label.BorderSizePixel = 0
+		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0.25, 0); corner.Parent = label
 		label.Active = false
 		label.ZIndex = 2
 		label.Parent = mapStage
@@ -347,16 +240,9 @@ function TerritoryMapController.Start()
 		return ownerColor(holderId):Lerp(Color3.new(0, 0, 0), 0.35)
 	end
 
-	require(script.Parent.MapBattleEffects).Start(world,mapDef,gui,function(id)
+	local function battleColors(id: string): (Color3, Color3)
 		local ruler = rulerOf(id)
 		return borderColor(id), ownerColor(if ruler then ruler.rootRulerId else id)
-	end)
-
-	local function cameraHeight(): number
-		local size = viewport.AbsoluteSize
-		local aspect = if size.Y > 0 then size.X / size.Y else 1
-		local half = math.max(spanX / aspect, spanY) * 0.55 / zoom
-		return half / math.tan(math.rad(FOV * 0.5))
 	end
 
 	local nameWidths: { [string]: number } = {}
@@ -370,16 +256,23 @@ function TerritoryMapController.Start()
 		end
 		return width
 	end
-	local function landWidth(t: any, size: Vector2, halfX: number): number
+	local middles = {}
+	for _, t in mapDef.territories do
 		local x1, _, x2 = MapGeometry.PolygonBounds(t.polygon)
-		return (x2 - x1) / (2 * halfX) * size.X
+		local cx, cy = MapGeometry.Centroid(t.polygon)
+		middles[t.id] = { x = cx, y = cy, width = x2 - x1 }
+	end
+	local function landWidth(t: any): number
+		local middle = middles[t.id]
+		return middle.width * view.Scale(middle.x, middle.y)
 	end
 	-- One size for the whole map. A crowded name shifts down or up, and hides only if it would still collide.
-	local function layoutNames(size: Vector2, mapTop: number, halfX: number, halfZ: number)
+	local function layoutNames()
+		local size, mapTop = viewport.AbsoluteSize, viewport.Position.Y.Offset
 		local placed: { Rect } = {}
 		local base = 12
 		for _, t in mapDef.territories do
-			if nameWidth(provinceLabels[t.id], Theme.AppliedTextSize(12)) > landWidth(t, size, halfX) then base = 10; break end
+			if nameWidth(provinceLabels[t.id], Theme.AppliedTextSize(12)) > landWidth(t) then base = 10; break end
 		end
 		local applied = Theme.AppliedTextSize(base)
 		local function isFree(rect: Rect): boolean
@@ -391,12 +284,12 @@ function TerritoryMapController.Start()
 		end
 		local function place(t: any)
 			local label = provinceLabels[t.id]
-			local cx, cy = MapGeometry.Centroid(t.polygon)
-			local px = (0.5 + (cx - lookX) / (2 * halfX)) * size.X
-			local py = (0.5 + (cy - lookZ) / (2 * halfZ)) * size.Y
+			local middle = middles[t.id]
+			local point, inFront = view.ToScreen(middle.x, middle.y)
+			local px, py = point.X, point.Y
 			local width = nameWidth(label, applied)
 			local visible, offset = false, 0
-			if Theme.Presentation.ProvinceLabelsEnabled and (width <= landWidth(t, size, halfX) * 1.35 or selectedId == t.id) then
+			if inFront and Theme.Presentation.ProvinceLabelsEnabled and (width <= landWidth(t) * 1.35 or selectedId == t.id) then
 				for _, shift in { 0, applied, -applied } do
 					local rect = Rect.new(px - width / 2 - 1, py + shift - applied / 2, px + width / 2 + 1, py + shift + applied / 2)
 					if isFree(rect) then
@@ -409,7 +302,9 @@ function TerritoryMapController.Start()
 			-- Building markers re-center names on the same event, so they read this shift too.
 			label:SetAttribute("OffsetY", offset)
 			label.Position = UDim2.fromOffset(px, py + mapTop + offset)
-			label.Size = UDim2.fromOffset(width + 4, 24)
+			-- Over 3D land the name needs its own plate to stay readable.
+			label.Size = if view.IsLand then UDim2.fromOffset(width + 10, applied + 5) else UDim2.fromOffset(width + 4, 24)
+			label.BackgroundTransparency = if view.IsLand then 0.3 else 1
 			label.TextSize = base
 			label.Visible = visible
 		end
@@ -417,32 +312,14 @@ function TerritoryMapController.Start()
 		for _, t in mapDef.territories do if t.id ~= selectedId then place(t) end end
 	end
 
-	local function applyCamera()
-		local h = cameraHeight()
-		local size = viewport.AbsoluteSize
-		local mapTop = viewport.Position.Y.Offset
-		local aspect = if size.Y > 0 then size.X / size.Y else 1
-		local halfZ = h * math.tan(math.rad(FOV * 0.5))
-		local halfX = halfZ * aspect
-		local pad = 20
-		local loX = minX - pad + halfX
-		local hiX = maxX + pad - halfX
-		if loX <= hiX then
-			lookX = math.clamp(lookX, loX, hiX)
-		else
-			lookX = midX
-		end
-		local loZ = minY - pad + halfZ
-		local hiZ = maxY + pad - halfZ
-		if loZ <= hiZ then
-			lookZ = math.clamp(lookZ, loZ, hiZ)
-		else
-			lookZ = midY
-		end
-		camera.CFrame = CFrame.lookAt(Vector3.new(lookX, h, lookZ), Vector3.new(lookX, 0, lookZ), Vector3.new(0, 0, -1))
-		layoutNames(size, mapTop, halfX, halfZ)
+	-- Everything on top of the map follows the view through this one event.
+	local function moved()
+		if not view then return end
+		layoutNames()
 		TerritoryMapController.CameraChanged:Fire()
 	end
+	view = require(script.Parent.MapViewFlat).Start(viewport, mapDef, gui, battleColors, moved)
+	view.Show(true)
 	function TerritoryMapController.Project(territoryId: string): Vector2?
 		local label = provinceLabels[territoryId]
 		if not label then return nil end
@@ -451,55 +328,23 @@ function TerritoryMapController.Start()
 	function TerritoryMapController.ProjectMapPoint(x: number,y: number): Vector2?
 		local size = viewport.AbsoluteSize
 		if size.X < 1 or size.Y < 1 then return nil end
-		local halfZ = cameraHeight() * math.tan(math.rad(FOV * .5))
-		local halfX = halfZ * (if size.Y > 0 then size.X / size.Y else 1)
-		return viewport.AbsolutePosition-mapStage.AbsolutePosition + Vector2.new((.5+(x-lookX)/(2*halfX))*size.X,(.5+(y-lookZ)/(2*halfZ))*size.Y)
+		local point, inFront = view.ToScreen(x, y)
+		return if inFront then viewport.AbsolutePosition - mapStage.AbsolutePosition + point else nil
 	end
 	require(script.Parent.MapBuildingMarkers).Start(mapStage,mapDef,gui,TerritoryMapController.ProjectMapPoint,TerritoryMapController.CameraChanged)
 	require(script.Parent.MapRulerCrests).Start(mapStage, gui, TerritoryMapController.ProjectMapPoint, TerritoryMapController.CameraChanged, ownerColor)
 	function TerritoryMapController.Focus(territoryId: string): boolean
 		local definition = byId[territoryId]
 		if not definition then return false end
-		lookX, lookZ = MapGeometry.Centroid(definition.polygon)
-		zoom = math.clamp(math.max(zoom, 1.6), MIN_ZOOM, MAX_ZOOM)
 		dragging = false; dragStart = nil
-		applyCamera()
+		view.Focus(MapGeometry.Centroid(definition.polygon))
 		return true
 	end
 	recenter.Activated:Connect(function()
 		if gui:GetAttribute("RealmOverviewOpen") or gui:GetAttribute("VictoryOverlayOpen") then return end
-		zoom = 1; lookX = midX; lookZ = midY; dragging = false; dragStart = nil
-		applyCamera()
+		dragging = false; dragStart = nil
+		view.Reset()
 	end)
-
-	local function screenToMap(screen: Vector2): (number?, number?)
-		local abs = viewport.AbsolutePosition
-		local size = viewport.AbsoluteSize
-		if size.X < 1 or size.Y < 1 then
-			return nil, nil
-		end
-		local u = (screen.X - abs.X) / size.X
-		local v = (screen.Y - abs.Y) / size.Y
-		if u < 0 or v < 0 or u > 1 or v > 1 then
-			return nil, nil
-		end
-		local h = cameraHeight()
-		local aspect = size.X / size.Y
-		local halfZ = h * math.tan(math.rad(FOV * 0.5))
-		local halfX = halfZ * aspect
-		local mx = lookX + (u - 0.5) * 2 * halfX
-		local my = lookZ + (v - 0.5) * 2 * halfZ
-		return mx, my
-	end
-
-	local function hitTerritory(mx: number, my: number): string?
-		for _, t in mapDef.territories do
-			if MapGeometry.PointInPolygon(mx, my, t.polygon) then
-				return t.id
-			end
-		end
-		return nil
-	end
 
 	local function colorLegend()
 		local me = rulerOf(tostring(player.UserId))
@@ -516,32 +361,27 @@ function TerritoryMapController.Start()
 
 	local function colorize()
 		colorLegend()
-		showRegion(if selectedId then MapRegions.ForProvince(mapDef, selectedId) else nil)
+		local looks = {}
 		for _, t in mapDef.territories do
 			local ownerId = ownership[t.id]
 			local fill = RealmColors.Unclaimed
 			local rim = Color3.fromRGB(40, 44, 50)
-			if ownerId and ownerId ~= "" then
+			local nameColor = Theme.Colors.textPrimary
+			local held = ownerId ~= nil and ownerId ~= ""
+			local realm: string? = nil
+			if held then
 				local owner = rulerOf(ownerId)
 				local rootId = if owner and typeof(owner.rootRulerId) == "string" and owner.rootRulerId ~= "" then owner.rootRulerId else ownerId
+				realm = rootId
 				fill = ownerColor(rootId)
 				rim = borderColor(ownerId)
+				if view.IsLand then nameColor = RealmColors.Readable(colorIndex[rootId] or 1):Lerp(Color3.new(1, 1, 1), 0.35) end
 			end
-			for _, p in fillParts[t.id] do
-				p.Color = fill
-				p.Material = Enum.Material.SmoothPlastic
-			end
-			for _, p in rimParts[t.id] do
-				p.Color = rim
-			end
-			local selected = selectedId == t.id
-			for _, p in selectParts[t.id] do
-				p.Color = SELECT_COLOR
-				p.Material = Enum.Material.Neon
-				p.Transparency = if selected then 0 else 1
-			end
+			looks[t.id] = { fill = fill, rim = rim, held = held, holder = ownerId, realm = realm }
+			provinceLabels[t.id].TextColor3 = nameColor
 		end
-		applyCamera()
+		view.Colorize(looks, selectedId, SELECT_COLOR, if selectedId then MapRegions.ForProvince(mapDef, selectedId) else nil, REGION_COLOR)
+		view.Refresh()
 		if selectedValue and selectedValue:IsA("StringValue") then
 			selectedValue.Value = selectedId or ""
 		end
@@ -551,7 +391,7 @@ function TerritoryMapController.Start()
 		local now = workspace:GetServerTimeNow()
 		local context = selectedId and Resolver.Resolve(State, mapDef.territories, selectedId, player.UserId, ended, now, mapDef)
 		decision.Text = if context then Resolver.SelectionText(context) else (if ended then "Match ended · Select a province to see who held it." else "Select a province to see who rules it and what you can do.")
-		applyCamera()
+		view.Refresh()
 	end
 	State.Changed.Event:Connect(function(_, kind) if kind == "State" then updateDecision() end end)
 	gui:GetAttributeChangedSignal("MatchEnded"):Connect(updateDecision)
@@ -707,58 +547,47 @@ function TerritoryMapController.Start()
 		if gui:GetAttribute("VictoryOverlayOpen") then mapPress = false; dragging = false; dragStart = nil end
 	end)
 	local function beginMapPress(input: InputObject)
-		if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+		local turning = input.UserInputType == Enum.UserInputType.MouseButton2
+		if not turning and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 			return
 		end
 		if gui:GetAttribute("RealmOverviewOpen") or pointerOnHigherGui(pointerScreen()) then
 			return
 		end
+		if turning then turningFrom = pointerScreen().X; return end
 		mapPress = true
 		dragging = true
 		dragMoved = false
 		dragStart = pointerScreen()
-		lookStart = Vector2.new(lookX, lookZ)
 	end
 
 	mapStage.InputBegan:Connect(beginMapPress)
 	viewport.InputBegan:Connect(beginMapPress)
 
 	UserInputService.InputChanged:Connect(function(input, _gameProcessed)
-		if dragging and mapPress and input.UserInputType == Enum.UserInputType.MouseMovement and dragStart then
+		if turningFrom and input.UserInputType == Enum.UserInputType.MouseMovement then
+			local x = pointerScreen().X
+			view.Turn(x - turningFrom)
+			turningFrom = x
+		elseif dragging and mapPress and input.UserInputType == Enum.UserInputType.MouseMovement and dragStart then
 			local now = pointerScreen()
-			if (now - dragStart).Magnitude > 6 then
+			if not dragMoved and (now - dragStart).Magnitude > 6 then
 				dragMoved = true
+				view.BeginDrag(dragStart)
 			end
-			if dragMoved then
-				local size = viewport.AbsoluteSize
-				if size.X < 1 or size.Y < 1 then
-					return
-				end
-				local h = cameraHeight()
-				local halfZ = h * math.tan(math.rad(FOV * 0.5))
-				local halfX = halfZ * (size.X / size.Y)
-				local dx = (now.X - dragStart.X) / size.X * 2 * halfX
-				local dz = (now.Y - dragStart.Y) / size.Y * 2 * halfZ
-				lookX = lookStart.X - dx
-				lookZ = lookStart.Y - dz
-				applyCamera()
-			end
+			if dragMoved then view.DragTo(now) end
 		elseif input.UserInputType == Enum.UserInputType.MouseWheel then
 			-- Active MapStage marks wheel as gameProcessed. That is the map surface, not a higher panel.
 			local pos = pointerScreen()
 			if gui:GetAttribute("RealmOverviewOpen") or not mouseOverMap(pos) or pointerOnHigherGui(pos) then
 				return
 			end
-			if input.Position.Z > 0 then
-				zoom = math.clamp(zoom * 1.12, MIN_ZOOM, MAX_ZOOM)
-			else
-				zoom = math.clamp(zoom / 1.12, MIN_ZOOM, MAX_ZOOM)
-			end
-			applyCamera()
+			view.Zoom(if input.Position.Z > 0 then 1 else -1)
 		end
 	end)
 
 	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton2 then turningFrom = nil; return end
 		if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 			return
 		end
@@ -774,11 +603,9 @@ function TerritoryMapController.Start()
 		if pointerOnHigherGui(pos) then
 			return
 		end
-		local mx, my = screenToMap(pos)
-		if not mx or not my then
-			return
-		end
-		selectedId = hitTerritory(mx, my)
+		local from = pos - viewport.AbsolutePosition
+		if from.X < 0 or from.Y < 0 or from.X > viewport.AbsoluteSize.X or from.Y > viewport.AbsoluteSize.Y then return end
+		selectedId = view.Pick(from)
 		colorize()
 		TerritoryMapController.SelectionChanged:Fire(selectedId, pos)
 	end)
@@ -789,13 +616,68 @@ function TerritoryMapController.Start()
 		TerritoryMapController.SelectionChanged:Fire(selectedId, if territoryId then TerritoryMapController.Project(territoryId) else nil, contextWorkflow)
 	end
 
-	mapStage:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		applyCamera()
-	end)
+	mapStage:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() view.Refresh() end)
+	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() view.Refresh() end)
+	Theme.PresentationChanged.Event:Connect(function() view.Refresh() end)
+	view.Refresh()
 
-	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(applyCamera)
-	Theme.PresentationChanged.Event:Connect(applyCamera)
-	applyCamera()
+	-- The 3D land fills the screen behind every panel; the key and the province text get their own backing.
+	local flat, land = view, nil :: any
+	local stroke = mapStage:FindFirstChildWhichIsA("UIStroke")
+	mapStage:SetAttribute("SemanticColor", true)
+	local function backing(name: string): Frame
+		local frame = Instance.new("Frame")
+		frame.Name = name; frame.Active = false; frame.BorderSizePixel = 0; frame.ZIndex = 2; frame.Visible = false
+		frame.BackgroundColor3 = Theme.Colors.panel; frame.BackgroundTransparency = 0.25
+		frame:SetAttribute("SemanticColor", true)
+		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 8); corner.Parent = frame
+		frame.Parent = mapStage
+		return frame
+	end
+	local keyBacking, textBacking = backing("KeyBacking"), backing("TextBacking")
+	local function layoutBackings()
+		keyBacking.Size = UDim2.new(1, 0, 0, viewport.Position.Y.Offset - 4)
+		local height = mapStage.AbsoluteSize.Y - viewport.Position.Y.Offset - viewport.AbsoluteSize.Y - 4
+		textBacking.Position = UDim2.new(0, 0, 1, -height); textBacking.Size = UDim2.new(1, 0, 0, height)
+	end
+	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBackings)
+	local function hideBackdrops()
+		local art = player.PlayerGui:FindFirstChild("StrategyBackground")
+		if art and art:IsA("ScreenGui") then art.Enabled = not view.IsLand end
+		local fill = gui:FindFirstChild("StrategyBackground")
+		if fill and fill:IsA("GuiObject") then fill.Visible = not view.IsLand end
+	end
+	gui.ChildAdded:Connect(function(item) if item.Name == "StrategyBackground" then hideBackdrops() end end)
+	local function choose()
+		-- Server-owned admin switch; every player sees the same map.
+		local wanted = if land and workspace:GetAttribute("FlatMap") ~= true then land else flat
+		if wanted == view then return end
+		local last = view
+		view = wanted
+		last.Show(false)
+		dragging = false; dragStart = nil; turningFrom = nil
+		mapStage.BackgroundTransparency = if view.IsLand then 1 else 0
+		viewport.BackgroundTransparency = if view.IsLand then 1 else 0
+		if stroke then stroke.Enabled = not view.IsLand end
+		keyBacking.Visible = view.IsLand; textBacking.Visible = view.IsLand
+		layoutBackings()
+		hideBackdrops()
+		gui:SetAttribute("LandMap", view.IsLand)
+		view.Show(true)
+		colorize()
+	end
+	local building = false
+	local function prepare()
+		if not land and not building and workspace:GetAttribute("FlatMap") ~= true then
+			building = true
+			local ok, result = pcall(require(script.Parent.MapViewLand).Start, viewport, mapDef, gui, battleColors, moved)
+			building = false
+			if ok then land = result else warn("[Territory] 3D land failed; keeping the flat map:", result) end
+		end
+		choose()
+	end
+	workspace:GetAttributeChangedSignal("FlatMap"):Connect(prepare)
+	task.spawn(prepare)
 	MatchIntent.OnChanged(function()
 		selectedId = nil;ownership = {};hierarchyById = {};colorIndex = {}
 		gui.PresentationState.SelectedTerritoryId.Value = ""

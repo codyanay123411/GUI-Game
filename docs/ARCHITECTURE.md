@@ -176,7 +176,7 @@ V0.1 system descriptions below retain historical acceptance and service contract
 
 - **Map definition / `MapConfiguration` (static per preset):** territory IDs, display names, polygon geometry, adjacency IDs. Hand-authored presets via `MapCatalog`. V0.1 default is `vale_prototype_16` (16 territories). Vale lattice adjacency is **8-neighbor** (edge or corner). The renderer uses the selected catalog map; 16 is not a universal constant.
 - **Match map state (server-authoritative):** `TerritoryMapService` assigns one unique random territory to each human ruler, leaves the rest Unclaimed, and unclaims on hierarchy `RulerRemoving`. Snapshot JSON over `TerritoryServerEvent`; client `Ready` handshake. `SetOwner` / `DebugSetOwner` are server-only and are not client remotes. Query helpers: `GetOwnerRulerId`, `GetOwnedTerritoryIds`, `AreAdjacent`.
-- **Client:** `TerritoryMapController` renders polygons in a ViewportFrame (WedgeParts), pan/zoom/select, info panel from replicated territory + hierarchy state. Greater-realm fill vs direct-holder rim; selection is a separate inward gold ring that does not replace those colors. Never treats clicks as granting ownership. `TerritoryClientEvent` accepts only `Ready`.
+- **Client:** `TerritoryMapController` draws the map in 3D or flat ([3D campaign map](#3d-campaign-map--2026-12-16)), pan/zoom/select, info panel from replicated territory + hierarchy state. Greater-realm fill vs direct-holder rim; selection is a separate inward gold ring that does not replace those colors. Never treats clicks as granting ownership. `TerritoryClientEvent` accepts only `Ready`.
 
 Political Hierarchy V0.1 remains the source of liege/vassal/root-ruler truth. Map coloring **reads** that state.
 
@@ -352,6 +352,22 @@ BuildingService owns province Farm levels/receipts only; EconomyService owns spe
 `RulerTravelService.MustGo` is the one rule for acting in person: `BuildingService`, `MilitaryService.Recruit` and `LordService.Appoint` ask it. On the client, `RideHere` words it and offers the ride; it decides nothing.
 
 `RulerTravelService` owns every ruler's position and trip. A position is a province, plus an optional trip of timed points or the attack being led. Attacks go through `March`, whose action runs on arrival and repeats every check: `WarfareService.Attack`, `LaunchNaval` and `BetrayalService.Commit` supply it, so `DeclareWar` means the moment of arrival. `WarfareService` reports battles with `EnterBattle`, `Sail` and `EndBattle`; `MilitaryService` asks `IsPresent` before taking a defender's troops or castle guards. `TravelPath` (shared, pure) finds trips and says where one is at a given moment. It uses `NavalRoutes` for sea legs, which are worked out in the background when a server starts. The service settles positions after every ownership or hierarchy change and again on arrival. Clients send only a destination (`TravelClientEvent`: Ready, Go, and Plan for their own travel times); `TravelServerEvent` sends the same public state to everyone. `MapRulerCrests` draws it with the synchronized server clock and passes clicks through. `;setposition` goes through `AdminBridge`.
+
+### 3D campaign map — 2026-12-16
+
+Presentation only, built on each client; the server sends nothing new. `TerritoryMapController` stays the one way in (`Project`, `ProjectMapPoint`, `Focus`, `Select`, `SelectionChanged`, `CameraChanged`) and draws through one of two views with the same functions: `MapViewLand` (3D) or `MapViewFlat` (the old ViewportFrame map).
+
+| Module | Owns |
+| --- | --- |
+| `Shared/Util/MapLandShape` | The shape of the land and where scenery stands, worked out from the map data; conversions between map units and studs (2 studs a unit, far from the world origin) |
+| `MapLand` | Writes the ground, sea and scenery. Terrain slots 23 to 61 are province colors, 62 sand, 63 tracks, so a map can have up to 39 provinces |
+| `MapLandCamera` | Move, turn, zoom and follow, through the Input Action System |
+| `MapLandMarks` | Borders, selection, ships and battle lines |
+| `MapSky` | The map's light, haze and water; later weather and time of day belong here |
+
+The workspace attribute `FlatMap`, set by the admin command `flatmap` through AdminBridge, switches every client between views. Nothing may assume north is up, because the camera turns.
+
+**Studio only, not in Git:** `ReplicatedStorage.MapScenery`, 9 MeshParts from the group's asset 128974190890850. Their source is a Blender script outside this repository. Without this folder the flat map is used.
 
 ### Province building markers — 2026-10-14
 

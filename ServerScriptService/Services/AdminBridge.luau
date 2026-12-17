@@ -68,6 +68,7 @@ function AdminBridge.HelpText(): string
 		";checkledgers — read troop reservations and territory-index invariants; no mutation",
 		";seedbattle <integer 0..2147483647|clear> — DEBUG future battle RNG; clear restores normal randomness",
 		";restartmap — DEBUG restart the match for everyone in this server; no vote or winner needed",
+		";flatmap [on|off] — show everyone in this server the old flat map, or the 3D one again",
 		";newserver [names] — make a new private server and go there, alone or with players you name (Name1,Name2); this match keeps running",
 		"All inspections are admin-only and remain available after match end. Mutations except restartmap are blocked after match end.",
 		"DEBUG setowner bypasses conquest and can trigger final victory; setgold/settroops/setprestige replace test values.",
@@ -537,6 +538,12 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		return done(checkLedgers())
 	elseif op == "RestartMap" then
 		return done(require(script.Parent.MatchReplayService).ForceRestart())
+	elseif op == "FlatMap" then
+		local word = if a == nil then "" else string.lower(tostring(a))
+		if word ~= "" and word ~= "on" and word ~= "off" then return done(false, "Use flatmap on or flatmap off.") end
+		local flat = if word == "" then workspace:GetAttribute("FlatMap") ~= true else word == "on"
+		workspace:SetAttribute("FlatMap", flat)
+		return done(true, if flat then "Everyone here now sees the flat map." else "Everyone here now sees the 3D map.")
 	elseif op == "Observer" then
 		local player = if actorUserId ~= nil then Players:GetPlayerByUserId(actorUserId) else nil
 		if not player then return done(false, "Run this as a player in the game.") end

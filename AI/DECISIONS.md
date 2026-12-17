@@ -4,6 +4,8 @@
 
 The Director wants the 3D map to behave and look as close to Mount & Blade II: Bannerlord's campaign map as possible, and liked the first preview. This covers the map's look and behavior only; travel, battles and every other rule stay as built, so riders can't be chased in the open. Step 1 of the [design](../docs/superpowers/specs/2026-12-16-3d-map-design.md) has the go-ahead.
 
+The Director also approved the Blender scenery models and their upload to the group, and wants everything built with the finished game in mind, so nothing is reworked at release.
+
 ## 2026-12-16 — No attack marks on the map
 
 The Director removed the green "+" on provinces you can attack: players work that out by clicking around, and the province menu already shows it.

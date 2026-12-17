@@ -1,5 +1,12 @@
 # V0.5 Playtest Verification Backlog
 
+## 3D map — 2026-12-16
+
+| Scenario | Actual evidence | Remaining status |
+| --- | --- | --- |
+| MAP3D-01 feel and look | Solo and three Studio clients ([evidence](PROGRESS.md)) | DIRECTOR VERIFICATION REQUIRED — camera feel, readability during a real match. No Director acceptance. |
+| MAP3D-02 phones, touch, gamepad, weak PCs | None | NOT TESTABLE IN CURRENT ENVIRONMENT — needs real devices for speed, loading time and memory. Touch and gamepad bindings for the camera come first. |
+
 ## Basic cloud access resolved — 2026-10-16
 
 Actual server DataStoreService read/write, fresh-session persistence and exact diagnostic-key cleanup passed; real ModerationStore settings read succeeded. [Output and scope](MODERATION_PLAN.md#actual-cloud-access-and-diagnostic-persistence--2026-10-16-passed). Historical Studio-API-denied entries below retain their dated evidence, but are no longer the current access result. MOD-CLOUD remains **UNVERIFIED** for actual moderation mutation/rejoin/concurrent staff behavior, filtering and notifications; diagnostic success does not pass those cases or published joins. No Director acceptance.

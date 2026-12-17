@@ -1,0 +1,159 @@
+--!strict
+-- The map as 3D land. Same functions as MapViewFlat, so the rest of the map never asks which one is showing.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
+local Geometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
+local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
+local Land = require(script.Parent.MapLand)
+local LandCamera = require(script.Parent.MapLandCamera)
+local Marks = require(script.Parent.MapLandMarks)
+local Sky = require(script.Parent.MapSky)
+local State = require(script.Parent.MapContextState)
+local View = {}
+
+-- Work per frame while the land is built.
+local FRAME_BUDGET = 0.01
+
+-- Yields until the land stands.
+function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (string) -> (Color3, Color3), moved: () -> ())
+	local kit = ReplicatedStorage:WaitForChild("MapScenery", 30) :: Folder?
+	assert(kit, "MapScenery is missing from ReplicatedStorage")
+	local last = os.clock()
+	local land, folder = Land.Build(map, kit, function()
+		if os.clock() - last < FRAME_BUDGET then return end
+		task.wait()
+		last = os.clock()
+	end)
+	local indexOf, meadow, centers = {}, {}, {}
+	for index, province in map.territories do
+		indexOf[province.id] = index
+		meadow[province.id] = Land.Meadow[province.terrain]
+		local x, y = Geometry.Centroid(province.polygon)
+		centers[province.id] = { x = x, y = y }
+	end
+	local shownColors: { [string]: any } = {}
+	local battles: { [string]: { color: Color3, share: number } } = {}
+	local painted: { [string]: Color3 } = {}
+	local tint = -1
+	local function ground(id: string)
+		local look = shownColors[id]
+		local natural = meadow[id]
+		local color = natural
+		if look then color = natural:Lerp(look.fill, if look.held then tint else tint * 0.5) end
+		local battle = battles[id]
+		if battle then color = color:Lerp(natural:Lerp(battle.color, math.max(tint, 0.45)), battle.share) end
+		if painted[id] == color then return end
+		painted[id] = color
+		Land.Paint(indexOf[id], color)
+	end
+	local marks = Marks.Start(map, land, folder, gui, colors, function(id, color, share)
+		battles[id] = if color then { color = color, share = share } else nil
+		ground(id)
+	end)
+
+	local function rulerAt(): (number?, number?)
+		for _, ruler in State.hierarchy.rulers or {} do
+			if tonumber(ruler.userId) ~= Players.LocalPlayer.UserId then continue end
+			for _, row in State.travel.rulers or {} do
+				if row.rulerId ~= ruler.rulerId then continue end
+				if row.trip then
+					local x, y = TravelPath.At(row.trip.points, workspace:GetServerTimeNow() - row.trip.startedAt)
+					return x, y
+				end
+				local center = centers[row.provinceId]
+				if center then return center.x, center.y end
+			end
+		end
+		return nil, nil
+	end
+	local active = false
+	local camera: any
+	camera = LandCamera.Start(land, viewport, rulerAt, function()
+		return active and gui.Enabled and not gui:GetAttribute("RealmOverviewOpen") and not gui:GetAttribute("VictoryOverlayOpen")
+	end, function()
+		local level = camera.Level()
+		Sky.SetHeight(level)
+		-- Close in the land looks natural; from high up it wears its realm's color.
+		local wanted = math.round((0.06 + 0.66 * math.clamp((level - 0.35) / 0.45, 0, 1)) * 50) / 50
+		if wanted ~= tint then
+			tint = wanted
+			for id in indexOf do ground(id) end
+		end
+		moved()
+	end)
+
+	local view = { IsLand = true }
+	local rays = RaycastParams.new()
+	rays.FilterType = Enum.RaycastFilterType.Include
+	rays.FilterDescendantsInstances = { workspace.Terrain, folder:WaitForChild("Scenery") }
+	rays.IgnoreWater = true
+
+	-- Screen points are measured from the map window's corner, like every other map view.
+	function view.ToScreen(x: number, y: number): (Vector2, boolean)
+		local point, inFront = camera.Project(Shape.ToWorld(land, x, y))
+		return point - viewport.AbsolutePosition, inFront
+	end
+	function view.Scale(x: number, y: number): number
+		local _, inFront, scale = camera.Project(Shape.ToWorld(land, x, y))
+		return if inFront then scale * Shape.StudsPerUnit else 0
+	end
+	function view.Pick(point: Vector2): string?
+		local now = workspace.CurrentCamera
+		if not now then return nil end
+		local at = point + viewport.AbsolutePosition
+		local ray = now:ScreenPointToRay(at.X, at.Y)
+		local hit = workspace:Raycast(ray.Origin, ray.Direction * 12000, rays)
+		if not hit then return nil end
+		return Shape.ProvinceAt(land, Shape.ToMap(hit.Position))
+	end
+	function view.Colorize(looks: { [string]: any }, selectedId: string?, selectColor: Color3, region: any, regionColor: Color3)
+		shownColors = looks
+		for id in looks do ground(id) end
+		marks.SetBorders(looks)
+		marks.Select(selectedId, selectColor)
+		marks.SelectRegion(region, regionColor)
+	end
+	view.BeginDrag = camera.BeginDrag
+	view.DragTo = camera.DragTo
+	view.Zoom = camera.Zoom
+	view.Turn = camera.Turn
+	view.Focus = camera.Focus
+	view.Reset = camera.Reset
+	view.Refresh = moved
+
+	-- The match opens on your ruler, like riding out; Recenter shows everything.
+	local opened = false
+	local function open()
+		for _ = 1, 60 do
+			local x, y = rulerAt()
+			if x and y then camera.Focus(x, y); return end
+			task.wait(0.5)
+		end
+	end
+
+	local standing: BasePart? = nil
+	local function hold(character: Model?)
+		-- The map's keys must not walk the unseen character around.
+		local root = character and character:WaitForChild("HumanoidRootPart", 10)
+		if root and root:IsA("BasePart") and active then root.Anchored = true; standing = root end
+	end
+	Players.LocalPlayer.CharacterAdded:Connect(function(character) if active then hold(character) end end)
+	function view.Show(on: boolean)
+		if active == on then return end
+		active = on
+		folder.Parent = if on then workspace else nil
+		if on then Sky.Show(folder) else Sky.Hide() end
+		marks.SetActive(on)
+		camera.SetActive(on)
+		if on then
+			if not opened then opened = true; task.spawn(open) end
+			task.spawn(hold, Players.LocalPlayer.Character)
+		elseif standing then
+			standing.Anchored = false; standing = nil
+		end
+	end
+	return view
+end
+
+return View

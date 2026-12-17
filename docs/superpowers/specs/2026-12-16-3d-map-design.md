@@ -1,6 +1,6 @@
 # 3D map, first step
 
-Status: **step 1 given the go-ahead by the Director 2026-12-16**, for how the map looks and behaves only. Game rules stay as built. Revised the same day after the Director set the goal: the map should behave and look as close to Mount & Blade II: Bannerlord's as we can get. Nothing is built. A throwaway version was tried in Studio, which the Director liked, and removed.
+Status: **step 1 given the go-ahead by the Director 2026-12-16**, for how the map looks and behaves only. Game rules stay as built. Revised the same day after the Director set the goal: the map should behave and look as close to Mount & Blade II: Bannerlord's as we can get. Built the same day and tested in Studio; not yet accepted by the Director. Results are in [Progress](../../../AI/PROGRESS.md).
 
 ## What it is and why
 
@@ -80,8 +80,8 @@ The first kit has 9 models: 4 trees and 2 rocks of 80 to 152 triangles, and 3 mo
 ## Risks
 
 - **Phones and weak PCs.** Trees and water cost the most, so they should shrink with the player's graphics level. Must be measured in step 1.
-- **Loading.** Four seconds on a fast PC may be much longer on a phone. If so, the land is saved in the game instead of built on joining.
-- **Bigger maps.** Roblox allows 41 extra ground colors, and this uses one per province. A map with more than 41 provinces would need to repaint the ground when land changes hands.
+- **Loading.** A few seconds on a fast PC may be much longer on a phone. If so, the land is saved in the game instead of built on joining.
+- **Bigger maps.** Roblox allows 41 extra ground colors. This uses one per province and two for beaches and tracks. A map with more than 39 provinces would need to repaint the ground when land changes hands.
 - **Your Roblox character** stands in the same world today, hidden behind the screen. The map must keep it out of sight until riders replace it.
 
 ## Built for later
@@ -94,8 +94,8 @@ The first kit has 9 models: 4 trees and 2 rocks of 80 to 152 triangles, and 3 mo
 
 - Rules services and map data are untouched. Presentation only: `TerritoryMapController`, `MapGeography`, `MapBattleEffects`, and new modules for land and camera.
 - Keep `Project`, `ProjectMapPoint`, `Focus`, `Select`, `SelectionChanged` and `CameraChanged` as the only way in. Crests, alerts, building marks and menus already go through them. `layoutNames` and `screenToMap` assume a straight-down view and must use the real camera.
-- Scale tried: 2 studs per map unit, with 4-stud voxels. One material slot per province (23 to 54) set with `SetMaterialSlot`; sand, rock, snow and border paths use the default slots.
-- Picking: raycast to terrain, then `PointInPolygon` on the hit point.
+- Scale tried: 2 studs per map unit, with 4-stud voxels. One material slot per province (23 to 61) set with `SetMaterialSlot`, then 62 for sand and 63 for tracks.
+- Picking: raycast to terrain and mountains, then the province at the hit point.
 - The default camera script overrides a camera set once; it must be turned off or the map camera must run after it.
 - The camera can turn, so nothing may assume north is up: names, crests, marks, alerts, dragging and the pan limits all need it. Ignore WASD, Q, E and V while typing, and stop them moving the hidden character.
 - Streaming is on in this place. Check that land built on the player's device survives it.

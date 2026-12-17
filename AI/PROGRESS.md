@@ -1,13 +1,20 @@
 # Progress
 
-## 3D map, first step: started — 2026-12-16
+## 3D map, first step: built — 2026-12-16
 
-[Design](../docs/superpowers/specs/2026-12-16-3d-map-design.md). The Director gave the go-ahead for the map's look and behavior only. No map code is written yet. The first scenery kit (9 models) is made in Blender and waits for the Director to approve the look and the upload. Revised the same day to follow Bannerlord's map: a camera that turns and follows, natural land up close, and riders before buildings.
+[Design](../docs/superpowers/specs/2026-12-16-3d-map-design.md). The map is now 3D land modeled on Bannerlord's campaign map. Look and behavior only; no rule, price, distance or balance changed. New: `MapLandShape`, `MapLand`, `MapLandCamera`, `MapLandMarks`, `MapSky`, `MapViewLand`, `MapViewFlat`. Changed: `TerritoryMapController`, `StrategyPresentationController` (key text), and the three admin files for `flatmap`.
 
-- **Tried in a Studio Play session (Solo), then discarded:** terrain from the real province shapes, tilted camera, two ways to show realm colors. 60 frames a second and 4.0 seconds to build on the Director's PC; 42 of 42 test clicks found the right province.
-- **Not tested:** phones, weak PCs, several clients, the game's screens over the new map.
-- **Blender 5.3.1** builds and exports models by script. Studio has an approved upload folder outside the repository. No model has been uploaded; uploads belong to the owning group and can't be deleted by the agent, so ask first.
-- **Next:** the Director approves the look and the upload of the kit, then the land, camera and map overlays are built.
+- **Land:** hills, beaches, sea, tracks and 7,140 trees, rocks and mountains, made on each player's device from the map data. Nine Blender models, uploaded with the Director's approval as "Map Scenery Kit" (128974190890850), owned by the group.
+- **Camera:** drag or WASD moves, scroll zooms, Q/E or right-drag turns, V follows your ruler, Recenter shows everything north up. A match opens on your ruler.
+- **Color:** natural land up close, realm colors from high up. Borders are strong between realms, lighter between liege and vassal, faint inside one ruler's land. Names sit on a dark plate.
+- **Old map:** the admin command `flatmap [on|off]` switches everyone in the server. A match also starts on the flat map while the land is built, and stays there if the models are missing.
+- **Fixed while testing:** black blocks from mountain shadows at full zoom-out (mountains no longer cast any), square patches on the sea (sky light only reached part of it), names unreadable on their own color, border lines half buried.
+- **Automatically tested:** all 12 sources compile; Studio and disk match; 160 of 160 spots across the 32 provinces pick the right one with the whole map in view.
+- **Studio tested (Solo, made-up rulers):** move, drag, zoom, turn, follow and Recenter; province menu, also while turned; riding; a won and a failed attack; a ship crossing; alerts, crests and building marks; a panel beside the map; match restart; `flatmap` both ways; 1.1 text and UI scale with 0.8 opacity; typing in a text box doesn't move the map. 60 frames a second on the Director's PC. No errors of ours.
+- **Multiplayer tested (three Studio clients):** each built the same land in about 11 seconds with all three building at once, and switched to the flat map and back.
+- **Not tested:** phones, touch and gamepad controls, weak PCs, real accounts. Ships are simple shapes until their own model is made.
+- **Director acceptance:** not yet. Game Design still describes a 2D map; its lines change when this is accepted.
+- **Next:** the Director plays with it, then step 2 (riders) needs its own approval.
 
 ## Second GUI polish, step 4: map marks — 2026-12-16
 

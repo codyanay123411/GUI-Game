@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — The map is 3D
+
+Hills, mountains, forests, coasts and sea, with a camera that moves, turns, zooms and follows your ruler like Bannerlord's. Rules are unchanged. `flatmap` brings the old map back. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Cleaner map
 
 The green "+" attack marks are gone from the map and its key. Recenter fits its text. [Evidence](PROGRESS.md).
