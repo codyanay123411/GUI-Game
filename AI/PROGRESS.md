@@ -4,7 +4,7 @@
 
 The Director's screenshots showed horses put together wrong, and asked for log search to follow the normal log colors. Changed: `MapLandShape` (`ModelTurn`, `Lane`), `MapTracks` (`Trim`), `MapRiders`, `MapSettlements`, `ObserverLog`. Look only; no rule, price or trip time changed.
 
-- **Horses, cause:** Roblox's importer turned every Blender model half a circle around its own middle. Each horse piece was in the right place facing backward, so nothing met. The earlier riders and buildings checks missed this. Every piece with a front is now turned back. All 49 models in the three kits were measured against their Blender files and show the same turn.
+- **Horses, cause:** Roblox's importer turned every Blender model half a circle around its own middle. Each horse piece was in the right place facing backward, so nothing met. The earlier riders and buildings checks missed this. Every piece with a front is now turned back. All 60 models in the three kits were measured against their Blender files; every one lopsided enough to tell shows the same turn.
 - **Buildings:** they had the same fault. Gates, doors, the church and the windmill's sails now face front. Mountains and trees stand at random turns, so they needed nothing.
 - **Ships, found while checking:** a straight crossing scraped coasts, 393 mid-sea spots on this map. Ships now follow lanes clear of land, worked out while the ruler rides to the shore, and set out a little off the beach. Any map gets this from its own data.
 - **Log search:** results look like ordinary rows, with the same colors, and the searched words underlined. This uses the existing hook around Kohl's `RenderItem`; no vendor file changed. Words found only in the hidden date or chat tag are matched but not underlined.
