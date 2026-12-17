@@ -1,6 +1,6 @@
 # 3D map, second step: riders
 
-Status: **proposed 2026-12-16, waits for the Director's approval.** Nothing is built. Follows the [3D map design](2026-12-16-3d-map-design.md).
+Status: **approved by the Director 2026-12-16**, with the medieval rider. The horse, rider and ship are modeled in Blender; the look and the upload wait for the Director. No game code is written. Follows the [3D map design](2026-12-16-3d-map-design.md).
 
 ## What it is and why
 
@@ -55,7 +55,7 @@ No effect. Rulers already move at 25 map units a second; a rider covers the same
 
 ## Risks
 
-- **Phones and weak PCs.** Aim for at most 1,500 triangles for horse and rider together. Riders off screen stop moving their legs. Measure with 8 players and their lords; phones still need a real device.
+- **Phones and weak PCs.** Horse and rider came out at 1,826 triangles together, a little over the 1,500 aimed for and less than one mountain. The ship has 924. Riders off screen stop moving their legs. Measure with 8 players and their lords; phones still need a real device.
 - **Riders behind mountains.** The crest always draws on top, so nobody disappears.
 - **Short hops.** Crossing one province takes only a few seconds, so starting and stopping must be quick.
 
