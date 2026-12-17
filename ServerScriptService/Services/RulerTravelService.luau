@@ -9,6 +9,8 @@ local RunService = game:GetService("RunService")
 local Hierarchy = require(script.Parent.PoliticalHierarchyService)
 local Territory = require(script.Parent.TerritoryMapService)
 local Match = require(script.Parent.MatchState)
+local Diplomacy = require(script.Parent.DiplomacyService)
+local Domain = require(ReplicatedStorage.Shared.Util.PoliticalDomain)
 local Path = require(ReplicatedStorage.Shared.Util.TravelPath)
 local Routes = require(ReplicatedStorage.Shared.Util.NavalRoutes)
 local TravelConfig = require(ReplicatedStorage.Shared.Config.TravelConfig)
@@ -107,6 +109,15 @@ local function lands(rulers: { any }): ({ [string]: string }, { [string]: { stri
 	return rootOf, own, realm
 end
 
+-- A ruler may stop anywhere in their realm, and on the land of an ally and the ally's vassals.
+local function mayStop(ruler: any, territoryId: string): boolean
+	local owner = Territory.GetOwnerRulerId(territoryId)
+	local holder = if owner then findRuler(owner) else nil
+	if not holder then return false end
+	return holder.rootRulerId == ruler.rootRulerId
+		or Domain.AllyOf(Hierarchy.GetSnapshot().rulers, Diplomacy.GetSnapshot().agreements, ruler.rulerId, holder.rulerId) ~= nil
+end
+
 -- Keeps every ruler somewhere they may stand. Trips and attacks are left alone until they end.
 local function settle(): boolean
 	local rulers = Hierarchy.GetSnapshot().rulers
@@ -127,7 +138,7 @@ local function settle(): boolean
 			continue
 		elseif #allowed == 0 then
 			positions[id] = nil; changed = true
-		elseif not position.trip and not table.find(allowed, position.provinceId) then
+		elseif not position.trip and not table.find(allowed, position.provinceId) and (ruler.isAI or not mayStop(ruler, position.provinceId)) then
 			local lost = position.provinceId
 			position.provinceId = nearest(lost, if #mine > 0 then mine else allowed)
 			changed = true
@@ -174,6 +185,11 @@ function Service.IsPresent(rulerId: string, territoryId: string): boolean
 	if position and position.battle then return position.battle.territoryId == territoryId end
 	if position and not position.trip and position.provinceId == territoryId then return true end
 	return Territory.GetOwnerRulerId(territoryId) == rulerId and Hierarchy.IsLord(rulerId)
+end
+
+function Service.IsHeadingTo(rulerId: string, territoryId: string): boolean
+	local position = positions[rulerId]
+	return position ~= nil and position.trip ~= nil and position.trip.destinationId == territoryId
 end
 
 -- Recruiting, building and appointing happen in person, for players and AI rulers alike.
@@ -233,9 +249,7 @@ function Service.Go(rulerId: string, territoryId: any): (boolean, string)
 	if not ruler or not positions[rulerId] then return false, "You have no land to travel from." end
 	if ruler.isLord then return false, "AI lords stay home." end
 	if typeof(territoryId) ~= "string" or not graph.centers[territoryId] then return false, "Choose a province." end
-	local owner = Territory.GetOwnerRulerId(territoryId)
-	local holder = if owner then findRuler(owner) else nil
-	if not holder or holder.rootRulerId ~= ruler.rootRulerId then return false, "You can only stop in your own realm." end
+	if not mayStop(ruler, territoryId) then return false, "You can only stop in your own realm or an ally's." end
 	return travelTo(rulerId, territoryId)
 end
 
@@ -309,9 +323,7 @@ function Service.DebugPlace(rulerId: string, territoryId: any): (boolean, string
 	if not ruler or not position then return false, "That ruler has no position." end
 	if ruler.isLord then return false, "AI lords stay home." end
 	if Service.IsFighting(rulerId) then return false, "They're in a battle." end
-	local owner = if typeof(territoryId) == "string" and graph.centers[territoryId] then Territory.GetOwnerRulerId(territoryId) else nil
-	local holder = if owner then findRuler(owner) else nil
-	if not holder or holder.rootRulerId ~= ruler.rootRulerId then return false, "That province isn't in their realm." end
+	if typeof(territoryId) ~= "string" or not graph.centers[territoryId] or not mayStop(ruler, territoryId) then return false, "That province isn't in their realm or an ally's." end
 	position.provinceId = territoryId
 	position.trip = nil
 	Service.PublishMatch()
@@ -377,6 +389,7 @@ function Service.Start()
 	Players.PlayerRemoving:Connect(function(player) lastRequest[player], lastPlan[player] = nil, nil end)
 	Hierarchy.StateChanged:Connect(refresh)
 	Territory.OwnershipChanged:Connect(refresh)
+	Diplomacy.StateChanged:Connect(refresh)
 	refresh()
 	_G.__RulerTravelV01 = Service
 end

@@ -1,6 +1,6 @@
 # Alliances that matter
 
-Status: **approved by the Director, 2026-12-16.** Step 1 is built; step 2 is next.
+Status: **approved by the Director, 2026-12-16.** Steps 1 and 2 are built; step 3 is next.
 
 ## Why
 

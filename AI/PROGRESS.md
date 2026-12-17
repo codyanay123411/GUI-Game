@@ -1,5 +1,17 @@
 # Progress
 
+## Alliances, step 2: helping an ally defend — 2026-12-16
+
+When an ally, or a vassal of theirs, is attacked, you can ride there and fight beside them. The first ally to send troops takes the one helper place. From the approved [design](../docs/superpowers/specs/2026-12-16-alliances-design.md). New: `AllyHelpNotice`. Changed: `PoliticalDomain`, `RulerTravelService`, `WarfareService`, `MilitaryService`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `Bootstrap`.
+
+- **Balance:** no prices or army sizes changed. The design's 400-match simulations put helping at 2 points or less from peace alone in matches won within 45 minutes. In a single battle it is big: 350 against 350 wins 39% for the attacker, and almost never once an ally adds 250.
+- **Studio tested (Solo, made-up rulers):** refused when away, unallied, second, too late, over your troops, or at peace with the attacker; three defenders share losses exactly; the clock locks a helper in, and an ally who never chooses delays nothing; land and sea attacks. A new deal with the attacker, the alliance running out, anyone being beaten, the helper leaving, a cancelled attack and a restart all free the helper's troops. A vassal can't betray mid-battle, and a liege's ally can help when the betrayal is the attack. A helper still riding when the alliance ends is brought home. The notice, ride, battle panel, result and "Go here" were viewed in runtime, mostly at the largest text and spacing.
+- **Multiplayer tested (three Studio clients, real requests):** alliance, notice, ride, 175 and 120 troops held against 250 with every loss accounted for. The attacker's data showed nothing about a helper before the result. Two checks of the "Go here" menu failed there because the test loaded a wrong module name; that menu was then clicked through in Solo.
+- **Not tested:** real accounts, phone, published server (HELP-MP-01).
+- **Known limit:** AI rulers don't count on an ally arriving when they choose a target. In simulation, counting it changed little.
+- **Director acceptance:** not yet.
+- **Next:** alliances step 3, helping an ally attack.
+
 ## Be there to recruit and build, step 2: AI rulers — 2026-12-16
 
 AI rulers now ride to a province before they recruit, build or repair there, which finishes the approved [design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md). They buy what is useful where they stand, then ride to the next place they can afford something. Defending and attacking still come first. Changed: `RulerTravelService.MustGo`, `AIRulerPolicy`, `AIRulerService`.

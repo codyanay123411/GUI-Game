@@ -681,7 +681,8 @@ function Controller.Start()
 			end
 			local islandText = Resolver.PlaceText(context, context.island)
 			if islandText then table.insert(lines, islandText) end
-			if context.war then note("There's a battle here.") end
+			if context.helping then note("You can help " .. context.helping .. " defend here.")
+			elseif context.war then note("There's a battle here.") end
 			for _, lord in State.lords.lords or {} do
 				if not holder or lord.rulerId ~= holder.rulerId then continue end
 				local price = LordConfig.Loyalty.GiftGold

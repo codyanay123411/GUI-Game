@@ -202,6 +202,8 @@ A crest is a round badge in the ruler's own color with their initial. Yours is l
 
 **Riding to a fight (2026-12-16):** attack panels show the ride, and the sail for sea attacks, then close so the crest can be followed. The battle panel opens on arrival unless the player is doing something else by then. An away defender sees one button, "Ride there (12s)", in place of the troop bar.
 
+**Helping an ally (2026-12-16):** `AllyHelpNotice` is an urgent panel where notices appear, dropping below one that is showing. It has one primary button ("Ride to help") and "Not now", stays until the battle closes to you, and opens the battle panel. Every fellow defender gets one line there: "Vee sent 120", "Vee is on the way to help".
+
 ### Lord loyalty — 2026-12-16
 
 A liege's panel for their own AI lord is shorter than other rulers': who rules it, "Your vassal · Uneasy", one reason, then troops, gold and share. The gift button stays one line and says why it can't be used, such as "Gift sent. Wait a minute".

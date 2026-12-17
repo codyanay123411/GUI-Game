@@ -189,7 +189,13 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	local presence = nil
 	if trip and trip.destinationId == territoryId then presence = string.format("Arriving in %ds", math.max(0, math.ceil(trip.arrivesAt - now)))
 	elseif position and not trip and position.provinceId == territoryId then presence = "You are here" end
-	local canGo = position ~= nil and holder ~= nil and targetRoot == localRoot and not ended and presence == nil and not position.fighting
+	local allyLand = me ~= nil and holder ~= nil and Domain.AllyOf(state.hierarchy.rulers, state.diplomacy.agreements or {}, me.rulerId, holder.rulerId) ~= nil
+	-- The server lists an ally's battle only while you could help in it, or already are.
+	local helping = nil
+	for _, w in if state.military then state.military.wars or {} else {} do
+		if w.targetTerritoryId == territoryId and w.helping and (w.phase == "commit" or w.phase == "travel" or w.phase == "present") then helping = w.helping end
+	end
+	local canGo = position ~= nil and holder ~= nil and (targetRoot == localRoot or allyLand) and not ended and presence == nil and not position.fighting
 		and not (trip and TravelPath.IsSailing(trip.points, now - trip.startedAt))
 	local function heldBy(place: MapRegions.Region?): any
 		if not place then return nil end
@@ -207,7 +213,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	local actions = { { id = "Info", label = "Info" } }
 	if canGo then table.insert(actions, { id = "Go", label = "Go here" }) end
 	if holder and me and holder.rulerId == me.rulerId then table.insert(actions, { id = "Build", label = "Build" }) end
-	if war and not ended then table.insert(actions, { id = "Battle", label = "Battle" })
+	if (war or helping) and not ended then table.insert(actions, { id = "Battle", label = "Battle" })
 	elseif not reason then table.insert(actions, { id = if betrayal then "Betrayal" else "War", label = if betrayal then "Betray" elseif holder then "Declare war" else "Conquer" }) end
 	if not navalReason then table.insert(actions, { id = "Naval", label = "Sea attack" }) end
 	if #diplomacy > 0 then table.insert(actions, { id = "Diplomacy", label = "Diplomacy" }) end
@@ -221,7 +227,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	end
 	return { territoryId = territoryId, definition = target, province = province, holder = holder, root = root,
 		me = me, relation = relation, actions = actions, communication = communication, diplomacy = diplomacy,
-		war = war, warReason = reason, canDeclare = reason == nil and not betrayal, canBetray = reason == nil and betrayal == true, personalLands = personal, rulers = rulers,
+		war = war, helping = helping, warReason = reason, canDeclare = reason == nil and not betrayal, canBetray = reason == nil and betrayal == true, personalLands = personal, rulers = rulers,
 		diplomacyAllowed = me ~= nil and (me.independent or capabilities.diplomacy) and not ended,
 		diplomacyReason = if ended then "Match ended" elseif me and (me.independent or capabilities.diplomacy) then "Own domain diplomacy allowed" else capabilities.diplomacyReason or "Waiting for permissions",
 		presence = presence, lordReason = lordReason, purchase = purchase, region = region, island = island, playerVassals = playerVassals, navalDepartures = navalDepartures, navalReason = navalReason, canNaval = navalReason == nil,
@@ -280,6 +286,7 @@ function Resolver.SelectionText(context: any): string
 		table.insert(lines, "Ruled by " .. holder.displayName .. (if subject then " · Part of " .. (if context.me and root.rulerId == context.me.rulerId then "your realm" else root.displayName .. "'s realm, which defends it from outside attack") else ""))
 	end
 	table.insert(lines, if context.warReason == "Match ended" then "The match is over. You can still look around."
+		elseif context.helping then "You can help " .. context.helping .. " defend here."
 		elseif context.war then "Your realm is fighting here. The province only changes hands when the battle ends."
 		elseif context.canBetray then "You can betray your liege here. You'll see the cost first."
 		elseif context.canNaval and not context.canDeclare then "You can attack by sea. You sail with your troops."

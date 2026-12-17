@@ -21,6 +21,8 @@ local Territory = require(ServerScriptService.Services.TerritoryMapService)
 local Economy = require(ServerScriptService.Services.EconomyService)
 local Warfare = require(ServerScriptService.Services.WarfareService)
 local Travel = require(ServerScriptService.Services.RulerTravelService)
+local Diplomacy = require(ServerScriptService.Services.DiplomacyService)
+local Domain = require(ReplicatedStorage.Shared.Util.PoliticalDomain)
 
 local MatchState = require(script.Parent.MatchState)
 local Neutral = require(script.Parent.NeutralDefenseService)
@@ -48,6 +50,13 @@ type Engagement = {
 	-- The vassal who holds the land, when that is not the defending ruler.
 	holderId: string?,
 	holder: SideState?,
+	-- One ally from outside the realm: the first to send troops.
+	helperId: string?,
+	helper: SideState?,
+	-- Everyone who could be that ally, and who of the defenders they are allied with.
+	friends: { [string]: string },
+	-- Where they are, as last seen.
+	friendsSeen: string?,
 	-- Local fighters who joined at resolution. Never part of any ruler's army.
 	garrison: number?,
 	mechanicallyResolved: boolean,
@@ -251,6 +260,8 @@ local function sideFor(eng: Engagement, rulerId: string): SideState?
 		return eng.defender
 	elseif rulerId == eng.holderId then
 		return eng.holder
+	elseif rulerId == eng.helperId then
+		return eng.helper
 	end
 	return nil
 end
@@ -260,7 +271,7 @@ local function newSide(): SideState
 end
 
 local function allLocked(eng: Engagement): boolean
-	return eng.attacker.locked and eng.defender.locked and (eng.holder == nil or eng.holder.locked)
+	return eng.attacker.locked and eng.defender.locked and (eng.holder == nil or eng.holder.locked) and (eng.helper == nil or eng.helper.locked)
 end
 
 local function findHolder(territoryId: string, defenderRootId: string, targetKind: string): string?
@@ -269,14 +280,46 @@ local function findHolder(territoryId: string, defenderRootId: string, targetKin
 	return if ownerId and ownerId ~= defenderRootId and totalByRuler[ownerId] ~= nil then ownerId else nil
 end
 
--- Only the two defenders see each other's choice. Never sent to the attacker.
-local function allyFor(eng: Engagement, rulerId: string): any
-	local holder, holderId = eng.holder, eng.holderId
-	if not holder or not holderId or rulerId == eng.attackerRootId then return nil end
-	local id = if rulerId == holderId then eng.defenderRootId else holderId
-	local side = if rulerId == holderId then eng.defender else holder
-	local ruler = findRuler(id)
-	return { name = if ruler then ruler.displayName else "Your ally", present = Travel.IsPresent(id, eng.targetTerritoryId), sent = if side.interacted then side.intended else nil, ready = side.locked }
+-- Nobody helps against their own realm, or against someone they have a deal with.
+local function findFriends(eng: Engagement): { [string]: string }
+	local friends = {}
+	local ownerId = if eng.targetKind == "Unclaimed" then nil else Territory.GetOwnerRulerId(eng.targetTerritoryId)
+	if not ownerId then return friends end
+	local rows, agreements = Hierarchy.GetSnapshot().rulers, Diplomacy.GetSnapshot().agreements
+	local attacker = findRuler(eng.attackerRootId)
+	for _, ruler in rows do
+		local id = ruler.rulerId
+		if id == eng.attackerRootId or id == eng.defenderRootId or id == eng.holderId or totalByRuler[id] == nil then continue end
+		if not attacker or ruler.rootRulerId == attacker.rootRulerId or Domain.Peace(rows, agreements, id, eng.attackerRootId) then continue end
+		friends[id] = Domain.AllyOf(rows, agreements, id, ownerId) :: any
+	end
+	return friends
+end
+
+-- Only defenders see each other's choices. Never sent to the attacker, and an ally sees them once they're there.
+local function alliesFor(eng: Engagement, rulerId: string): { any }?
+	if rulerId == eng.attackerRootId then return nil end
+	local joined = sideFor(eng, rulerId) ~= nil
+	local sees = joined or Travel.IsPresent(rulerId, eng.targetTerritoryId)
+	local allies = {}
+	local function add(id: string?, side: SideState?)
+		if not id or not side or id == rulerId then return end
+		local ruler = findRuler(id)
+		table.insert(allies, { name = if ruler then ruler.displayName else "Your ally", present = Travel.IsPresent(id, eng.targetTerritoryId),
+			sent = if sees and side.interacted then side.intended else nil, ready = sees and side.locked })
+	end
+	add(eng.defenderRootId, eng.defender)
+	add(eng.holderId, eng.holder)
+	add(eng.helperId, eng.helper)
+	-- Allies who may still join. Nobody waits for them.
+	if joined and not eng.helper and not eng.mechanicallyResolved then
+		for id in eng.friends do
+			local present = Travel.IsPresent(id, eng.targetTerritoryId)
+			local ruler = if present or Travel.IsHeadingTo(id, eng.targetTerritoryId) then findRuler(id) else nil
+			if ruler then table.insert(allies, { name = ruler.displayName, present = present, ready = false, optional = true }) end
+		end
+	end
+	return if #allies > 0 then allies else nil
 end
 
 local function playerPayload(rulerId: string)
@@ -285,8 +328,11 @@ local function playerPayload(rulerId: string)
 	local wars = {}
 	for _, eng in engagements do
 		local mine = sideFor(eng, rulerId)
+		-- An ally who could still help sees the battle too.
+		if not mine and eng.friends[rulerId] and not eng.helper and not eng.mechanicallyResolved then mine = newSide() end
 		if mine then
 			local role = if rulerId == eng.attackerRootId then "Attacker" else "Defender"
+			local helped = if mine ~= eng.attacker and mine ~= eng.defender and mine ~= eng.holder then findRuler(eng.friends[rulerId] or "") else nil
 			local bothLocked = allLocked(eng)
 			local present = role == "Attacker" or Travel.IsPresent(rulerId, eng.targetTerritoryId)
 			local opponentState = if eng.targetKind == "Unclaimed" then "Militia ready — lock your commitment" else "Opponent preparing forces"
@@ -300,8 +346,9 @@ local function playerPayload(rulerId: string)
 				role = role,
 				present = present,
 				rideSeconds = if present or mine.locked then nil else Travel.SecondsTo(rulerId, eng.targetTerritoryId),
-				ally = allyFor(eng, rulerId),
-				ownCastleSupport = if role == "Defender" then eng.castleSupport else nil,
+				allies = alliesFor(eng, rulerId),
+				helping = if helped then helped.displayName else nil,
+				ownCastleSupport = if role == "Defender" and (present or not helped) then eng.castleSupport else nil,
 				ownCastleStrength = if role == "Defender" then eng.castleStrength else nil,
 				ownGarrison = if role == "Defender" then eng.garrison else nil,
 				ownResolvedStrengthMultiplier = if role == "Attacker" then eng.attackerStrengthMultiplier else eng.defenderStrengthMultiplier,
@@ -429,15 +476,24 @@ local function makeRng(): Random
 	return Random.new()
 end
 
--- What each defender sent and lost: holder sent, holder lost, ruler sent, ruler lost.
-local function defenderShares(eng: Engagement, battle: MilitaryCombat.BattleResult): (number, number, number, number)
-	local holderSent = if eng.holder then eng.holder.lockedAmount or 0 else 0
+-- What each defender sent and lost. The parts always add up.
+local function defenderShares(eng: Engagement, battle: MilitaryCombat.BattleResult): { { rulerId: string, sent: number, lost: number } }
 	local garrison = eng.garrison or 0
-	local rulerSent = battle.defenderCommitted - garrison - holderSent
+	local left = battle.defenderCommitted - garrison
 	-- Local fighters take their share of the losses first; armies pay only for their own.
-	local _, armyLost = MilitaryCombat.SplitLosses(battle.defenderCasualties, garrison, holderSent + rulerSent)
-	local holderLost, rulerLost = MilitaryCombat.SplitLosses(armyLost, holderSent, rulerSent)
-	return holderSent, holderLost, rulerSent, rulerLost
+	local _, lost = MilitaryCombat.SplitLosses(battle.defenderCasualties, garrison, left)
+	local shares = {}
+	local function take(rulerId: string?, side: SideState?)
+		if not rulerId or not side then return end
+		local sent = side.lockedAmount or 0
+		local own, rest = MilitaryCombat.SplitLosses(lost, sent, left - sent)
+		left -= sent; lost = rest
+		table.insert(shares, { rulerId = rulerId, sent = sent, lost = own })
+	end
+	take(eng.holderId, eng.holder)
+	take(eng.helperId, eng.helper)
+	table.insert(shares, { rulerId = eng.defenderRootId, sent = left, lost = lost })
+	return shares
 end
 
 local function applyCasualties(eng: Engagement, battle: MilitaryCombat.BattleResult)
@@ -451,9 +507,7 @@ local function applyCasualties(eng: Engagement, battle: MilitaryCombat.BattleRes
 		setReserved(eng.warId, rulerId, survivors)
 	end
 	apply(eng.attackerRootId, battle.attackerCommitted, battle.attackerCasualties)
-	local holderSent, holderLost, rulerSent, rulerLost = defenderShares(eng, battle)
-	if eng.holderId then apply(eng.holderId, holderSent, holderLost) end
-	apply(eng.defenderRootId, rulerSent, rulerLost)
+	for _, share in defenderShares(eng, battle) do apply(share.rulerId, share.sent, share.lost) end
 end
 
 local function returnSurvivors(eng: Engagement)
@@ -518,19 +572,16 @@ local function concludeEngagement(eng: Engagement)
 			}
 		end
 		pushBattleResult(eng.attackerRootId, resultFor("Attacker"))
-		local holderSent, holderLost, rulerSent, rulerLost = defenderShares(eng, battle)
-		local function defenderResult(sent: number, lost: number)
+		local sent: { [string]: number } = {}
+		for _, share in defenderShares(eng, battle) do
 			local result: any = resultFor("Defender")
-			result.committed, result.casualties, result.survivors = sent, lost, sent - lost
+			result.committed, result.casualties, result.survivors = share.sent, share.lost, share.sent - share.lost
 			result.garrison = eng.garrison
-			if eng.holder then result.sideCommitted = battle.defenderCommitted - (eng.garrison or 0) end
-			return result
+			if eng.holder or eng.helper then result.sideCommitted = battle.defenderCommitted - (eng.garrison or 0) end
+			pushBattleResult(share.rulerId, result)
+			sent[share.rulerId] = share.sent
 		end
-		pushBattleResult(eng.defenderRootId, defenderResult(rulerSent, rulerLost))
-		if eng.holderId then pushBattleResult(eng.holderId, defenderResult(holderSent, holderLost)) end
 		if heldObserver and battle.winner == "Defender" and eng.targetKind ~= "Unclaimed" then
-			local sent = { [eng.defenderRootId] = rulerSent }
-			if eng.holderId then sent[eng.holderId] = holderSent end
 			for _, guard in supports[eng.warId] or {} do sent[guard.rulerId] = (sent[guard.rulerId] or 0) + guard.amount end
 			heldObserver(eng.targetTerritoryId, sent)
 		end
@@ -545,10 +596,15 @@ local function concludeEngagement(eng: Engagement)
 	pushAllPlayers()
 end
 
+local function tellHelperItsOff(eng: Engagement)
+	if eng.helperId then noticeRulerId(eng.helperId, "The battle for " .. territoryName(eng.targetTerritoryId) .. " was called off. Your troops are back.") end
+end
+
 local function cancelEngagement(eng: Engagement, reason: string)
 	if eng.mechanicallyResolved then
 		return
 	end
+	tellHelperItsOff(eng)
 	returnSurvivors(eng)
 	engagements[eng.warId] = nil
 	Warfare.CancelWar(eng.warId, reason)
@@ -590,6 +646,11 @@ local function resolveBattle(eng: Engagement)
 		local holding = eng.holder.lockedAmount
 		if typeof(holding) ~= "number" then return end
 		def += holding
+	end
+	if eng.helper then
+		local helping = eng.helper.lockedAmount
+		if typeof(helping) ~= "number" then return end
+		def += helping
 	end
 	if atk <= 0 then
 		diag("attacker locked 0; cancel", eng.warId)
@@ -675,6 +736,26 @@ local function syncHolders()
 	end
 end
 
+-- Deals, realms and land can change mid-battle. An ally who may no longer help takes their troops home
+-- and the battle goes on; the next tick resolves it if everyone left is ready.
+local function syncHelpers()
+	for _, eng in engagements do
+		if eng.concluded or eng.mechanicallyResolved then continue end
+		eng.friends = findFriends(eng)
+		local helperId = eng.helperId
+		if not helperId or eng.friends[helperId] then continue end
+		setReserved(eng.warId, helperId, 0)
+		eng.helperId, eng.helper = nil, nil
+		noticeRulerId(helperId, "You can't help at " .. territoryName(eng.targetTerritoryId) .. " anymore. Your troops are back.")
+	end
+end
+
+-- Server-only: who could help defend this battle, and which defender they are allied with.
+function MilitaryService.GetFriends(warId: string): { [string]: string }
+	local eng = engagements[warId]
+	return if eng then table.clone(eng.friends) else {}
+end
+
 function MilitaryService.FreezeMatch()
 	for _, eng in engagements do returnSurvivors(eng) end
 	table.clear(engagements)
@@ -704,6 +785,7 @@ function MilitaryService.UnwindPreResolution(warId: string): (boolean, string)
 	if eng.mechanicallyResolved then
 		return false, "War is already resolving."
 	end
+	tellHelperItsOff(eng)
 	returnSurvivors(eng)
 	engagements[warId] = nil
 	pushAllPlayers()
@@ -719,6 +801,7 @@ function MilitaryService.OnWarCreated(war: any)
 	end
 	local holderId = findHolder(war.targetTerritoryId, war.defenderRootId, war.targetKind or "Player")
 	engagements[war.warId] = {
+		friends = {},
 		holderId = holderId,
 		holder = if holderId then newSide() else nil,
 		warId = war.warId,
@@ -738,6 +821,7 @@ function MilitaryService.OnWarCreated(war: any)
 		battle = nil,
 		concluded = false,
 	}
+	engagements[war.warId].friends = findFriends(engagements[war.warId])
 	if not war.travel then
 		allocateCastleSupport(engagements[war.warId])
 		commitLord(engagements[war.warId])
@@ -824,6 +908,11 @@ function MilitaryService.SetCommit(rulerId: string, warId: string, amountAny: an
 		return false, "Battle is already resolving."
 	end
 	local side = sideFor(eng, rulerId)
+	local joining = side == nil and eng.friends[rulerId] ~= nil
+	if joining then
+		if eng.helper then return false, "Another ally is already helping." end
+		side = newSide()
+	end
 	if not side then
 		return false, "You can't send troops to this battle."
 	end
@@ -853,6 +942,17 @@ function MilitaryService.SetCommit(rulerId: string, warId: string, amountAny: an
 	setReserved(warId, rulerId, amountAny)
 	side.intended = amountAny
 	side.interacted = true
+	if joining and amountAny > 0 then
+		eng.helperId, eng.helper = rulerId, side
+		for id in eng.friends do
+			if id ~= rulerId and (Travel.IsPresent(id, eng.targetTerritoryId) or Travel.IsHeadingTo(id, eng.targetTerritoryId)) then
+				noticeRulerId(id, "Another ally is already helping at " .. territoryName(eng.targetTerritoryId) .. ".")
+			end
+		end
+	elseif side == eng.helper and amountAny == 0 then
+		-- Sending nobody frees the place for another ally.
+		eng.helperId, eng.helper = nil, nil
+	end
 	pushAllPlayers()
 	return true, string.format("Commitment set to %d.", amountAny)
 end
@@ -928,6 +1028,14 @@ function MilitaryService.GetEngagementInspect(warId: string)
 			lockedAmount = eng.holder.lockedAmount,
 			reserved = getReserved(eng.warId, eng.holderId),
 		} else nil,
+		helper = if eng.helper and eng.helperId then {
+			rulerId = eng.helperId,
+			intended = eng.helper.intended,
+			interacted = eng.helper.interacted,
+			locked = eng.helper.locked,
+			lockedAmount = eng.helper.lockedAmount,
+			reserved = getReserved(eng.warId, eng.helperId),
+		} else nil,
 		travel = eng.travel,
 		entry = eng.entry,
 		castleSupport = eng.castleSupport, castleStrength = eng.castleStrength, garrison = eng.garrison,
@@ -994,9 +1102,19 @@ local function stillOpen(eng: Engagement): boolean
 	return engagements[eng.warId] == eng and not eng.concluded and not eng.mechanicallyResolved
 end
 
+-- Allies who may still join, as the defenders see them: there, on the way, or neither.
+local function syncFriends(eng: Engagement)
+	local seen = ""
+	for id in eng.friends do seen ..= if Travel.IsPresent(id, eng.targetTerritoryId) then "P" elseif Travel.IsHeadingTo(id, eng.targetTerritoryId) then "T" else "-" end
+	if (eng.friendsSeen or "") == seen then return end
+	eng.friendsSeen = seen
+	pushAllPlayers()
+end
+
 -- A defender riding in or out changes who can guard the Castle and what each side sees.
 local function syncPresence(eng: Engagement)
 	if eng.targetKind == "Unclaimed" then return end
+	syncFriends(eng)
 	local seen = tostring(Travel.IsPresent(eng.defenderRootId, eng.targetTerritoryId)) .. tostring(eng.holderId ~= nil and Travel.IsPresent(eng.holderId, eng.targetTerritoryId))
 	if eng.presence == seen then return end
 	local first = eng.presence == nil
@@ -1047,13 +1165,16 @@ local function tickEngagements()
 				eng.nextTransportCheck = t + 0.25
 				local valid, reason = Warfare.IsTransportCurrent(eng.warId)
 				if not valid then cancelEngagement(eng, reason);continue end
+				syncFriends(eng)
 				if t < eng.travel.arrivesAt then continue end
 				eng.travel = nil;eng.startedAt = t
 				allocateCastleSupport(eng)
 				commitLord(eng)
 				Buildings.NavalLanded(eng.targetTerritoryId)
 				Warfare.TransportArrived(eng.warId)
-				for _, id in { eng.defenderRootId, eng.holderId or "" } do
+				local told = { eng.defenderRootId, eng.holderId or "" }
+				for id in eng.friends do if Travel.IsPresent(id, eng.targetTerritoryId) then table.insert(told, id) end end
+				for _, id in told do
 					noticeRulerId(id, "Enemy ships landed at " .. territoryName(eng.targetTerritoryId) .. "! "
 						.. (if Travel.IsPresent(id, eng.targetTerritoryId) then "Choose your troops." else "Ride there to lead the defense."))
 				end
@@ -1077,6 +1198,8 @@ local function tickEngagements()
 					if stillOpen(eng) and holder and not holder.locked and holder.interacted and typeof(holder.intended) == "number" then
 						tryLock(eng, holder, holder.intended)
 					end
+					local helper = eng.helper
+					if stillOpen(eng) and helper and not helper.locked then tryLock(eng, helper, helper.intended or 0) end
 					-- Time to arrive is up: anyone still away sends nobody.
 					if stillOpen(eng) and not eng.defender.locked and not Travel.IsPresent(eng.defenderRootId, eng.targetTerritoryId) then tryLock(eng, eng.defender, 0) end
 					if stillOpen(eng) and holder and eng.holderId and not holder.locked and not Travel.IsPresent(eng.holderId, eng.targetTerritoryId) then tryLock(eng, holder, 0) end
@@ -1090,6 +1213,8 @@ local function tickEngagements()
 						if stillOpen(eng) and holder and not holder.locked then tryLock(eng, holder, 0) end
 					end
 				end
+				-- The last one everybody waited for may have left.
+				if stillOpen(eng) and allLocked(eng) then resolveBattle(eng) end
 			end
 		end
 	end
@@ -1213,6 +1338,11 @@ function MilitaryService.Start()
 	Buildings.Changed:Connect(pushAllPlayers)
 	Territory.OwnershipChanged:Connect(function()
 		syncHolders()
+		syncHelpers()
+		pushAllPlayers()
+	end)
+	Diplomacy.StateChanged:Connect(function()
+		syncHelpers()
 		pushAllPlayers()
 	end)
 	Players.PlayerRemoving:Connect(function(player) lastRecruitReceipt[player] = nil end)
@@ -1314,10 +1444,18 @@ function MilitaryService.Start()
 			for i = #guards, 1, -1 do if guards[i].rulerId == rulerId then table.remove(guards, i) end end
 			if #guards == 0 then supports[warId] = nil end
 		end
+		for _, eng in engagements do
+			if eng.mechanicallyResolved then continue end
+			eng.friends[rulerId] = nil
+			if eng.helperId == rulerId then eng.helperId, eng.helper = nil, nil end
+		end
 		pushAllPlayers()
 	end)
 
-	Hierarchy.StateChanged:Connect(pushAllPlayers)
+	Hierarchy.StateChanged:Connect(function()
+		syncHelpers()
+		pushAllPlayers()
+	end)
 	RunService.Heartbeat:Connect(tickEngagements)
 
 	Players.PlayerAdded:Connect(function(player)

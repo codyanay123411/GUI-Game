@@ -673,7 +673,7 @@ Long-term design may later include marriage diplomacy, guarantees, tributaries, 
 
 ### Alliances — Director-approved 2026-12-16
 
-An alliance includes everything a Non-Aggression Pact does: neither side, nor anyone below them, can attack the other. Breaking either deal takes 1 minute, and the peace holds until then; losing independence or leaving still ends it at once. This replaces the immediate break below. Helping an ally defend and attack is approved but not built. [Design](../docs/superpowers/specs/2026-12-16-alliances-design.md).
+An alliance includes everything a Non-Aggression Pact does: neither side, nor anyone below them, can attack the other. Breaking either deal takes 1 minute, and the peace holds until then; losing independence or leaving still ends it at once. This replaces the immediate break below. When an ally or a vassal of theirs is attacked, one ally may help defend: the first to send troops. They must be there, like any defender, and may wait in the ally's land beforehand. Each defender loses troops in proportion to what they sent, and the land stays with its owner. Nobody can help against their own realm or someone they have a deal with, and only the two rulers who made the alliance may help. If the alliance ends mid-battle the helper's troops go home. Helping an ally attack is approved but not built. [Design](../docs/superpowers/specs/2026-12-16-alliances-design.md).
 
 ### Diplomacy V0.1
 

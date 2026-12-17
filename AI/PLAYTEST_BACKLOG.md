@@ -303,6 +303,13 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 - **Expected:** No attack is possible until the minute is up, both see the countdown, and a third player is unaffected.
 - **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
 
+### HELP-MP-01 — Defending together (three accounts)
+
+- **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
+- **Steps:** Two allies and a rival. The rival attacks one; the other rides over with the notice's button and sends troops. Repeat with the helper too far away, and with the ally breaking the alliance first.
+- **Expected:** The ride is easy to follow, both defenders see each other's numbers, the rival is surprised by the total, and leaving your own land open feels like a real price.
+- **Agent evidence:** Passed with three Studio clients on 2026-12-16; edge cases passed in Studio Solo with made-up rulers.
+
 ### REGION-MP-01 — Holding regions (two or three accounts)
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG

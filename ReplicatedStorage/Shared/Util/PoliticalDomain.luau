@@ -50,4 +50,20 @@ function Domain.Peace(rows: { any }, agreements: { any }, actor: string, targetO
 	end
 	return kind, endsAt
 end
+-- The rulers this one made an alliance with, including one that is ending. Help is between the two who made it.
+function Domain.Allies(agreements: { any }, id: string): { string }
+	local allies = {}
+	for _, deal in agreements do
+		if not deal.alliance then continue end
+		if deal.leftRulerId == id then table.insert(allies, deal.rightRulerId)
+		elseif deal.rightRulerId == id then table.insert(allies, deal.leftRulerId) end
+	end
+	return allies
+end
+-- The ally whose land this is: the owner, or someone above them.
+function Domain.AllyOf(rows: { any }, agreements: { any }, id: string, owner: string): string?
+	local above = Domain.Ancestors(rows, owner)
+	for _, ally in Domain.Allies(agreements, id) do if table.find(above, ally) then return ally end end
+	return nil
+end
 return Domain

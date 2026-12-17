@@ -444,6 +444,16 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 		noticeRulerId(id, if travel then "Enemy ships are heading for " .. place .. "! " .. (if here then "Stay to lead the defense." else "Ride there to lead the defense.")
 			else place .. " is under attack! " .. (if here then "Choose your troops." else "Ride there to lead the defense."))
 	end
+	-- Allies who can help hear of it only if they are there, or can still arrive in time.
+	local endsAt = (if travel then travel.arrivesAt else workspace:GetServerTimeNow()) + MilitaryConfig.CommitWindowSeconds
+	for id, allyId in militaryModule().GetFriends(warId) do
+		local friend, ally, seconds = findRuler(id), findRuler(allyId), Travel.SecondsTo(id, targetTerritoryId)
+		local player = if friend and friend.hasUser then Players:GetPlayerByUserId(friend.userId) else nil
+		if not player or not ally or not seconds or workspace:GetServerTimeNow() + seconds >= endsAt then continue end
+		MatchState.Send(serverPush, player, "Help", HttpService:JSONEncode({ warId = warId, territoryId = targetTerritoryId, endsAt = endsAt,
+			here = Travel.IsPresent(id, targetTerritoryId),
+			message = string.format(if travel then "Enemy ships are heading for %s's %s!" else "%s is under attack at %s!", ally.displayName, place) }))
+	end
 	return true, warId
 end
 
