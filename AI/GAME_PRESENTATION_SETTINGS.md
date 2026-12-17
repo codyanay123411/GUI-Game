@@ -188,6 +188,10 @@ Director request: a smaller province menu that stays on the map, and less text e
 
 Fixed later on 2026-12-15: notices sit over the map's key, left of Recenter, and size to their text; the Map tab closes province panels; the workflow panels' outer background uses the shared `panel` color.
 
+### Province menu buttons — 2026-12-16
+
+Only the main action is gold (`Resolver.MainAction`: battle, attack, sea attack, go here, then build) and it comes first. Betray uses the danger style. Everything else is secondary, and Info is last. The heading's second line is `Resolver.HolderText`: who holds it, then your tie to them if there is one. The caption under the map adds only what the menu doesn't show.
+
 ### Battle slider — 2026-12-15
 
 `CommitmentBar` spaces any number of stops evenly. Battles use six, ending at 100%; recruiting and lords use five.

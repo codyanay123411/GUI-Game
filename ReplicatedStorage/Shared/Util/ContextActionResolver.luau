@@ -240,7 +240,7 @@ end
 local SELECTION_REASONS = {
 	["Post-war cooldown"] = "A battle just ended here. Wait a moment before attacking again.",
 	["No border with your own territorial domain"] = "Out of reach. Attack land next to yours or across open water.",
-	["Target belongs to your realm"] = "This province is already part of your realm.",
+	["Target belongs to your realm"] = "You can't attack your own realm.",
 	["Province is already contested"] = "Another battle is already happening here.",
 	["Non-Aggression Pact blocks war"] = "A Non-Aggression Pact blocks attacks here.",
 	["Alliance blocks war"] = "You're allied, so you can't attack here.",
@@ -268,6 +268,24 @@ function Resolver.ShortRelation(relation: string): string
 	return SHORT_RELATIONS[relation] or relation
 end
 
+-- Who holds it and what they are to you, on one line. Ties are named only when there are any.
+function Resolver.HolderText(context: any): string
+	local holder, relation = context.holder, context.relation
+	local text = if not holder or (context.me and holder.rulerId == context.me.rulerId) then Resolver.ShortRelation(relation)
+		elseif relation == "Unrelated ruler" or relation == "AI ruler" or relation == "Public realm" then holder.displayName
+		else holder.displayName .. " · " .. Resolver.ShortRelation(relation)
+	return if context.presence then text .. " · " .. context.presence else text
+end
+
+-- The one action most players open this province for, if there is one.
+local MAIN_ACTIONS = { "Battle", "War", "Naval", "Go", "Build" }
+function Resolver.MainAction(actions: { any }): string?
+	for _, id in MAIN_ACTIONS do
+		for _, action in actions do if action.id == id then return id end end
+	end
+	return nil
+end
+
 -- For `context.region` or `context.island`.
 function Resolver.PlaceText(context: any, place: any): string?
 	if not place then return nil end
@@ -283,20 +301,23 @@ function Resolver.SelectionText(context: any): string
 	local mine = holder and context.me and holder.rulerId == context.me.rulerId
 	local subject = holder and root and holder.rulerId ~= root.rulerId
 	local region = Resolver.PlaceText(context, context.region)
-	local lines = { context.definition.displayName .. " · " .. Resolver.ShortRelation(context.relation) .. (if context.presence then " · " .. context.presence else "") .. (if region then " · " .. region else "") }
-	if holder and not mine then
-		table.insert(lines, "Ruled by " .. holder.displayName .. (if subject then " · Part of " .. (if context.me and root.rulerId == context.me.rulerId then "your realm" else root.displayName .. "'s realm, which defends it from outside attack") else ""))
+	local lines = { context.definition.displayName .. " · " .. (if holder and not mine then "Ruled by " else "") .. Resolver.HolderText(context) .. (if region then " · " .. region else "") }
+	local ownRealm = context.me and root and root.rulerId == (context.me.rootRulerId or context.me.rulerId)
+	if subject and not mine and not ownRealm then
+		table.insert(lines, "Part of " .. root.displayName .. "'s realm, which helps defend it.")
 	end
-	table.insert(lines, if context.warReason == "Match ended" then "The match is over. You can still look around."
+	-- Say nothing when the province menu already shows it.
+	local note = if context.warReason == "Match ended" then "The match is over. You can still look around."
 		elseif context.helping then context.helping
 		elseif context.war then "Your realm is fighting here. The province only changes hands when the battle ends."
 		elseif context.canBetray then "You can betray your liege here. You'll see the cost first."
 		elseif context.canNaval and not context.canDeclare then "You can attack by sea. You sail with your troops."
-		elseif context.canDeclare then (if holder then "You can declare war here." else "You can conquer this province.")
-		elseif mine then (if context.presence == "You are here" then "You can build and recruit here." else "Go here to build or recruit.")
-		else SELECTION_REASONS[context.warReason] or context.warReason or "Loading…")
-	-- Say nothing when diplomacy is available; the province menu already offers it.
-	if holder and context.me and not mine and not context.diplomacyAllowed and context.warReason ~= "Match ended" then
+		elseif context.canDeclare then nil
+		elseif mine then (if context.presence then nil else "Go here to build or recruit.")
+		elseif ownRealm then nil
+		else SELECTION_REASONS[context.warReason] or context.warReason or "Loading…"
+	if note then table.insert(lines, note) end
+	if holder and context.me and not mine and not ownRealm and not context.diplomacyAllowed and context.warReason ~= "Match ended" then
 		table.insert(lines, if string.find(context.diplomacyReason, "Denied by your direct liege", 1, true)
 			then "Your liege hasn't allowed you to make treaties." else "Diplomacy: " .. context.diplomacyReason)
 	end

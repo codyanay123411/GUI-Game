@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Clearer province menu
+
+One gold button for the main action, red for Betray, and who holds the land in the heading. Less repeated text under the map. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Help an ally attack
 
 Ride to an ally's attack and fight beside them. They keep the land. [Evidence](PROGRESS.md).

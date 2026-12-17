@@ -7,6 +7,7 @@ local Map = require(script.Parent.TerritoryMapController)
 local Radial = {}
 local panel: CanvasGroup
 local heading: TextLabel
+local detail: TextLabel
 local buttons: { TextButton } = {}
 local anchor = Vector2.zero
 local territoryId: string? = nil
@@ -18,7 +19,8 @@ function Radial.Layout()
 	local scale = Theme.Presentation.UIScale
 	local pad, gap = 8, 6
 	local buttonWidth, buttonHeight = 104 * scale, 30 * scale
-	local headingHeight = math.ceil(heading.TextSize * 2.5)
+	local nameHeight = math.ceil(heading.TextSize * 1.25)
+	local headingHeight = nameHeight + math.ceil(detail.TextSize * 1.3)
 	local rows = math.ceil(#buttons / 2)
 	local width = pad * 2 + buttonWidth * 2 + gap
 	local height = pad * 2 + headingHeight + rows * (buttonHeight + gap)
@@ -33,7 +35,9 @@ function Radial.Layout()
 	panel.Position = UDim2.fromOffset(math.clamp(x, low.X, math.max(low.X, high.X)),
 		math.clamp(center.Y - height / 2, low.Y, math.max(low.Y, high.Y)))
 	heading.Position = UDim2.fromOffset(pad, pad)
-	heading.Size = UDim2.fromOffset(width - pad * 2, headingHeight)
+	heading.Size = UDim2.fromOffset(width - pad * 2, nameHeight)
+	detail.Position = UDim2.fromOffset(pad, pad + nameHeight)
+	detail.Size = UDim2.fromOffset(width - pad * 2, headingHeight - nameHeight)
 	for index, button in buttons do
 		local row = math.floor((index - 1) / 2)
 		local last = index == #buttons and index % 2 == 1
@@ -59,6 +63,16 @@ function Radial.Start(screen: ScreenGui, activate: (string) -> ())
 	local backingCorner = Instance.new("UICorner"); backingCorner.CornerRadius = UDim.new(0, 10); backingCorner.Parent = backing
 	backing.Parent = panel
 	heading.ZIndex = 81
+	heading.Font = Enum.Font.GothamBold
+	heading.TextWrapped = false; heading.TextTruncate = Enum.TextTruncate.AtEnd
+	detail = Instance.new("TextLabel")
+	detail.Name = "Detail"; detail.Active = false; detail.BackgroundTransparency = 1; detail.ZIndex = 81
+	Theme.applyText(detail, "Caption")
+	detail.TextColor3 = Theme.Colors.textSecondary
+	detail.TextXAlignment = Enum.TextXAlignment.Center
+	detail.TextWrapped = false; detail.TextTruncate = Enum.TextTruncate.AtEnd
+	detail.Parent = panel
+	detail:GetPropertyChangedSignal("TextSize"):Connect(Radial.Layout)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(Radial.Layout)
 	heading:GetPropertyChangedSignal("TextSize"):Connect(Radial.Layout)
 	Map.CameraChanged.Event:Connect(Radial.Layout)
@@ -71,9 +85,15 @@ end
 function Radial.Show(context: any, position: Vector2)
 	anchor = position
 	territoryId = context.territoryId
-	actions = context.actions
-	local relation = Resolver.ShortRelation(context.relation)
-	heading.Text = context.definition.displayName .. "\n" .. relation
+	-- The main action comes first and alone is gold. Info comes last.
+	local main = Resolver.MainAction(context.actions)
+	local function place(action: any): number return if action.id == main then 0 elseif action.id == "Info" then 2 else 1 end
+	local order = {}
+	for index, action in context.actions do order[action] = place(action) * 100 + index end
+	actions = table.clone(context.actions)
+	table.sort(actions, function(a, b) return order[a] < order[b] end)
+	heading.Text = context.definition.displayName
+	detail.Text = Resolver.HolderText(context)
 	-- State arrives every few seconds. Keep unchanged buttons so a click is never lost mid-press.
 	local signature = context.territoryId
 	for _, action in actions do signature ..= "|" .. action.id .. "=" .. action.label end
@@ -94,7 +114,9 @@ function Radial.Show(context: any, position: Vector2)
 		button.ZIndex = 82; button.TextTruncate = Enum.TextTruncate.AtEnd
 		button.Active = true
 		button:SetAttribute("BlocksMapInput", true)
-		Theme.applyPrimaryButton(button, true)
+		if action.id == main then Theme.applyPrimaryButton(button, true)
+		elseif action.id == "Betrayal" then Theme.applyDangerButton(button)
+		else Theme.applySecondaryButton(button, true) end
 		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 12); corner.Parent = button
 		button.Parent = panel
 		button.Activated:Connect(function() Radial.Activate(action.id) end)

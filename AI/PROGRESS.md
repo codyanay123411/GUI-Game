@@ -1,5 +1,17 @@
 # Progress
 
+## Second GUI polish, step 1: province menu — 2026-12-16
+
+The Director asked for one last GUI polish before the 3D map. All main screens were looked over together in one busy match; the province menu goes first because it is opened most. Presentation only. Changed: `ContextRadialController`, `ContextActionResolver` (wording and button order; what is offered didn't change).
+
+- **Menu:** one gold button for the main action, first; Betray is red; the rest are plain and Info is last. The heading names who holds the land.
+- **Caption under the map:** no longer repeats what the menu shows. On your liege's land it no longer says you may not start wars.
+- **Studio tested (Solo, made-up rulers):** own land here, away and on the way; ally, rival, another ruler's vassal, liege, betrayal and out-of-reach land were viewed, "Go here" clicked, and a 20-letter name and a trip viewed at 1.1 text and UI scale. No errors of ours.
+- **Automatically tested:** both sources compile; Studio and disk match.
+- **Not tested:** real accounts, phone. The battle button and a vassal's land weren't viewed in the new menu.
+- **Director acceptance:** not yet.
+- **Next, one at a time:** (2) the panels behind the menu: Info, Build, Diplomacy and the rest, where every button is gold, including Break Alliance, and headings are centered unlike the tabs; (3) Messages: "Allies: Vee ↔ you" and "Council: your own name" read oddly; (4) map marks: the attack "+" is small and can sit under a crest, and Recenter is tight at the largest text.
+
 ## New direction: AI paused, GUI then the 3D map — 2026-12-16
 
 No game code changed. The Director turned down deals with AI rulers and paused new AI features; see [Decisions](DECISIONS.md). AI lords and AI rulers stay as built, fixes only.
