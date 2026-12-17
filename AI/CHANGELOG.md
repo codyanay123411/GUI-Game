@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Capital blocked after rejoining, fixed
+
+Rejoining no longer brings back an old "a rival realm has reached your land". [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Allies are at peace
 
 Allies can't attack each other, and breaking an alliance or pact takes a minute. [Evidence](PROGRESS.md).

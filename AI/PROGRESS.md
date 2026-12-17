@@ -1,5 +1,12 @@
 # Progress
 
+## Capital wrongly blocked after rejoining — 2026-12-16
+
+Reported by the Director: after rejoining and taking land back with the admin command, a Capital was refused because "a rival realm has reached your land", with no rival near. The game keeps that mark for the whole match, and a player who rejoins gets the same ruler ID, so the old mark was waiting for them. It is now cleared when a ruler leaves. Moving land with the admin command also makes the game look at the map again, for everyone. Changed: `BuildingService`, `AdminBridge`.
+
+- **Unchanged:** in ordinary play the mark still lasts the whole match once a rival has been next to you, as approved.
+- **Studio tested (Solo, made-up rivals):** reproduced before the fix; 8 of 8 after it, including really placing a Capital. A real leave and rejoin wasn't tested; removing the ruler goes through the same code.
+
 ## Alliances, step 1: peace — 2026-12-16
 
 Allies can't attack each other by land or sea, and neither can their vassals, the same as with a Non-Aggression Pact. Breaking either deal now takes a minute; both sides are told and the peace holds until then. From the approved [design](../docs/superpowers/specs/2026-12-16-alliances-design.md). Changed: `PoliticalDomain.Peace`, `DiplomacyService`, `DiplomacyConfig`, `DiplomacyTypes`, `WarfareService`, `ContextActionResolver`, `RealmOverviewView`, `MapContextController`.

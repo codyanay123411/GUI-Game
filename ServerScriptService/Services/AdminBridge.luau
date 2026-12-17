@@ -243,6 +243,12 @@ local function setLoyalty(territoryId: any, value: any): (boolean, string)
 	return require(script.Parent.LordService).DebugSetLoyalty(string.lower(territoryId), tonumber(value))
 end
 
+local function moveLand(territoryId: string, rulerId: string?): (boolean, string)
+	local ok, message = Territory.SetOwner(territoryId, rulerId)
+	if ok and not MatchState.IsEnded() then require(script.Parent.BuildingService).RecheckBlockers() end
+	return ok, message
+end
+
 local function setOwner(territoryId: string, ownerRef: any): (boolean, string)
 	if typeof(territoryId) ~= "string" or territoryId == "" then
 		return fail("Need territoryId.")
@@ -254,14 +260,14 @@ local function setOwner(territoryId: string, ownerRef: any): (boolean, string)
 	if typeof(ownerRef) == "string" then
 		local lower = string.lower(ownerRef)
 		if lower == "" or lower == "unclaimed" then
-			return Territory.SetOwner(territoryId, nil)
+			return moveLand(territoryId, nil)
 		end
 	end
 	local rulerId, err = AdminBridge.ResolveRulerId(ownerRef)
 	if not rulerId then
 		return fail(err or "Could not resolve owner.")
 	end
-	return Territory.SetOwner(territoryId, rulerId)
+	return moveLand(territoryId, rulerId)
 end
 
 local function setPrestige(rulerRef: any, valueAny: any): (boolean, string)

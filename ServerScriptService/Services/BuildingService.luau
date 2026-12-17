@@ -55,6 +55,11 @@ function Service.RefreshBlockers()
 		end end
 	end
 end
+-- Admin land changes aren't rivals arriving: forget who reached whom and look at the map as it is now.
+function Service.RecheckBlockers()
+	table.clear(blockers)
+	Service.RefreshBlockers();Service.PublishMatch()
+end
 function Service.NavalLanded(id: string)
 	local owner = Territory.GetOwnerRulerId(id)
 	if owner then blockers[owner] = "Too late: enemy ships have landed on your land.";Service.PublishMatch() end
@@ -237,6 +242,11 @@ function Service.Start()
 		Service.RefreshBlockers();Service.PublishMatch()
 	end)
 	Hierarchy.StateChanged:Connect(function() Service.RefreshBlockers();Service.PublishMatch() end)
+	-- Someone who rejoins gets the same ruler ID, so nothing may wait for them under it.
+	-- Deferred until their old land is free.
+	Hierarchy.RulerRemoving:Connect(function(rulerId: string)
+		task.defer(function() blockers[rulerId] = nil;Service.RefreshBlockers();Service.PublishMatch() end)
+	end)
 	Players.PlayerRemoving:Connect(function(player) receipts[player] = nil end)
 end
 return Service
