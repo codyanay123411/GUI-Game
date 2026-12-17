@@ -426,9 +426,10 @@ function MilitaryController.Start()
 			"Ready: " .. available .. (if committed > 0 then (if presenting then " · Finishing battle: " else " · In battle: ") .. committed else "") }
 		if castleSupport > 0 then table.insert(summary, "Guarding a Castle: " .. castleSupport) end
 		if total > cap then table.insert(summary, "Over your limit, so you can't recruit.") end
-		-- A shared defense uses the defending ruler's bonuses, so personal ones would mislead here.
+		-- A shared battle uses the bonuses of the ruler leading that side, so personal ones would mislead here.
 		local shown = displayedWar()
-		local bonusText = if combatBonuses and not (shown and shown.allies) then VassalCombat.Describe(combatBonuses) else ""
+		local leading = shown ~= nil and shown.role == "Attacker" and not shown.helping
+		local bonusText = if combatBonuses and not (shown and shown.allies and not leading) then VassalCombat.Describe(combatBonuses) else ""
 		if bonusText ~= "" then table.insert(summary, bonusText) end
 		for _, active in wars do
 			if active.phase == "present" and active.ownResolvedStrengthMultiplier and active.ownResolvedStrengthMultiplier ~= 1 then
@@ -505,7 +506,7 @@ function MilitaryController.Start()
 			table.insert(lines, string.format("Without you, at least %d defend.", MilitaryConfig.MinimumDefenders))
 		end
 		lines = {
-			(if war.helping then "Helping " .. war.helping .. " defend " elseif war.role == "Defender" then "Defending " else "Attacking ") .. (war.targetDisplayName or war.targetTerritoryId),
+			(if war.helping then "Helping " .. war.helping .. (if war.role == "Attacker" then " attack " else " defend ") elseif war.role == "Defender" then "Defending " else "Attacking ") .. (war.targetDisplayName or war.targetTerritoryId),
 		}
 		if war.targetKind == "Unclaimed" then table.insert(lines, "Defenders: " .. tostring(war.neutralDefenders) .. " militia")
 		elseif war.role == "Attacker" and war.phase ~= "present" then table.insert(lines, string.format("Defenders: at least %d", war.minimumDefenders or MilitaryConfig.MinimumDefenders)) end
@@ -517,7 +518,7 @@ function MilitaryController.Start()
 		if war.phase == "travel" then
 			table.insert(lines, "Ships land in " .. formatCountdown(war.travel.arrivesAt))
 			if away then rideText()
-			else table.insert(lines, if war.role == "Attacker" then "On board: " .. tostring(war.intended or 0) .. " troops" elseif war.helping then "Stay here to send troops." else "Stay here to lead the defense.") end
+			else table.insert(lines, if war.helping then (if war.role == "Attacker" then "Choose your troops when they land." else "Stay here to send troops.") elseif war.role == "Attacker" then "On board: " .. tostring(war.intended or 0) .. " troops" else "Stay here to lead the defense.") end
 		end
 		if war.phase == "commit" and away then
 			table.insert(lines, "Time left: " .. formatCountdown(war.windowEndsAt))
@@ -553,7 +554,7 @@ function MilitaryController.Start()
 					elseif edit.rejected then hint = if fieldStatus ~= "" then fieldStatus else "That didn't go through. Pick an amount again."
 					elseif preview == 0 and war.helping then hint = "0 troops: you send nobody."
 					elseif preview ~= war.intended then hint = "Your army changed. Pick again to update."
-					elseif preview == 0 then hint = if war.allies then "0 troops: you send nobody." elseif war.role == "Defender" then string.format("0 troops: %d locals defend alone.", MilitaryConfig.MinimumDefenders) else "0 troops cancels the attack." end
+					elseif preview == 0 then hint = if war.role == "Attacker" then "0 troops cancels the attack." elseif war.allies then "0 troops: you send nobody." else string.format("0 troops: %d locals defend alone.", MilitaryConfig.MinimumDefenders) end
 				end
 				table.insert(lines, hint)
 			end

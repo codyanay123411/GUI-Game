@@ -283,7 +283,7 @@ local function endWar(war: War, reason: string, capturing: boolean?)
 	war.status = "Resolved"
 	warsById[war.warId] = nil
 	beginTerritoryCooldown(war.targetTerritoryId)
-	if not capturing then Travel.EndBattle(war.attackerRootId, war.warId) end
+	if not capturing then Travel.EndBattle(war.warId) end
 	print("[Warfare] ended", war.warId, reason)
 end
 
@@ -446,13 +446,15 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 	end
 	-- Allies who can help hear of it only if they are there, or can still arrive in time.
 	local endsAt = (if travel then travel.arrivesAt else workspace:GetServerTimeNow()) + MilitaryConfig.CommitWindowSeconds
-	for id, allyId in militaryModule().GetFriends(warId) do
-		local friend, ally, seconds = findRuler(id), findRuler(allyId), Travel.SecondsTo(id, targetTerritoryId)
+	for id, row in militaryModule().GetFriends(warId) do
+		local friend, ally, seconds = findRuler(id), findRuler(row.allyId), Travel.SecondsTo(id, targetTerritoryId)
+		local wording = if row.role == "Attacker" then (if travel then "%s's ships are heading for %s!" else "%s is attacking %s!")
+			else (if travel then "Enemy ships are heading for %s's %s!" else "%s is under attack at %s!")
 		local player = if friend and friend.hasUser then Players:GetPlayerByUserId(friend.userId) else nil
 		if not player or not ally or not seconds or workspace:GetServerTimeNow() + seconds >= endsAt then continue end
 		MatchState.Send(serverPush, player, "Help", HttpService:JSONEncode({ warId = warId, territoryId = targetTerritoryId, endsAt = endsAt,
 			here = Travel.IsPresent(id, targetTerritoryId),
-			message = string.format(if travel then "Enemy ships are heading for %s's %s!" else "%s is under attack at %s!", ally.displayName, place) }))
+			message = string.format(wording, ally.displayName, place) }))
 	end
 	return true, warId
 end
@@ -609,7 +611,7 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 	if not spared then ok, err = Territory.SetOwner(targetId, attackerId) end
 	local joined, freed = false, {}
 	if ok and loserId then joined, freed = Hierarchy.Subjugate(loserId, attackerId, AuthorityConfig.BeatenWaitSeconds) end
-	Travel.EndBattle(attackerId, warId, if ok then targetId else nil)
+	Travel.EndBattle(warId, if ok then targetId else nil)
 	pushState()
 	if joined and loserId then announceDefeat(loserId, attackerId, freed) end
 	Victory.EndCaptureBatch()
@@ -707,7 +709,7 @@ function WarfareService.DebugResolveWar(warId: string, outcome: string): (boolea
 	local targetId = war.targetTerritoryId
 	endWar(war, "attacker victory", true)
 	local ok, err = Territory.SetOwner(targetId, attackerId)
-	Travel.EndBattle(attackerId, warId, if ok then targetId else nil)
+	Travel.EndBattle(warId, if ok then targetId else nil)
 	if not ok then
 		pushState()
 		return false, err

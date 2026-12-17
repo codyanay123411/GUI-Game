@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Help an ally attack
+
+Ride to an ally's attack and fight beside them. They keep the land. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Help an ally defend
 
 Ride to an ally under attack and fight beside them. [Evidence](PROGRESS.md).

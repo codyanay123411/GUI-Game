@@ -1,6 +1,6 @@
 # Alliances that matter
 
-Status: **approved by the Director, 2026-12-16.** Steps 1 and 2 are built; step 3 is next.
+Status: **approved by the Director, 2026-12-16.** All three steps are built. Settled in step 3: only attacks on another ruler can be joined, not on militia, and a vassal needs their liege's war permission.
 
 ## Why
 

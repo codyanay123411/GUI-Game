@@ -19,9 +19,11 @@ local Service = {}
 
 -- What a ruler set out to do. It repeats every check on arrival and may refuse.
 type OnArrive = () -> (boolean, string)
+-- What the ruler hears before the reason, when that is refused.
+type Plan = { act: OnArrive, refused: string }
 -- A voyage carries an attack's warId and ends when MilitaryService lands it.
-type Trip = { destinationId: string, startedAt: number, arrivesAt: number, stops: { Path.Stop }, onArrive: OnArrive?, warId: string? }
--- Standing in a province, on a trip, or leading an attack. Until an attack is won, provinceId is where it began.
+type Trip = { destinationId: string, startedAt: number, arrivesAt: number, stops: { Path.Stop }, plan: Plan?, warId: string? }
+-- Standing in a province, on a trip, or attacking: their own attack, or an ally's they joined. Until an attack is won, provinceId is where it began.
 type Position = { provinceId: string, trip: Trip?, battle: { warId: string, territoryId: string }? }
 
 local REQUEST_SECONDS = 0.25
@@ -157,16 +159,16 @@ local function arrive(rulerId: string, trip: Trip)
 	local position = positions[rulerId]
 	if not position or position.trip ~= trip then return end
 	position.trip = nil
-	local onArrive = trip.onArrive
+	local plan, ruler = trip.plan, findRuler(rulerId)
 	local rootOf, _, realm = lands(Hierarchy.GetSnapshot().rulers)
 	local home = realm[rootOf[rulerId] or ""] or {}
-	local welcome = onArrive == nil or table.find(home, trip.destinationId) ~= nil
+	local welcome = plan == nil or (ruler ~= nil and mayStop(ruler, trip.destinationId))
 	if welcome then position.provinceId = trip.destinationId end
-	if onArrive then
-		local ok, message = onArrive()
+	if plan then
+		local ok, message = plan.act()
 		if not ok then
 			if not welcome and #home > 0 then position.provinceId = nearest(trip.destinationId, home) end
-			if not Match.IsEnded() then notice(rulerId, "Attack called off. " .. message) end
+			if not Match.IsEnded() then notice(rulerId, plan.refused .. message) end
 		end
 	end
 	if not Match.IsEnded() then settle() end
@@ -219,28 +221,36 @@ local function find(origin: Path.Point, starts: any, territoryId: string): { Pat
 end
 
 -- Travels, then acts. Already there means acting now. A new trip replaces the old one and its plans.
-local function travelTo(rulerId: string, territoryId: string, onArrive: OnArrive?): (boolean, string)
+local function travelTo(rulerId: string, territoryId: string, plan: Plan?): (boolean, string)
 	local position = positions[rulerId]
 	if not position then return false, "You have no land to travel from." end
 	local trip = position.trip
 	if trip and trip.destinationId == territoryId and not trip.warId then
 		-- A second click on the same place keeps the trip going.
-		trip.onArrive = onArrive
+		trip.plan = plan
 		return true, "On the way."
 	end
-	if not trip and not onArrive and not position.battle and position.provinceId == territoryId then return true, "You're already there." end
+	if not trip and not plan and not position.battle and position.provinceId == territoryId then return true, "You're already there." end
 	local origin, starts, reason = setOut(rulerId)
 	if not origin then return false, reason end
-	if not trip and onArrive and position.provinceId == territoryId then return onArrive() end
+	if not trip and plan and position.provinceId == territoryId then return plan.act() end
 	local stops = find(origin, starts, territoryId)
 	if not stops then return false, "There's no way there." end
 	local seconds = stops[#stops].seconds
 	local now = workspace:GetServerTimeNow()
-	local nextTrip: Trip = { destinationId = territoryId, startedAt = now, arrivesAt = now + seconds, stops = stops, onArrive = onArrive }
+	local nextTrip: Trip = { destinationId = territoryId, startedAt = now, arrivesAt = now + seconds, stops = stops, plan = plan }
 	position.trip = nextTrip
 	task.delay(seconds, arrive, rulerId, nextTrip)
 	Service.PublishMatch()
 	return true, "On the way."
+end
+
+-- An ally's attack is the one place to ride to on enemy land. Arriving puts the ruler in that battle until it ends.
+local function joinAttack(rulerId: string, territoryId: string): (boolean, string)
+	local warId, reason = require(script.Parent.MilitaryService).FindAttackToJoin(rulerId, territoryId)
+	if not warId then return false, reason or "You can't join the attack on " .. placeName(territoryId) .. " anymore." end
+	Service.EnterBattle(rulerId, warId, territoryId)
+	return true, ""
 end
 
 function Service.Go(rulerId: string, territoryId: any): (boolean, string)
@@ -249,14 +259,16 @@ function Service.Go(rulerId: string, territoryId: any): (boolean, string)
 	if not ruler or not positions[rulerId] then return false, "You have no land to travel from." end
 	if ruler.isLord then return false, "AI lords stay home." end
 	if typeof(territoryId) ~= "string" or not graph.centers[territoryId] then return false, "Choose a province." end
-	if not mayStop(ruler, territoryId) then return false, "You can only stop in your own realm or an ally's." end
-	return travelTo(rulerId, territoryId)
+	if mayStop(ruler, territoryId) then return travelTo(rulerId, territoryId) end
+	local warId, reason = require(script.Parent.MilitaryService).FindAttackToJoin(rulerId, territoryId)
+	if not warId then return false, reason or "You can only stop in your own realm or an ally's." end
+	return travelTo(rulerId, territoryId, { act = function() return joinAttack(rulerId, territoryId) end, refused = "" })
 end
 
 -- For attacks only: may end outside the realm, because the caller's action decides what happens there.
 function Service.March(rulerId: string, territoryId: string, onArrive: OnArrive): (boolean, string)
 	if Match.IsEnded() then return false, "Match ended." end
-	return travelTo(rulerId, territoryId, onArrive)
+	return travelTo(rulerId, territoryId, { act = onArrive, refused = "Attack called off. " })
 end
 
 function Service.SecondsTo(rulerId: string, territoryId: string): number?
@@ -303,17 +315,31 @@ function Service.Sail(rulerId: string, warId: string, territoryId: string, trave
 	Service.PublishMatch()
 end
 
--- A winner stays in the new province; anyone else is back where they set out from.
-function Service.EndBattle(rulerId: string, warId: string, wonId: string?)
-	local position = positions[rulerId]
-	if not position then return end
+local function leave(position: Position, warId: string, wonId: string?): boolean
 	if position.battle and position.battle.warId == warId then position.battle = nil
 	elseif position.trip and position.trip.warId == warId then position.trip = nil
-	else return end
+	else return false end
 	if wonId then position.provinceId = wonId end
+	return true
+end
+
+-- The attack is over. Winners stay in the new province; anyone else is back where they set out from.
+function Service.EndBattle(warId: string, wonId: string?)
+	local changed = false
+	for _, position in positions do changed = leave(position, warId, wonId) or changed end
+	if not changed then return end
 	Service.PublishMatch()
 	-- Land and realms may still be changing in this same step.
 	task.defer(refresh)
+end
+
+-- One ruler goes home while the attack goes on.
+function Service.LeaveBattle(rulerId: string, warId: string): boolean
+	local position = positions[rulerId]
+	if not position or not leave(position, warId) then return false end
+	Service.PublishMatch()
+	task.defer(refresh)
+	return true
 end
 
 -- Tester tool, reached only through AdminBridge. The realm rule still applies.

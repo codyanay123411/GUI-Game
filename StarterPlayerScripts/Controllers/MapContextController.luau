@@ -681,7 +681,7 @@ function Controller.Start()
 			end
 			local islandText = Resolver.PlaceText(context, context.island)
 			if islandText then table.insert(lines, islandText) end
-			if context.helping then note("You can help " .. context.helping .. " defend here.")
+			if context.helping then note(context.helping)
 			elseif context.war then note("There's a battle here.") end
 			for _, lord in State.lords.lords or {} do
 				if not holder or lord.rulerId ~= holder.rulerId then continue end
@@ -809,7 +809,8 @@ function Controller.Start()
 		if system == "travel" and kind == "State" then trackRide() end
 		if pending and not pending.naval and system == "military" and kind == "State" then
 			for _, war in data.wars or {} do
-				if war.targetTerritoryId == pending.territoryId and war.role == "Attacker" and war.phase == "commit" and not war.locked then
+				-- Your own attack only: an ally may have reached the same province first.
+				if war.targetTerritoryId == pending.territoryId and war.role == "Attacker" and not war.helping and war.phase == "commit" and not war.locked then
 					-- Your army can shrink during the ride; never ask for more than you have.
 					local initial = math.min(pending.amount, tonumber(data.available) or 0)
 					local percent = pending.percent

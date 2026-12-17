@@ -193,7 +193,9 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	-- The server lists an ally's battle only while you could help in it, or already are.
 	local helping = nil
 	for _, w in if state.military then state.military.wars or {} else {} do
-		if w.targetTerritoryId == territoryId and w.helping and (w.phase == "commit" or w.phase == "travel" or w.phase == "present") then helping = w.helping end
+		if w.targetTerritoryId == territoryId and w.helping and (w.phase == "commit" or w.phase == "travel" or w.phase == "present") then
+			helping = string.format(if w.role == "Attacker" then "You can help %s attack here." else "You can help %s defend here.", w.helping)
+		end
 	end
 	local canGo = position ~= nil and holder ~= nil and (targetRoot == localRoot or allyLand) and not ended and presence == nil and not position.fighting
 		and not (trip and TravelPath.IsSailing(trip.points, now - trip.startedAt))
@@ -286,7 +288,7 @@ function Resolver.SelectionText(context: any): string
 		table.insert(lines, "Ruled by " .. holder.displayName .. (if subject then " · Part of " .. (if context.me and root.rulerId == context.me.rulerId then "your realm" else root.displayName .. "'s realm, which defends it from outside attack") else ""))
 	end
 	table.insert(lines, if context.warReason == "Match ended" then "The match is over. You can still look around."
-		elseif context.helping then "You can help " .. context.helping .. " defend here."
+		elseif context.helping then context.helping
 		elseif context.war then "Your realm is fighting here. The province only changes hands when the battle ends."
 		elseif context.canBetray then "You can betray your liege here. You'll see the cost first."
 		elseif context.canNaval and not context.canDeclare then "You can attack by sea. You sail with your troops."

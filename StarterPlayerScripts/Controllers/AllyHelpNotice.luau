@@ -1,5 +1,5 @@
 --!strict
--- "Your ally is under attack" with a button to ride there. The server decides who hears it and who may help.
+-- "Your ally is under attack", or attacking, with a button to ride there. The server decides who hears it and who may help.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

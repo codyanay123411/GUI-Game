@@ -1,5 +1,18 @@
 # Progress
 
+## Alliances, step 3: helping an ally attack — 2026-12-16
+
+When an ally attacks another ruler, you can ride there and fight beside them. The land goes to whoever started the attack. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-alliances-design.md). Changed: `MilitaryService`, `RulerTravelService`, `WarfareService`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `AllyHelpNotice`.
+
+- **Filled in while building:** only attacks on another ruler can be joined, not on militia; a vassal needs their liege's war permission to join, as for their own attacks; only the ally's own attacks count, not their vassals'. Once you arrive on enemy land you stay until the battle ends.
+- **Fixed on the way:** riding to attack a province your ally reached first would have sent your chosen troops into their battle.
+- **Balance:** no prices or army sizes changed. The design's 400-match simulations put full help within 5 points of peace alone in matches won within 45 minutes. One battle, 20,000 rolls each without bonuses: 350 against 350 wins 39%, 600 (350 and an ally's 250) wins practically always, and an ally on each side (600 against 600) is back to 39%.
+- **Studio tested (Solo, made-up rulers):** refused for strangers, when away, over your troops, second, at peace with the target, against militia, or without a liege's permission; losses add up, also with an ally on each side (551 against 410); the clock locks a helper in, and an undecided ally delays nothing; the starter sending nobody calls it off. A pact with the target, the alliance running out, the helper, the attacker or the target leaving, anyone being beaten, the land changing hands, a cancelled attack and a restart leave nobody stuck. Sea attacks joined before and after landing. Helping defend was rechecked on the shared code. The notice, ride, battle panel and result were viewed at the largest text and spacing, as helper and as attacker. A few checks failed on test setup and passed or were explained after correction. No errors of ours.
+- **Multiplayer tested (three Studio clients, real requests):** attack, notice, ride, 120 and 175 troops against 130, every loss accounted for. The defender's data showed nothing about a helper before the result.
+- **Not tested:** real accounts, phone, published server (HELP-MP-01).
+- **Director acceptance:** not yet, for all three alliance steps.
+- **Next:** the Director's test of alliances, then choosing the next feature.
+
 ## Alliances, step 2: helping an ally defend — 2026-12-16
 
 When an ally, or a vassal of theirs, is attacked, you can ride there and fight beside them. The first ally to send troops takes the one helper place. From the approved [design](../docs/superpowers/specs/2026-12-16-alliances-design.md). New: `AllyHelpNotice`. Changed: `PoliticalDomain`, `RulerTravelService`, `WarfareService`, `MilitaryService`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `Bootstrap`.
