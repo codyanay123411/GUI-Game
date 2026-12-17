@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Clearer buttons, panels and council votes
+
+Gold buttons work from where you are, dark ones don't yet. Tidier province panels. The Realm tab explains the council and shows votes live. [Evidence](PROGRESS.md).
+
 ## 2026-12-16 — Clearer province menu
 
 One gold button for the main action, red for Betray, and who holds the land in the heading. Less repeated text under the map. [Evidence](PROGRESS.md).

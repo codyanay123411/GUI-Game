@@ -42,17 +42,23 @@ function Service.Notice(rulerId: string, message: string)
 	if player then Match.Send(push, player, "Notice", message) end
 end
 
--- Who voted for what stays hidden until the vote is over.
+-- Everyone on the council sees who has voted. What they voted stays hidden until it's over.
 function Service.GetForPlayer(player: Player): any
 	local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
 	local votes, results = {}, {}
-	local ruler = if rulerId then rulersById()[rulerId] else nil
+	local rulers = rulersById()
+	local ruler = if rulerId then rulers[rulerId] else nil
 	if ruler and not Match.IsEnded() then
 		for _, councilId in { rulerId :: string, ruler.liegeId } do
 			local vote = open[councilId]
 			local choice = if vote then vote.ballots[rulerId] else nil
 			if vote and choice then
-				table.insert(votes, { voteId = vote.id, rulerId = councilId, topic = vote.motion.topic, endsAt = vote.endsAt, choice = choice })
+				local voters = {}
+				for id, ballot in vote.ballots do
+					if rulers[id] then table.insert(voters, { rulerId = id, displayName = rulers[id].displayName, voted = ballot ~= "Open" }) end
+				end
+				table.sort(voters, function(a, b) return if a.displayName == b.displayName then a.rulerId < b.rulerId else a.displayName < b.displayName end)
+				table.insert(votes, { voteId = vote.id, rulerId = councilId, topic = vote.motion.topic, endsAt = vote.endsAt, choice = choice, voters = voters })
 			end
 			if last[councilId] then table.insert(results, last[councilId]) end
 		end

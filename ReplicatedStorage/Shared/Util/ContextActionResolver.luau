@@ -212,20 +212,24 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		region = heldBy(MapRegions.ForProvince(mapDef, territoryId))
 		for _, place in MapRegions.Islands(mapDef) do if table.find(place.provinces, territoryId) then island = heldBy(place) end end
 	end
-	local actions = { { id = "Info", label = "Info" } }
-	if canGo then table.insert(actions, { id = "Go", label = "Go here" }) end
-	if holder and me and holder.rulerId == me.rulerId then table.insert(actions, { id = "Build", label = "Build" }) end
-	if (war or helping) and not ended then table.insert(actions, { id = "Battle", label = "Battle" })
-	elseif not reason then table.insert(actions, { id = if betrayal then "Betrayal" else "War", label = if betrayal then "Betray" elseif holder then "Declare war" else "Conquer" }) end
-	if not navalReason then table.insert(actions, { id = "Naval", label = "Sea attack" }) end
-	if #diplomacy > 0 then table.insert(actions, { id = "Diplomacy", label = "Diplomacy" }) end
-	if #communication > 0 then table.insert(actions, { id = "Message", label = "Message" }) end
-	if me and holder and holder.rulerId == me.rulerId and not ended then table.insert(actions, { id = "Military", label = "Recruit" }) end
-	if purchase and purchase.possible then table.insert(actions, { id = "Buy", label = "Buy land" }) end
+	-- `ready` says whether it works right now, from where you are. The button color follows it.
+	local here = presence == "You are here"
+	local canDeal = false
+	for _, item in diplomacy do if item.action then canDeal = true end end
+	local actions: { any } = { { id = "Info", label = "Info", ready = true } }
+	if canGo then table.insert(actions, { id = "Go", label = "Go here", ready = true }) end
+	if holder and me and holder.rulerId == me.rulerId then table.insert(actions, { id = "Build", label = "Build", ready = here and not ended }) end
+	if (war or helping) and not ended then table.insert(actions, { id = "Battle", label = "Battle", ready = true })
+	elseif not reason then table.insert(actions, { id = if betrayal then "Betrayal" else "War", label = if betrayal then "Betray" elseif holder then "Declare war" else "Conquer", ready = true }) end
+	if not navalReason then table.insert(actions, { id = "Naval", label = "Sea attack", ready = true }) end
+	if #diplomacy > 0 then table.insert(actions, { id = "Diplomacy", label = "Diplomacy", ready = canDeal }) end
+	if #communication > 0 then table.insert(actions, { id = "Message", label = "Message", ready = true }) end
+	if me and holder and holder.rulerId == me.rulerId and not ended then table.insert(actions, { id = "Military", label = "Recruit", ready = here }) end
+	if purchase and purchase.possible then table.insert(actions, { id = "Buy", label = "Buy land", ready = purchase.reason == nil }) end
 	-- Offered only where it could ever work; a battle or fleet is explained in the panel.
 	if mine and not ended and not capital and #personal > 1 then
-		table.insert(actions, { id = "Lord", label = "Appoint lord" })
-		if #playerVassals > 0 then table.insert(actions, { id = "Grant", label = "Give land" }) end
+		table.insert(actions, { id = "Lord", label = "Appoint lord", ready = here and lordReason == nil })
+		if #playerVassals > 0 then table.insert(actions, { id = "Grant", label = "Give land", ready = lordReason == nil }) end
 	end
 	return { territoryId = territoryId, definition = target, province = province, holder = holder, root = root,
 		me = me, relation = relation, actions = actions, communication = communication, diplomacy = diplomacy,

@@ -85,7 +85,7 @@ end
 function Radial.Show(context: any, position: Vector2)
 	anchor = position
 	territoryId = context.territoryId
-	-- The main action comes first and alone is gold. Info comes last.
+	-- The main action comes first and Info last. Gold works from where you are; dark doesn't, and opens to say why.
 	local main = Resolver.MainAction(context.actions)
 	local function place(action: any): number return if action.id == main then 0 elseif action.id == "Info" then 2 else 1 end
 	local order = {}
@@ -114,13 +114,19 @@ function Radial.Show(context: any, position: Vector2)
 		button.ZIndex = 82; button.TextTruncate = Enum.TextTruncate.AtEnd
 		button.Active = true
 		button:SetAttribute("BlocksMapInput", true)
-		if action.id == main then Theme.applyPrimaryButton(button, true)
-		elseif action.id == "Betrayal" then Theme.applyDangerButton(button)
-		else Theme.applySecondaryButton(button, true) end
 		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 12); corner.Parent = button
 		button.Parent = panel
 		button.Activated:Connect(function() Radial.Activate(action.id) end)
 		table.insert(buttons, button)
+	end
+	-- Recolored in place, so arriving somewhere never swallows a click.
+	for index, action in actions do
+		local button = buttons[index]
+		if button:GetAttribute("Ready") == action.ready then continue end
+		button:SetAttribute("Ready", action.ready)
+		if action.id == "Betrayal" then Theme.applyDangerButton(button) else Theme.applyPrimaryButton(button, action.ready) end
+		-- Dark buttons still open, and the theme would repaint any pressable Primary button gold.
+		if not action.ready then button:SetAttribute("ThemeRole", "Unavailable") end
 	end
 	local wasOpen = Transitions.IsOpen(panel)
 	panel.Visible = true

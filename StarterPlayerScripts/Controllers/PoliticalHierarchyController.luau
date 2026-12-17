@@ -101,10 +101,40 @@ function PoliticalHierarchyController.Start()
 	local content = Widgets.Content(main :: any)
 	local status = Widgets.Note(content, "Status", 1)
 	local liegeLine = Widgets.Line(content, "Liege", 0)
-	local liegeRuleLine = Widgets.Line(content, "LiegeRule", 1)
 	local vassalLine = Widgets.Line(content, "Vassals", 2)
-	local councilLine = Widgets.Line(content, "Council", 3)
-	local ruleLine = Widgets.Line(content, "Rule", 4)
+	-- Open council votes sit above everything else.
+	local voteStack = Widgets.Stack(content, "Votes", -1, 8)
+	voteStack.Visible = false
+	local voteBlocks: { [string]: any } = {}
+	-- Who sits on one council, whether it has a vote right now, and what would change that.
+	local function councilBlock(name: string): any
+		local root = Widgets.Stack(content, name, 4, 6)
+		local heading = Widgets.Section(root, "Title", 1)
+		local seats: { any } = {}
+		local rule = Widgets.Line(root, "Rule", 50)
+		local note = Widgets.Note(root, "Note", 51)
+		local block = { Root = root }
+		function block.Set(title: string, members: { any }, meId: string, decides: string?, noteText: string)
+			heading.Text = title
+			for index, member in members do
+				local row = seats[index]
+				if not row then
+					row = Widgets.Line(root, "Seat" .. index, 1 + index)
+					seats[index] = row
+				end
+				row.Root.Visible = true
+				row.Set(member.displayName, if member.rulerId == meId then "You" else "")
+				row.SetEmphasis(PrototypeGuiTheme.Colors.accentGold)
+			end
+			for index = #members + 1, #seats do seats[index].Root.Visible = false end
+			rule.Root.Visible = decides ~= nil
+			if decides then rule.Set("Buying a vassal's land", decides) end
+			note.Text = noteText
+		end
+		return block
+	end
+	local ownCouncil = councilBlock("OwnCouncil")
+	local liegeCouncil = councilBlock("LiegeCouncil")
 	local lastVote = Widgets.Note(content, "LastVote", 4)
 	lastVote.Visible = false
 	-- PoliticalPermissionsController fills order 5 and everything after the tree.
@@ -189,39 +219,39 @@ function PoliticalHierarchyController.Start()
 		gui:SetAttribute("RulerTitle", if me then me.titleName .. (if (me.placeName or "") ~= "" then " of " .. me.placeName else "") else nil)
 		for _, item in { liegeLine.Root, vassalLine.Root } do item.Visible = me ~= nil end
 		local vassalCount = if me then #me.vassalIds else 0
-		councilLine.Root.Visible = vassalCount > 0
-		ruleLine.Root.Visible, liegeRuleLine.Root.Visible = false, false
+		ownCouncil.Root.Visible, liegeCouncil.Root.Visible = false, false
 		local list: { { text: string, tag: string, depth: number, mine: boolean } } = {}
 		if me then
 			local liege = if me.liegeId and me.liegeId ~= "" then rulerById(me.liegeId) else nil
 			liegeLine.Set("Your liege", if me.independent then "None" elseif liege then liege.displayName else "—")
 			vassalLine.Set("Your vassals", tostring(vassalCount))
-			local seated: { [string]: boolean } = {}
-			local filled = 0
 			for _, council in Councils.Councils do
-				local mine = council.rulerId == me.rulerId
-				if mine then filled = #council.members end
-				if mine and filled > 0 then
-					ruleLine.Root.Visible = true
-					ruleLine.Set("How you rule", if council.shared then "Council has a say" else "Alone")
-				elseif not mine and council.rulerId == me.liegeId then
-					liegeRuleLine.Root.Visible = true
-					liegeRuleLine.Set("How they rule", if council.shared then "Council has a say" else "Alone")
+				local members = council.members
+				if council.rulerId == me.rulerId then
+					ownCouncil.Root.Visible = true
+					ownCouncil.Set(string.format("Your council · %d of %d seats", #members, Councils.SeatLimit), members, me.rulerId,
+						if #members == 0 then nil elseif council.shared then "Council votes" else "You decide",
+						if #members == 0 then "Your strongest player vassals join automatically. If one gets close to you in strength, they vote when you buy a vassal's land."
+							elseif council.shared then "You and each member get one vote. Most votes wins, a tie fails. Be 1.5 times as strong as your strongest player vassal to decide alone."
+							else "They get a vote once one of them is more than two thirds as strong as you. Land and troops make you strong.")
+				elseif council.rulerId == me.liegeId then
+					local seated = false
+					for _, member in members do if member.rulerId == me.rulerId then seated = true end end
+					liegeCouncil.Root.Visible = true
+					liegeCouncil.Set(council.displayName .. "'s council", members, me.rulerId, if council.shared then "Council votes" else "They decide",
+						if not seated then "The strongest player vassals with land sit here."
+							elseif council.shared then "You get a vote. It shows up here."
+							else "You get a vote once one of you is more than two thirds as strong as them.")
 				end
-				for _, member in council.members do seated[member.rulerId] = true end
 			end
-			councilLine.Set("Your council", string.format("%d of %d seats", filled, Councils.SeatLimit))
 			local visited: { [string]: boolean } = {}
 			local function walk(id: string, depth: number)
 				local ruler = rulerById(id)
 				if not ruler or visited[id] then return end
 				visited[id] = true
 				local mine = id == me.rulerId
-				local tags = {}
-				if mine then table.insert(tags, "You") end
-				if seated[id] then table.insert(tags, "Council") end
 				table.insert(list, { text = (if depth > 0 then "└ " else "") .. RankRules.FullName(ruler),
-					tag = table.concat(tags, " · "), depth = depth, mine = mine })
+					tag = if mine then "You" else "", depth = depth, mine = mine })
 				for _, vassalId in ruler.vassalIds do walk(vassalId, depth + 1) end
 			end
 			walk(me.rootRulerId or me.rulerId, 0)
@@ -231,7 +261,8 @@ function PoliticalHierarchyController.Start()
 		local results = {}
 		for _, result in if me then voteResults else {} do
 			local function names(list: { string }): string return if #list > 0 then table.concat(list, ", ") else "nobody" end
-			table.insert(results, string.format("%s vote: buying %s %s\nYes: %s · No: %s", if result.rulerId == me.rulerId then "Your last" else "Their last",
+			local proposer = rulerById(result.rulerId)
+			table.insert(results, string.format("%s last vote: buying %s %s\nYes: %s · No: %s", if result.rulerId == me.rulerId then "Your" elseif proposer then proposer.displayName .. "'s" else "Their",
 				placeNames[result.topic.territoryId] or "land", if result.passed then "passed" else "failed", names(result.yes), names(result.no)))
 		end
 		lastVote.Text = table.concat(results, "\n")
@@ -241,7 +272,7 @@ function PoliticalHierarchyController.Start()
 		treeTitle.Visible = not alone
 		tree.Visible = not alone
 		status.Visible = alone
-		status.LayoutOrder = if me then 4 else 1
+		status.LayoutOrder = if me then 3 else 1
 		status.Text = if me then "Other rulers can offer to become your vassal."
 			elseif receivedState then "You don't rule any land yet." else "Loading…"
 		for index, item in list do
@@ -259,11 +290,87 @@ function PoliticalHierarchyController.Start()
 	end
 	Councils.Changed.Event:Connect(renderRealm)
 
+	local function voteTopic(topic: any, proposerId: string, proposerName: string): string
+		local me = myRuler()
+		local meId = if me then me.rulerId else nil
+		local seller = rulerById(topic.sellerId)
+		local whose = if topic.sellerId == meId then "your " elseif seller then seller.displayName .. "'s " else ""
+		return string.format("%s to buy %s%s for %d gold.", if proposerId == meId then "You want" else proposerName .. " wants", whose, placeNames[topic.territoryId] or "land", topic.price)
+	end
+	local function createVote(voteId: string): any
+		local root = Widgets.Stack(voteStack, "Vote", 1, 6)
+		local bar = Instance.new("Frame")
+		bar.Name = "Choices"
+		bar.BackgroundTransparency = 1
+		bar.BorderSizePixel = 0
+		bar.LayoutOrder = 50
+		bar.ZIndex = 21
+		local block = { root = root, title = Widgets.Section(root, "Title", 1), topic = Widgets.Line(root, "Topic", 2), voters = {} :: { any },
+			bar = bar, note = Widgets.Note(root, "Note", 51), endsAt = 0 }
+		for index, choice in { "Yes", "No" } do
+			local button = Instance.new("TextButton")
+			button.Name = choice
+			button.Text = choice
+			button.ZIndex = 21
+			button.Position = if index == 1 then UDim2.new() else UDim2.new(0.5, 3, 0, 0)
+			button.Size = UDim2.new(0.5, -3, 1, 0)
+			button:SetAttribute("BlocksMapInput", true)
+			if choice == "Yes" then PrototypeGuiTheme.applyPrimaryButton(button, true) else PrototypeGuiTheme.applyDangerButton(button) end
+			button.Parent = bar
+			button.Activated:Connect(function() MatchIntent.Send(voteIntent, choice, voteId) end)
+		end
+		bar.Parent = root
+		return block
+	end
+	-- Votes you can take part in, with who has answered. What they answered comes out when it ends.
+	local function renderVotes()
+		local me = myRuler()
+		local present: { [string]: boolean } = {}
+		for _, vote in if me and gui:GetAttribute("MatchEnded") ~= true then votes else {} do
+			present[vote.voteId] = true
+			local block = voteBlocks[vote.voteId]
+			if not block then
+				block = createVote(vote.voteId)
+				voteBlocks[vote.voteId] = block
+			end
+			local proposer = rulerById(vote.rulerId)
+			block.endsAt = vote.endsAt
+			block.topic.Set(voteTopic(vote.topic, vote.rulerId, if proposer then proposer.displayName else "Your liege"), "")
+			for index, voter in vote.voters or {} do
+				local row = block.voters[index]
+				if not row then
+					row = Widgets.Line(block.root, "Voter" .. index, 2 + index)
+					block.voters[index] = row
+				end
+				local mine = voter.rulerId == me.rulerId
+				row.Root.Visible = true
+				-- Whoever asks has already said yes.
+				row.Set(if mine then "You" else voter.displayName, if not voter.voted then (if mine then "Your turn" else "Not yet")
+					elseif voter.rulerId == vote.rulerId then "Yes" elseif mine then vote.choice else "Voted")
+				row.SetEmphasis(if voter.voted then PrototypeGuiTheme.Colors.textPrimary elseif mine then PrototypeGuiTheme.Colors.accentGold else PrototypeGuiTheme.Colors.textMuted)
+			end
+			for index = #(vote.voters or {}) + 1, #block.voters do block.voters[index].Root.Visible = false end
+			block.bar.Visible = vote.choice == "Open"
+			block.bar.Size = UDim2.new(1, 0, 0, 36 * PrototypeGuiTheme.Presentation.UIScale)
+			block.note.Text = "Most votes wins. A tie fails."
+		end
+		for id, block in voteBlocks do
+			if not present[id] then
+				block.root:Destroy()
+				voteBlocks[id] = nil
+			end
+		end
+		voteStack.Visible = next(voteBlocks) ~= nil
+	end
 	local function showVoteTime()
+		for _, block in voteBlocks do
+			block.title.Text = string.format("Council vote · %ds left", math.max(0, math.ceil(block.endsAt - workspace:GetServerTimeNow())))
+		end
 		if voteEndsAt then offerHeader.Text = string.format("Council vote · %ds left", math.max(0, math.ceil(voteEndsAt - workspace:GetServerTimeNow()))) end
 	end
 	local function refresh()
 		renderRealm()
+		renderVotes()
 		local me = myRuler()
 
 		local layoutOrder = 0
@@ -308,12 +415,10 @@ function PoliticalHierarchyController.Start()
 		end
 		voteEndsAt = nil
 		for _, vote in if gui:GetAttribute("MatchEnded") == true then {} else votes do
-			if vote.choice ~= "Open" then continue end
-			local topic = vote.topic
+			-- The open Realm tab already shows it.
+			if vote.choice ~= "Open" or gui:GetAttribute("SelectedSystem") == "Realm" then continue end
 			addCard({ requestId = vote.voteId, fromRulerId = vote.rulerId, toRulerId = meId, endsAt = vote.endsAt }, voteIntent, "Council vote", function(_, name)
-				local seller = rulerById(topic.sellerId)
-				local whose = if topic.sellerId == meId then "your " elseif seller then seller.displayName .. "'s " else ""
-				return string.format("%s wants to buy %s%s for %d gold.", name, whose, placeNames[topic.territoryId] or "land", topic.price)
+				return voteTopic(vote.topic, vote.rulerId, name)
 			end, { "Yes", "No" })
 		end
 		for _, request in snapshot.requests do
@@ -397,6 +502,7 @@ function PoliticalHierarchyController.Start()
 	end)
 	MatchIntent.OnChanged(function() landOffers, votes, voteResults = {}, {}, {} end)
 	gui:GetAttributeChangedSignal("MatchEnded"):Connect(refresh)
+	gui:GetAttributeChangedSignal("SelectedSystem"):Connect(function() if #votes > 0 then refresh() end end)
 
 	refresh()
 	MatchIntent.Send(grantIntent, "Ready")

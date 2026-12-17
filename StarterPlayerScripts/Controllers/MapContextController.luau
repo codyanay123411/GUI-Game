@@ -16,6 +16,7 @@ local Strategy = require(script.Parent.StrategyPresentationController)
 local Communications = require(script.Parent.CommunicationsController)
 local Military = require(script.Parent.MilitaryController)
 local Ride = require(script.Parent.RideHere)
+local Widgets = require(script.Parent.PanelWidgets)
 local MilitaryCombat = require(ReplicatedStorage.Shared.Util.MilitaryCombat)
 local CommitmentPolicy = require(ReplicatedStorage.Shared.Util.CommitmentPolicy)
 local CommitmentBar = require(script.Parent.CommitmentBar)
@@ -43,7 +44,34 @@ function Controller.Start()
 	local shell = gui:WaitForChild("ContextWorkflowPanel") :: CanvasGroup
 	local panel = shell:WaitForChild("Content") :: ScrollingFrame
 	local header = panel:WaitForChild("Heading") :: TextLabel
-	local body = panel:WaitForChild("Body") :: TextLabel
+	header.TextXAlignment = Enum.TextXAlignment.Left;
+	(panel:WaitForChild("Body") :: TextLabel).Visible = false
+	local facts = Widgets.Stack(panel, "Facts", 0, 5)
+	facts.Position = UDim2.fromOffset(12, 56)
+	facts.Size = UDim2.new(1, -24, 0, 0)
+	facts.ZIndex = 86
+	local factRows: { any } = {}
+	-- Each line is a sentence, a { label, value } pair, or "" for a gap.
+	local function showFacts(lines: { any })
+		for index, line in lines do
+			local row = factRows[index]
+			if not row then
+				row = Widgets.Line(facts, "Fact" .. index, index)
+				factRows[index] = row
+			end
+			local gap = line == ""
+			row.Root.Visible = true
+			row.Root.Size = UDim2.new(1, 0, 0, if gap then 4 else 0)
+			for _, label in row.Root:GetChildren() do if label:IsA("TextLabel") then label.Visible = not gap end end
+			if typeof(line) == "table" then row.Set(line[1], line[2]) else row.Set(line, "") end
+		end
+		for index = #lines + 1, #factRows do factRows[index].Root.Visible = false end
+	end
+	-- Ignores the panel's opening animation, which scales everything briefly.
+	local function factsHeight(): number
+		local scale = shell:FindFirstChild("ContextTransitionScale") :: UIScale?
+		return math.ceil(facts.AbsoluteSize.Y / (if scale then scale.Scale else 1) - 0.5)
+	end
 	local retiredAmount = panel:WaitForChild("CommitAmount") :: TextBox
 	retiredAmount.Visible = false; retiredAmount.Active = false; retiredAmount.TextEditable = false
 	local redraw: () -> ()
@@ -126,9 +154,7 @@ function Controller.Start()
 		local width = math.clamp(size.X * 0.34 * density, math.min(260, maximum), maximum)
 		shell.Position = UDim2.fromOffset(math.max(12, size.X - width - 12), 76)
 		shell.Size = UDim2.fromOffset(width, math.max(120, size.Y - 108))
-		local textHeight = TextService:GetTextSize(body.Text, body.TextSize, body.Font, Vector2.new(math.max(1, width - 24), 100000)).Y
-		body.Size = UDim2.new(1, -24, 0, textHeight + 12)
-		local y = 56 + body.Size.Y.Offset
+		local y = 56 + factsHeight() + 14
 		bar.Root.Position = UDim2.fromOffset(12, y)
 		bar.Root.Size = UDim2.new(1, -24, 0, 96)
 		lordBar.Root.Position, lordBar.Root.Size = bar.Root.Position, bar.Root.Size
@@ -136,7 +162,7 @@ function Controller.Start()
 		local height = 0
 		for _, child in list:GetChildren() do
 			if child:IsA("TextButton") then
-				local rowHeight = if mode == "Build" or mode == "Grant" or mode == "Buy" then math.max(if mode == "Build" then 64 else 38, TextService:GetTextSize(child.Text, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, width - 40), 100000)).Y + 18) else 38
+				local rowHeight = if mode == "Build" or mode == "Grant" or mode == "Buy" then math.max(38, TextService:GetTextSize(child.ContentText, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, width - 56), 100000)).Y + 18) else 38
 				child.Position = UDim2.fromOffset(0, height); child.Size = UDim2.new(1, 0, 0, rowHeight)
 				height += rowHeight + 6
 			end
@@ -164,7 +190,12 @@ function Controller.Start()
 			if child:IsA("TextButton") and not callbacks[child.Name] then child:Destroy() end
 		end
 	end
-	local function action(label: string, callback: () -> (), enabled: boolean?, dangerous: boolean?)
+	local function plain(text: string): string
+		return (string.gsub(string.gsub(string.gsub(text, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"))
+	end
+	-- `detail` turns the button into a card: the label in bold, then what it does.
+	local function action(title: string, callback: () -> (), enabled: boolean?, dangerous: boolean?, detail: string?)
+		local label = if detail then "<b>" .. plain(title) .. "</b>\n<font weight=\"400\">" .. plain(detail) .. "</font>" else title
 		local name = "Action" .. tostring(usedActions)
 		usedActions += 1
 		callbacks[name] = callback
@@ -174,7 +205,12 @@ function Controller.Start()
 			created.Name = name
 			created.Font = Enum.Font.Gotham; created.TextSize = 14
 			created.TextWrapped = true; created.BorderSizePixel = 0; created.ZIndex = 87
+			created.RichText = detail ~= nil
+			created.TextXAlignment = if detail then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 			created.Text = label
+			local inset = Instance.new("UIPadding")
+			inset.PaddingLeft, inset.PaddingRight = UDim.new(0, 10), UDim.new(0, 10)
+			inset.Parent = created
 			created.Parent = list
 			created.Activated:Connect(function()
 				local current = callbacks[name]
@@ -324,25 +360,25 @@ function Controller.Start()
 		close.Text = if mode == "War" or mode == "Naval" or mode == "Betrayal" or mode == "Lord" then "Cancel" else "Back"
 		local militia = context.province and context.province.neutralDefense
 		local militiaText = if typeof(militia) == "table" then tostring(militia.current) else "…"
-		local lines = {}
+		local lines: { any } = {}
 		local overLimit = table.find(State.economy.unpaid or {}, selected) ~= nil
 		local tooFew = string.format("Too few troops for %d%%. Pick more.", selectedPercent)
 		local minimum = MilitaryCombat.MinimumDefenders(holder)
-		local defendersText = string.format("Defenders: at least %d", minimum)
+		local defenders = { "Defenders", "At least " .. minimum }
 		local likelyLoss = if holder and preview <= minimum then "Probably too few to win." else nil
 		-- The same three facts open every attack: who, what defends it, what you have.
 		local function attackFacts()
 			if holder then
-				table.insert(lines, "Ruled by " .. RankRules.FullName(holder))
-				if root and root.rulerId ~= holder.rulerId then table.insert(lines, "Defended by " .. root.displayName) end
-				table.insert(lines, defendersText)
-			else table.insert(lines, "Defenders: " .. militiaText .. " militia") end
-			table.insert(lines, "Your army: " .. context.available .. " ready")
+				table.insert(lines, { "Ruled by", RankRules.FullName(holder) })
+				if root and root.rulerId ~= holder.rulerId then table.insert(lines, { "Defended by", root.displayName }) end
+				table.insert(lines, defenders)
+			else table.insert(lines, { "Defenders", militiaText .. " militia" }) end
+			table.insert(lines, { "Your army", context.available .. " ready" })
 		end
 		local trip = if plan and plan.targetId == selected then plan else nil
 		local blocked = trip and trip.blocked
 		local function rideTime()
-			if trip and (tonumber(trip.seconds) or 0) > 0 then table.insert(lines, string.format("Ride there: %ds", math.ceil(trip.seconds))) end
+			if trip and (tonumber(trip.seconds) or 0) > 0 then table.insert(lines, { "Ride there", math.ceil(trip.seconds) .. "s" }) end
 		end
 		local function note(text: string)
 			table.insert(lines, ""); table.insert(lines, text)
@@ -354,7 +390,7 @@ function Controller.Start()
 			if ride.label then action(ride.label, function() Ride.Go(selected :: string) end) end
 		end
 		if mode == "Build" then
-			lines = { "You have " .. tostring(State.economy.gold or "—") .. " gold" }
+			lines = { { "Your gold", tostring(State.economy.gold or "—") } }
 			if overLimit then table.insert(lines, "Over your limit: earns no gold") end
 			if farmFeedback ~= "" then table.insert(lines, farmFeedback) end
 			local row = nil
@@ -394,22 +430,22 @@ function Controller.Start()
 					if prestige ~= 0 then table.insert(parts, string.format("%+g%% prestige", prestige * 100)) end
 					return table.concat(parts, " · ")
 				end
-				local displayLevel = if relocate then State.buildings.capitalLevel or 0 else level
-				local label = kind .. " · " .. (if displayLevel == 0 then "Not built" elseif displayLevel == 5 then "Level 5 (max)" else "Level " .. displayLevel)
-				if damaged then label ..= string.format("\nDamaged: no bonus until repaired\nRepair: %g gold", price)
-				elseif relocate then label ..= "\nMove it here for free. Keeps its level."
-				else
-					if level > 0 then label ..= "\nNow: " .. benefit(level) end
-					if level < 5 then
-						label ..= (if level == 0 then "\n" else "\nNext: ") .. benefit(level + 1)
-						if placing and level == 0 then label ..= string.format(" (%g%% without one)", BuildingConfig.NoCapitalDefense * 100) end
-						label ..= string.format("\n%s: %d gold", if level == 0 then "Build" else "Upgrade", costs[level + 1])
-					end
-				end
-				if kind == "Capital" then label ..= "\nLose it and you serve whoever takes it" end
-				if placing and enabled then label ..= "\nPlace it before a rival reaches you" end
-				if not enabled and reason ~= "" and (level < 5 or damaged or relocate or farmPending) then label ..= "\n" .. reason end
-				action(label, function()
+				-- What pressing it does and costs, then what you get.
+				local title, detail
+				if damaged then
+					title, detail = string.format("Repair %s · %g gold", kind, price), { string.format("Level %d. No bonus until repaired", level) }
+				elseif relocate then
+					title, detail = "Move Capital here · free", { string.format("Keeps its level (%d)", State.buildings.capitalLevel or 0) }
+				elseif level == 0 then
+					title, detail = string.format("Build %s · %d gold", kind, costs[1]), { benefit(1) }
+					if placing then detail[1] ..= string.format(" (%g%% without one)", BuildingConfig.NoCapitalDefense * 100) end
+				elseif level < 5 then
+					title, detail = string.format("Upgrade %s to level %d · %d gold", kind, level + 1, costs[level + 1]), { "Now: " .. benefit(level), "Next: " .. benefit(level + 1) }
+				else title, detail = kind .. " · Level 5 (max)", { benefit(5) } end
+				if kind == "Capital" then table.insert(detail, "Lose it and you serve whoever takes it") end
+				if placing and enabled then table.insert(detail, "Place it before a rival reaches you") end
+				if not enabled and reason ~= "" and (level < 5 or damaged or relocate or farmPending) then table.insert(detail, reason) end
+				action(title, function()
 					if farmPending or not row or not enabled then return end
 					farmSequence += 1
 					local token = farmSequence
@@ -419,7 +455,7 @@ function Controller.Start()
 					task.delay(8, function()
 						if farmPending == token then farmPending = nil; farmFeedback = "That took too long. Try again."; MatchIntent.Send(remotes.BuildingsClientEvent :: RemoteEvent, "Ready"); if mode == "Build" then redraw() end end
 					end)
-				end, enabled)
+				end, enabled, false, table.concat(detail, "\n"))
 			end
 		elseif mode == "Lord" then
 			local row = nil
@@ -438,12 +474,11 @@ function Controller.Start()
 				local earns = provinceGold()
 				local loss = goldLost(earns)
 				table.insert(lines, "An AI vassal will rule and defend it.")
-				table.insert(lines, string.format("Pays you %s gold per minute", RulerWeight.Text(earns[selected] / EconomyConfig.LordShareDivisor)))
-				note("You give up:")
-				if loss > 0 then table.insert(lines, string.format("• %s gold per minute", RulerWeight.Text(loss))) end
-				table.insert(lines, string.format("• %s prestige per minute", RulerWeight.Text(prestigeLost())))
-				table.insert(lines, "• Two thirds of its land value")
-				table.insert(lines, "• The troops you leave")
+				table.insert(lines, { "Pays you each minute", RulerWeight.Text(earns[selected] / EconomyConfig.LordShareDivisor) .. " gold" })
+				note("You give up the troops you leave and:")
+				if loss > 0 then table.insert(lines, { "Gold each minute", RulerWeight.Text(loss) }) end
+				table.insert(lines, { "Prestige each minute", RulerWeight.Text(prestigeLost()) })
+				table.insert(lines, { "Land toward winning", "Two thirds" })
 				for _, id in context.me.vassalIds do
 					if context.rulers[id] and not context.rulers[id].isAI then
 						note("This makes you weaker. A strong vassal could break away.")
@@ -480,11 +515,11 @@ function Controller.Start()
 				local earns = provinceGold()
 				local loss = goldLost(earns)
 				table.insert(lines, "Your vassal will own and defend it.")
-				table.insert(lines, string.format("Pays you %s gold per minute while they're your vassal", RulerWeight.Text(earns[selected] / EconomyConfig.LordShareDivisor)))
-				table.insert(lines, "Still counts fully toward winning")
+				table.insert(lines, "While they serve you, it counts fully toward winning.")
+				table.insert(lines, { "Pays you each minute", RulerWeight.Text(earns[selected] / EconomyConfig.LordShareDivisor) .. " gold" })
 				note("You give up:")
-				if loss > 0 then table.insert(lines, string.format("• %s gold per minute", RulerWeight.Text(loss))) end
-				table.insert(lines, string.format("• %s prestige per minute", RulerWeight.Text(prestigeLost())))
+				if loss > 0 then table.insert(lines, { "Gold each minute", RulerWeight.Text(loss) }) end
+				table.insert(lines, { "Prestige each minute", RulerWeight.Text(prestigeLost()) })
 				note(if #context.playerVassals == 0 then "You have no player vassals." else "To get it back, you'd have to buy or conquer it.")
 				local revision = nil
 				for _, entry in State.buildings.provinces or {} do if entry.territoryId == selected then revision = entry.ownershipRevision end end
@@ -506,15 +541,17 @@ function Controller.Start()
 			local shared = State.permissions.shared == true
 			local vote = nil
 			for _, entry in State.votes.votes or {} do if entry.rulerId == context.me.rulerId then vote = entry end end
-			table.insert(lines, "Ruled by " .. RankRules.FullName(holder))
+			table.insert(lines, { "Ruled by", RankRules.FullName(holder) })
 			if vote and vote.topic.territoryId == selected then
-				table.insert(lines, string.format("Price: %d gold", vote.topic.price))
+				table.insert(lines, { "Price", vote.topic.price .. " gold" })
 				note("Your council is voting. " .. LandPurchasePolicy.Clock(vote.endsAt - workspace:GetServerTimeNow()) .. " left.")
+				action("See the vote", function() fullSystem("Realm") end)
 				action("Call off the vote", function() MatchIntent.Send(remotes.PurchasesClientEvent :: RemoteEvent, "CallOff") end)
 			else
 				local gain = goldGained(provinceGold())
-				table.insert(lines, string.format("Price: %d gold (you have %g)", purchase.price, tonumber(State.economy.gold) or 0))
-				table.insert(lines, if gain > 0.005 then string.format("Earns you %s more gold per minute", RulerWeight.Text(gain)) else "Over your limit: earns you no more gold")
+				table.insert(lines, { "Price", purchase.price .. " gold" })
+				table.insert(lines, { "Your gold", string.format("%g", tonumber(State.economy.gold) or 0) })
+				table.insert(lines, if gain > 0.005 then { "Extra gold each minute", RulerWeight.Text(gain) } else "Over your limit: earns you no more gold")
 				table.insert(lines, "Already counts toward winning")
 				local reason = if vote then "Your council is already voting on other land." else purchase.reason
 				note(reason or (if shared then "Your council votes on this. You pay only if they agree." else "They get the gold, and the land is yours at once."))
@@ -552,8 +589,8 @@ function Controller.Start()
 			if trip and trip.portId then
 				local name = trip.portId
 				for _, t in mapDef.territories do if t.id == trip.portId then name = t.displayName end end
-				table.insert(lines, if trip.portSeconds > 0 then string.format("Ride to %s: %ds", name, math.ceil(trip.portSeconds)) else "Sails from " .. name)
-				table.insert(lines, string.format("Sail: %ds", math.ceil(trip.sailSeconds)))
+				table.insert(lines, if trip.portSeconds > 0 then { "Ride to " .. name, math.ceil(trip.portSeconds) .. "s" } else { "Sails from", name })
+				table.insert(lines, { "Sail", math.ceil(trip.sailSeconds) .. "s" })
 			end
 			note(if context.navalReason then Resolver.PlainReason(context.navalReason)
 				elseif blocked then blocked
@@ -576,11 +613,11 @@ function Controller.Start()
 			table.insert(lines, "You leave " .. liegeName .. " and attack " .. place .. ".")
 			table.insert(lines, "You keep your own vassals.")
 			table.insert(lines, liegeName .. " can ride there to defend it.")
-			table.insert(lines, defendersText)
+			table.insert(lines, defenders)
 			rideTime()
 			if betrayalQuote then
 				note(string.format("Cost: %d troops go to %s (30%% of your army)", betrayalQuote.penalty, liegeName))
-				table.insert(lines, "Your army after: " .. betrayalQuote.availableAfter .. " ready")
+				table.insert(lines, { "Your army after", betrayalQuote.availableAfter .. " ready" })
 				if blocked then note(blocked) else table.insert(lines, "You pay when you arrive.") end
 			end
 			if betrayalFeedback ~= "" then note(betrayalFeedback) end
@@ -598,7 +635,7 @@ function Controller.Start()
 				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "Betray", selected, betrayalQuote.token); redraw()
 			end, currentReview and context.canBetray and not blocked and not busy(), true)
 		elseif mode == "Diplomacy" then
-			table.insert(lines, Resolver.ShortRelation(context.relation))
+			table.insert(lines, { "Right now", Resolver.ShortRelation(context.relation) })
 			local warned = false
 			for _, item in context.diplomacy do
 				if item.note then
@@ -619,7 +656,7 @@ function Controller.Start()
 						end
 					end
 					redraw()
-				end)
+				end, true, string.sub(item.action, 1, 5) == "Break")
 			end
 		elseif mode == "Message" then
 			table.insert(lines, "Pick a chat.")
@@ -641,7 +678,7 @@ function Controller.Start()
 				end
 				local liege = context.rulers[holder.liegeId]
 				local mine = context.me and holder.rulerId == context.me.rulerId
-				table.insert(lines, if mine then "Your land" else "Ruled by " .. RankRules.FullName(holder))
+				table.insert(lines, { "Ruled by", if mine then "You" else RankRules.FullName(holder) })
 				if mine and overLimit then table.insert(lines, "Over your limit: earns no gold") end
 				-- Your own lord gets a shorter panel: how they feel first, then what they have.
 				local lord = nil
@@ -651,29 +688,43 @@ function Controller.Start()
 					table.insert(lines, if lord.leavesIn then "Visit or send gold to keep them" else lord.reason)
 					table.insert(lines, "")
 				else
-					table.insert(lines, defendersText)
-					if not mine then table.insert(lines, Resolver.ShortRelation(context.relation)) end
+					if not mine then table.insert(lines, { "To you", Resolver.ShortRelation(context.relation) }) end
+					table.insert(lines, defenders)
 				end
-				if liege and not (context.me and liege.rulerId == context.me.rulerId) then table.insert(lines, (if mine then "Your liege: " else "Their liege: ") .. liege.displayName) end
+				if liege and not (context.me and liege.rulerId == context.me.rulerId) then table.insert(lines, { if mine then "Your liege" else "Their liege", liege.displayName }) end
 				for _, payment in State.economy.landPayments or {} do
 					if payment.id == selected and (payment.gold > 0 or not payment.paid) then
-						table.insert(lines, if payment.paid then string.format("You pay your liege %s gold per minute", RulerWeight.Text(payment.gold))
-							elseif payment.gold > 0 then string.format("Pays you %s gold per minute", RulerWeight.Text(payment.gold))
+						table.insert(lines, if payment.paid then { "Pays your liege each minute", RulerWeight.Text(payment.gold) .. " gold" }
+							elseif payment.gold > 0 then { "Pays you each minute", RulerWeight.Text(payment.gold) .. " gold" }
 							else "Over their limit: pays you nothing")
 					end
 				end
 				if lord then
-					table.insert(lines, string.format("Troops: %d / %d", lord.troops, lord.limit))
-					table.insert(lines, string.format("Gold: %g · %s", lord.gold, lord.plan))
-					table.insert(lines, string.format("Pays you %s gold per minute", RulerWeight.Text(lord.share)))
+					table.insert(lines, { "Troops", string.format("%d / %d", lord.troops, lord.limit) })
+					table.insert(lines, { "Gold", string.format("%g", lord.gold) })
+					table.insert(lines, lord.plan)
+					table.insert(lines, { "Pays you each minute", RulerWeight.Text(lord.share) .. " gold" })
 				elseif not (holder.isLord and holder.independent) then
-					table.insert(lines, string.format("%s: %d · Whole realm: %d", if mine then "Your provinces" else "Their provinces", personal, realm))
+					table.insert(lines, { if mine then "Your provinces" else "Their provinces", tostring(personal) })
+					if realm ~= personal then table.insert(lines, { "Whole realm", tostring(realm) }) end
 				end
-				if not lord and not (holder.isAI and holder.independent) and thirds < realm * 3 then table.insert(lines, "Realm counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. " (AI land is worth a third)") end
+				if not lord and not (holder.isAI and holder.independent) and thirds < realm * 3 then table.insert(lines, { "Counts toward winning as", RulerWeight.Text(RulerWeight.FromThirds(thirds)) }) end
 			else
-				table.insert(lines, "Unclaimed")
-				table.insert(lines, "Defenders: " .. militiaText .. " militia")
+				table.insert(lines, { "Ruled by", "Nobody" })
+				table.insert(lines, { "Defenders", militiaText .. " militia" })
 			end
+			-- Buildings are public, and shown here because Build is dark when you're away.
+			local built, broken = {}, {}
+			for _, entry in State.buildings.provinces or {} do
+				if entry.territoryId ~= selected then continue end
+				for _, kind in { "Farm", "Town", "Castle", "Capital" } do
+					local level = entry[string.lower(kind) .. "Level"] or 0
+					if level > 0 then table.insert(built, kind .. " " .. level) end
+					if level > 0 and entry.damage and entry.damage[kind] then table.insert(broken, kind) end
+				end
+			end
+			if #built > 0 then table.insert(lines, { "Buildings", table.concat(built, ", ") }) end
+			if #broken > 0 then table.insert(lines, { "Damaged", table.concat(broken, ", ") }) end
 			local regionText = Resolver.PlaceText(context, context.region)
 			if regionText then
 				note(regionText)
@@ -712,7 +763,7 @@ function Controller.Start()
 			end
 		end
 		endActions()
-		body.Text = table.concat(lines, "\n")
+		showFacts(lines)
 		layout()
 		Transitions.Show(shell, true)
 	end
@@ -802,8 +853,11 @@ function Controller.Start()
 	-- The Map tab always returns to the plain map.
 	gui.StrategyNavigation.Map.Activated:Connect(hide)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
-	body:GetPropertyChangedSignal("TextSize"):Connect(layout)
-	body:GetPropertyChangedSignal("FontFace"):Connect(layout)
+	local laidOut = -1
+	facts:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		local height = factsHeight()
+		if height ~= laidOut then laidOut = height; layout() end
+	end)
 	Theme.PresentationChanged.Event:Connect(layout)
 	State.Changed.Event:Connect(function(system, kind, data)
 		if system == "travel" and kind == "State" then trackRide() end

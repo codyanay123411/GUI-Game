@@ -1,5 +1,20 @@
 # Progress
 
+## Second GUI polish, step 2: button colors, province panels, council votes — 2026-12-16
+
+The Director asked for gold to mean "you can do this from where you are" and dark to mean you can't, for the province panels to be tidied, and for the council and its votes to be clear in the Realm tab. The council itself stays automatic, the Director's choice. No rules, prices or balance changed. Changed: `ContextActionResolver` (`ready` on each action), `ContextRadialController`, `MapContextController`, `PoliticalHierarchyController`, `PoliticalPermissionsController`, `CouncilVoteService`.
+
+- **Province menu:** every action that works now is gold; Build, Recruit and Appoint lord go dark when you're elsewhere, and Buy land or Give land when something blocks them. A dark one still opens its panel, which says why. Betray stays red.
+- **Panels:** label and value rows like the tabs, left-aligned headings, shorter Build cards, red Break buttons, and a province's buildings listed in Info.
+- **Realm tab:** who is on your council and your liege's, whether it votes or the ruler decides, and what would change that. An open vote sits at the top with its countdown, who has answered, and Yes and No. The pop-up card stays away while the Realm tab is open.
+- **New in what players receive:** council members now see *that* another member voted. What they voted still comes out only at the end.
+- **Studio tested (Solo, made-up rulers):** menu on own land here and away; Info, Build, Recruit, Lord, Grant, Buy, War and Diplomacy panels; two real builds by click; Build, Info, Give land and the Realm tab at 1.1 text and UI scale with 0.8 opacity. The vote screens were viewed with made-up vote data, and Yes and No were clicked. No errors of ours.
+- **Multiplayer tested (three Studio clients, real vote):** ruling alone, then council rule; a purchase went to a vote, one no and one yes; all three Realm tabs showed the right state at each point, choices stayed hidden until the end, and the land moved. The card showed on the map and not with the Realm tab open.
+- **Automatically tested:** all six sources compile; Studio and disk match.
+- **Not tested:** real accounts, phone. The sea attack, betrayal and message panels weren't viewed again.
+- **Director acceptance:** not yet.
+- **Next, one at a time:** (3) Messages: "Allies: Vee ↔ you" and "Council: your own name" read oddly; (4) map marks: the attack "+" is small and can sit under a crest, and Recenter is tight at the largest text.
+
 ## Second GUI polish, step 1: province menu — 2026-12-16
 
 The Director asked for one last GUI polish before the 3D map. All main screens were looked over together in one busy match; the province menu goes first because it is opened most. Presentation only. Changed: `ContextRadialController`, `ContextActionResolver` (wording and button order; what is offered didn't change).

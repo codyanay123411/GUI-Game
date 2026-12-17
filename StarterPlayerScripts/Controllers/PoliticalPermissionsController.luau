@@ -145,7 +145,7 @@ function Controller.Start()
 		vassalTitle.Visible = any
 		vassals.Visible = any
 		feedback.Text = if state.frozen then "The match is over." elseif message ~= "" then message
-			elseif state.shared then "Your council has a say, so your vassals decide. Get 1.5 times as strong as your strongest vassal to rule alone."
+			elseif state.shared then "Your council has a say, so your vassals decide these themselves."
 			else "Press to change. A vassal stronger than you can ignore these."
 	end
 	(remotes:WaitForChild("PermissionsServerEvent") :: RemoteEvent).OnClientEvent:Connect(function(kind, payload)

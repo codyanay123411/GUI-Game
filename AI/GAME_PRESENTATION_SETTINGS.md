@@ -190,7 +190,15 @@ Fixed later on 2026-12-15: notices sit over the map's key, left of Recenter, and
 
 ### Province menu buttons — 2026-12-16
 
-Only the main action is gold (`Resolver.MainAction`: battle, attack, sea attack, go here, then build) and it comes first. Betray uses the danger style. Everything else is secondary, and Info is last. The heading's second line is `Resolver.HolderText`: who holds it, then your tie to them if there is one. The caption under the map adds only what the menu doesn't show.
+Color says whether an action works right now from where you are (`ready` on each action, Director rule): gold works, dark doesn't. A dark button still opens its panel, which says why, so it keeps `Active` and uses the `Unavailable` theme role. Betray and the Break buttons use the danger style. The main action (`Resolver.MainAction`) comes first and Info last. Back and Cancel stay secondary. The heading's second line is `Resolver.HolderText`: who holds it, then your tie to them if there is one. The caption under the map adds only what the menu doesn't show.
+
+### Province panels — 2026-12-16
+
+Facts are `PanelWidgets` label and value rows; sentences take the whole width. Build buttons are cards: what pressing it does and costs in bold, then what you get.
+
+### Council in the Realm tab — 2026-12-16
+
+Each council lists its members, then "Buying a vassal's land" with who decides, then one note. Open votes sit above everything else. The vote card is hidden while the Realm tab is open.
 
 ### Battle slider — 2026-12-15
 

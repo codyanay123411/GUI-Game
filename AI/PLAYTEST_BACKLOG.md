@@ -286,8 +286,8 @@ System status: **IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordi
 
 - **Status:** DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG
 - **Steps:** Buy a province while ruling alone. Buy one with a council: vote yes, vote no, and don't answer. Try a vassal's Capital and land their ships just left. Buy back land you gave. Vote during a battle.
-- **Expected:** Price and vote are clear to everyone, gold and land always move together, and losing land this way feels fair. The vote card isn't a nuisance in a fight.
-- **Agent evidence:** Passed in Studio Solo with made-up rulers on 2026-12-16.
+- **Expected:** Price and vote are clear to everyone, gold and land always move together, and losing land this way feels fair. The vote card isn't a nuisance in a fight. The Realm tab makes it clear who has voted and what the council does.
+- **Agent evidence:** Passed in Studio Solo with made-up rulers, and one vote with three Studio clients, on 2026-12-16.
 
 ### HERE-MP-01 — Leaving the front to recruit (two or three accounts)
 
