@@ -79,14 +79,36 @@ local function restart(gather: boolean): boolean
 	publish()
 	return true
 end
+-- Every screen covers itself for this long before the map is rebuilt, so nobody watches it happen.
+local COVER_SECONDS = 0.5
+local covering = false
+-- Covers every screen, then restarts if `due` still holds. A screen that was covered for nothing is told so.
+local function coverThen(gather: boolean, due: () -> boolean, after: ((boolean) -> ())?)
+	if covering then return end
+	covering = true
+	Match.Send(push, nil, "Cover", if gather then "Waiting" else "Match")
+	task.delay(COVER_SECONDS, function()
+		covering = false
+		local ok = due() and restart(gather)
+		if not ok then Match.Send(push, nil, "Uncover", "") end
+		if after then after(ok) end
+	end)
+end
+local function voted(): boolean
+	return Match.IsEnded() and not Match.IsWaiting() and not Match.IsResetting() and Votes.ShouldRestart(ledger)
+end
 local function evaluate()
-	if not Match.IsEnded() or Match.IsWaiting() or Match.IsResetting() or not Votes.ShouldRestart(ledger) then return end
-	restart(true)
+	if voted() then coverThen(true, voted) end
+end
+local function waiting(): boolean
+	return Match.IsWaiting() and not Match.IsResetting() and not Match.IsLobby()
 end
 -- The host pressed Start.
 function Service.Begin()
-	if not Match.IsWaiting() or Match.IsResetting() or Match.IsLobby() then return end
-	if restart(false) then print("[MatchSetup] match started; generation", Match.GetGeneration(), HttpService:JSONEncode(Settings.GetAll())) end
+	if not waiting() then return end
+	coverThen(false, waiting, function(ok)
+		if ok then print("[MatchSetup] match started; generation", Match.GetGeneration(), HttpService:JSONEncode(Settings.GetAll())) end
+	end)
 end
 -- Restart without a winner or a vote.
 -- An unfinished match is closed the way a victory closes it, so wars unwind before the reset.
@@ -106,7 +128,15 @@ end
 function Service.ForceRestart(): (boolean, string)
 	if Match.IsLobby() then return false, "This is the lobby. Join a match first." end
 	if Match.IsResetting() then return false, "An earlier restart failed. Start a new server." end
-	if not closeAndRestart(false) then return false, "Restart failed. Check the server output, then start a new server." end
+	if covering then return false, "A restart is already under way." end
+	covering = true
+	Match.Send(push, nil, "Cover", "Match")
+	task.wait(COVER_SECONDS)
+	covering = false
+	if not closeAndRestart(false) then
+		Match.Send(push, nil, "Uncover", "")
+		return false, "Restart failed. Check the server output, then start a new server."
+	end
 	print("[MatchRestart] forced by tester; generation", Match.GetGeneration())
 	return true, "Map restarted for everyone."
 end

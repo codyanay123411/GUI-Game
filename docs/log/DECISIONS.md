@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-20 — Loading screen approved; build the rest
+
+The Director:
+
+- "The loading screen looks great, approved. Build the rest (server moves, Play again, match start, failure cases)."
+- Kohl's Admin's pop-ups: say who sees them; if players do, propose a fix and ask before touching Kohl's settings.
+- "Later, after publishing: when you have the real load numbers, investigate what takes the 13 seconds."
+
 ## 2026-12-20 — Build the loading screen
 
 The Director:

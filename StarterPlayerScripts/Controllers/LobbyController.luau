@@ -3,6 +3,8 @@
 -- that covers the screen while a player is moved to another. The server decides; this shows and asks.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
+local LoadingScreen = require(game:GetService("ReplicatedFirst"):WaitForChild("LoadingScreen"))
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Config = require(ReplicatedStorage.Shared.Config.MatchSettingsConfig)
 local Widgets = require(script.Parent.PanelWidgets)
@@ -83,7 +85,17 @@ function Controller.Start()
 	local showLobby: ((any) -> ())? = nil
 	push.OnClientEvent:Connect(function(kind, data)
 		if typeof(data) ~= "table" then return end
-		if kind == "Move" then notice(tostring(data.state), tostring(data.text))
+		if kind == "Move" then
+			local state, text = tostring(data.state), tostring(data.text)
+			-- The notice still runs underneath: it holds the map still, and shows a failure once the cover has gone.
+			notice(state, text)
+			if state == "moving" then
+				LoadingScreen.Show(text)
+				-- Between the two servers no script runs, so Roblox shows a still copy of the cover.
+				pcall(function() TeleportService:SetTeleportGui(LoadingScreen.TeleportCopy()) end)
+			else
+				LoadingScreen.Hide()
+			end
 		elseif kind == "Lobby" and showLobby then showLobby(data) end
 	end)
 	if ReplicatedStorage:GetAttribute("InLobby") ~= true then return end

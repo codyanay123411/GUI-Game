@@ -93,6 +93,7 @@ local function build(): ScreenGui
 	local name = label("Name", group, GOLD, true)
 	name.Text = "O A T H B O U N D   R E A L M S"
 	statusLabel = label("Status", group, QUIET, false)
+	statusLabel.TextWrapped = true
 
 	local tips = Instance.new("Frame")
 	tips.Name = "Tip"
@@ -138,7 +139,7 @@ local function build(): ScreenGui
 		name.Size = UDim2.fromScale(1, 0.08)
 		name.TextSize = math.max(14, math.round(height * (if small then 0.052 else 0.04)))
 		statusLabel.Position = UDim2.fromScale(0.5, nameAt + (if small then 0.07 else 0.05))
-		statusLabel.Size = UDim2.fromScale(1, 0.06)
+		statusLabel.Size = UDim2.fromScale(0.84, if small then 0.09 else 0.06)
 		statusLabel.TextSize = math.max(12, math.round(height * (if small then 0.04 else 0.026)))
 		tips.Position = UDim2.fromScale(0.5, if small then 0.955 else 0.94)
 		list.Padding = UDim.new(0, math.round(height * 0.012))
@@ -228,6 +229,17 @@ function Screen.Hide()
 		shown = false
 		changed:Fire()
 	end)
+end
+
+-- A still copy for Roblox to show between two servers, as the cover looks now.
+function Screen.TeleportCopy(): ScreenGui
+	local screen = gui or build()
+	gui = screen
+	local copy = screen:Clone()
+	local group = copy:FindFirstChild("Cover") :: CanvasGroup
+	group.GroupTransparency = 0
+	copy.Enabled = true
+	return copy
 end
 
 -- Parts of the game say when they are ready, by name.

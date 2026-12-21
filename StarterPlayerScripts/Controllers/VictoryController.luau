@@ -11,6 +11,7 @@ local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 local Clock = require(ReplicatedStorage.Shared.Util.MatchClock)
 local View = require(ReplicatedStorage.Shared.Util.PlayerRelevantView)
+local LoadingScreen = require(game:GetService("ReplicatedFirst"):WaitForChild("LoadingScreen"))
 local Controller = {}
 local started = false
 
@@ -226,7 +227,26 @@ function Controller.Start()
 	end)
 	gui.StrategyNavigation.MatchResult.Activated:Connect(function() if state and state.ended then overlay.Visible = true end end)
 	local push = remotes:WaitForChild("VictoryServerEvent") :: RemoteEvent
+	-- The cover over a restart on this server: up before the map is rebuilt, down once the new one is drawn.
+	local cover = { on = false, turn = 0 }
+	local function uncover(after: number)
+		cover.turn += 1
+		local mine = cover.turn
+		task.delay(after, function()
+			if cover.turn ~= mine or not cover.on then return end
+			cover.on = false
+			LoadingScreen.Hide()
+		end)
+	end
 	MatchIntent.ConnectPush(push, function(kind, payload)
+		if kind == "Cover" then
+			cover.on = true
+			LoadingScreen.Show(if payload == "Waiting" then "Back to the waiting room\u{2026}" else "Dividing the land\u{2026}")
+			-- If the server never says it is done, the cover still goes.
+			uncover(8)
+			return
+		end
+		if kind == "Uncover" then uncover(0); return end
 		if kind == "ReplayStatus" then
 			local ok, status = pcall(function() return HttpService:JSONDecode(payload) end)
 			if not ok or typeof(status) ~= "table" or typeof(status.revision) ~= "number" or status.revision < replayRevision then return end
@@ -238,7 +258,8 @@ function Controller.Start()
 			styleReplay(); layout()
 			return
 		end
-		if kind == "MatchReset" then return end
+		-- A moment for the new match's first news to be drawn.
+		if kind == "MatchReset" then uncover(0.3); return end
 		if kind ~= "State" then return end
 		local ok, decoded = pcall(function() return HttpService:JSONDecode(payload) end)
 		if not ok or typeof(decoded) ~= "table" then return end
