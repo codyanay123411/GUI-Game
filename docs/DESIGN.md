@@ -133,7 +133,18 @@ History: [beaten players spec](superpowers/specs/2026-12-16-beaten-players-desig
 - A player can hand one of their provinces to a new AI lord, who becomes their vassal. You must be standing in the province.
 - Not allowed on your Capital, your last province, land under attack, or land your ships are sailing from.
 - You choose how many of your troops to leave, from 0 up to the lord's army limit. The lord starts with **30 gold**. Buildings and damage stay with the land.
-- Each lord holds one province. There is no limit on how many lords you appoint. You cannot take the province back or give a lord more land.
+- Each lord holds one province. There is no limit on how many lords you appoint. You cannot give a lord more land.
+
+**Taking the province back**
+- You can take a lord's province back for a price. The appoint screen and the lord's province both show the price.
+- **Price:** the same as buying a player vassal's land: 30% of (300 gold + what its buildings cost), damaged buildings at half. A plain province costs 90.
+- The land and its buildings are yours at once. The lord and their gold are gone.
+- The lord's troops come back to you, as far as your army limit has room once the land's Town is yours. The rest are lost.
+- From anywhere. Not while the province is under attack, and not while you are in a battle yourself.
+- It shares the **3-minute** wait with buying land: one purchase or take-back, then wait.
+- No council vote. It works at any loyalty, including during the lord's 60-second warning.
+- Every player is told: "Vee took back Riverholt from Aldren (AI)."
+
 
 **What a lord is worth: one third of a player**
 
@@ -152,7 +163,12 @@ History: [beaten players spec](superpowers/specs/2026-12-16-beaten-players-desig
 - About every 10 seconds a lord picks the one thing they want next and buys it when they can pay. They save for it and never skip ahead. They pay normal prices.
 - Next to a rival realm: repair, recruit, Castle, Town, Farm.
 - Otherwise: repair, Farm, Castle, recruit, Town. A Town is built only when the army is full.
+- Their liege can tell a lord what to favour: **buildings** (the first order above) or **the army** (the second). Until told, the lord judges by their borders. Prices, limits and the lord's gold do not change.
 - Lords never attack, travel, make treaties, claim titles or build a Capital.
+
+**What lords tell you**
+- One short line to their direct liege when they finish or repair a building, or their army is full: at most one every 2 minutes per lord.
+- One line when a rival ruler comes to stand next to their province: "Varren (AI): Bryn (AI) is near Riverholt." At most one every 2 minutes per lord. Where rulers stand is public anyway.
 
 **Loyalty**
 - Loyalty runs 0 to 100 and starts at 70. The liege sees a word and the main reason: **Loyal** (60+), **Uneasy** (30 to 59), **Disloyal** (under 30).
@@ -230,7 +246,7 @@ History: [land limit spec](superpowers/specs/2026-12-15-land-limit-design.md), [
 - **Price:** 30% of (300 gold + what its buildings cost), rounded to whole gold. Damaged buildings count at half. A plain province costs 90.
 - The gold goes to the vassal. The land, buildings and damage go to the ruler. No troops move. If the ruler once gave that province, its payments end.
 - Not allowed for the vassal's Capital, their last province, land under attack, land their ships are sailing from, or a vassal beaten in the last 5 minutes.
-- After a purchase the ruler waits **3 minutes** before buying again.
+- After a purchase the ruler waits **3 minutes** before buying again. Taking back a lord's province uses the same wait (see AI lords).
 - **Ruling alone:** it happens at once and the vassal is told.
 - **Council has a say:** the council votes for **30 seconds**.
   - The ruler and each council member have one vote. Asking counts as the ruler's yes.
@@ -320,7 +336,7 @@ Every ruler is somewhere on the map, and their whole army is with them. Everyone
 
 - You must stand in a province to recruit, build, upgrade, repair, place or move a Capital, or appoint a lord there.
 - You can't do these while riding, sailing or fighting somewhere else.
-- From anywhere: messages, diplomacy, council votes, giving or buying land, and looking at anything.
+- From anywhere: messages, diplomacy, council votes, giving, buying or taking back land, and looking at anything.
 - When you are elsewhere, the button offers **Go here**. Nothing is bought for you on arrival.
 
 **Garrisons**
@@ -701,7 +717,7 @@ History: [Alliances design](superpowers/specs/2026-12-16-alliances-design.md), [
 
 ## AI rulers
 
-AI rulers are independent neighbors who fill the map when few players are in. New AI features are paused: AI rulers and AI lords stay as built, with fixes only.
+AI rulers are independent neighbors who fill the map when few players are in. New AI features are paused: AI rulers and AI lords stay as built, with fixes only, apart from what the Director unpaused on 2026-12-20 (lords' reports, the lord's Build or Arm choice, and AI rulers' lines).
 
 **How many and where**
 
@@ -737,6 +753,15 @@ AI rulers are independent neighbors who fill the map when few players are in. Ne
 - They can't win and can't claim titles.
 - Each province you take from them counts fully. When the last one falls, that ruler is gone for the match.
 - An AI neighbor doesn't stop you placing a Capital.
+
+**What they say**
+
+Words only; nothing else about them changed.
+
+- When you take one of their provinces in battle, you are told: "Bryn (AI) wants Northvale back."
+- When they claim empty land next to yours: "Perrin (AI) claimed Ironlea, next to your land."
+- Each AI ruler says at most one such line every 5 minutes.
+- When an AI ruler loses their last province, everyone is told: "Kestrel (AI)'s realm has fallen to Vee."
 
 History: [AI rulers on the map design](superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md), [AI deals design (turned down)](superpowers/specs/2026-12-16-ai-deals-design.md), [Be there to act design](superpowers/specs/2026-12-16-be-there-to-act-design.md), [Lobby design](superpowers/specs/2026-12-16-lobby-design.md), [AI rulers start on the map](log/DECISIONS.md#2026-12-16--ai-rulers-start-on-the-map), [AI stays where it is](log/DECISIONS.md#2026-12-16--ai-stays-where-it-is-players-are-the-game), [AI Simulation](archive/2026-12/GAME_DESIGN.md#ai-simulation)
 

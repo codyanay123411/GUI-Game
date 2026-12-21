@@ -16,4 +16,6 @@ return table.freeze({
 	RetakeAfterSeconds = 60,
 	RetakeWindowSeconds = 150,
 	RetakeMargin = 1.15,
+	-- They say one short line at most this often. Their fall is always told.
+	SpeakSeconds = 300,
 })

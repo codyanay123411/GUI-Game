@@ -11,6 +11,9 @@ local Buildings = require(script.Parent.BuildingService)
 local Warfare = require(script.Parent.WarfareService)
 local Council = require(script.Parent.PoliticalCouncilService)
 local Votes = require(script.Parent.CouncilVoteService)
+local Lords = require(script.Parent.LordService)
+local Military = require(script.Parent.MilitaryService)
+local Travel = require(script.Parent.RulerTravelService)
 local Match = require(script.Parent.MatchState)
 local Config = require(ReplicatedStorage.Shared.Config.LandPurchaseConfig)
 local Policy = require(ReplicatedStorage.Shared.Util.LandPurchasePolicy)
@@ -151,6 +154,50 @@ function Service.Buy(buyerId: string, territoryId: any, revision: any, shownPric
 	return true, string.format("You bought %s for %d gold.", name, price)
 end
 
+-- Taking back a province given to an AI lord (Director ruling 2026-12-20). The gold is spent, the lord is gone, and their
+-- troops come home as far as there is room. No council vote: lords have no seat. Shares the wait with buying land.
+function Service.TakeBack(buyerId: string, territoryId: any, revision: any, shownPrice: any): (boolean, string)
+	local place = if typeof(territoryId) == "string" then placeOf(territoryId) else nil
+	local lordId = if place then Territory.GetOwnerRulerId(territoryId) else nil
+	if not place or not lordId then return false, "Choose your lord's province." end
+	local lord = findRuler(lordId)
+	local price = Service.GetPrice(territoryId)
+	local reason = Policy.TakeBackReason({
+		ended = Match.IsEnded(),
+		lord = lord ~= nil and lord.isAI and lord.liegeId == buyerId and Lords.Get(lordId) ~= nil,
+		contested = Warfare.IsContested(territoryId),
+		fighting = Travel.IsFighting(buyerId),
+		waitFor = (nextAt[buyerId] or 0) - workspace:GetServerTimeNow(),
+		gold = Economy.GetBalance(buyerId),
+		price = price,
+	})
+	if reason then return false, reason end
+	if revision ~= Territory.GetOwnershipRevision(territoryId) then return false, "This province changed. Try again." end
+	if shownPrice ~= price then return false, string.format("The price is now %d gold. Try again.", price) end
+	local name, lordName, buyerName = place.displayName, nameOf(lordId), nameOf(buyerId)
+	local troops = Military.GetTotalTroops(lordId)
+	local returning = Policy.Returning(troops, Military.GetTotalTroops(buyerId), Buildings.GetEffectiveLevel(territoryId, "Town"), Buildings.GetArmyCap(buyerId))
+	-- Nothing below yields, so the gold, the troops and the land change together.
+	local paid, message = Economy.TrySpend(buyerId, price)
+	if not paid then return false, message end
+	if returning > 0 and not Military.StageTroopTransfer(lordId, buyerId, returning) then returning = 0 end
+	local moved, moveMessage = Territory.SetOwner(territoryId, buyerId)
+	if not moved then
+		if returning > 0 then Military.StageTroopTransfer(buyerId, lordId, returning) end
+		Economy.AddGold(buyerId, price)
+		return false, moveMessage
+	end
+	-- Losing their last province removed the lord, with their gold and the troops left over.
+	Military.PublishTroopTransfer(lordId, buyerId)
+	wait(buyerId, Config.WaitSeconds)
+	for _, ruler in Hierarchy.GetSnapshot().rulers do
+		if ruler.rulerId ~= buyerId then Votes.Notice(ruler.rulerId, string.format("%s took back %s from %s.", buyerName, name, lordName)) end
+	end
+	local came = if troops == 0 then "" elseif returning == troops then string.format(" %d troops came back.", returning)
+		else string.format(" %d troops came back; %d had no room.", returning, troops - returning)
+	return true, string.format("You took back %s for %d gold.%s", name, price, came)
+end
+
 function Service.ResetMatch()
 	assert(Match.IsResetting())
 	nextAt = {}
@@ -183,6 +230,9 @@ function Service.Start()
 			publish(rulerId)
 		elseif action == "Buy" then
 			local _, message = Service.Buy(rulerId, a, b, c)
+			if message ~= "" then Match.Send(push, player, "Notice", message) end
+		elseif action == "TakeBack" then
+			local _, message = Service.TakeBack(rulerId, a, b, c)
 			if message ~= "" then Match.Send(push, player, "Notice", message) end
 		elseif action == "CallOff" then
 			Votes.CallOff(rulerId)

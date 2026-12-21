@@ -348,7 +348,7 @@ function Controller.Start()
 		header.Text = if mode == "Build" then "Build in " .. place
 			elseif mode == "Lord" then "Appoint a lord in " .. place
 			elseif mode == "Grant" then "Give " .. place
-			elseif mode == "Buy" then "Buy " .. place
+			elseif mode == "Buy" then (if context.purchase and context.purchase.takeBack then "Take back " else "Buy ") .. place
 			elseif mode == "War" then (if holder then "Attack " else "Conquer ") .. place
 			elseif mode == "Naval" then "Attack " .. place .. " by sea"
 			elseif mode == "Betrayal" then "Betray your liege"
@@ -483,7 +483,8 @@ function Controller.Start()
 					end
 				end
 				if away then offerRide("appoint a lord")
-				else note(if lordFeedback ~= "" then lordFeedback elseif lordPending then "Appointing…" else "You can't take it back.") end
+				else note(if lordFeedback ~= "" then lordFeedback elseif lordPending then "Appointing…"
+					else string.format("You can take it back later for a price: %d gold as it stands.", LandPurchasePolicy.Price({ Farm = row.farmLevel, Town = row.townLevel, Castle = row.castleLevel }, row.damage or {}))) end
 			end
 			if reason or not away then action(if amount > 0 then string.format("Appoint with %d troops", amount) else "Appoint with no troops", function()
 				local latest = resolve()
@@ -539,7 +540,18 @@ function Controller.Start()
 			local vote = nil
 			for _, entry in State.votes.votes or {} do if entry.rulerId == context.me.rulerId then vote = entry end end
 			table.insert(lines, { "Ruled by", RankRules.FullName(holder) })
-			if vote and vote.topic.territoryId == selected then
+			if purchase.takeBack then
+				local gain = goldGained(provinceGold())
+				table.insert(lines, { "Price", purchase.price .. " gold" })
+				table.insert(lines, { "Your gold", string.format("%g", tonumber(State.economy.gold) or 0) })
+				table.insert(lines, { "Troops that come back", if purchase.returning < purchase.troops then string.format("%d of %d (army full)", purchase.returning, purchase.troops) else tostring(purchase.returning) })
+				table.insert(lines, if gain > 0.005 then { "Extra gold each minute", RulerWeight.Text(gain) } else "Over your limit: earns you no more gold")
+				table.insert(lines, { "Land toward winning", "One third, then full" })
+				note(purchase.reason or "The lord is dismissed. The land and its buildings are yours at once. Everyone is told.")
+				action(string.format("Take back for %d gold", purchase.price), function()
+					MatchIntent.Send(remotes.PurchasesClientEvent :: RemoteEvent, "TakeBack", selected, purchase.revision, purchase.price)
+				end, purchase.reason == nil)
+			elseif vote and vote.topic.territoryId == selected then
 				table.insert(lines, { "Price", vote.topic.price .. " gold" })
 				note("Your council is voting. " .. LandPurchasePolicy.Clock(vote.endsAt - workspace:GetServerTimeNow()) .. " left.")
 				action("See the vote", function() fullSystem("Realm") end)
@@ -701,6 +713,7 @@ function Controller.Start()
 					table.insert(lines, { "Gold", string.format("%g", lord.gold) })
 					table.insert(lines, lord.plan)
 					table.insert(lines, { "Pays you each minute", RulerWeight.Text(lord.share) .. " gold" })
+					if context.purchase and context.purchase.takeBack then table.insert(lines, { "Take back", context.purchase.price .. " gold" }) end
 				elseif not (holder.isLord and holder.independent) then
 					table.insert(lines, { if mine then "Your provinces" else "Their provinces", tostring(personal) })
 					if realm ~= personal then table.insert(lines, { "Whole realm", tostring(realm) }) end
@@ -750,6 +763,13 @@ function Controller.Start()
 						if lordPending == token then lordPending = nil; lordFeedback = "That took too long. Try again."; if mode == "Info" then redraw() end end
 					end)
 				end, reason == nil)
+				-- What the lord spends on first. The liege decides; the lord gets no stronger.
+				local over = gui:GetAttribute("MatchEnded") == true
+				for _, choice in { { "Build", "Favour buildings", "Favouring buildings" }, { "Arm", "Favour the army", "Favouring the army" } } do
+					action(if lord.focus == choice[1] then choice[3] else choice[2], function()
+						MatchIntent.Send(remotes.LordsClientEvent :: RemoteEvent, "Focus", lord.rulerId, choice[1])
+					end, lord.focus ~= choice[1] and not over)
+				end
 				if not lord.leavesIn then continue end
 				for _, item in context.actions do
 					if item.id == "Go" then action("Go there now", function() Controller.OpenWorkflow("Go") end) end

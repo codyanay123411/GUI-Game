@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-20 — Take-back: build it; three small AI changes unpaused
+
+The Director:
+
+- "Build the take-back with all three: announce it to everyone, no take-backs during your own battle, allowed during the lord's warning."
+- "Unpause D, E and C. F: skip". D: lords report to their liege. E: tell a lord what to favour (Build or Arm). C: AI rulers speak. F (lords ask for gold) is not built.
+- "For A and B, run the simulation and show me the effect before building either." A: AI rulers sail to empty land. B: AI rulers fight each other. Neither is approved.
+- "After it's built, add the take-back to my next playtest checklist."
+
 ## 2026-12-20 — A lord's province can be taken back for a price
 
 The Director, after the [AI review](../superpowers/specs/2026-12-20-ai-parity-review.md):

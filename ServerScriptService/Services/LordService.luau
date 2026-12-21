@@ -33,6 +33,13 @@ type Lord = {
 	-- Where the lord is now. They start at home and do not travel yet.
 	provinceId: string,
 	nextThoughtAt: number,
+	-- "Build" or "Arm" once their liege has chosen; until then the lord judges by their borders.
+	focus: string?,
+	-- When they last told their liege something, and last warned of a rival at the border.
+	reportAt: number?,
+	borderAt: number?,
+	-- Rival rulers standing next door right now, so each visit is told once.
+	rivals: { [string]: boolean }?,
 }
 
 local REFRESH_SECONDS = 1
@@ -127,6 +134,47 @@ local function lieges(): { [string]: string? }
 	-- A snapshot writes "" for a ruler without a liege.
 	for _, ruler in Hierarchy.GetSnapshot().rulers do if ruler.liegeId ~= "" then result[ruler.rulerId] = ruler.liegeId end end
 	return result
+end
+
+-- A short line to their liege (Director ruling 2026-12-20). Words only, and never more often than ReportSeconds.
+local function report(rulerId: string, message: string, border: boolean?)
+	local lord = lords[rulerId]
+	local liegeId = lieges()[rulerId]
+	if not lord or not liegeId or Match.IsEnded() then return end
+	if since(if border then lord.borderAt else lord.reportAt) < Config.ReportSeconds then return end
+	if border then lord.borderAt = workspace:GetServerTimeNow() else lord.reportAt = workspace:GetServerTimeNow() end
+	notice(liegeId, message)
+end
+
+-- A lord tells their liege when a rival ruler comes to stand next door. Where rulers stand is public already.
+local function watchBorders()
+	if Match.IsEnded() or Match.IsResetting() or next(lords) == nil then return end
+	local liegeOf = lieges()
+	local roots, names = {}, {}
+	for _, ruler in Hierarchy.GetSnapshot().rulers do roots[ruler.rulerId] = ruler.rootRulerId; names[ruler.rulerId] = ruler.displayName end
+	local standing: { [string]: { string } } = {}
+	for _, row in Travel.GetSnapshot().rulers do
+		if row.trip then continue end
+		standing[row.provinceId] = standing[row.provinceId] or {}
+		table.insert(standing[row.provinceId], row.rulerId)
+	end
+	local neighbors = {}
+	for _, province in Territory.GetMapDefinition().territories do neighbors[province.id] = province.adjacentIds end
+	for lordId, lord in lords do
+		if not liegeOf[lordId] then continue end
+		local seen = {}
+		for _, id in neighbors[lord.provinceId] or {} do
+			for _, rulerId in standing[id] or {} do
+				-- Lords never leave home, so only rulers who travel are news.
+				if lords[rulerId] or roots[rulerId] == roots[lordId] then continue end
+				seen[rulerId] = true
+				if not (lord.rivals and lord.rivals[rulerId]) then
+					report(lordId, string.format("%s: %s is near %s.", names[lordId] or "Your lord", names[rulerId] or "A rival", placeName(lord.provinceId)), true)
+				end
+			end
+		end
+		lord.rivals = seen
+	end
 end
 
 local function updateLoyalty(seconds: number)
@@ -250,7 +298,7 @@ local function goalOf(rulerId: string, lord: Lord): Policy.Goal?
 		levels[kind] = Buildings.GetLevel(lord.provinceId, kind)
 		damaged[kind] = Buildings.IsDamaged(lord.provinceId, kind)
 	end
-	return Policy.Goal({ threatened = bordersRival(rulerId, lord.provinceId), levels = levels, damaged = damaged,
+	return Policy.Goal({ threatened = if lord.focus == "Arm" then true elseif lord.focus == "Build" then false else bordersRival(rulerId, lord.provinceId), levels = levels, damaged = damaged,
 		troops = Military.GetTotalTroops(rulerId), limit = Buildings.GetArmyCap(rulerId) })
 end
 
@@ -265,9 +313,16 @@ function Service.Think(rulerId: string)
 	if goal.action == "Recruit" then
 		local batches = RecruitmentPolicy.Batches(gold, Military.GetTotalTroops(rulerId), Buildings.GetArmyCap(rulerId),
 			Buildings.GetEffectiveLevel(lord.provinceId, "Town"))
-		if batches > 0 then Military.Recruit(rulerId, batches * BuildingConfig.RecruitBatchTroops, lord.provinceId) end
+		if batches > 0 and Military.Recruit(rulerId, batches * BuildingConfig.RecruitBatchTroops, lord.provinceId)
+			and Buildings.GetArmyCap(rulerId) - Military.GetTotalTroops(rulerId) < BuildingConfig.RecruitBatchTroops then
+			report(rulerId, nameOf(rulerId) .. "'s army is full.")
+		end
 	elseif goal.building then
-		Buildings.PurchaseForRuler(rulerId, goal.building, lord.provinceId, if goal.action == "Repair" then "Repair" else "Purchase")
+		if Buildings.PurchaseForRuler(rulerId, goal.building, lord.provinceId, if goal.action == "Repair" then "Repair" else "Purchase") then
+			local name, place = nameOf(rulerId), placeName(lord.provinceId)
+			report(rulerId, if goal.action == "Repair" then string.format("%s repaired the %s in %s.", name, goal.building, place)
+				else string.format("%s built %s %d in %s.", name, goal.building, goal.level or 1, place))
+		end
 	end
 end
 
@@ -285,7 +340,7 @@ function Service.GetForPlayer(player: Player): any
 					reason = if since(lord.eventAt) < Config.Loyalty.EventSeconds then lord.event
 						else Policy.LoyaltyReason(since(lord.nearAt) < Config.Loyalty.NearSeconds, outnumbered),
 					giftReady = since(lord.giftAt) >= Config.Loyalty.GiftSeconds, plan = Policy.GoalText(goalOf(ruler.rulerId, lord)), troops = Military.GetTotalTroops(ruler.rulerId),
-					limit = Buildings.GetArmyCap(ruler.rulerId), gold = Economy.GetBalance(ruler.rulerId), share = Economy.GetShare(ruler.rulerId) })
+					limit = Buildings.GetArmyCap(ruler.rulerId), gold = Economy.GetBalance(ruler.rulerId), share = Economy.GetShare(ruler.rulerId), focus = lord.focus })
 			end
 		end
 	end
@@ -339,6 +394,16 @@ function Service.Appoint(liegeId: string, territoryId: any, troops: any, revisio
 	return true, name .. " now rules " .. placeName(territoryId) .. ".", lordId
 end
 
+-- The liege picks what their lord spends on first (Director ruling 2026-12-20). Prices, limits and the lord's gold are unchanged.
+function Service.Focus(liegeId: string, lordId: any, focus: any): (boolean, string)
+	if Match.IsEnded() then return false, "The match is over." end
+	local lord = if typeof(lordId) == "string" then lords[lordId] else nil
+	if not lord or lieges()[lordId] ~= liegeId then return false, "They aren't your lord." end
+	if focus ~= "Build" and focus ~= "Arm" then return false, "Choose buildings or the army." end
+	lord.focus = focus
+	return true, ""
+end
+
 -- Runs a numbered request once. Asking again gets the same answer.
 local function answer(player: Player, kind: string, requestId: any, run: (string) -> (boolean, string), territoryId: any?)
 	if typeof(requestId) ~= "number" or requestId % 1 ~= 0 or requestId < 1 or requestId > 2147483647 then return end
@@ -380,6 +445,10 @@ function Service.Start()
 		elseif action == "Gift" then
 			answer(player, "GiftResult", second, function(rulerId) return Service.Gift(rulerId, target) end)
 			pushPlayer(player)
+		elseif action == "Focus" then
+			local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
+			if rulerId then Service.Focus(rulerId, target, second) end
+			pushPlayer(player)
 		end
 	end)
 	Military.SetHeldObserver(onHeld)
@@ -391,6 +460,7 @@ function Service.Start()
 			task.wait(REFRESH_SECONDS)
 			local at, due = os.clock(), {}
 			updateLoyalty(at - last)
+			watchBorders()
 			last = at
 			for rulerId, lord in lords do if at >= lord.nextThoughtAt then table.insert(due, rulerId) end end
 			for _, rulerId in due do

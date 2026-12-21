@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the take-back numbers and the small AI proposals.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after the take-back and three small AI changes were built.
 
 ## Where the game is
 
@@ -17,7 +17,9 @@ The newest game code on GitHub is "Cover restarts, match start and server moves 
 5. **Loading screen, after publishing:** join on a computer and a real phone and say how long it stays (LOAD-01); move between the lobby and a match, press Play again and start a match with a second account (LOAD-02). Then the agent finds what takes the 13 seconds.
 6. **After publishing, join with a second account that has no rank** and confirm no Kohl's VIP notice or panel appears (KOHL-VIP-01).
 7. **Sound votes.** After publishing, you and the testers press the gold "Sound board" button at the top, Pick, then Submit. You read the result with the Tally button. Check an ordinary account sees no button (SOUND-BOARD-01). Then say which sounds win. If 'None of these' wins for hooves, riding out stays silent for now. Design: [sound design](superpowers/specs/2026-12-20-sound-design.md).
-8. **AI review.** You approved a paid "Take back" for a lord's province. The numbers are in [the review](superpowers/specs/2026-12-20-ai-parity-review.md), section 4, with three suggestions to rule on; nothing is built until you say go. Section 5 lists six small AI changes (A to F), all new AI features: say which to unpause, if any.
+8. **Take back a lord's province** (TAKEBACK-01), in your next playtest: appoint a lord and check the appoint screen shows the price; select the lord's land and press Take back; check the troops that return, that the other players see "… took back …", that a second take-back or a land purchase waits 3 minutes, and that it is refused while you are in a battle.
+9. **AI that feels more alive** (AI-ALIVE-01), same playtest: do the lords' reports, the Favour buildings / Favour the army buttons and the AI rulers' lines read well, and are they rare enough?
+10. **Decide on A and B.** The simulation is in [the review](superpowers/specs/2026-12-20-ai-parity-review.md), section 6: AI rulers sailing changes almost nothing; AI rulers fighting each other shows only in 6-AI matches and makes them a little weaker. Neither is built.
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 
@@ -28,13 +30,13 @@ All of it is the roadmap's "Now".
 1. Cody publishes and runs the live checks.
 2. Beta testers.
 
-Built on 2026-12-20, agent-tested, not yet tried by Cody: report reasons readable after the author leaves; betrayal as the only way to leave a liege; a vassal's land defending like an independent ruler's (he confirmed the rule: no 9% on defence, AI lords unchanged); joining with no free land by picking a ruler to serve (he ruled: a vassal with no land cannot betray).
+Built on 2026-12-20, agent-tested, not yet tried by Cody: taking back a lord's province for a price; lords' reports; the lord's Build or Arm choice; AI rulers' lines; report reasons readable after the author leaves; betrayal as the only way to leave a liege; a vassal's land defending like an independent ruler's (he confirmed the rule: no 9% on defence, AI lords unchanged); joining with no free land by picking a ruler to serve (he ruled: a vassal with no land cannot betray).
 
 New AI features are paused. Visiting provinces, hosted events, day and night, and consoles are ideas only. Full order: [ROADMAP.md](ROADMAP.md).
 
 ## Known problems
 
-- A province given to an AI lord cannot be taken back, and the game never says so.
+- The take-back notice to other players has only been seen by one Studio player.
 - The sound board is a test tool in the live game for testers. It and `SoundBoardService` come out once the sounds are built.
 - Neither sound library has a real horse. A CC0 one to upload is Cody's call, later.
 - Between two servers the loading screen is a still picture, and that part has only been read about, not seen.

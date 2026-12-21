@@ -48,4 +48,33 @@ function Policy.Reason(facts: Facts): string?
 	return nil
 end
 
+export type TakeBackFacts = {
+	ended: boolean,
+	-- Held by an AI lord who serves the asker directly.
+	lord: boolean,
+	contested: boolean,
+	-- The asker is in a battle of their own.
+	fighting: boolean,
+	waitFor: number,
+	gold: number,
+	price: number,
+}
+
+-- Why a lord's province can't be taken back, or nil when it can.
+function Policy.TakeBackReason(facts: TakeBackFacts): string?
+	if facts.ended then return "The match is over." end
+	if not facts.lord then return "Only your own lord's land can be taken back." end
+	if facts.contested then return "This province is under attack." end
+	if facts.fighting then return "You're in a battle." end
+	if facts.waitFor > 0 then return "You can take or buy land again in " .. Policy.Clock(facts.waitFor) .. "." end
+	if facts.gold < facts.price then return string.format("You need %g more gold.", math.ceil((facts.price - facts.gold) * 10) / 10) end
+	return nil
+end
+
+-- How many of the lord's troops come back: as many as the army has room for once the land, and its Town, is yours again.
+function Policy.Returning(lordTroops: number, total: number, townLevel: number, cap: number): number
+	local room = cap + (BuildingConfig.TownCapacity[townLevel] or 0) - total
+	return math.max(0, math.min(lordTroops, room))
+end
+
 return Policy

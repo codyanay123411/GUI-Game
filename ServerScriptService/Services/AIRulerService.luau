@@ -22,7 +22,7 @@ local Service = {}
 
 -- `lost`: provinces to take back, by id. `tried`: one attempt each, for the whole match.
 type Loss = { takerId: string, readyAt: number, endsAt: number }
-type AIRuler = { nextAttackAt: number, lost: { [string]: Loss }, tried: { [string]: boolean } }
+type AIRuler = { nextAttackAt: number, lost: { [string]: Loss }, tried: { [string]: boolean }, spokeAt: number }
 
 local THINK_SECONDS = 1
 local started = false
@@ -30,6 +30,16 @@ local rulers: { [string]: AIRuler } = {}
 -- The match they were last created for.
 local filledGeneration: number? = nil
 local countOverride: number? = nil
+-- Kept after a ruler is gone, so their fall can still be told.
+local names: { [string]: string } = {}
+
+-- One short line from an AI ruler (Director ruling 2026-12-20). Words only, and at most one per ruler in SpeakSeconds.
+local function speak(rulerId: string, toIds: { string }, message: string)
+	local ruler = rulers[rulerId]
+	if not ruler or os.clock() - ruler.spokeAt < Config.SpeakSeconds then return end
+	ruler.spokeAt = os.clock()
+	for _, id in toIds do Warfare.NotifyRuler(id, message) end
+end
 
 local function attackDelay(): number
 	return Config.AttackEverySeconds * (0.7 + math.random() * 0.6)
@@ -53,8 +63,10 @@ local function fill()
 	for _ = 1, countOverride or Settings.Get("aiRulers") do
 		local start = pickStart()
 		if not start then return end
-		local rulerId = Hierarchy.CreateAIRuler(Lords.PickName())
-		rulers[rulerId] = { nextAttackAt = os.clock() + Config.FirstMoveSeconds + math.random() * Config.AttackEverySeconds, lost = {}, tried = {} }
+		local name = Lords.PickName()
+		local rulerId = Hierarchy.CreateAIRuler(name)
+		names[rulerId] = name
+		rulers[rulerId] = { nextAttackAt = os.clock() + Config.FirstMoveSeconds + math.random() * Config.AttackEverySeconds, lost = {}, tried = {}, spokeAt = -math.huge }
 		assert(Territory.SetOwner(start, rulerId))
 	end
 end
@@ -210,7 +222,7 @@ end
 
 function Service.ResetMatch()
 	assert(Match.IsResetting())
-	rulers, filledGeneration = {}, nil
+	rulers, filledGeneration, names = {}, nil, {}
 end
 
 -- Tests only, and never reachable from a client. Replaces the AI rulers now; nil returns to the match's number.
@@ -232,6 +244,31 @@ function Service.Start()
 	started = true
 	Hierarchy.RulerRemoving:Connect(function(rulerId: string) rulers[rulerId] = nil end)
 	Warfare.Captured:Connect(function(territoryId: string, previousId: string?, takerId: string)
+		local snapshot = Hierarchy.GetSnapshot().rulers
+		local place, neighbors = territoryId, {}
+		for _, province in Territory.GetMapDefinition().territories do
+			if province.id == territoryId then place, neighbors = province.displayName, province.adjacentIds end
+		end
+		local function nameOf(id: string): string
+			for _, row in snapshot do if row.rulerId == id then return row.displayName end end
+			return names[id] or "Someone"
+		end
+		if not previousId then
+			-- They claimed empty land: the rulers next to it hear.
+			local near, to = {}, {}
+			for _, id in neighbors do
+				local owner = Territory.GetOwnerRulerId(id)
+				if owner and owner ~= takerId and not near[owner] then near[owner] = true; table.insert(to, owner) end
+			end
+			if rulers[takerId] and #to > 0 then speak(takerId, to, string.format("%s claimed %s, next to your land.", nameOf(takerId), place)) end
+		elseif names[previousId] and #Territory.GetOwnedTerritoryIds(previousId) == 0 then
+			for _, row in snapshot do
+				if row.hasUser then Warfare.NotifyRuler(row.rulerId, string.format("%s's realm has fallen to %s.", names[previousId], nameOf(takerId))) end
+			end
+			names[previousId] = nil
+		elseif names[previousId] then
+			speak(previousId, { takerId }, string.format("%s wants %s back.", names[previousId], place))
+		end
 		local ruler = if previousId then rulers[previousId] else nil
 		if not ruler or ruler.tried[territoryId] then return end
 		local now = os.clock()

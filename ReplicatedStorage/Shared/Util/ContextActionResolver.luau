@@ -198,6 +198,22 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		if me and row.rulerId == me.rulerId then position = row end
 	end
 	local trip = position and position.trip
+	-- What taking this province back from your own AI lord would take. Shown in the same place as buying land.
+	if me and holder and holder.liegeId == me.rulerId and holder.isAI and holder.isLord then
+		local row, lordTroops = nil, 0
+		for _, entry in state.buildings.provinces or {} do if entry.territoryId == territoryId then row = entry end end
+		for _, lord in if state.lords then state.lords.lords or {} else {} do if lord.rulerId == holder.rulerId then lordTroops = tonumber(lord.troops) or 0 end end
+		if row then
+			local price = LandPurchasePolicy.Price({ Farm = row.farmLevel, Town = row.townLevel, Castle = row.castleLevel }, row.damage or {})
+			local town = if row.damage and row.damage.Town then 0 else row.townLevel or 0
+			purchase = { takeBack = true, price = price, revision = row.ownershipRevision, possible = not ended, troops = lordTroops,
+				returning = LandPurchasePolicy.Returning(lordTroops, tonumber(state.military.total) or 0, town, tonumber(state.military.cap) or 0),
+				reason = LandPurchasePolicy.TakeBackReason({ ended = ended, lord = true, contested = contested,
+					fighting = position ~= nil and position.fighting == true,
+					waitFor = (tonumber(state.purchases and state.purchases.nextAt) or 0) - now,
+					gold = tonumber(state.economy.gold) or 0, price = price }) }
+		end
+	end
 	local presence = nil
 	if trip and trip.destinationId == territoryId then presence = string.format("Arriving in %ds", math.max(0, math.ceil(trip.arrivesAt - now)))
 	elseif position and not trip and position.provinceId == territoryId then presence = "You are here" end
@@ -237,7 +253,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	if #diplomacy > 0 then table.insert(actions, { id = "Diplomacy", label = "Diplomacy", ready = canDeal }) end
 	if #communication > 0 then table.insert(actions, { id = "Message", label = "Message", ready = true }) end
 	if me and holder and holder.rulerId == me.rulerId and not ended then table.insert(actions, { id = "Military", label = "Recruit", ready = here }) end
-	if purchase and purchase.possible then table.insert(actions, { id = "Buy", label = "Buy land", ready = purchase.reason == nil }) end
+	if purchase and purchase.possible then table.insert(actions, { id = "Buy", label = if purchase.takeBack then "Take back" else "Buy land", ready = purchase.reason == nil }) end
 	-- Offered only where it could ever work; a battle or fleet is explained in the panel.
 	if mine and not ended and not capital and #personal > 1 then
 		table.insert(actions, { id = "Lord", label = "Appoint lord", ready = here and lordReason == nil })

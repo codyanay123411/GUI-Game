@@ -227,6 +227,10 @@ function WarfareService.NotifyDefenders(territoryId: string, message: string)
 	noticeRulerId(owner.rulerId, message)
 	if owner.rootRulerId ~= owner.rulerId then noticeRulerId(owner.rootRulerId, message) end
 end
+-- One line to one ruler, if a player is ruling them.
+function WarfareService.NotifyRuler(rulerId: string, message: string)
+	noticeRulerId(rulerId, message)
+end
 
 -- A vassal defending their own land hears the same news as the defending ruler.
 local function holderOf(territoryId: string, defenderRootId: string): string

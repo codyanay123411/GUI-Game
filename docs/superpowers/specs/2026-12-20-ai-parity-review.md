@@ -1,12 +1,12 @@
 # What AI can do compared with players: review and proposals
 
-Status: **take-back approved 2026-12-20, to be measured and shown before building (section 4). Small AI changes proposed, none approved (section 5). Nothing built.** The Director authorized this review while new AI features are paused. Each recommendation below needs his yes before it is built.
+Status: **take-back built 2026-12-20 (section 4, all three suggestions approved). D, E and C built; F skipped; A and B simulated in section 6, not approved. Rules now live in [DESIGN.md](../../DESIGN.md#ai-lords).**
 
 ## 1. Why the buy-back failed
 
 It is a rule, not a bug and not the cost. Buying land works only on a **player** vassal's land (`LandPurchaseService`: the seller must not be AI), and [DESIGN.md](../../DESIGN.md#ai-lords) says of an appointed lord: "You cannot take the province back". Even without that rule the purchase would be refused, because a lord's province is always their last one.
 
-What the player sees: on their lord's province the only button is "Send a gift". There is no Buy button and no explanation. The appoint screen lists what you give up but never says the choice is permanent.
+What the player sees: on their lord's province the only button is "Send a gift". There is no Buy button and no explanation there. (Correction, same day: the appoint screen did say "You can't take it back." The first version of this review wrongly said it never did.)
 
 Today the only way back is to let the lord's loyalty fall to 0 (about 9 minutes of staying away, then a 60-second warning), let them break away, and conquer them. That is slow, unclear and costs a battle.
 
@@ -154,3 +154,35 @@ Proposed 2026-12-20 after the Director said AI rulers never sail, never start an
 Considered and not recommended: lords sending troops to their liege's battles, and AI rulers attacking whoever is about to win. Both would make AI decide fights between players.
 
 Agent's order if several are unpaused: D and E first (they answer "lords feel passive" most cheaply), then A, then C, then B. A and B change how the map fills, so they would be simulated and shown first.
+
+## 6. Simulation of A and B (not built)
+
+Run 2026-12-20 with the match simulator used for the AI rulers design, 300 simulated 30-minute matches per row. It is a model, not the game: its sea rule is looser than the real one, so the real effect of A is no larger than shown.
+
+**A: AI rulers sail to empty land** (same cap of 3, still stops at 8 empty provinces)
+
+| Match | Land AI rulers hold at 5 min: now → with A | Empty land at 5 min: now → with A | Players' land |
+| --- | --- | --- | --- |
+| 2 players, 3 AI | 6.2 → 6.2 | 17.9 → 17.8 | unchanged |
+| 4 players, 3 AI | 4.7 → 4.8 | 14.8 → 14.7 | unchanged |
+| 2 players, 6 AI | 12.8 → 13.0 | 10.5 → 10.1 | unchanged |
+| 4 players, 6 AI | 10.0 → 10.4 | 8.7 → 8.2 | unchanged |
+
+A is safe and almost invisible. An AI ruler nearly always has empty land next door, so it sails in only a few matches.
+
+**B: AI rulers fight each other** (one attack every 3 minutes at most, never a last province)
+
+| Match | AI-against-AI battles per match | AI rulers' average army at 10 min: now → with B | AI land at 10 min: now → with B | Players' land at 20 min: now → with B |
+| --- | --- | --- | --- | --- |
+| 2 players, 3 AI | 0.2 to 0.5 | 396 → 372 | 6.3 → 6.1 | 8.7 → 8.8 |
+| 4 players, 3 AI | 0.1 to 0.4 | 381 → 356 | 4.6 → 4.5 | 5.8 → 5.9 |
+| 2 players, 6 AI | 1.1 to 2.8 | 392 → 328 | 13.0 → 11.7 | 7.7 → 8.3 |
+| 4 players, 6 AI | 1.2 to 2.3 | 409 → 342 | 10.0 → 9.2 | 5.2 → 5.4 |
+
+The lower number of battles is with AI rulers kept to 3 provinces; the higher lets a winner hold 4.
+
+- With the usual 3 AI rulers they start apart, so they almost never meet: about one battle every three matches.
+- With 6 AI rulers there are 1 to 3 battles a match. The AI rulers end up about 15% weaker and hold about one province less, and players gain a little.
+- How often a player wins moved by a few points either way, which is inside the noise of 300 matches.
+
+**Agent's reading.** Neither makes AI stronger than players. Neither does much at 3 AI rulers. B is the one players would notice, and only in 6-AI matches. A as proposed is not worth building; it would only be seen if AI rulers were made to prefer the sea, which is a bigger change.

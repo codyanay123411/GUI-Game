@@ -4,6 +4,8 @@ return table.freeze({
 	-- A lord's army limit is a player's limit divided by this, rounded down to a recruit batch.
 	ArmyLimitDivisor = 3,
 	ThinkSeconds = 10,
+	-- A lord tells their liege one thing at most this often. A rival at the border keeps its own timer.
+	ReportSeconds = 120,
 	StartingGold = 30,
 	-- Loyalty runs from 0 to 100. Players only ever see the word.
 	Loyalty = table.freeze({
