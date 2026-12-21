@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-20 — Kohl's Admin's VIP offer is off
+
+The Director: "Turn it off fully: set vip and addToCharts off in Kohl's settings file (chatCommandsNotification too, so nothing about VIP shows on join). I'm OK giving up the purchase share."
+
 ## 2026-12-20 — Loading screen approved; build the rest
 
 The Director:

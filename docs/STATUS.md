@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the loading screen was added to every transition.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after Kohl's Admin's VIP offer was turned off.
 
 ## Where the game is
 
@@ -10,12 +10,12 @@ The newest game code on GitHub is "Cover restarts, match start and server moves 
 
 ## Waiting on Cody
 
-1. **Save again.** Studio has changes since his last Ctrl+S: the join timer now waits for the device card, the `;fillmap` tester command, and the two map fixes (names jumping while dragging; badges, alerts and the action ring trailing), and the loading screen (four new scripts in ReplicatedFirst).
+1. **Save again.** Studio has changes since his last Ctrl+S: the join timer now waits for the device card, the `;fillmap` tester command, and the two map fixes (names jumping while dragging; badges, alerts and the action ring trailing), the loading screen on every transition, and Kohl's VIP offer turned off (Kohl's settings live only in Studio).
 2. **Publish**, then run the live checks: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
 3. **Drag the map** on the published game, zoomed out and at medium zoom, on a computer and a phone: names should stay steady, and badges, alerts and the action ring should keep up (MAP-NAMES-01).
 4. **Try joining with no free land** (LANDLESS-01): run `;fillmap`, then have a second account join, or leave and come back yourself. `;fillmap off` undoes it.
 5. **Loading screen, after publishing:** join on a computer and a real phone and say how long it stays (LOAD-01); move between the lobby and a match, press Play again and start a match with a second account (LOAD-02). Then the agent finds what takes the 13 seconds.
-6. **Rule on Kohl's Admin's VIP offer.** It is sent to every player on joining. Turning it off means changing two of Kohl's settings.
+6. **After publishing, join with a second account that has no rank** and confirm no Kohl's VIP notice or panel appears (KOHL-VIP-01).
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 
@@ -33,7 +33,7 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 ## Known problems
 
 - Between two servers the loading screen is a still picture, and that part has only been read about, not seen.
-- Kohl's Admin offers every player its paid VIP commands on joining.
+- Kohl's VIP offer is off, but not yet seen by a player with no rank.
 - In Studio the game needs about 13 seconds to be ready, close to the loading screen's 20-second limit. Real load times are not measured.
 - Rejoining a match gives a fresh ruler; the old land is not returned.
 - The pick-a-ruler card has not been seen with the largest text size.
