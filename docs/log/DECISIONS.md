@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-20 — Crest approved; build the crest first
+
+The Director:
+
+- "The crest looks right, approved."
+- A stray copy of the tip text in the mockup must go, and must not be possible in the real build.
+- "Then start building with the crest in Studio first, and show me it on computer and phone sizes before the rest."
+
 ## 2026-12-20 — Transitions: approved, with the crest redrawn
 
 The Director:

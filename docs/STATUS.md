@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the transitions design was approved and the crest redrawn.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after the loading screen's crest was built in Studio.
 
 ## Where the game is
 
@@ -10,11 +10,11 @@ The newest game code on GitHub is "Move badges, alerts and the action ring in th
 
 ## Waiting on Cody
 
-1. **Save again.** Studio has changes since his last Ctrl+S: the join timer now waits for the device card, the `;fillmap` tester command, and the two map fixes (names jumping while dragging; badges, alerts and the action ring trailing).
+1. **Save again.** Studio has changes since his last Ctrl+S: the join timer now waits for the device card, the `;fillmap` tester command, and the two map fixes (names jumping while dragging; badges, alerts and the action ring trailing), and the new crest module in ReplicatedFirst.
 2. **Publish**, then run the live checks: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
 3. **Drag the map** on the published game, zoomed out and at medium zoom, on a computer and a phone: names should stay steady, and badges, alerts and the action ring should keep up (MAP-NAMES-01).
 4. **Try joining with no free land** (LANDLESS-01): run `;fillmap`, then have a second account join, or leave and come back yourself. `;fillmap off` undoes it.
-5. **Look at the redrawn crest** in the loading screen mockup. He approved the transitions, timing and tips ([design](superpowers/specs/2026-12-20-transitions-design.md)); the build starts after his look. Nothing is built, nothing is uploaded.
+5. **Look at the crest as drawn in Studio** (computer and phone sizes). The loading screen and transitions ([design](superpowers/specs/2026-12-20-transitions-design.md), approved) are built after his look. Only the crest module exists so far; nothing uses it and nothing was uploaded.
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 

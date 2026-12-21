@@ -1,6 +1,6 @@
 # Transitions and the loading screen
 
-Status: **transitions, timing and tips approved by Cody 2026-12-20 ([ruling](../../log/DECISIONS.md#2026-12-20--transitions-approved-with-the-crest-redrawn)). The redrawn crest awaits his look. Nothing built.** Asked for by Cody: moving between the lobby and a match, restarting, and returning after a victory feel abrupt. They should be smooth, branded and useful while players wait. No game rule changes.
+Status: **transitions, timing and tips approved by Cody 2026-12-20 ([ruling](../../log/DECISIONS.md#2026-12-20--transitions-approved-with-the-crest-redrawn)). Crest approved the same day. Built so far: the crest module only (`ReplicatedFirst/LoadingCrest.luau`).** Asked for by Cody: moving between the lobby and a match, restarting, and returning after a victory feel abrupt. They should be smooth, branded and useful while players wait. No game rule changes.
 
 ## What the player sees
 
@@ -51,4 +51,4 @@ Load times have not been measured yet. The build measures them on a computer and
 
 ## Needs Cody
 
-- His look at the redrawn crest in the mockup before the build starts. No image or sound is uploaded.
+- His look at the crest as drawn in Studio before the rest is built. No image or sound is uploaded.

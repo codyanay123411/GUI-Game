@@ -306,6 +306,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `ContextTransitions` | Panel show/hide fades; sets `BlocksMapInput` |
 | `PrototypeGuiTheme` | GUI tokens and apply helpers |
 | `GuiSounds` | Semantic UI sounds |
+| `LoadingCrest` (in `ReplicatedFirst`, not Shared) | The crest drawn from interface shapes, for the loading screen; `Build(parent)`, `Animate(crest)` |
 | `KohlPrototypeTheme` | The admin panel's look |
 | `KohlAppearanceSession` | Applies that look for the session without saving |
 | `KohlAppearanceExport` | Read-only export of Kohl's current look |
