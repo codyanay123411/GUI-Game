@@ -1,6 +1,6 @@
 # Sound design: music and effects
 
-**Status: the event list, music plan, volume groups and phone rules were approved on 2026-12-20. Sources were changed by Cody (see section 4). Next: he picks sounds on the Studio sound board, then the build starts. Nothing is uploaded.**
+**Status: built on 2026-12-20 from the sound-board votes (ties settled by Cody's own vote). The small interface sounds are made from code as one file and wait for an upload. The drum-and-drone tension layer was dropped by the ruling in section 4 (code-made sounds only for clicks and chimes). Nobody has heard the mix yet.**
 
 Cody asked for a sound overhaul so the game sounds as good as it now looks. Key moments should feel big, the interface should feel responsive, and tension should build through a match, without anything getting annoying over 30 minutes.
 

@@ -151,9 +151,9 @@ Defined in `ReplicatedStorage/Shared/Config/GameSettingsConfig.luau`. They are s
 | `AnimationsEnabled` | on | on/off |
 | `MasterUIVolume` | 0.5 | 0–1 |
 | `InterfaceSoundsEnabled` | on | on/off |
-| `HoverSoundsEnabled` | off | on/off |
-| `NotificationSoundsEnabled` | on | on/off (also gates error sounds) |
-| `InteractionVolume`, `NotificationVolume`, `ErrorVolume` | 0.6 | 0–1 |
+| `HoverSoundsEnabled` | off | on/off (no longer used: there is no hover sound) |
+| `NotificationSoundsEnabled` | on | on/off (also gates the refusal knock) |
+| `InteractionVolume`, `NotificationVolume`, `ErrorVolume` | 0.6 | 0–1 (no longer used; the player's sliders replaced them) |
 
 - Text size is base × `FontScale` × `UIScale`, kept between 10 and 42. `UIScale` changes text, navigation, panel and row density; it does not zoom the whole screen. Multiply your own pixel sizes by `Theme.Presentation.UIScale`.
 - Fonts keep their authored weight and style. GothamSSm means `rbxasset://fonts/families/GothamSSm.json`; never swap the default family.
@@ -187,7 +187,7 @@ Defined in `ReplicatedStorage/Shared/Config/GameSettingsConfig.luau`. They are s
 
 ## Audio
 
-`ReplicatedStorage/Shared/Util/GuiSounds.luau` plays eight interface sounds through its own `GameGuiSounds` group, separate from Kohl: Click, Select, Open, Close, Confirm, Hover, Error, Notification. `GameSettingsController` wires them centrally: buttons click, panels named `…Panel` open and close, selecting a province plays Select, offers and notices play Notification. Don't add per-button sound code; call `GuiSounds.Play(name)` only for something the central wiring can't see. Hover is off by default. There is no music or gameplay audio.
+Every sound goes through `ReplicatedStorage/Shared/Util/GameSounds.luau`; what each event plays is in `Shared/Config/SoundCatalog.luau`. `GameSettingsController` still wires the interface centrally: buttons click, panels named `…Panel` open and close, selecting a province plays Select. `SoundController` plays the game's events from the state the screens read. Don't add per-button sound code; call `GameSounds.Play(name)` only for something neither can see. There is no hover sound. Each player's Music, Effects and Interface sliders are on the Device card when it is opened from the menu.
 
 ## Before you call a GUI change done
 

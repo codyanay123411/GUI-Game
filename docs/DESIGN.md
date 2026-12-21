@@ -836,6 +836,17 @@ History: [3D map design](superpowers/specs/2026-12-16-3d-map-design.md), [Riders
 
 History: [Phone layout and touch](archive/2026-12/PROGRESS.md#phone-layout-and-touch--2026-12-16), [Explicitly Deferred Features](archive/2026-12/GAME_DESIGN.md#explicitly-deferred-features)
 
+## Sound
+
+Design: [sound design](superpowers/specs/2026-12-20-sound-design.md). Sounds chosen by the testers' vote on 2026-12-20.
+
+- **Every event in the design's list has a sound.** Music, ambience and the big moments come from Roblox's partner libraries (APM Music, Pro Sound Effects). The small interface sounds are our own, made from code.
+- **Music has three states.** Calm in the lobby, the waiting room and at peace; War while you are in a battle or your land is attacked, held 20 seconds after; Final in the last 5 minutes of a timed match, or when any realm is 2 provinces or fewer from winning. Changes crossfade over 4 seconds. Calm plays its track, then 30 to 60 seconds of silence.
+- **Ambience follows the screen:** wind far out; birds, a town, or the sea up close; a battle when one is near. Your own battles are heard from anywhere on a computer.
+- **Each player sets Music, Effects and Interface** on the Device card, plus Mute all. Remembered between visits. Ambience follows Effects.
+- **Phones:** music and ambience start at 70%, at most 4 sounds at once (8 on a computer), and battle ambience only when zoomed in.
+- **Never annoying:** each sound has a least gap; when something big plays, quieter sounds with it are dropped and the music dips; you hear only your own news.
+
 ## Staff and moderation
 
 **Reports**

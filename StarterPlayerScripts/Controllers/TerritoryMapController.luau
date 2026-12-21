@@ -350,6 +350,11 @@ function TerritoryMapController.Start()
 		if not label then return nil end
 		return mapStage.AbsolutePosition + Vector2.new(label.Position.X.Offset, label.Position.Y.Offset)
 	end
+	-- How far out the view is and what it looks at, for the ambience.
+	function TerritoryMapController.Look(): (number?, number?, number?)
+		if not view or not view.Look then return nil, nil, nil end
+		return view.Look()
+	end
 	function TerritoryMapController.ProjectMapPoint(x: number,y: number): Vector2?
 		local size = viewport.AbsoluteSize
 		if size.X < 1 or size.Y < 1 then return nil end

@@ -5,7 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config.GameSettingsConfig)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
-local Sounds = require(ReplicatedStorage.Shared.Util.GuiSounds)
+local Sounds = require(ReplicatedStorage.Shared.Util.GameSounds)
 local Controller = {}
 Controller.Changed = Instance.new("BindableEvent")
 local started = false
@@ -135,7 +135,8 @@ function Controller.Start()
 				tween.Completed:Once(function() if tweens[item] == tween then tweens[item] = nil end end)
 				tween:Play()
 			end
-			item.MouseEnter:Connect(function() if item.Active then Sounds.Play("Hover"); transition(true) end end)
+			-- No hover sound: heard hundreds of times a match, and never on a phone.
+			item.MouseEnter:Connect(function() if item.Active then transition(true) end end)
 			item.MouseLeave:Connect(function() transition(false) end)
 			item.Activated:Connect(function()
 				if item.Active then Sounds.Play(if item.Name == "AcceptButton" then "Confirm" elseif item.Name:find("Close") or item.Name == "Continue" then "Close" else "Click") end
@@ -176,16 +177,10 @@ function Controller.Start()
 	end)
 	local feedback = remotes:WaitForChild("AdminFeedbackEvent") :: RemoteEvent
 	feedback.OnClientEvent:Connect(function(payload)
-		if typeof(payload) == "table" then Sounds.Play(if payload.ok == false then "Error" elseif payload.operation == "Help" or string.sub(tostring(payload.operation), 1, 7) == "Inspect" then "Notification" else "Confirm") end
+		if typeof(payload) == "table" then Sounds.Play(if payload.ok == false then "Refuse" elseif payload.operation == "Help" or string.sub(tostring(payload.operation), 1, 7) == "Inspect" then "Notice" else "Confirm") end
 	end)
-	gui.ResultToast:GetPropertyChangedSignal("Visible"):Connect(function()
-		if gui.ResultToast.Visible then Sounds.Play("Notification") end
-	end)
+	-- Notices, offers and the match result have their own sounds, played by SoundController.
 	gui.PresentationState.SelectedTerritoryId:GetPropertyChangedSignal("Value"):Connect(function() Sounds.Play("Select") end)
-	for _, name in { "VassalageOfferOverlay", "DiplomacyOfferOverlay", "VictoryOverlay" } do
-		local overlay = gui:FindFirstChild(name)
-		if overlay and overlay:IsA("GuiObject") then overlay:GetPropertyChangedSignal("Visible"):Connect(function() if overlay.Visible then Sounds.Play("Notification") end end) end
-	end
 	requestEvent:FireServer({ action = "Ready" })
 end
 

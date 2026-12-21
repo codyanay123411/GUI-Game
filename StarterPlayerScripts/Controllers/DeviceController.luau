@@ -80,7 +80,12 @@ function Device.KeyboardTop(): number
 	return UserInputService.OnScreenKeyboardPosition.Y - GuiService:GetGuiInset().Y
 end
 
-function Device.Open() if overlay then overlay.Visible = true end end
+-- Opened from the menu, the card also holds the sound settings.
+function Device.Open()
+	if not overlay then return end
+	overlay:SetAttribute("FromMenu", true)
+	overlay.Visible = true
+end
 
 local function buildCard(gui: ScreenGui)
 	local cover = Instance.new("Frame")

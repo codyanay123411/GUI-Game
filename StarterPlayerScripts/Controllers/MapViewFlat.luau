@@ -170,6 +170,10 @@ function View.Start(viewport: ViewportFrame, mapDef: any, gui: ScreenGui, colors
 		applyCamera()
 	end
 	function view.Reset() zoom = 1; lookX = midX; lookZ = midY; dragStart = nil; applyCamera() end
+	-- Same as the 3D view's: 1 is the whole map, 0 the nearest zoom.
+	function view.Look(): (number, number, number)
+		return math.clamp(1 - math.log(math.max(zoom, 1)) / math.log(MAX_ZOOM), 0, 1), lookX, lookZ
+	end
 	function view.Show(on: boolean)
 		shown = on
 		world.Parent = if on then viewport else nil

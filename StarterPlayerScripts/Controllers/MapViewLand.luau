@@ -164,6 +164,11 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	view.Focus = camera.Focus
 	view.Reset = camera.Reset
 	view.Refresh = moved
+	-- How far out the camera is (0 nearest, 1 the whole map) and the map point at the middle of the screen.
+	function view.Look(): (number, number, number)
+		local x, y = Shape.ToMap(workspace.CurrentCamera.Focus.Position)
+		return camera.Level(), x, y
+	end
 
 	-- Every match opens on your ruler, like riding out. The waiting room and Recenter show everything.
 	local opening = 0

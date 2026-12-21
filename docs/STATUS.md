@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after "Their choice" was added to the lord's focus buttons.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after the sound design was built.
 
 ## Where the game is
 
@@ -10,13 +10,13 @@ The newest game code on GitHub is "Cover restarts, match start and server moves 
 
 ## Waiting on Cody
 
-1. **Save again.** Studio has changes since his last Ctrl+S: the join timer now waits for the device card, the `;fillmap` tester command, and the two map fixes (names jumping while dragging; badges, alerts and the action ring trailing), the loading screen on every transition, and Kohl's VIP offer turned off (Kohl's settings live only in Studio).
+1. **Save again.** Studio has changes since his last Ctrl+S: the join timer now waits for the device card, the `;fillmap` tester command, and the two map fixes (names jumping while dragging; badges, alerts and the action ring trailing), the loading screen on every transition, Kohl's VIP offer turned off (Kohl's settings live only in Studio), and the new sound system (the sound board is gone).
 2. **Publish**, then run the live checks: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
 3. **Drag the map** on the published game, zoomed out and at medium zoom, on a computer and a phone: names should stay steady, and badges, alerts and the action ring should keep up (MAP-NAMES-01).
 4. **Try joining with no free land** (LANDLESS-01): run `;fillmap`, then have a second account join, or leave and come back yourself. `;fillmap off` undoes it.
 5. **Loading screen, after publishing:** join on a computer and a real phone and say how long it stays (LOAD-01); move between the lobby and a match, press Play again and start a match with a second account (LOAD-02). Then the agent finds what takes the 13 seconds.
 6. **After publishing, join with a second account that has no rank** and confirm no Kohl's VIP notice or panel appears (KOHL-VIP-01).
-7. **Sound votes.** After publishing, you and the testers press the gold "Sound board" button at the top, Pick, then Submit. You read the result with the Tally button. Check an ordinary account sees no button (SOUND-BOARD-01). Then say which sounds win. If 'None of these' wins for hooves, riding out stays silent for now. Design: [sound design](superpowers/specs/2026-12-20-sound-design.md).
+7. **Sounds.** First a yes or no to uploading the one file of small interface sounds (clicks, the message chime, the offer chime, the refusal knock, building finished); until then those stay silent. Then, after publishing: open Device from the menu, press Sound check and click Next through all 38 steps to judge the mix (SOUND-01); move a slider, leave, come back and check it stayed (SOUND-02); try the sliders on a real phone. Design: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 8. **Take back a lord's province** (TAKEBACK-01), in your next playtest: appoint a lord and check the appoint screen shows the price; select the lord's land and press Take back; check the troops that return, that the other players see "… took back …", that a second take-back or a land purchase waits 3 minutes, and that it is refused while you are in a battle.
 9. **AI that feels more alive** (AI-ALIVE-01), same playtest: do the lords' reports, the Favour buildings / Favour the army / Their choice buttons and the AI rulers' lines read well, and are they rare enough?
 10. **A 6-AI match.** Play one with D, E and C in it; then we revisit AI rulers fighting each other (B). A and B are left out for now.
@@ -30,14 +30,18 @@ All of it is the roadmap's "Now".
 1. Cody publishes and runs the live checks.
 2. Beta testers.
 
-Built on 2026-12-20, agent-tested, not yet tried by Cody: taking back a lord's province for a price; lords' reports; the lord's Build or Arm choice; AI rulers' lines; report reasons readable after the author leaves; betrayal as the only way to leave a liege; a vassal's land defending like an independent ruler's (he confirmed the rule: no 9% on defence, AI lords unchanged); joining with no free land by picking a ruler to serve (he ruled: a vassal with no land cannot betray).
+Built on 2026-12-20, agent-tested, not yet tried by Cody: the sound design (music, ambience, event sounds, each player's volume sliders); taking back a lord's province for a price; lords' reports; the lord's Build or Arm choice; AI rulers' lines; report reasons readable after the author leaves; betrayal as the only way to leave a liege; a vassal's land defending like an independent ruler's (he confirmed the rule: no 9% on defence, AI lords unchanged); joining with no free land by picking a ruler to serve (he ruled: a vassal with no land cannot betray).
 
 New AI features are paused. Visiting provinces, hosted events, day and night, and consoles are ideas only. Full order: [ROADMAP.md](ROADMAP.md).
 
 ## Known problems
 
 - The take-back notice to other players has only been seen by one Studio player.
-- The sound board is a test tool in the live game for testers. It and `SoundBoardService` come out once the sounds are built.
+- The small interface sounds are silent until their file is uploaded.
+- Nobody has heard the mix. Volumes were set from each recording's measured peak, not by ear.
+- Each music state has one track (the vote picked one), so a long war or final stretch repeats it.
+- Three server-wide admin sound settings now do nothing: Interaction, Notification and Warning volume. Hover sounds are gone.
+- Not seen in a scripted Studio match: setting sail, a council vote, defeat, a message from another player.
 - Neither sound library has a real horse. A CC0 one to upload is Cody's call, later.
 - Between two servers the loading screen is a still picture, and that part has only been read about, not seen.
 - Kohl's VIP offer is off, but not yet seen by a player with no rank.

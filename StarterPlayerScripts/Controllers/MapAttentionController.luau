@@ -5,7 +5,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
-local Sounds = require(ReplicatedStorage.Shared.Util.GuiSounds)
 local Policy = require(ReplicatedStorage.Shared.Util.MapAttentionPolicy)
 local View = require(ReplicatedStorage.Shared.Util.PlayerRelevantView)
 local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
@@ -46,15 +45,11 @@ function Controller.Start()
 		return Policy.NearestTerritory(definitions, State.territory.territories, State.hierarchy.rulers,
 			event.rulerId, localRuler.rootRulerId or localRuler.rulerId, localRuler.rulerId)
 	end
-	local function add(event: any, quiet: boolean?)
+	-- The sound for each of these comes from SoundController, which hears the same news.
+	local function add(event: any)
 		if acknowledged[event.id] then return end
 		if events[event.id] then return end
 		events[event.id] = event
-		if not quiet then
-			-- Offer/result sounds already come from the existing settings notification hooks.
-			if event.category == "communication" or event.category == "lord" then Sounds.Play("Notification")
-			elseif event.category == "war" then Sounds.Play("Error") end
-		end
 	end
 	local function sync()
 		local localRuler = me()
@@ -219,7 +214,7 @@ function Controller.Start()
 		if not sender then return end
 		local id = "message:" .. message.contextId .. ":" .. sender.rulerId
 		local current = events[id]
-		if current then current.count = (current.count or 1) + 1; Sounds.Play("Notification")
+		if current then current.count = (current.count or 1) + 1
 		else add({ id = id, rulerId = sender.rulerId, priority = 1, category = "communication", contextId = message.contextId, count = 1 }) end
 		sync()
 	end)

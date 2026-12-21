@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-20 — Sound votes: the winners, ties settled by the Director's own vote
+
+Three voters: the Director and two testers. Seventeen rows had a winner, ten were tied one vote each, none was won by "None of these", every row had votes. Hooves won outright (Hooves Tapping 5), so riding out has a sound. On the ties the Director said: "Use my votes". Tied rows and his picks: war music Empire At War; war horn Big Deep Horn Swell; war drum Bass Drum Various Hits 1; battle lost Showdown At The Docks 18; betrayal Brooding Skies; ship Wood Strain Creaking; coins Coin Throws 3; seal Stamp Big Impact 2; wind Desert Wind Light Gusts 1; birds Rural Daytime Birds 1.
+
 ## 2026-12-20 — A and B left out; a third focus option
 
 The Director:

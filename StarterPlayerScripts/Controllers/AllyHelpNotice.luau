@@ -4,7 +4,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
-local Sounds = require(ReplicatedStorage.Shared.Util.GuiSounds)
+local Sounds = require(ReplicatedStorage.Shared.Util.GameSounds)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Map = require(script.Parent.TerritoryMapController)
 local State = require(script.Parent.MapContextState)
@@ -81,7 +81,7 @@ function Notice.Start()
 		label.Text = data.message
 		help.Text = if data.here then "Choose your troops" else "Ride to help"
 		frame.Visible = true
-		Sounds.Play("Notification")
+		Sounds.Play("Offer")
 		task.delay(math.max(0, data.endsAt - workspace:GetServerTimeNow()), function() if current == data then hide() end end)
 	end)
 	-- The battle ended, someone else is helping, or the alliance is over.
