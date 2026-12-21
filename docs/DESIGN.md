@@ -4,6 +4,14 @@ The rules of Oathbound Realms as they stand now. This page is the only place to 
 
 Each section ends with a **History** line: the design that was approved, Cody's ruling, and the older text it replaced. Those are background, never the current rule. "(agent's call)" marks behaviour the developer chose where no ruling existed; Cody can change any of them. Exact numbers live in the config modules named in [ARCHITECTURE.md](ARCHITECTURE.md), and this page must match them.
 
+## Ruled, not built yet
+
+Cody ruled on these on 2026-12-20 ([ruling](log/DECISIONS.md#2026-12-20--five-rulings-after-the-docs-overhaul)). The sections below still describe what the game does today; update them when each is built.
+
+- **Changing lieges:** a vassal must break free of or betray their current liege before serving another.
+- **A vassal defending their own land** fights with their own bonuses (their 9% and their own Capital), not the top ruler's.
+- **Joining when no land is free:** the player becomes a vassal instead of getting no land. Whose vassal is still to be decided.
+
 ## What the game is
 
 Oathbound Realms is a multiplayer feudal strategy game on Roblox. You play one ruler for one match, through menus over a 3D campaign map. The world is fictional and starts empty of history: the realms, wars, alliances and betrayals of each match are made by its players. Players are the game. AI only fills the gaps where players aren't, and never becomes the main element or slows the game down.

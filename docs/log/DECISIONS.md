@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-20 — Five rulings after the docs overhaul
+
+The Director ruled on the five open points:
+
+1. **Changing lieges.** A vassal must break free of, or betray, their current liege before serving another. Swearing to a new liege while still serving one is no longer allowed. Not built yet.
+2. **A vassal defending their own land** fights with their own bonuses (their 9% and their own Capital), not the top ruler's. Not built yet.
+3. **AI rulers' home defenders.** He asked whether 225 was on purpose; if not, use the approved 250. It was on purpose: with counterattacks added, 250 pushed wins below the approved table, and 225 restored it ([recheck](../superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md)). 225 stays unless he says otherwise.
+4. **Staff joins** include moderators.
+5. **The report-reason filter defect** (staff can't read a reason after its author leaves) is built next, before anything else. Nothing is published until it passes. He wants a proposal first.
+
+Also: **a player who joins when no land is free becomes a vassal**, instead of getting nothing. Whose vassal is not yet decided. Not built yet. The stale-looking open checks are to be re-tested and closed where they pass.
+
 ## 2026-12-20 — Documentation overhaul
 
 The Director approved a rebuild of the docs: one page of current rules ([DESIGN.md](../DESIGN.md)), a status page rewritten after every task, and everything older archived word for word. His rulings: long-term systems that were never built (dynasties, succession, religion, traits, schemes, other ways to win) are "future, not scheduled", not dropped. A few compressed screenshots are committed for features he accepts; all other evidence stays on his PC. Cursor is no longer used. The agent's rules name exactly what needs his approval, with publishing to Roblox and uploading assets first among them.
