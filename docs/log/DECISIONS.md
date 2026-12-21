@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-20 — A and B left out; a third focus option
+
+The Director:
+
+- "Leave A and B out for now. We'll revisit B after playtesting D, E and C in a 6-AI match."
+- "Small add: a third focus option on the lord's land, 'Their choice', to return them to their own judgement."
+
 ## 2026-12-20 — Take-back: build it; three small AI changes unpaused
 
 The Director:

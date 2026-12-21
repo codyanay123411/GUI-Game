@@ -399,8 +399,9 @@ function Service.Focus(liegeId: string, lordId: any, focus: any): (boolean, stri
 	if Match.IsEnded() then return false, "The match is over." end
 	local lord = if typeof(lordId) == "string" then lords[lordId] else nil
 	if not lord or lieges()[lordId] ~= liegeId then return false, "They aren't your lord." end
-	if focus ~= "Build" and focus ~= "Arm" then return false, "Choose buildings or the army." end
-	lord.focus = focus
+	if focus ~= "Build" and focus ~= "Arm" and focus ~= "Own" then return false, "Choose buildings, the army or their choice." end
+	-- "Own" hands the choice back to the lord.
+	lord.focus = if focus == "Own" then nil else focus
 	return true, ""
 end
 

@@ -765,10 +765,11 @@ function Controller.Start()
 				end, reason == nil)
 				-- What the lord spends on first. The liege decides; the lord gets no stronger.
 				local over = gui:GetAttribute("MatchEnded") == true
-				for _, choice in { { "Build", "Favour buildings", "Favouring buildings" }, { "Arm", "Favour the army", "Favouring the army" } } do
-					action(if lord.focus == choice[1] then choice[3] else choice[2], function()
+				local focus = lord.focus or "Own"
+				for _, choice in { { "Build", "Favour buildings", "Favouring buildings" }, { "Arm", "Favour the army", "Favouring the army" }, { "Own", "Their choice", "Deciding for themselves" } } do
+					action(if focus == choice[1] then choice[3] else choice[2], function()
 						MatchIntent.Send(remotes.LordsClientEvent :: RemoteEvent, "Focus", lord.rulerId, choice[1])
-					end, lord.focus ~= choice[1] and not over)
+					end, focus ~= choice[1] and not over)
 				end
 				if not lord.leavesIn then continue end
 				for _, item in context.actions do

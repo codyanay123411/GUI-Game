@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the take-back and three small AI changes were built.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after "Their choice" was added to the lord's focus buttons.
 
 ## Where the game is
 
@@ -18,8 +18,8 @@ The newest game code on GitHub is "Cover restarts, match start and server moves 
 6. **After publishing, join with a second account that has no rank** and confirm no Kohl's VIP notice or panel appears (KOHL-VIP-01).
 7. **Sound votes.** After publishing, you and the testers press the gold "Sound board" button at the top, Pick, then Submit. You read the result with the Tally button. Check an ordinary account sees no button (SOUND-BOARD-01). Then say which sounds win. If 'None of these' wins for hooves, riding out stays silent for now. Design: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 8. **Take back a lord's province** (TAKEBACK-01), in your next playtest: appoint a lord and check the appoint screen shows the price; select the lord's land and press Take back; check the troops that return, that the other players see "… took back …", that a second take-back or a land purchase waits 3 minutes, and that it is refused while you are in a battle.
-9. **AI that feels more alive** (AI-ALIVE-01), same playtest: do the lords' reports, the Favour buildings / Favour the army buttons and the AI rulers' lines read well, and are they rare enough?
-10. **Decide on A and B.** The simulation is in [the review](superpowers/specs/2026-12-20-ai-parity-review.md), section 6: AI rulers sailing changes almost nothing; AI rulers fighting each other shows only in 6-AI matches and makes them a little weaker. Neither is built.
+9. **AI that feels more alive** (AI-ALIVE-01), same playtest: do the lords' reports, the Favour buildings / Favour the army / Their choice buttons and the AI rulers' lines read well, and are they rare enough?
+10. **A 6-AI match.** Play one with D, E and C in it; then we revisit AI rulers fighting each other (B). A and B are left out for now.
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 

@@ -163,7 +163,7 @@ History: [beaten players spec](superpowers/specs/2026-12-16-beaten-players-desig
 - About every 10 seconds a lord picks the one thing they want next and buys it when they can pay. They save for it and never skip ahead. They pay normal prices.
 - Next to a rival realm: repair, recruit, Castle, Town, Farm.
 - Otherwise: repair, Farm, Castle, recruit, Town. A Town is built only when the army is full.
-- Their liege can tell a lord what to favour: **buildings** (the first order above) or **the army** (the second). Until told, the lord judges by their borders. Prices, limits and the lord's gold do not change.
+- Their liege can tell a lord what to favour: **buildings** (the first order above) or **the army** (the second). **Their choice** hands it back: the lord judges by their borders, as they do until told. Prices, limits and the lord's gold do not change.
 - Lords never attack, travel, make treaties, claim titles or build a Capital.
 
 **What lords tell you**
