@@ -121,10 +121,21 @@ local function reasonText(text): (boolean,string)
 	return true,text
 end
 local function publicEvent(event): any
-	-- Refilter persisted text on retrieval; never fall back to a stored/raw reason on failure.
-	local ok, filtered = pcall(filterReason, event.reason, event.author.userId)
+	-- Director ruling 2026-12-20. Author in this server: filter again as them, and withhold on failure.
+	-- Author gone: Roblox can't filter as an absent sender, so show the text saved at submission,
+	-- which was already filtered then (raw text is never stored). Nothing saved: withhold.
+	local reason = "Reason withheld: text filtering unavailable. Retry later."
+	local authorId = if typeof(event.author) == "table" then event.author.userId else nil
+	if typeof(authorId) == "number" and Players:GetPlayerByUserId(authorId) then
+		local ok, filtered = pcall(filterReason, event.reason, authorId)
+		if ok and typeof(filtered) == "string" then reason = filtered end
+	elseif typeof(event.reason) == "string" and event.reason ~= "" then
+		reason = event.reason
+	else
+		reason = "Reason withheld: no saved text."
+	end
 	return { id = event.id, at = event.at, kind = event.kind, sequence = event.sequence, author = event.author, target = event.target,
-		reason = if ok and typeof(filtered) == "string" then filtered else "Reason withheld: text filtering unavailable. Retry later.", placeId = event.placeId, jobId = event.jobId }
+		reason = reason, placeId = event.placeId, jobId = event.jobId }
 end
 local function announce(event)
 	if notices[event.id] then return end

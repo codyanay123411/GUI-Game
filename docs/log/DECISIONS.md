@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-20 — Report reasons, lieges, and joining with no land
+
+The Director:
+
+- **Report and warning reasons.** If the author is in the server, filter again as them, as before. If they have left, show the text that was filtered when it was submitted. If none was saved, withhold it. Never filter with the reader standing in as the author. He accepts that real censoring can only be checked on the published game, first thing after publishing.
+- **AI rulers' home defenders stay at 225.**
+- **Changing lieges.** Betrayal stays the only way out of serving a liege. There is no "break free" action. A vassal can't swear to someone else while still serving.
+- **Joining when no land is free.** The player picks a ruler to serve from a list. The list starts on the ruler with the fewest vassals.
+- **Order of work:** the reason fix, then these two rule changes, then the vassal-defence change (measured first), then the stale open checks.
+
 ## 2026-12-20 — Five rulings after the docs overhaul
 
 The Director ruled on the five open points:

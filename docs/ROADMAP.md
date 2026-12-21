@@ -8,7 +8,7 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 
 ## Now
 
-1. **Report reasons after the author leaves.** Staff must be able to read a report or warning reason once its author has left. Design first, then build. Nothing is published until it passes. [Ruling](log/DECISIONS.md#2026-12-20--five-rulings-after-the-docs-overhaul).
+1. **Report reasons after the author leaves.** Built and passed in Studio on 2026-12-20. Real censoring is checked first thing after publishing.
 2. **The three rule changes** ruled on 2026-12-20: changing lieges, a vassal's own bonuses when defending, and joining with no free land. Listed at the top of [DESIGN.md](DESIGN.md#ruled-not-built-yet).
 3. **Re-test the stale-looking open checks** and close the ones that pass.
 4. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.

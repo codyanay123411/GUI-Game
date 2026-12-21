@@ -22,7 +22,7 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | [MAP3D-05][map3d] | Roads: look and feel of riding them | Solo and three Studio clients | Needs your test |
 | [MAP3D-06][map3d] | Horses and buildings up close, a sea trip, log search | Solo | Needs your test |
 | [MAP3D-02][map3d] | Phones, touch, gamepad, weak PCs: speed, loading, memory | None | Can't be tested here: needs real devices |
-| [MOD-FILTER-ABSENT][mod] | Staff reading a report reason after its author left (filter rejects an absent author) | Defect seen in Solo | Needs your test (blocking) |
+| [MOD-FILTER-LIVE][mod] | Real censoring of report and warning reasons on the published game: file a report with a filtered word, read it as staff before and after the reporter leaves | Reading after the author leaves passed in Studio with 2 players (2026-12-20); Studio does not censor | Needs your test (first thing after publishing) |
 | [MIL-MP-12] | Vassal and ruler defend together; silent vassal; vassal leaves | Solo, made-up rulers | Put off |
 | [AI-MP-01] | AI lords with real players: land and sea attacks, liege leaves, value over a match | Solo, made-up rulers | Put off |
 | [EMPTY-MP-01] | Everyone leaves, someone rejoins: new match | Reset in Solo; no real rejoin | Put off |

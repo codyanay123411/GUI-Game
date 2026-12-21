@@ -814,6 +814,7 @@ History: [Phone layout and touch](archive/2026-12/PROGRESS.md#phone-layout-and-t
 - The player list in the report window shows this server first, or the whole player list.
 - One report a minute, and at most 5 in 10 minutes.
 - Roblox filters the reason before it is saved.
+- When staff read a reason: if its author is in the server it is filtered again as them, and withheld if that fails. If the author has left, the saved, already-filtered text is shown. If nothing was saved, it is withheld. The same goes for warning reasons.
 
 **Warnings.** Staff can add a warning to a player's record and remove one. Every change is kept in a staff-only record. A warning brings no automatic punishment.
 
