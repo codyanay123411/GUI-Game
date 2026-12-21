@@ -1,10 +1,10 @@
 # Transitions and the loading screen
 
-Status: **proposed 2026-12-20, not approved, nothing built.** Asked for by Cody: moving between the lobby and a match, restarting, and returning after a victory feel abrupt. They should be smooth, branded and useful while players wait. No game rule changes.
+Status: **transitions, timing and tips approved by Cody 2026-12-20 ([ruling](../../log/DECISIONS.md#2026-12-20--transitions-approved-with-the-crest-redrawn)). The redrawn crest awaits his look. Nothing built.** Asked for by Cody: moving between the lobby and a match, restarting, and returning after a victory feel abrupt. They should be smooth, branded and useful while players wait. No game rule changes.
 
 ## What the player sees
 
-One full-screen cover, the same everywhere: near-black background matching the logo, the Oathbound Realms logo in the middle with a gold ring turning round it (the logo stays upright because it has letters; it swells slightly), the game's name, one short status line, and a tip at the bottom that changes every 6 seconds. It fades in over 0.4 seconds and out over 0.6. Sizes are a share of screen height, so the phone layout is the same picture, larger in proportion. Mockup: `tmp/transitions-mockup.html` on Cody's PC (not in Git).
+One full-screen cover, the same everywhere: near-black background matching the logo, the Oathbound Realms crest in the middle, drawn from interface shapes and text (shield, crown, "OR", red "OATHBOUND" banner) so it stays sharp at any size and needs no upload; it sits directly on the background with a soft glow, a gold ring turns round it, and it swells slightly, the game's name, one short status line, and a tip at the bottom that changes every 6 seconds. It fades in over 0.4 seconds and out over 0.6. Sizes are a share of screen height, so the phone layout is the same picture, larger in proportion. Mockup: `tmp/transitions-mockup.html` on Cody's PC (not in Git).
 
 No sounds are proposed.
 
@@ -51,6 +51,4 @@ Load times have not been measured yet. The build measures them on a computer and
 
 ## Needs Cody
 
-- A larger logo file (512 px or more, ideally with a clear background). The one supplied is 128 px.
-- His yes before the logo is uploaded to Roblox. One image, no sounds.
-- The tip list (in the work log entry for this design and in chat).
+- His look at the redrawn crest in the mockup before the build starts. No image or sound is uploaded.

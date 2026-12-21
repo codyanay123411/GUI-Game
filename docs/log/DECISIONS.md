@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-20 — Transitions: approved, with the crest redrawn
+
+The Director:
+
+- "Approved: the nine transitions, the timing (1.5 s minimum, 20 s safety limit, measured on real loads before you fix the numbers) and all 22 tips."
+- The logo must not sit on its own square tile: "the crest sitting directly on the background, the ring fitted around the shield, and a soft glow so it blends into the scene."
+- "Rebuild the crest from UI shapes so it stays sharp and needs no upload."
+- "Update the mockup and show me before building."
+
 ## 2026-12-20 — Landless betrayal, the timer, and the fill tool
 
 The Director:
