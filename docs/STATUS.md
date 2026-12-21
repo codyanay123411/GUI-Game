@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the fix for badges, alerts and the action ring trailing the map.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after the transitions and loading screen design was proposed.
 
 ## Where the game is
 
@@ -14,6 +14,7 @@ The newest game code on GitHub is "Move badges, alerts and the action ring in th
 2. **Publish**, then run the live checks: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
 3. **Drag the map** on the published game, zoomed out and at medium zoom, on a computer and a phone: names should stay steady, and badges, alerts and the action ring should keep up (MAP-NAMES-01).
 4. **Try joining with no free land** (LANDLESS-01): run `;fillmap`, then have a second account join, or leave and come back yourself. `;fillmap off` undoes it.
+5. **Approve or change the transitions design** ([design](superpowers/specs/2026-12-20-transitions-design.md)): the mockup, the list of transitions, the timing and the tips. It also needs a larger logo file and his yes before the logo is uploaded. Nothing is built.
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 
