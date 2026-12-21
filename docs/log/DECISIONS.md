@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-20 — Tally stays private; hooves go to the vote
+
+The Director:
+
+- "Keep the tally private to me."
+- "Hooves: leave the foley taps on the board and let the testers vote. If 'None of these' wins, the ruler riding out stays silent for now. Later we may look for a CC0 horse sound to upload; I'll decide then."
+
 ## 2026-12-20 — Sound board goes into the published game for testers
 
 The Director:
