@@ -42,7 +42,6 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | [MOD-PAGE][modpage] | Players and Reports pages under real storage limits and concurrent staff | Policy checks and Solo menu | Can't be tested here: needs the published game |
 | [MOD-PAGE-UX][modpage] | Staff readability, scrolling and pasting from the clipboard | Solo menu | Needs your test |
 | [MOD-RR1][modrr] | Report removal with real concurrent staff and rejoin | Store checks and Solo UI | Can't be tested here: needs the published game |
-| [MOD-SS1][modrr] | Server search and join for public, private and reserved servers | Solo UI with made-up entries | Can't be tested here: needs the published game |
 | [MOD-VC1][modrr] | Voice chat off: you must change the privacy setting, then check a voice-enabled account | Chat hidden in Solo; voice still on | Needs your test |
 | [MOD-WARN-AUDIT][mod] | Warnings with concurrent staff, rejoin, real filtering, other servers | Synthetic checks and Solo UI | Can't be tested here: needs the published game |
 | [MOD-WARN-AUDIT-UX][mod] | Warning flow and permissions for real staff | Solo UI | Needs your test |
@@ -59,8 +58,6 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | [FARM-UX][farm] | Farm build, upgrade, Max: readability and low-income pacing | Solo walkthrough | Needs your test |
 | [FARM-NET][farm] | Owner leaves developed land; next owner gets Farm income; stale purchase refused | Not exercised | Can't be tested here: needs the published game |
 | [VALE32-UX][vale32] | Map geography, coastal targeting, result fronts, shared vote clarity | Agent checks | Needs your test |
-| [RESTART-LATE][vale32] | A late spectator arrives in final inspection, votes, joins the reset | Attempt didn't confirm arrival | Put off |
-| [STAFF-ROUTING][vale32] | Server discovery expiry and staff joining public, private, reserved servers | Studio policy checks | Can't be tested here: needs the published game |
 | [VALE32-VISUAL-EDGES][vale32] | Front markers pushed apart; animations off; reset-failure message | Compiled only | Put off |
 | [VALE-COAST-UX][coast] | Coast readability, departure choice, transport markers | Agent UI checks | Needs your test |
 | [VALE-NAVAL-NET][coast] | Sea departure, arrival, cancel between published accounts | Three Studio clients | Can't be tested here: needs the published game |
@@ -70,8 +67,6 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | [POLITICS-NET][politics] | Stale and duplicate permission requests over a real network; touch | Studio fixtures | Can't be tested here: needs the published game |
 | [RECRUIT-UX][recruit] | Recruit slider meaning, preview versus action, compact scroll | Agent input checks | Needs your test |
 | [RECRUIT-NET][recruit] | Recruiting under real lag and disconnects; touch | Synthetic checks | Can't be tested here: needs the published game |
-| [REPLAY-PROD][replay] | Play Again moves the requester to a fresh server | Fake transport only | Can't be tested here: needs the published game |
-| [REPLAY-UX][replay] | Result wording, inspecting while waiting, retry feedback | Agent geometry checks | Needs your test |
 | [COUNCIL-UX][council] | Council readability in Realm, who is a member | Agent checks | Needs your test |
 | [COUNCIL-SIX][council] | Six or more live vassals: timed replacement, several challengers | Synthetic policy | Put off |
 | [COUNCIL-NET][council] | Council delivery over a real network; touch, gamepad | Three Studio clients | Can't be tested here: needs the published game |
@@ -84,12 +79,11 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | [PRESTIGE-UI-01][prestige] | Titles panel: explanation, personal versus realm counts | Layout checks, four fonts | Needs your test |
 | [PRESTIGE-REJOIN-01][prestige] | Same account rejoins: fresh Lord, zero Prestige | Local Server disconnect cleanup | Can't be tested here: needs the published game |
 | [PRESTIGE-SYNC-01][prestige] | Fractional title-threshold override shown in the running game | Sources match; validation compiled | Put off |
-| [PRESTIGE-TOUCH-01][prestige] | Titles panel by touch | Desktop only | Put off |
+| [PRESTIGE-TOUCH-01][prestige] | Titles panel by touch | Tried in the phone simulator on 2026-12-20: simulated taps did not open the Menu, so the Titles screen was never reached. Not known yet whether that is the test tool or the game | Put off |
 | [PROV-POL-01][prov] | Do map cues and refusal reasons explain a real decision | 24 policy checks | Needs your test |
 | [PROV-MP-01][prov] | Ordinary-account match: locks, privacy, results, end freeze | Three Studio clients | Needs your test |
 | [PROV-UI-01][prov] | Walkthrough from selecting a province to the result | Solo mouse conquest | Needs your test |
 | [PROV-UI-02][prov] | Preferred font and scale, long names, crowded edge markers | VGA and 720p at defaults | Needs your test |
-| [PROV-TOUCH-01][prov] | Province flow by touch | None when written | Put off |
 | [PROV-COM-01][prov] | Event messages delivered and filtered between real accounts | Presentation only | Can't be tested here: needs the published game |
 | [PRES-01][pres] | Font hierarchy, density and sound feel with the creator settings | Agent checks | Needs your test |
 | [PRES-02][pres] | Ordinary account can't see or change creator settings; group-owner case | Server and remote checks | Can't be tested here: needs the published game |
@@ -104,11 +98,9 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | [ROV-LOAD-01][rov] | Players list with 50 connected players | 50-row display test | Can't be tested here: needs 50 real players |
 | [ROV-TOUCH-01][rov] | Players list by physical touch | None | Can't be tested here: needs a real phone |
 | [GUI-CLN-01][cln] | Retired screens gone: your acceptance | Studio audit | Put off |
-| [GUI-CLN-02][cln] | Back, click-away, pan and zoom feel | Passed in Studio | Put off |
 | [GUI-CLN-03][cln] | Readability at your preferred settings | Three sizes, three scales | Put off |
 | [GUI-CLN-MP-01][cln] | Real-account match usability: offers, treaties, wars | Three Studio clients | Put off |
 | [GUI-CLN-MP-02][cln] | Result screen usability after Domination | Two clients | Put off |
-| [GUI-CLN-04][cln] | Conquest input usability and balance | Solo | Put off |
 | [GUI-CLN-COM-01][cln] | Messages privacy and filtering with real accounts | Not rerun | Put off |
 | [CTX-POL-01][ctx] | Province actions and markers: your acceptance | 31 policy checks | Put off |
 | [CTX-MP-01][ctx] | Real-account match usability of map actions | Three Studio clients | Put off |
@@ -128,6 +120,21 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | [MIL-MP-05] | A side becomes a vassal after the battle is calculated | Paths exist separately | Put off |
 | [MIL-MP-07] | Both players see the reveal at the same moment | One client | Put off |
 | [MIL-MP-11] | Last-moment commit against auto-lock; recruit-max spam | Your AFK and recruit-after-lock passes | Put off |
+
+## Closed on 2026-12-20
+
+Not deleted: the full text of each is still in the archived backlog.
+
+| ID | Why it is closed |
+| --- | --- |
+| [REPLAY-PROD][replay] | Replaced: Play Again for one player no longer exists; the restart vote returns everyone to the waiting room (LOBBY checks cover it) |
+| [REPLAY-UX][replay] | Replaced, same reason |
+| [RESTART-LATE][vale32] | Replaced: there are no spectators now, and the vote leads to the waiting room |
+| [GUI-CLN-02][cln] | Replaced: the round province menu it describes was replaced by the province card |
+| [GUI-CLN-04][cln] | Replaced: typed troop numbers were replaced by the slider |
+| [PROV-TOUCH-01][prov] | Passed in the phone simulator on 2026-12-16 (map tap, Build, Recruit and slider by touch); a real phone is PHONE-01 |
+| [STAFF-ROUTING][vale32] | Replaced by STAFF-01 |
+| [MOD-SS1][modrr] | Replaced by STAFF-01 |
 
 [lobby]: archive/2026-12/PLAYTEST_BACKLOG.md#lobby--2026-12-16
 [map3d]: archive/2026-12/PLAYTEST_BACKLOG.md#3d-map--2026-12-16
