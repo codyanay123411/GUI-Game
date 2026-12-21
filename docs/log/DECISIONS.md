@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-20 — Sound design: events, music and groups approved; sources changed
+
+The Director:
+
+- "Approved: the event list, the music plan, the volume groups and the phone rules. Great audit."
+- "No ElevenLabs for now (maybe later for a tutorial)."
+- "Use the licensed Creator Store libraries (APM, Pro Sound Effects) for the big moments too: horns, drums, victory, title, betrayal, battle and ambience. Keep code-made sounds only for small interface clicks and chimes."
+- "build me a sound board in Studio: 2 or 3 library options for each key event and each music state, labeled, that I can play and pick from. I'll choose, then you build."
+- "Volume settings: yes, remember them between visits."
+
 ## 2026-12-20 — Kohl's Admin's VIP offer is off
 
 The Director: "Turn it off fully: set vip and addToCharts off in Kohl's settings file (chatCommandsNotification too, so nothing about VIP shows on join). I'm OK giving up the purchase share."

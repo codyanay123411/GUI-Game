@@ -1,6 +1,6 @@
 # Sound design: music and effects
 
-**Status: proposed 2026-12-20. Not approved. Nothing is built, generated or uploaded.**
+**Status: the event list, music plan, volume groups and phone rules were approved on 2026-12-20. Sources were changed by Cody (see section 4). Next: he picks sounds on the Studio sound board, then the build starts. Nothing is uploaded.**
 
 Cody asked for a sound overhaul so the game sounds as good as it now looks. Key moments should feel big, the interface should feel responsive, and tension should build through a match, without anything getting annoying over 30 minutes.
 
@@ -117,6 +117,8 @@ Agent's calls here: the 4-second crossfade, the 20-second hold, the 5-minute Fin
 
 ## 4. Sources, licences and cost
 
+**Cody's ruling, 2026-12-20, which replaces the recommended split below:** no ElevenLabs for now (maybe later for a tutorial). The partner libraries (APM, Pro Sound Effects) supply the music, the ambience and the big moments: horns, drums, victory, title, betrayal, battle. Code-made sounds are kept only for small interface clicks and chimes. He picks from 2 or 3 library options per key event and music state on a sound board in Studio.
+
 | Source | Use it for | Cost | Licence, as read on 2026-12-20 |
 | --- | --- | --- | --- |
 | **Roblox Creator Store, partner libraries only** (APM Music, Pro Sound Effects, DistroKid, Monstercat) | All music. Nature, sea, battle crowds, hooves, hammers, coins | Free. No upload needed | Roblox's page says these are "free-to-use" for creators "within their games". That covers the game. It does not clearly cover a trailer on YouTube; ask before using them outside Roblox |
@@ -144,7 +146,7 @@ One thing not settled: ElevenLabs' page says in one place that sound and music c
 
 **Player settings (new).** Today only the creator can change volume, for the whole server. Each player should have their own: three sliders (Music, Effects, Interface) and Mute all, in the Device panel. Ambience follows the Effects slider. The existing admin settings become the defaults.
 
-Open question for Cody: remembered for the session only, or saved between visits? Saving writes player data, which needs his yes.
+Cody's ruling, 2026-12-20: remembered between visits.
 
 **Default levels.** Interface quietest, effects in the middle, music under both. Big moments are loud because everything else is quiet, not because they are turned up.
 
