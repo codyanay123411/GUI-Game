@@ -13,13 +13,17 @@ local Match = require(script.Parent.MatchState)
 local Service = {}
 
 local PICK_SECONDS = 30
+-- The clock starts when the card is on the player's screen. A client that never says so is picked for after this long.
+local UNSEEN_SECONDS = 120
 
--- Rulers who joined with no land, until they hold some. deadline is set while they are choosing.
-type Entry = { deadline: number?, token: number }
+-- Rulers who joined with no land, until they hold some. deadline is set once their card is on screen.
+type Entry = { choosing: boolean, deadline: number?, token: number }
 
 local started = false
 local scheduled = false
 local watched: { [string]: Entry } = {}
+-- Tester tool: the test rulers that keep the map full.
+local filler: { ai: string, lords: { string } }? = nil
 local push: RemoteEvent
 
 local function findRuler(rulerId: string): any?
@@ -51,7 +55,7 @@ local function stateFor(rulerId: string?): any
 	local entry = if rulerId then watched[rulerId] else nil
 	local ruler = if rulerId and entry then findRuler(rulerId) else nil
 	if not rulerId or not entry or not ruler or ruler.liegeId ~= "" then return {} end
-	if entry.deadline then return { choosing = true, endsAt = entry.deadline, rulers = candidates(rulerId) } end
+	if entry.choosing then return { choosing = true, endsAt = entry.deadline or 0, rulers = candidates(rulerId) } end
 	return { waiting = true }
 end
 
@@ -66,18 +70,31 @@ local consider: (string) -> ()
 -- nil picks the first row, which is what the timer does.
 function Service.Choose(rulerId: string, liegeId: any): (boolean, string)
 	local entry = watched[rulerId]
-	if Match.IsEnded() or not entry or not entry.deadline then return false, "Nothing to choose." end
+	if Match.IsEnded() or not entry or not entry.choosing then return false, "Nothing to choose." end
 	local rows = candidates(rulerId)
 	local pick = if liegeId == nil then rows[1] else nil
 	for _, row in rows do if row.rulerId == liegeId then pick = row end end
 	if not pick then consider(rulerId); return false, "They can't take you now. Pick again." end
 	local ok, message = Hierarchy.JoinAsVassal(rulerId, pick.rulerId)
 	if not ok then consider(rulerId); return false, message end
-	entry.deadline = nil
+	entry.choosing, entry.deadline = false, nil
 	local home = Buildings.GetCapital(pick.rulerId) or Territory.GetOwnedTerritoryIds(pick.rulerId)[1]
 	if home then Travel.Place(rulerId, home) end
 	send(rulerId)
 	return true, ""
+end
+
+-- The card is on the player's screen, with nothing over it: start their clock.
+function Service.Shown(rulerId: string)
+	local entry = watched[rulerId]
+	if Match.IsEnded() or not entry or not entry.choosing or entry.deadline then return end
+	entry.deadline = workspace:GetServerTimeNow() + PICK_SECONDS
+	local token = entry.token
+	task.delay(PICK_SECONDS, function()
+		local current = watched[rulerId]
+		if current and current.token == token and current.choosing then Service.Choose(rulerId, nil) end
+	end)
+	send(rulerId)
 end
 
 consider = function(rulerId: string)
@@ -87,18 +104,18 @@ consider = function(rulerId: string)
 	if not ruler or Match.IsEnded() then watched[rulerId] = nil; return end
 	if #Territory.GetOwnedTerritoryIds(rulerId) > 0 then watched[rulerId] = nil; send(rulerId); return end
 	if ruler.liegeId ~= "" then
-		if entry.deadline then entry.deadline = nil; send(rulerId) end
+		if entry.choosing then entry.choosing, entry.deadline = false, nil; send(rulerId) end
 		return
 	end
 	if Territory.AssignStart(rulerId) then watched[rulerId] = nil; send(rulerId); return end
-	if #candidates(rulerId) == 0 then entry.deadline = nil; send(rulerId); return end
-	if not entry.deadline then
-		entry.deadline = workspace:GetServerTimeNow() + PICK_SECONDS
+	if #candidates(rulerId) == 0 then entry.choosing, entry.deadline = false, nil; send(rulerId); return end
+	if not entry.choosing then
+		entry.choosing = true
 		entry.token += 1
 		local token = entry.token
-		task.delay(PICK_SECONDS, function()
+		task.delay(UNSEEN_SECONDS, function()
 			local current = watched[rulerId]
-			if current and current.token == token and current.deadline then Service.Choose(rulerId, nil) end
+			if current and current.token == token and current.choosing then Service.Choose(rulerId, nil) end
 		end)
 	end
 	send(rulerId)
@@ -106,8 +123,44 @@ end
 
 local function watch(rulerId: string)
 	if Match.IsEnded() or watched[rulerId] or not findRuler(rulerId) or #Territory.GetOwnedTerritoryIds(rulerId) > 0 then return end
-	watched[rulerId] = { token = 0 }
+	watched[rulerId] = { choosing = false, token = 0 }
 	consider(rulerId)
+end
+
+local function keepFull()
+	local current = filler
+	if not current then return end
+	if Match.IsEnded() or not findRuler(current.ai) then filler = nil; return end
+	while true do
+		local land = Territory.PickStart()
+		if not land or not Territory.SetOwner(land, current.ai) then break end
+	end
+end
+
+-- Tester tool, reached only through AdminBridge: test rulers take every free province and any that frees up later,
+-- so the next player to join has no free land. Two of them are not AI, so there is someone to serve.
+function Service.DebugFill(on: boolean?): (boolean, string)
+	if Match.IsEnded() then return false, "Match ended." end
+	local want = if on == nil then filler == nil else on
+	local current = filler
+	if not want then
+		if not current then return true, "The map is not being filled." end
+		filler = nil
+		for _, id in current.lords do Hierarchy.DebugRemoveRuler(id) end
+		Hierarchy.DebugRemoveRuler(current.ai)
+		return true, "Test rulers removed. Their land is free again."
+	end
+	if current then return true, "The map is already kept full." end
+	local lords = {}
+	for _, name in { "Test Lord Ash", "Test Lord Birch" } do
+		local id = Hierarchy.DebugCreateMockRuler(name, 1, false)
+		local land = Territory.PickStart()
+		if land then Territory.SetOwner(land, id) end
+		table.insert(lords, id)
+	end
+	filler = { ai = Hierarchy.DebugCreateMockRuler("Test AI", 1, true), lords = lords }
+	keepFull()
+	return true, "Map filled and kept full. The next player to join picks a ruler to serve. Run fillmap off to undo."
 end
 
 local function refresh()
@@ -116,6 +169,7 @@ local function refresh()
 	task.defer(function()
 		scheduled = false
 		if Match.IsResetting() then return end
+		keepFull()
 		local ids = {}
 		for rulerId in watched do table.insert(ids, rulerId) end
 		for _, rulerId in ids do consider(rulerId) end
@@ -140,7 +194,7 @@ end
 
 function Service.ResetMatch()
 	assert(Match.IsResetting())
-	watched = {}
+	watched, filler = {}, nil
 end
 
 function Service.Start()
@@ -161,6 +215,10 @@ function Service.Start()
 			return
 		end
 		local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
+		if action == "Shown" then
+			if rulerId then Service.Shown(rulerId) end
+			return
+		end
 		if action ~= "Choose" or not rulerId or typeof(liegeId) ~= "string" then return end
 		local ok, message = Service.Choose(rulerId, liegeId)
 		if not ok then Match.Send(push, player, "Notice", message) end

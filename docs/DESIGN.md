@@ -598,14 +598,13 @@ Anyone refused goes back to the lobby and is told why. A failed move between ser
 
 - You get a card, "Choose a ruler to serve". It lists every player ruler who holds land and may take you: name in their map colour, rank, provinces, vassals. AI rulers are never listed.
 - The list starts with the fewest vassals, then the least land, then by name. The first row is picked for you, in gold. Tap another row to change it, then "Serve".
-- After 30 seconds the picked-for-you first row is used.
+- After 30 seconds the picked-for-you first row is used. The 30 seconds start when the card is on your screen with nothing over it: a new player's "What are you playing on?" card comes first and the clock waits for it to close. A player whose game never reports the card is picked for after 2 minutes (agent's call).
 - You become that ruler's vassal at once; they do not have to accept. They read "[Name] joined your realm. They have no land." You start in their Capital, or their first province, with the usual 350 troops and 100 gold.
-- While your own domain holds no land, you may attack any province next to the land of your liege (or the nearest liege above them who has land), with no war permission needed. This never covers betrayal or sea attacks. Once you hold a province, the ordinary rules apply. Your liege can also give you land.
+- While your own domain holds no land, you may attack any province next to the land of your liege (or the nearest liege above them who has land), with no war permission needed. This never covers betrayal or sea attacks, so a vassal with no land cannot betray (Cody, 2026-12-20). Every other rule still applies: no attacks on your own realm (your liege, their other vassals), and none on anyone your liege's side has an alliance or peace deal with, or on those rulers' vassals. Once you hold a province, the ordinary rules apply. Your liege can also give you land.
 - If only AI holds land, there is no card: a note says "No land is free. You get the next free province.", and you get it when one frees up.
 - If your liege leaves while you still have no land, you get a free province if there is one, or the card again.
-- A new player's "What are you playing on?" card shows first and the 30 seconds keep running behind it (agent's call).
 
-**History:** [design](superpowers/specs/2026-12-20-lieges-and-landless-joiners-design.md), approved 2026-12-20; [rulings](log/DECISIONS.md#2026-12-20--landless-vassals-and-vassal-defence).
+**History:** [design](superpowers/specs/2026-12-20-lieges-and-landless-joiners-design.md), approved 2026-12-20; [rulings](log/DECISIONS.md#2026-12-20--landless-vassals-and-vassal-defence), [later rulings](log/DECISIONS.md#2026-12-20--landless-betrayal-the-timer-and-the-fill-tool).
 
 **Leaving.** A Lobby button is in the waiting room, on the result card and in the side menu (two presses during a match). When everyone has left, the match is over: it leaves the list and resets to an empty waiting room with the starting settings.
 

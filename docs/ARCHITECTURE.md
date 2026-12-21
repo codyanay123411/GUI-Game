@@ -128,7 +128,7 @@ Every module in `ServerScriptService/Services`. The match and lobby modules are 
 | `NeutralDefenseService` | Militia of unclaimed provinces. Never a ruler or a troop pool | `Get`, `ApplySurvivors` |
 | `BuildingService` | Building levels, damage, Capitals, placement blockers, purchase receipts | `Purchase`, `PurchaseForRuler`, `GetLevel`, `GetArmyCap`, `GetRecruitPriceTenths`, `GetProvinceIncome`, `AcceptBattleCapture`; signal `Changed` |
 | `LandGrantService` | Land offers to player vassals and who gave each province | `Offer`, `Accept`, `Decline`, `Cancel`, `GetGiver` |
-| `LandlessJoinService` | The choice a player makes when they join with no free land: the list, the 30-second pick, waiting for land. Remotes `JoinServerEvent`, `JoinClientEvent` | `Choose`, `GetForPlayer` |
+| `LandlessJoinService` | The choice a player makes when they join with no free land: the list, the 30-second pick, waiting for land. Remotes `JoinServerEvent`, `JoinClientEvent` | `Choose`, `Shown`, `GetForPlayer`, `DebugFill` (tester, via `AdminBridge`) |
 | `LandPurchaseService` | A ruler buying a vassal's province, by council vote when rule is shared | `Buy`, `GetPrice` |
 | `RulerTravelService` | Every ruler's position and trip. Public; no troop numbers | `MustGo`, `Go`, `March`, `IsPresent`, `GetPosition`, `EnterBattle`, `Sail`, `EndBattle`, `LeaveBattle` |
 

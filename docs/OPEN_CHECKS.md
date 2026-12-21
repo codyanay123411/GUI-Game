@@ -23,7 +23,7 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | [MAP3D-06][map3d] | Horses and buildings up close, a sea trip, log search | Solo | Needs your test |
 | [MAP3D-02][map3d] | Phones, touch, gamepad, weak PCs: speed, loading, memory | None | Can't be tested here: needs real devices |
 | [MOD-FILTER-LIVE][mod] | Real censoring of report and warning reasons on the published game: file a report with a filtered word, read it as staff before and after the reporter leaves | Reading after the author leaves passed in Studio with 2 players (2026-12-20); Studio does not censor | Needs your test (first thing after publishing) |
-| [LANDLESS-01][landless] | Joining a match with no free land, with real people: the card, picking a ruler, the first attack from the liege's borders | Passed in Studio with 2 players and by real clicks on a computer and a simulated phone (2026-12-20). Not seen with the largest text size | Needs your test |
+| [LANDLESS-01][landless] | Joining a match with no free land, with real people: the card, picking a ruler, the first attack from the liege's borders | Passed in Studio with 2 players and by real clicks on a computer and a simulated phone (2026-12-20). Not seen with the largest text size. `;fillmap` fills the map for this; typing it through Kohl's command bar is not yet tried | Needs your test |
 | [MIL-MP-12] | Vassal and ruler defend together; silent vassal; vassal leaves | Solo, made-up rulers | Put off |
 | [AI-MP-01] | AI lords with real players: land and sea attacks, liege leaves, value over a match | Solo, made-up rulers | Put off |
 | [EMPTY-MP-01] | Everyone leaves, someone rejoins: new match | Reset in Solo; no real rejoin | Put off |

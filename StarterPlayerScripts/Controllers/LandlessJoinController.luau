@@ -138,8 +138,10 @@ function Controller.Start()
 		serve.Size = UDim2.new(1, 0, 0, math.ceil(46 * scale))
 		local row = chosen()
 		Theme.applyPrimaryButton(serve, row ~= nil)
-		local left = math.max(0, math.ceil((tonumber(state.endsAt) or 0) - workspace:GetServerTimeNow()))
-		serve.Text = if row then string.format("Serve %s (%d)", row.name, left) else "Pick a ruler"
+		-- No number until the server starts the clock.
+		local ends = tonumber(state.endsAt) or 0
+		serve.Text = if not row then "Pick a ruler" elseif ends <= 0 then "Serve " .. row.name
+			else string.format("Serve %s (%d)", row.name, math.max(0, math.ceil(ends - workspace:GetServerTimeNow())))
 		note.Text = problem or "No land is free. You'll attack from their borders."
 	end
 	local function render()
@@ -182,10 +184,19 @@ function Controller.Start()
 	gui:GetAttributeChangedSignal("MatchEnded"):Connect(render)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() if cover.Visible then paint() end end)
 	Theme.PresentationChanged.Event:Connect(function() if cover.Visible then paint() end end)
+	local askedAt = 0
 	task.spawn(function()
 		while true do
 			task.wait(0.25)
-			if cover.Visible then paint() end
+			if not cover.Visible then continue end
+			paint()
+			-- The 30 seconds start once the "What are you playing on?" card is out of the way (Director, 2026-12-20).
+			local device = gui:FindFirstChild("DevicePicker")
+			local hidden = device ~= nil and device:IsA("GuiObject") and device.Visible
+			if (tonumber(state.endsAt) or 0) <= 0 and not hidden and os.clock() - askedAt > 2 then
+				askedAt = os.clock()
+				MatchIntent.Send(intent, "Shown")
+			end
 		end
 	end)
 	MatchIntent.Send(intent, "Ready")

@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-20 — Landless betrayal, the timer, and the fill tool
+
+The Director:
+
+- "Landless vassals: no betrayal, keep it as you built it."
+- The first attack must respect alliances and peace deals and never hit the liege's own vassals or allies. (It already did; tested.)
+- "Pause the 30-second timer while the 'What are you playing on?' card is open, and start it when that closes."
+- "Yes, build the tester tool that fills the map, admin-only."
+
 ## 2026-12-20 — The 9% reading confirmed; build the landless join
 
 The Director: "Yes: no 9% on defense, and AI lords unchanged is fine." He then asked for joining with no free land to be built, with a test of betraying and then swearing to a new liege.
