@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after Kohl's Admin's VIP offer was turned off.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after the sound design was proposed.
 
 ## Where the game is
 
@@ -16,6 +16,7 @@ The newest game code on GitHub is "Cover restarts, match start and server moves 
 4. **Try joining with no free land** (LANDLESS-01): run `;fillmap`, then have a second account join, or leave and come back yourself. `;fillmap off` undoes it.
 5. **Loading screen, after publishing:** join on a computer and a real phone and say how long it stays (LOAD-01); move between the lobby and a match, press Play again and start a match with a second account (LOAD-02). Then the agent finds what takes the 13 seconds.
 6. **After publishing, join with a second account that has no rank** and confirm no Kohl's VIP notice or panel appears (KOHL-VIP-01).
+7. **Rule on the sound design**: the event list, the music plan and the sources. Listen to the six sketches in `tmp/sound-samples/listen.html`. Design: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 

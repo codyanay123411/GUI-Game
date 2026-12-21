@@ -19,6 +19,7 @@ Asked for by Cody, waiting for his go-ahead or a design.
 
 - **Admin server list, the rest.** Each match's settings (length, AI rulers, player limit, who can join, joining late) behind a button on its row, and a more polished look. Lobby and match labels and a working Join are done.
 - **More interface polish**, one screen at a time.
+- **Sound: music and effects.** Proposed 2026-12-20, waiting for Cody's approval: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 - **3D map, next steps.** Each needs its own design and approval. Roads and paths must stay clear of mountains on every map, present and future.
 
 ## Later
