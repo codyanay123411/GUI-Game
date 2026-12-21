@@ -4,7 +4,7 @@
 
 ## Current baseline and boundaries
 
-Current contracts: [authority, council and permissions](GAME_DESIGN.md#approved-political-authority-and-council-foundation--2026-10-13), [personal-domain autonomy/betrayal](GAME_DESIGN.md#approved-personal-domain-permissionsautonomybetrayal--2026-10-13), [Vale32/restart](GAME_DESIGN.md#approved-vale32-automatic-naval-and-shared-restart--2026-10-13), [Capital lifecycle](BUILDINGS_BALANCE_PROPOSAL.md#final-building-stage--capital-damagerepair-and-elimination--2026-10-14), and [architecture](../docs/ARCHITECTURE.md).
+Current contracts: [authority, council and permissions](GAME_DESIGN.md#approved-political-authority-and-council-foundation--2026-10-13), [personal-domain autonomy/betrayal](GAME_DESIGN.md#approved-personal-domain-permissionsautonomybetrayal--2026-10-13), [Vale32/restart](GAME_DESIGN.md#approved-vale32-automatic-naval-and-shared-restart--2026-10-13), [Capital lifecycle](BUILDINGS_BALANCE_PROPOSAL.md#final-building-stage--capital-damagerepair-and-elimination--2026-10-14), and [architecture](ARCHITECTURE.md).
 
 - Personal authority is `100 × personally owned conquerable provinces + total surviving personal real troops / 10`. Reservations, transports and Castle backing remain real troops counted once. Virtual Castle strength and combat modifiers, descendant holdings/armies, rank, Gold and Prestige add no authority.
 - Existing direct-liege grants and strictly-stronger-subject autonomy cover personal external war/conquest and own-domain Alliance/NAP actions. They do not bypass treaties, costs, targeting, validation, match freeze or security. Existing betrayal transfers 30% of personal surviving troops; this plan does not retune it.
@@ -14,7 +14,7 @@ Current contracts: [authority, council and permissions](GAME_DESIGN.md#approved-
 
 ## 1. Defeat becomes forced vassalage
 
-**Settled and step 1 built, 2026-12-16:** see the approved [design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md). The text below is the earlier planning record.
+**Settled and step 1 built, 2026-12-16:** see the approved [design](../../superpowers/specs/2026-12-16-beaten-players-design.md). The text below is the earlier planning record.
 
 **Direction:** a defeated ruler becomes a subject of the ruler who defeated them and continues playing. This supersedes elimination as the intended future outcome; it does not yet replace live code.
 
@@ -36,7 +36,7 @@ Forced vassalage can immediately raise root-plus-descendant control to Dominatio
 
 ## 3. Compensated acquisition by a liege
 
-**Approved, 2026-12-16:** one [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md) covers this section and section 4. Both steps are built.
+**Approved, 2026-12-16:** one [design](../../superpowers/specs/2026-12-16-councils-and-buying-land-design.md) covers this section and section 4. Both steps are built.
 
 **Direction:** a liege can take subject territory by paying its current owner **30% of total territory value**, accounting for buildings/upgrades. The payment transfers liege Gold to owner; it is neither a sink nor newly minted Gold.
 
@@ -58,7 +58,7 @@ Exact authority/comparisons reveal military information and remain server-only u
 
 ## 5. Territorial titles inspired by CK3
 
-**Approved, 2026-12-16:** the [regions design](../docs/superpowers/specs/2026-12-16-regions-design.md). Both steps are built: land and gold, then names and islands. It keeps the current ranks and adds named groups of land beside them.
+**Approved, 2026-12-16:** the [regions design](../../superpowers/specs/2026-12-16-regions-design.md). Both steps are built: land and gold, then names and islands. It keeps the current ranks and adds named groups of land beside them.
 
 **Direction:** explore land hierarchy and grants inspired by CK3. Keep these concepts distinct:
 
@@ -87,13 +87,13 @@ A higher territorial title does not automatically give personal ownership of eve
 
 Purpose: encourage delegation and building tall. **Recommendation, not approved:** a soft allowance, with each excess province subtracting 10 percentage points from personal Gold income and adding 10 percentage points to recruitment cost, capped at −50%/+50%. Suggested Gold scope is base plus Farm income; suggested recruitment sequence is local Town price then surcharge. No troop disobedience, forced troop deletion, combat penalty or Prestige penalty is proposed.
 
-**Ruling (Director, 2026-12-15):** provinces over the allowance earn no Gold. After a playtest the allowance became 4 / 6 / 10 / 16 on Vale32, by share of the map. Both replace the 2-province and 75% rules and the penalties above. Built: [design](../docs/superpowers/specs/2026-12-15-land-limit-design.md).
+**Ruling (Director, 2026-12-15):** provinces over the allowance earn no Gold. After a playtest the allowance became 4 / 6 / 10 / 16 on Vale32, by share of the map. Both replace the 2-province and 75% rules and the penalties above. Built: [design](../../superpowers/specs/2026-12-15-land-limit-design.md).
 
 **Decisions needed:** rounding/minimum, whether and when penalties apply, final amounts/caps, interaction/order with rank Gold bonuses and exact recruitment batches/affordability, rank-loss behavior and exemptions if any. Do not enable penalties before useful delegation exists in Solo/quiet servers. Limited personal land also makes the 1.5× requirement harder: a liege's large greater realm does not itself raise personal authority. Review this intended tension without changing the formula automatically.
 
 ## 7. AI rulers and quiet-server events
 
-**Chosen next by the Director, 2026-12-16:** AI rulers who start the match with their own land. The [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md) was approved the same day. Both steps are built: they appear, grow, defend and fight back. This moves part of stage F ahead of stage E.
+**Chosen next by the Director, 2026-12-16:** AI rulers who start the match with their own land. The [design](../../superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md) was approved the same day. Both steps are built: they appear, grow, defend and fight back. This moves part of stage F ahead of stage E.
 
 **Direction:** investigate random AI lords on quiet servers; AI recipients are a prerequisite before enabling domain penalties so a Solo ruler can delegate.
 

@@ -1,6 +1,6 @@
 # 3D map, third step: towns and castles
 
-Status: **approved by the Director 2026-12-16.** Built and tested; not yet accepted by the Director ([evidence](../../../AI/PROGRESS.md)). Follows the [3D map design](2026-12-16-3d-map-design.md) and [riders](2026-12-16-riders-design.md).
+Status: **approved by the Director 2026-12-16.** Built and tested; not yet accepted by the Director ([evidence](../../archive/2026-12/PROGRESS.md)). Follows the [3D map design](2026-12-16-3d-map-design.md) and [riders](2026-12-16-riders-design.md).
 
 ## What it is and why
 

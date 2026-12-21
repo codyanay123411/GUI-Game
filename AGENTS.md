@@ -1,66 +1,71 @@
-# Repository Guidelines
+# Working on Oathbound Realms
 
-## Architecture and boundaries
+Oathbound Realms is a multiplayer feudal strategy game on Roblox, played through menus on a 3D campaign map. Cody is the Director: he decides what the game is and tests it. He is not a programmer, so write to him in plain language. You are the developer and you maintain this repo.
 
-This GUI-first Roblox strategy game uses Script Sync for disk Luau. `ServerScriptService/Services` owns authoritative state and validates client requests; `StarterPlayerScripts/Controllers` owns presentation/input; `ReplicatedStorage/Shared` contains safe shared config, types and utilities. Preserve accepted service ownership in [Architecture](docs/ARCHITECTURE.md). Keep bootstraps thin.
+This file and [the status page](docs/STATUS.md) load at the start of every session. Read anything else only when the task needs it.
 
-Disk `StarterPlayerScripts` maps to Studio `StarterPlayer.StarterPlayerScripts`. Keep `Bootstrap.local.luau`: replacing it with `Bootstrap.client.luau` can cause duplicate execution. Reserved empty sync folders use `_Placeholder.luau`; remove it when real modules occupy the folder, except Remotes, whose instances are Studio-managed.
-
-Admin mutations go through `AdminBridge` and existing service APIs; Kohl is command UI, not gameplay authority. Do not add client admin-mutation remotes. Ordinary UI exposes player-relevant/public information, not private global state. GUI integration and visibility rules are in Architecture.
-
-Follow existing Luau style: `--!strict`, tabs, double quotes, explicit types where practical, early validation returns, PascalCase modules and camelCase locals.
-
-## Locate context by task
-
-Start with this file, the requested outcome, and `git status`. Read the latest relevant entry in [Progress](AI/PROGRESS.md); search document headings/keywords before reading whole files. Read only relevant sections and linked evidence. Historical entries retain their dates and scope.
-
-| Task | Context to read |
+| You need | Read |
 | --- | --- |
-| Gameplay or scope | Relevant `AI/GAME_DESIGN.md` sections (design authority), `AI/DECISIONS.md` rulings, `AI/ROADMAP.md` dependencies and system report |
-| Architecture/integration | `docs/ARCHITECTURE.md` ownership/contracts and relevant decisions |
-| UI/input/audio | Architecture GUI/input sections; `AI/GUI_UX_SPRINT.md`, `AI/CONTEXTUAL_MAP_INTERACTION.md` or `AI/GUI_REDUNDANCY_CLEANUP.md` as relevant; `AI/GAME_PRESENTATION_SETTINGS.md` for settings/audio |
-| Communications | Design Communications section and `AI/COMMUNICATIONS_IMPLEMENTATION.md`; recovery audit only for recovered code/provenance |
-| Multiplayer/verification | System report and matching `AI/PLAYTEST_BACKLOG.md` scenarios; acceptance evidence in Progress |
-| Release/Git finalization | `AI/FINALIZATION.md`, latest Progress/Changelog, actual status/diff/remote state |
-| Documentation only | Relevant workflow/configuration and document sections; no full gameplay review |
-| Continue interrupted work | Latest relevant Progress entry, linked report's remaining work, current diff; Changelog/Decisions only where needed |
+| A game rule (alliances, battles, lobby, anything) | The matching section of [docs/DESIGN.md](docs/DESIGN.md). It holds the current rules only; each section links to its history. |
+| What to build next, and ideas not yet approved | [docs/ROADMAP.md](docs/ROADMAP.md) |
+| Which module owns what, servers, the 3D map | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| How to test, and checks still open | [docs/TESTING.md](docs/TESTING.md) |
+| Interface rules | [docs/GUI.md](docs/GUI.md) |
+| Cody's past rulings, what he has accepted, the work log | [docs/log/](docs/log/) |
+| Designs and build plans for each feature | `docs/superpowers/specs/` and `docs/superpowers/plans/` |
+| Anything older | [docs/archive/](docs/archive/). History only; never the current truth. |
 
-The [coverage map and command reference](docs/ARCHITECTURE.md#repository--studio-coverage) distinguish Git, Studio and snapshots. Repository inspection is sufficient for disk-only edits/static claims. GUI bindings, Explorer objects, place settings or recovered Studio work require live inspection or a sufficiently current saved export. Compare versions before syncing; never overwrite recovered work on assumption. Obtain a current export when needed within the task's authorization, rather than treating an old snapshot as current. If unavailable, document the gap and complete independent work. “Not represented in Git” does not mean “not implemented.” Input/visual behavior requires runtime verification; multiplayer authority/delivery needs appropriate multi-client or real-account checks.
+## Needs Cody's approval first
 
-## Mandatory GUI contract
+Ask in plain words and wait for a yes. A yes covers that one thing.
 
-Before GUI work, inspect the current live interface and relevant shared theme/component patterns. Use `PrototypeGuiTheme` tokens/helpers and existing presentation/settings infrastructure; document purposeful semantic exceptions. Verify changed UI beside existing screens in runtime, including generated/reopened content and supported font, density and opacity settings. Static checks do not establish visual consistency. The authoritative component/style reference is [Game presentation guidance](AI/GAME_PRESENTATION_SETTINGS.md#gui-component-contract).
+1. **Publishing the game to Roblox.** Every time, and only when he asks directly.
+2. **Uploading anything to Roblox**: models, images, sounds, animations. Uploads are permanent and owned by the group. Never upload again to get around moderation.
+3. **A new or changed game rule.** Write a short design in `docs/superpowers/specs/`, get his yes, then build. If a rule is not written down, ask; do not invent it.
+4. **Balance numbers players feel** (troops, gold, land, speed). Measure the effect, show it, and get his yes.
+5. **Work that is not under "Now" in the roadmap.** New AI features are paused: fixes only.
+6. **Roblox settings**: voice chat, HTTP requests, player limits, who can join, and anyone's admin rank or permissions.
+7. **Deleting or overwriting anything you did not make in this task**: the archive, logs, rulings, local snapshots and test files, and models that live only in Studio.
+8. **Editing Kohl's Admin's own code**, or anything that writes players' saved data.
+9. **Anything that costs money**, or creating a new place or game.
 
-## Development loop
+Never, whoever asks: force-push, rewrite Git history, or put Cody's name, email or tokens into anything sent outside. Cody types his own passwords and tokens.
 
-1. Establish the requested outcome, completion criteria and authorized scope. Preserve approved design; roadmap concepts do not authorize implementation. Ask about material unspecified mechanics rather than inventing them.
-2. Read relevant context, inspect the affected disk/Studio coverage, and implement the authorized scope.
-3. Run checks appropriate to the change using the Architecture command reference. Documentation changes normally need link/claim checks and `git diff --check`, not gameplay sessions.
-4. Review the actual diff for requirement violations and concrete defects. Fix supported findings and rerun affected checks. Repeat reviews/testing only for new changes, failures or unresolved concerns.
-5. Update relevant state/evidence records and stop. Never claim completion solely because code was written; state verification limitations explicitly.
+## Yours to decide
 
-## Verification and acceptance
+- **Saving to GitHub.** Commit and push to `main` at sensible save points, once the work is checked and Cody has discussed it, reported good results or moved on. First review what goes public (the repo is public), confirm Studio and disk match, and compile every changed `.luau` file (`tmp/admin-audit/luau/luau-compile.exe --null <file>`; the tool is on Cody's PC only). Tell him afterwards what you saved.
+- Fixing bugs, cleaning up code without changing rules, writing docs and test tools.
+- How to build something he approved. Say which choices were yours ("agent's call").
 
-Verify as far as the environment reasonably allows before asking the Director to test. Use static checks, pure fixtures, Studio Play, Local Server, existing server/admin hooks and Output as appropriate. Check rejected requests, invariants, cleanup and multiplayer consistency where relevant. Hidden state remains testable through server/admin/debug observability; temporary diagnostics must be removable/disableable, non-authoritative and server-only where needed. Never expose private state to ordinary UI/remotes for testing. Do not defer agent-testable cases merely for convenience.
+## How to work
 
-Record separately: **implemented**, **automatically tested** (which checks), **Studio tested**, **multiplayer tested** (clients/accounts), and **Director-verified/accepted** (explicit evidence). Historical, synthetic, deferred or assumed checks are not current passes. Studio development sessions are not the first real published playtest defined in Game Design. Director testing focuses on player-facing flows, UX/feel and final acceptance.
+- **Small steps.** One screen or one rule at a time, then show him.
+- **Build for later.** Shape each piece so the lobby, AI and the 3D world can grow without rework, and say how a choice affects them.
+- **Players are the game.** AI only fills empty seats. Avoid limits on players.
+- **Game text is short.** A glance, never a paragraph.
+- **The 3D map** takes its look and behaviour from Mount & Blade II: Bannerlord, and nothing else from it. Models are made in Blender as reusable kits, checked up close in the game before he sees them.
+- **Studio is the live copy.** Script Sync does not push disk edits into Studio. Make each edit in Studio and on disk, then compare the two. Models, the interface and place settings live only in Studio, so remind Cody to press Ctrl+S; do not save or publish for him.
+- **His Studio and his tests are his.** Check Studio's state before you press Play or edit. Stop only what you started.
+- Code: `--!strict`, tabs, double quotes, early returns, PascalCase modules, camelCase locals. The server owns state and checks every request. Admin actions go through `AdminBridge`; never add a client remote that changes the game for admins. Ordinary screens never show private state. Keep `Bootstrap.local.luau` named as it is.
 
-Classify remaining checks as **DIRECTOR VERIFICATION REQUIRED**, **NOT TESTABLE IN CURRENT ENVIRONMENT** (reason), or **DEFERRED — NON-BLOCKING — V0.5 PLAYTEST VERIFICATION BACKLOG**. Cumbersome multiplayer/emergent cases may be non-blocking only after reasonable agent verification, verified core authority/invariants, a working ordinary loop and no known critical defect. Deferred never means PASS. Security/exploit risk, duplication/loss/corruption, broken ordinary gameplay, a concrete defect or Director promotion makes a case blocking. Record scenario IDs and evidence in the existing Playtest Backlog.
+## Testing and honest reporting
 
-## Work records
+Test as far as you can before asking Cody to. Then say, separately:
 
-Use the existing system report for detailed evidence; Progress for current state, Changelog for meaningful completed changes, Decisions for significant decisions and superseded rulings, and Playtest Backlog for remaining scenarios. Keep entries concise:
+- **Built**
+- **Checked automatically** (what)
+- **Tested in Studio** (alone)
+- **Tested with several players** (how many Studio clients or real accounts)
+- **Tried or accepted by Cody** (only with his own words as evidence)
 
-- Outcome and relevant changed files.
-- Significant decisions and reasons.
-- Checks actually run, method/environment and results, with evidence links.
-- Failed, unavailable, deferred or unverified checks.
-- Remaining work and a concrete next step.
+Your tests are never his acceptance. A check you skipped is never a pass. For anything left, say which it is: **needs your test**, **can't be tested here** (and why), or **put off**. A security hole, lost or duplicated progress, or a broken normal game is never "put off".
 
-Reference logs/reports instead of duplicating diffs or lengthy Output. Preserve dated acceptance records. Do not edit Game Design to justify implementation; product/design changes require explicit user direction (workflow cross-references are not mechanics changes).
+**The lobby and match servers** are the hard case. In Studio, Play opens a match; set the attribute `StudioLobby` to `true` on `ServerScriptService` to open the lobby, and remove it afterwards. Several players are tested with Studio's multi-client test. A move between servers in Studio opens the copy last saved to Roblox, not your unsaved edits, so a full round trip needs Cody's Ctrl+S first. The server list, staff joins, real invites, private servers and full servers work only on the published game. Details: [docs/TESTING.md](docs/TESTING.md).
 
-## Permission and handoff
+## At the end of every task
 
-The Director gave standing permission (2026-12-15) for the agent to choose save points, then commit and push to `main` without asking. Use it when the work is checked and the Director has discussed it, reported good results, or moved on to the next thing. Before each one: review what would go public, confirm Studio and disk match, and compile. Never force-push or rewrite history. Say afterward what was saved. Publishing to Roblox still needs a direct request. Do not infer publication or unrelated feature authorization from a development task. Preserve recovery assets and unrelated work; unresolved evidence conflicts belong in the record, not an invented resolution.
-
-Use imperative commit subjects. PRs describe scope, affected systems, verification and outstanding cases; include GUI screenshots where relevant. Report results and limitations without turning agent verification into Director acceptance.
+1. **Rewrite [docs/STATUS.md](docs/STATUS.md)** so it is true now. Replace it; do not append.
+2. Add a short entry to this month's file in `docs/log/`: what changed, what was checked and how, what was not, and what comes next.
+3. If Cody ruled on something, add it to `docs/log/DECISIONS.md`. If he tried or accepted something, add it to `docs/log/ACCEPTED.md` in his words.
+4. If a rule changed, update its section in `docs/DESIGN.md`, and link the design that changed it.
+5. Evidence: describe checks in words. For a feature Cody accepts, commit at most a few compressed screenshots in `docs/evidence/`. Everything else stays on his PC.

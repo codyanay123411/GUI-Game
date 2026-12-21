@@ -4,7 +4,7 @@ Status: **approved by the Director, 2026-12-16.** Both steps are built.
 
 ## Why
 
-This is stage E of the [plan](../../../AI/POLITICAL_EXPANSION_PLAN.md), which says to design these two together. If a ruler could simply buy land from vassals, they could strip a rival vassal before that vassal got strong. A council with a real vote stops that.
+This is stage E of the [plan](../../archive/2026-12/POLITICAL_EXPANSION_PLAN.md), which says to design these two together. If a ruler could simply buy land from vassals, they could strip a rival vassal before that vassal got strong. A council with a real vote stops that.
 
 ## How it plays
 

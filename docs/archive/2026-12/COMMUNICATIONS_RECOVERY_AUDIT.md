@@ -8,9 +8,9 @@ This is an evaluation of recovered work, not implementation acceptance. The froz
 
 ## Preservation and coverage
 
-The original [five-script snapshot](../docs/verification/2026-10-09-studio-communications-snapshot.json) remains unchanged. A fresh edit-mode export after testing matched all five Source strings exactly; [integrity evidence](../docs/verification/2026-10-09-communications-integrity.json) records their UTF-8 hashes and absence of temporary RecoveryAudit scripts in edit mode. This is a source snapshot, not a full binary place backup.
+The original [five-script snapshot](../../verification/2026-10-09-studio-communications-snapshot.json) remains unchanged. A fresh edit-mode export after testing matched all five Source strings exactly; [integrity evidence](../../verification/2026-10-09-communications-integrity.json) records their UTF-8 hashes and absence of temporary RecoveryAudit scripts in edit mode. This is a source snapshot, not a full binary place backup.
 
-Inspected the complete CommunicationsService, CommunicationsController, CommunicationsConfig, both bootstraps, RealmGraph, relevant DiplomacyService changes, AdminBridge, AdminService, AdminConfig, AdminKohlAddon, PrototypeGuiTheme, and TerritoryMapController. Supplemental sources are preserved in [dependency JSON](../docs/verification/2026-10-09-studio-communications-dependencies.json), with readable `.txt` copies in [recovered-communications](../docs/verification/recovered-communications/). GUI instances, remotes, script metadata, and native chat configuration are recorded in [metadata](../docs/verification/2026-10-09-studio-communications-metadata.json). These copies are outside Script Sync source directories.
+Inspected the complete CommunicationsService, CommunicationsController, CommunicationsConfig, both bootstraps, RealmGraph, relevant DiplomacyService changes, AdminBridge, AdminService, AdminConfig, AdminKohlAddon, PrototypeGuiTheme, and TerritoryMapController. Supplemental sources are preserved in [dependency JSON](../../verification/2026-10-09-studio-communications-dependencies.json), with readable `.txt` copies in [recovered-communications](../../verification/recovered-communications/). GUI instances, remotes, script metadata, and native chat configuration are recorded in [metadata](../../verification/2026-10-09-studio-communications-metadata.json). These copies are outside Script Sync source directories.
 
 Compared against `AI/GAME_DESIGN.md` Communications section, `AI/DECISIONS.md` Communications freeze, Communications milestones in `AI/ROADMAP.md`, the unimplemented status in `AI/PROGRESS.md`, and `docs/ARCHITECTURE.md` Communications section. Those documents agree on intended behavior and explicitly leave several UI/command choices unresolved. Their frozen rules have not been changed by this audit.
 
@@ -47,7 +47,7 @@ No new gameplay/economy/Military effects, espionage system, keyword censorship, 
 
 ## Reproduced tests and failures
 
-Used three real Studio Local Server clients. Rulers were assigned controlled territories through existing authoritative debug APIs. A fourth server-side mock ruler extended the graph fixture; it was not a fourth receiving client. Temporary tests used existing service APIs and did not rewrite candidate Source. Machine-readable evidence: [phase 1](../docs/verification/communications-phase1-results.json), [phase 2](../docs/verification/communications-phase2-results.json), [phase 3](../docs/verification/communications-phase3-results.json). Diagnostic scripts and raw server observations are preserved alongside the recovered sources.
+Used three real Studio Local Server clients. Rulers were assigned controlled territories through existing authoritative debug APIs. A fourth server-side mock ruler extended the graph fixture; it was not a fourth receiving client. Temporary tests used existing service APIs and did not rewrite candidate Source. Machine-readable evidence: [phase 1](../../verification/communications-phase1-results.json), [phase 2](../../verification/communications-phase2-results.json), [phase 3](../../verification/communications-phase3-results.json). Diagnostic scripts and raw server observations are preserved alongside the recovered sources.
 
 | Scenario | Observation | Result/limit |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Used three real Studio Local Server clients. Rulers were assigned controlled ter
 | COM-REC-08 same-root Direct | King and direct subject had graph distance zero; Direct open rejected as `Not neighboring.` | Reproduced interpretation mismatch described above. |
 | COM-REC-09 layout | Help plus a few messages overflowed the fixed 86-pixel top-aligned transcript, with no scrolling. Observer text overflowed its 46-pixel area; contact/observer positions overlap. | **Reproduced usability defect.** |
 
-Screenshots: [Diplomatic](../docs/verification/communications-diplomatic-local.png), [Council and title change](../docs/verification/communications-council-local.png).
+Screenshots: [Diplomatic](../../verification/communications-diplomatic-local.png), [Council and title change](../../verification/communications-council-local.png).
 
 These are agent observations, not Director acceptance. The candidate deliberately permits Studio raw-text/filter and Direct-permission fallbacks for synthetic users. Consequently these tests do not establish production filtering, account age/privacy/block permissions, native rate limits, or published-server behavior. No unsafe text was used to probe those paths. Large-player performance, all relationship prefixes, mobile layout, actual disconnect/rejoin history, native team/whisper paths, and exhaustive rejected admin operations remain unverified. Existing deferred Military scenarios remain deferred.
 

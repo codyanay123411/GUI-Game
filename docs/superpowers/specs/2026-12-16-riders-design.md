@@ -1,6 +1,6 @@
 # 3D map, second step: riders
 
-Status: **approved by the Director 2026-12-16**, with the medieval rider. **Built 2026-12-16** ([evidence](../../../AI/PROGRESS.md)); not yet accepted by the Director. One difference: in battle, riders face off at the province's standing spot instead of following the moving line. Follows the [3D map design](2026-12-16-3d-map-design.md).
+Status: **approved by the Director 2026-12-16**, with the medieval rider. **Built 2026-12-16** ([evidence](../../archive/2026-12/PROGRESS.md)); not yet accepted by the Director. One difference: in battle, riders face off at the province's standing spot instead of following the moving line. Follows the [3D map design](2026-12-16-3d-map-design.md).
 
 ## What it is and why
 

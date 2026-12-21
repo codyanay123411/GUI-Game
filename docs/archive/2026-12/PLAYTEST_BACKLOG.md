@@ -141,7 +141,7 @@ Canonical list of tests classified **DEFERRED — NON-BLOCKING — V0.5 PLAYTEST
 
 **Deferred does not mean PASS. Deferred means non-blocking until the appropriate testing stage.**
 
-Standing verification/defer policy: [AGENTS.md](../AGENTS.md#verification-and-acceptance). This document owns scenario status/evidence, not a duplicate operating policy.
+Standing verification/defer policy: [AGENTS.md](AGENTS.md#verification-and-acceptance). This document owns scenario status/evidence, not a duplicate operating policy.
 
 **Communications V0.x** is **PRE-V0.5 REQUIRED — IMPLEMENTED — PARTIALLY AGENT-VERIFIED — NOT DIRECTOR-ACCEPTED**. Native real-account peer filtering/privacy and observer verification remain outstanding; see the Communications rows below and `AI/COMMUNICATIONS_IMPLEMENTATION.md`.
 

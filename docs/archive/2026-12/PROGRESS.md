@@ -34,7 +34,7 @@ Asked for by the Director after seeing a friend's phone: the interface covered m
 
 ## Lobby, third step: Play and invites — 2026-12-16
 
-[Design](../docs/superpowers/specs/2026-12-16-lobby-design.md). Everything in step 3 is built except the check on the published game. Changed: `LobbyService`, `MatchDirectory`, `MatchListPolicy`, `MatchDoorService`, `MatchSetupService`, `MatchSettingsConfig`, `LobbyController`, `WaitingRoomController`, `StrategyPresentationController`.
+[Design](../../superpowers/specs/2026-12-16-lobby-design.md). Everything in step 3 is built except the check on the published game. Changed: `LobbyService`, `MatchDirectory`, `MatchListPolicy`, `MatchDoorService`, `MatchSetupService`, `MatchSettingsConfig`, `LobbyController`, `WaitingRoomController`, `StrategyPresentationController`.
 
 - **Play** joins the fullest waiting match open to anyone, or else one still in its first third, or else opens a new one. Two people pressing it at the same moment end up in the same new match.
 - **Matches without a host** start when everyone is ready, or 45 seconds after a second player arrives. Alone, you start when you like. Play again works the same way. The list calls them "Open match".
@@ -49,7 +49,7 @@ Asked for by the Director after seeing a friend's phone: the interface covered m
 
 ## Lobby, second step: the lobby itself — 2026-12-16
 
-[Design](../docs/superpowers/specs/2026-12-16-lobby-design.md). A public server is now the lobby: host a match, join one from the list, or return to the one you left. Each match is its own reserved server of the same place. New: `ServerRole`, `ServerMoves`, `MatchDirectory`, `MatchListPolicy`, `MatchDoorService`, `LobbyService`, `LobbyController`. Changed: `MatchState` (who has a place in the match), `MatchSetupService`, `MatchReplayService`, hierarchy, communications, staff servers, `PanelWidgets`, `WaitingRoomController`, `VictoryController`, `StrategyPresentationController`.
+[Design](../../superpowers/specs/2026-12-16-lobby-design.md). A public server is now the lobby: host a match, join one from the list, or return to the one you left. Each match is its own reserved server of the same place. New: `ServerRole`, `ServerMoves`, `MatchDirectory`, `MatchListPolicy`, `MatchDoorService`, `LobbyService`, `LobbyController`. Changed: `MatchState` (who has a place in the match), `MatchSetupService`, `MatchReplayService`, hierarchy, communications, staff servers, `PanelWidgets`, `WaitingRoomController`, `VictoryController`, `StrategyPresentationController`.
 
 - **New settings:** player limit (4, 8, 12, 16), who can join (anyone, friends), join after the start. The host can also remove someone while waiting.
 - **Ways back:** a Lobby button in the waiting room, on the result card and in the side menu (two presses during a match).
@@ -66,7 +66,7 @@ Asked for by the Director after seeing a friend's phone: the interface covered m
 
 ## Lobby, first step: waiting room, settings and the timed ending — 2026-12-16
 
-[Design](../docs/superpowers/specs/2026-12-16-lobby-design.md), approved by the Director. A server now opens in a waiting room. The host picks the settings and starts the match. After a match, Play again leads back there. New: `MatchSettingsConfig`, `MatchClock`, `MatchSettings`, `MatchSetupService`, `WaitingRoomController`. Changed: `MatchState`, `MatchReplayService`, `VictoryService`, `Domination`, hierarchy, council, AI rulers, communications, admin, and the map, victory and top bar screens.
+[Design](../../superpowers/specs/2026-12-16-lobby-design.md), approved by the Director. A server now opens in a waiting room. The host picks the settings and starts the match. After a match, Play again leads back there. New: `MatchSettingsConfig`, `MatchClock`, `MatchSettings`, `MatchSetupService`, `WaitingRoomController`. Changed: `MatchState`, `MatchReplayService`, `VictoryService`, `Domination`, hierarchy, council, AI rulers, communications, admin, and the map, victory and top bar screens.
 
 - **Settings now:** length (30 minutes, 1 hour, no limit) and AI rulers (none, 3, 6). The map shows as one choice until there are more.
 - **Waits for the lobby (steps 2 and 3):** number of players, who can join, joining after the start, removing someone, and starting without a host. Until then the first person in is the host, and the one who waited longest takes over.
@@ -130,7 +130,7 @@ The Director chose "Start them apart". A new ruler gets a random free province w
 
 ## 3D map, third step: towns and castles built — 2026-12-16
 
-[Design](../docs/superpowers/specs/2026-12-16-towns-and-castles-design.md). Farms, Towns, Castles and Capitals stand on the 3D map at their real level. Look only, apart from one fix below; no balance effect. New: `MapSettlements`, `SettlementLooks`. Changed: `MapLandShape` (clear building spots, so some trees and mountains moved again), `MapLand` (bare earth around buildings), `MapViewLand`, `MapBuildingMarkers`, `TerritoryMapController`, `BuildingService` (the fix).
+[Design](../../superpowers/specs/2026-12-16-towns-and-castles-design.md). Farms, Towns, Castles and Capitals stand on the 3D map at their real level. Look only, apart from one fix below; no balance effect. New: `MapSettlements`, `SettlementLooks`. Changed: `MapLandShape` (clear building spots, so some trees and mountains moved again), `MapLand` (bare earth around buildings), `MapViewLand`, `MapBuildingMarkers`, `TerritoryMapController`, `BuildingService` (the fix).
 
 - **Models:** 37 Blender pieces, uploaded with the Director's approval as "Map Settlement Kit" (122233322223169), owned by the group.
 - **Shown:** levels 1 to 5, banners in the holder's color, burnt roofs and smoke when damaged, broken walls for a ruin, a windmill that turns. A new level rises out of the ground in about a second.
@@ -146,7 +146,7 @@ The Director chose "Start them apart". A new ruler gets a random free province w
 
 ## 3D map, second step: riders and ships built — 2026-12-16
 
-[Design](../docs/superpowers/specs/2026-12-16-riders-design.md). Every ruler is now a rider on the 3D map, and a ship at sea. Look only: the server, trips, times and rules are unchanged, so there is no balance effect. New: `MapRiders`. Changed: `MapViewLand`, `MapRulerCrests`, `TerritoryMapController`, `MapLandMarks` (its simple ship is gone), `MapLandShape` (a clear standing spot in each province, so some trees and mountains moved).
+[Design](../../superpowers/specs/2026-12-16-riders-design.md). Every ruler is now a rider on the 3D map, and a ship at sea. Look only: the server, trips, times and rules are unchanged, so there is no balance effect. New: `MapRiders`. Changed: `MapViewLand`, `MapRulerCrests`, `TerritoryMapController`, `MapLandMarks` (its simple ship is gone), `MapLandShape` (a clear standing spot in each province, so some trees and mountains moved).
 
 - **Models:** 14 Blender pieces, uploaded with the Director's approval as "Map Rider Kit" (114157989438918), owned by the group.
 - **Riding:** gallops along the trip at the real speed and leans with the hills. Only the few steps beside the province's name are added.
@@ -163,7 +163,7 @@ The Director chose "Start them apart". A new ruler gets a random free province w
 
 ## 3D map, first step: built — 2026-12-16
 
-[Design](../docs/superpowers/specs/2026-12-16-3d-map-design.md). The map is now 3D land modeled on Bannerlord's campaign map. Look and behavior only; no rule, price, distance or balance changed. New: `MapLandShape`, `MapLand`, `MapLandCamera`, `MapLandMarks`, `MapSky`, `MapViewLand`, `MapViewFlat`. Changed: `TerritoryMapController`, `StrategyPresentationController` (key text), and the three admin files for `flatmap`.
+[Design](../../superpowers/specs/2026-12-16-3d-map-design.md). The map is now 3D land modeled on Bannerlord's campaign map. Look and behavior only; no rule, price, distance or balance changed. New: `MapLandShape`, `MapLand`, `MapLandCamera`, `MapLandMarks`, `MapSky`, `MapViewLand`, `MapViewFlat`. Changed: `TerritoryMapController`, `StrategyPresentationController` (key text), and the three admin files for `flatmap`.
 
 - **Land:** hills, beaches, sea, tracks and 7,140 trees, rocks and mountains, made on each player's device from the map data. Nine Blender models, uploaded with the Director's approval as "Map Scenery Kit" (128974190890850), owned by the group.
 - **Camera:** drag or WASD moves, scroll zooms, Q/E or right-drag turns, V follows your ruler, Recenter shows everything north up. A match opens on your ruler.
@@ -235,7 +235,7 @@ The Director asked for one last GUI polish before the 3D map. All main screens w
 
 ## New direction: AI paused, GUI then the 3D map — 2026-12-16
 
-No game code changed. The Director turned down deals with AI rulers and paused new AI features; see [Decisions](DECISIONS.md). AI lords and AI rulers stay as built, fixes only.
+No game code changed. The Director turned down deals with AI rulers and paused new AI features; see [Decisions](../../log/DECISIONS.md). AI lords and AI rulers stay as built, fixes only.
 
 - **Where the GUI stands:** all seven polish steps were done on 2026-12-15. About a dozen features since then added to those screens, each checked on its own, but the screens haven't been looked over together since.
 - **Next:** one more polish pass over the screens those features changed, then a small design for the first step of the 3D map.
@@ -243,7 +243,7 @@ No game code changed. The Director turned down deals with AI rulers and paused n
 
 ## Alliances, step 3: helping an ally attack — 2026-12-16
 
-When an ally attacks another ruler, you can ride there and fight beside them. The land goes to whoever started the attack. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-alliances-design.md). Changed: `MilitaryService`, `RulerTravelService`, `WarfareService`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `AllyHelpNotice`.
+When an ally attacks another ruler, you can ride there and fight beside them. The land goes to whoever started the attack. This finishes the approved [design](../../superpowers/specs/2026-12-16-alliances-design.md). Changed: `MilitaryService`, `RulerTravelService`, `WarfareService`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `AllyHelpNotice`.
 
 - **Filled in while building:** only attacks on another ruler can be joined, not on militia; a vassal needs their liege's war permission to join, as for their own attacks; only the ally's own attacks count, not their vassals'. Once you arrive on enemy land you stay until the battle ends.
 - **Fixed on the way:** riding to attack a province your ally reached first would have sent your chosen troops into their battle.
@@ -256,7 +256,7 @@ When an ally attacks another ruler, you can ride there and fight beside them. Th
 
 ## Alliances, step 2: helping an ally defend — 2026-12-16
 
-When an ally, or a vassal of theirs, is attacked, you can ride there and fight beside them. The first ally to send troops takes the one helper place. From the approved [design](../docs/superpowers/specs/2026-12-16-alliances-design.md). New: `AllyHelpNotice`. Changed: `PoliticalDomain`, `RulerTravelService`, `WarfareService`, `MilitaryService`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `Bootstrap`.
+When an ally, or a vassal of theirs, is attacked, you can ride there and fight beside them. The first ally to send troops takes the one helper place. From the approved [design](../../superpowers/specs/2026-12-16-alliances-design.md). New: `AllyHelpNotice`. Changed: `PoliticalDomain`, `RulerTravelService`, `WarfareService`, `MilitaryService`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `Bootstrap`.
 
 - **Balance:** no prices or army sizes changed. The design's 400-match simulations put helping at 2 points or less from peace alone in matches won within 45 minutes. In a single battle it is big: 350 against 350 wins 39% for the attacker, and almost never once an ally adds 250.
 - **Studio tested (Solo, made-up rulers):** refused when away, unallied, second, too late, over your troops, or at peace with the attacker; three defenders share losses exactly; the clock locks a helper in, and an ally who never chooses delays nothing; land and sea attacks. A new deal with the attacker, the alliance running out, anyone being beaten, the helper leaving, a cancelled attack and a restart all free the helper's troops. A vassal can't betray mid-battle, and a liege's ally can help when the betrayal is the attack. A helper still riding when the alliance ends is brought home. The notice, ride, battle panel, result and "Go here" were viewed in runtime, mostly at the largest text and spacing.
@@ -268,7 +268,7 @@ When an ally, or a vassal of theirs, is attacked, you can ride there and fight b
 
 ## Be there to recruit and build, step 2: AI rulers — 2026-12-16
 
-AI rulers now ride to a province before they recruit, build or repair there, which finishes the approved [design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md). They buy what is useful where they stand, then ride to the next place they can afford something. Defending and attacking still come first. Changed: `RulerTravelService.MustGo`, `AIRulerPolicy`, `AIRulerService`.
+AI rulers now ride to a province before they recruit, build or repair there, which finishes the approved [design](../../superpowers/specs/2026-12-16-be-there-to-act-design.md). They buy what is useful where they stand, then ride to the next place they can afford something. Defending and attacking still come first. Changed: `RulerTravelService.MustGo`, `AIRulerPolicy`, `AIRulerService`.
 
 - **Balance (400 simulated matches each with 1, 2, 3 and 5 players):** almost nothing changes. Won within 45 minutes goes from 77, 64, 56 and 56% to 76, 64, 54 and 55%, and their land stays the same. Each makes about 4 or 5 such rides in a 45-minute match.
 - **Studio tested (Solo, made-up rival):** refused from afar, stays put without gold, builds up three provinces in 4 rides, drops an errand to lead a defense, attacks with gold still to spend, and returns after a restart. In one setup check the test itself counted captured land as a purchase; a corrected four-minute run with three AI rulers saw 33 purchases, none from afar. No errors of ours.
@@ -278,7 +278,7 @@ AI rulers now ride to a province before they recruit, build or repair there, whi
 
 ## Be there to recruit and build, step 1 — 2026-12-16
 
-You have to be in a province to recruit, build, upgrade, repair, place or move a Capital, or appoint a lord there. Anywhere else, the screens offer **Go here** with the ride time. Each Town level now takes 1 gold off 10 troops: 9, 8, 7, 6, 5 instead of 9.8 to 9. From the approved [design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md). New: `RideHere`. Changed: `RulerTravelService.MustGo`, `BuildingService`, `MilitaryService`, `LordService`, `BuildingConfig`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `StrategyPresentationController`.
+You have to be in a province to recruit, build, upgrade, repair, place or move a Capital, or appoint a lord there. Anywhere else, the screens offer **Go here** with the ride time. Each Town level now takes 1 gold off 10 troops: 9, 8, 7, 6, 5 instead of 9.8 to 9. From the approved [design](../../superpowers/specs/2026-12-16-be-there-to-act-design.md). New: `RideHere`. Changed: `RulerTravelService.MustGo`, `BuildingService`, `MilitaryService`, `LordService`, `BuildingConfig`, `ContextActionResolver`, `MapContextController`, `MilitaryController`, `StrategyPresentationController`.
 
 - **Settled while building:** the recruit screen's cheapest-town button shows that town, with its own ride time, rather than setting off at once. A battle you lead elsewhere also stops you recruiting at home.
 - **Balance (300 simulated matches a row, in the design):** won within 45 minutes goes from 71, 67, 63 and 67% to 77, 63, 55 and 54% with 1, 2, 3 and 5 players. The opening is unchanged. AI lords also pay the new prices, which is not measured; they only build a Town once their army is full. AI rulers never build Towns.
@@ -298,7 +298,7 @@ Reported by the Director: after rejoining and taking land back with the admin co
 
 ## Alliances, step 1: peace — 2026-12-16
 
-Allies can't attack each other by land or sea, and neither can their vassals, the same as with a Non-Aggression Pact. Breaking either deal now takes a minute; both sides are told and the peace holds until then. From the approved [design](../docs/superpowers/specs/2026-12-16-alliances-design.md). Changed: `PoliticalDomain.Peace`, `DiplomacyService`, `DiplomacyConfig`, `DiplomacyTypes`, `WarfareService`, `ContextActionResolver`, `RealmOverviewView`, `MapContextController`.
+Allies can't attack each other by land or sea, and neither can their vassals, the same as with a Non-Aggression Pact. Breaking either deal now takes a minute; both sides are told and the peace holds until then. From the approved [design](../../superpowers/specs/2026-12-16-alliances-design.md). Changed: `PoliticalDomain.Peace`, `DiplomacyService`, `DiplomacyConfig`, `DiplomacyTypes`, `WarfareService`, `ContextActionResolver`, `RealmOverviewView`, `MapContextController`.
 
 - **Settled while building:** the alliance chat also stays until the minute is up. Breaking a deal can't be undone; a new one can be offered once the old one is over. A deal between two rulers never touches a battle already being fought on land, but it calls off ships still at sea, as pacts did.
 - **Balance:** no number changes. An alliance now does what a pact already did, so the design's "peace only" figures apply.
@@ -310,7 +310,7 @@ Allies can't attack each other by land or sea, and neither can their vassals, th
 
 ## Regions, step 2: names and islands — 2026-12-16
 
-A ruler who holds a whole region is named after it, "Lord Vee of Ashmark". Holding a whole island names them after that instead, and everyone is told. With several, the one held longest counts. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-regions-design.md). New: `RegionService`. Changed: `MapRegions`, `PoliticalRankRules` (`FullName`), `PoliticalTypes`, `PoliticalHierarchyService`, `EconomyService`, `PoliticalPermissionsService`, `MatchReplayService`, `ContextActionResolver`, `MapContextController`, `PoliticalHierarchyController`, `PoliticalPermissionsController`, `RealmOverviewView`, `RealmOverviewController` and the server bootstrap.
+A ruler who holds a whole region is named after it, "Lord Vee of Ashmark". Holding a whole island names them after that instead, and everyone is told. With several, the one held longest counts. This finishes the approved [design](../../superpowers/specs/2026-12-16-regions-design.md). New: `RegionService`. Changed: `MapRegions`, `PoliticalRankRules` (`FullName`), `PoliticalTypes`, `PoliticalHierarchyService`, `EconomyService`, `PoliticalPermissionsService`, `MatchReplayService`, `ContextActionResolver`, `MapContextController`, `PoliticalHierarchyController`, `PoliticalPermissionsController`, `RealmOverviewView`, `RealmOverviewController` and the server bootstrap.
 
 - **Settled while building (agent additions):** your name also shows in the top bar, because a ruler without vassals would otherwise see it only in the player list. Info has one more line, "Westreach: you hold 4 of 12", because island names appeared nowhere. Losing a region and taking it back starts its time again. The old holder of an island is told they lost it; everyone else hears only who holds it now.
 - **Balance:** no gold, troop, land or speed number changes. The region payout moved files and still paid exactly 25 in a minute over ten payouts.
@@ -334,7 +334,7 @@ The observer screen is gone from Messages, which now shows only a player's own c
 
 ## Regions, step 1: land and gold — 2026-12-16
 
-The map is split into 8 named regions of 4 provinces. Holding all of one pays 5 gold a minute. Selecting a province outlines its region and says "Ashmark: you hold 3 of 4" or who holds it, Economy has a "1 whole region" row, and a message says when you gain or lose one. Director-approved [design](../docs/superpowers/specs/2026-12-16-regions-design.md). New: `MapRegions`. Changed: `ValePrototypeMap`, `EconomyConfig`, `EconomyService`, `TerritoryMapService`, `ContextActionResolver`, `MapContextController`, `TerritoryMapController`, `EconomyController`, `WarfareController`.
+The map is split into 8 named regions of 4 provinces. Holding all of one pays 5 gold a minute. Selecting a province outlines its region and says "Ashmark: you hold 3 of 4" or who holds it, Economy has a "1 whole region" row, and a message says when you gain or lose one. Director-approved [design](../../superpowers/specs/2026-12-16-regions-design.md). New: `MapRegions`. Changed: `ValePrototypeMap`, `EconomyConfig`, `EconomyService`, `TerritoryMapService`, `ContextActionResolver`, `MapContextController`, `TerritoryMapController`, `EconomyController`, `WarfareController`.
 
 - **Settled while building:** the message comes with the next payout, up to 6 seconds later, so it doesn't cover the battle result. The give and buy panels count region gold, and giving warns when the vassal would take the region over. Also fixed: the Capital card said losing it puts you out of the match; you serve the winner now.
 - **Balance:** 5 gold, as approved. Simulated conquest wins within 30 minutes for 1/2/3/5 players: 6/18/21/32% before, 4/17/20/26% when players go after regions, 7/26/33/45% when they ignore them. Not measured in real matches.
@@ -346,7 +346,7 @@ The map is split into 8 named regions of 4 provinces. Holding all of one pays 5 
 
 ## Council rule, step 2: buying land with a vote — 2026-12-16
 
-Select a player vassal's province and choose "Buy land". The price is 30% of 300 gold plus its buildings (damaged ones at half), rounded to whole gold, and goes to the vassal. A ruler who rules alone gets it at once. Otherwise the council votes for 30 seconds on a card with "Yes" and "No", and the Realm page shows how the last vote went. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md). New: `LandPurchaseService`, `CouncilVoteService`, `CouncilVotePolicy`, `LandPurchasePolicy`, `LandPurchaseConfig`. Changed: `ContextActionResolver`, `MapContextController`, `MapContextState`, `PoliticalHierarchyController`, `PoliticalAuthorityConfig`, `MatchReplayService` and the server bootstrap.
+Select a player vassal's province and choose "Buy land". The price is 30% of 300 gold plus its buildings (damaged ones at half), rounded to whole gold, and goes to the vassal. A ruler who rules alone gets it at once. Otherwise the council votes for 30 seconds on a card with "Yes" and "No", and the Realm page shows how the last vote went. This finishes the approved [design](../../superpowers/specs/2026-12-16-councils-and-buying-land-design.md). New: `LandPurchaseService`, `CouncilVoteService`, `CouncilVotePolicy`, `LandPurchasePolicy`, `LandPurchaseConfig`. Changed: `ContextActionResolver`, `MapContextController`, `MapContextState`, `PoliticalHierarchyController`, `PoliticalAuthorityConfig`, `MatchReplayService` and the server bootstrap.
 
 - **Settled while building:** asking counts as the ruler's own yes vote, so a lone vassal who doesn't answer lets it pass 1 to 0. After a no, the ruler waits 1 minute before asking again (agent addition, so nobody is asked over and over); a vote that fell through or was called off has no wait. The price is fixed when the vote starts. The ruler can call a vote off. A voter who leaves the realm loses their vote. Other voters aren't told why a passed sale fell through, because it could reveal the ruler's gold.
 - **Balance:** costs match the design: 90 gold plain, 104 with a level 3 farm, 132 with a level 5 farm and level 2 town. An ordinary player vassal pays their liege nothing, so the design's payback times hold (18, 7 and 5 minutes before title bonuses). Land the ruler gave away already pays them half, so buying it back takes about twice as long. Not simulated: how purchases shift real matches.
@@ -357,7 +357,7 @@ Select a player vassal's province and choose "Buy land". The price is 30% of 300
 
 ## Council rule, step 1: who rules — 2026-12-16
 
-A ruler rules alone while they are at least 1.5 times as strong as their strongest connected player vassal with land. Below that for 15 seconds, their council has a say: every player vassal directly under them can attack and make treaties without permission. It switches back the same way, and the old permission settings return. Both sides get a message, and the Realm page shows "How you rule" and "How they rule". Director-approved [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md). Changed: `PoliticalAuthorityConfig`, `PoliticalCouncilPolicy`, `PoliticalCouncilService`, `PoliticalPermissionPolicy`, `PoliticalPermissionsService`, `PoliticalHierarchyService` (`GetUserId`), `PoliticalHierarchyController`, `PoliticalPermissionsController`, `WarfareController`.
+A ruler rules alone while they are at least 1.5 times as strong as their strongest connected player vassal with land. Below that for 15 seconds, their council has a say: every player vassal directly under them can attack and make treaties without permission. It switches back the same way, and the old permission settings return. Both sides get a message, and the Realm page shows "How you rule" and "How they rule". Director-approved [design](../../superpowers/specs/2026-12-16-councils-and-buying-land-design.md). Changed: `PoliticalAuthorityConfig`, `PoliticalCouncilPolicy`, `PoliticalCouncilService`, `PoliticalPermissionPolicy`, `PoliticalPermissionsService`, `PoliticalHierarchyService` (`GetUserId`), `PoliticalHierarchyController`, `PoliticalPermissionsController`, `WarfareController`.
 
 - **Settled while building:** losing the last player vassal returns a ruler to ruling alone at once, with no message. Permission buttons read "free" and can't be pressed while the council has a say; the server refuses changes too.
 - **Balance:** no gold, troop, land or speed number changes. Vassals of a ruler who isn't far stronger can now attack whenever they like. How often that happens in real matches is not measured.
@@ -369,7 +369,7 @@ A ruler rules alone while they are at least 1.5 times as strong as their stronge
 
 ## AI rulers fight back, step 2 — 2026-12-16
 
-Take a province from an AI ruler in battle and, about a minute later, they ride to take it back with everyone they have. Whoever holds it, and the ruler of their realm, is told "Corwen (AI) is riding to retake Riverholt!". They try once for each province in a match, only with a fair chance, and never take a Capital or a player's last province. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md). Changed: `AIRulerService`, `AIRulerConfig`, `WarfareService`, `MilitaryService`, `MilitaryCombat`.
+Take a province from an AI ruler in battle and, about a minute later, they ride to take it back with everyone they have. Whoever holds it, and the ruler of their realm, is told "Corwen (AI) is riding to retake Riverholt!". They try once for each province in a match, only with a fair chance, and never take a Capital or a player's last province. This finishes the approved [design](../../superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md). Changed: `AIRulerService`, `AIRulerConfig`, `WarfareService`, `MilitaryService`, `MilitaryCombat`.
 
 - **Settled while building:** they judge a fair chance from the troops that could really get there in time, the Castle and the bonuses. Nothing about that is sent to players. Giving the province to a lord or vassal doesn't stop them. If it becomes the player's last province or Capital during the battle and the AI wins, the player keeps it. While waiting to fight back they don't take empty land. They give up 2 and a half minutes after losing it.
 - **Balance, simulated (500 matches a row), 1/2/3/5 players:** their local defenders went from 250 to **225**, an agent choice, because fighting back made winning too rare. Own land at 5 minutes: 3.8/3.3/2.9/2.3 without AI rulers, 4.4/3.9/3.5/2.7 now, 4.3/3.8/3.4/2.7 in the design. Won by conquest within 30 minutes: 5/23/23/38% without, 5/17/20/32% now, 4/13/23/42% in the design. A comparison, not a prediction; see the note in step 1 about sea attacks.
@@ -380,7 +380,7 @@ Take a province from an AI ruler in battle and, about a minute later, they ride 
 
 ## AI rulers on the map, step 1 — 2026-12-16
 
-Every match now has three independent AI rulers. Each starts like a player, with one random province away from others when there is room, 350 troops and 100 gold. They build, recruit, take empty land up to 3 provinces, and ride to defend what they hold. Their provinces have at least 250 defenders. Director-approved [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md), [plan](../docs/superpowers/plans/2026-12-16-ai-rulers-step-1.md). New: `AIRulerService`, `AIRulerPolicy`, `AIRulerConfig`. Changed: `PoliticalHierarchyService` (`isLord`, `CreateAIRuler`), `MilitaryService`, `MilitaryCombat`, `BuildingService`, `RulerTravelService`, `LordService`, `DiplomacyService`, `MatchReplayService`, `ContextActionResolver`, `MapContextController`, `MapRulerCrests`, `MilitaryController` and the server bootstrap.
+Every match now has three independent AI rulers. Each starts like a player, with one random province away from others when there is room, 350 troops and 100 gold. They build, recruit, take empty land up to 3 provinces, and ride to defend what they hold. Their provinces have at least 250 defenders. Director-approved [design](../../superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md), [plan](../../superpowers/plans/2026-12-16-ai-rulers-step-1.md). New: `AIRulerService`, `AIRulerPolicy`, `AIRulerConfig`. Changed: `PoliticalHierarchyService` (`isLord`, `CreateAIRuler`), `MilitaryService`, `MilitaryCombat`, `BuildingService`, `RulerTravelService`, `LordService`, `DiplomacyService`, `MatchReplayService`, `ContextActionResolver`, `MapContextController`, `MapRulerCrests`, `MilitaryController` and the server bootstrap.
 
 - **Settled while building:** if an AI ruler can't reach an attacked province in time, they say so at once and the locals fight, so the attacker doesn't wait. They build one Castle level and no Towns. More Castles made matches much harder to win in simulation, and Towns would lift their army past 500.
 - **Balance, simulated, 1/2/3/5 players, today → step 1:** own land at 5 minutes 3.8/3.3/2.9/2.3 → 4.3/3.8/3.3/2.6. Won by conquest within 30 minutes 5/23/23/38% → 9/18/20/38%. With step 2's single counterattack the same model now gives 4/9/16/23%, lower than the design's 4/13/23/42%, so step 2 must be retuned before it ships. The win rates depend heavily on one guess, whether a defender gets home before a sea attack lands; treat them as a comparison only.
@@ -392,7 +392,7 @@ Every match now has three independent AI rulers. Each starts like a player, with
 
 ## Beaten players, step 2: the screens — 2026-12-16
 
-The Realm page now shows every vassal a "Break free" line: "In 4:12" while a beaten ruler must wait, then "Not yet" or "Ready", with one sentence on what to do. The winner sees "Yours for 4:12" beside the player they beat, then "Beaten by you", and a "Wars: always" button that can't be pressed. Both get a message when the wait ends. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md). Changed: `PoliticalPermissionsController`, `PoliticalPermissionsService`, `PoliticalHierarchyService`.
+The Realm page now shows every vassal a "Break free" line: "In 4:12" while a beaten ruler must wait, then "Not yet" or "Ready", with one sentence on what to do. The winner sees "Yours for 4:12" beside the player they beat, then "Beaten by you", and a "Wars: always" button that can't be pressed. Both get a message when the wait ends. This finishes the approved [design](../../superpowers/specs/2026-12-16-beaten-players-design.md). Changed: `PoliticalPermissionsController`, `PoliticalPermissionsService`, `PoliticalHierarchyService`.
 
 - **Balance:** nothing changes; these are screens only.
 - **Privacy:** the winner sees only the wait, never whether the beaten player is strong enough to leave.
@@ -402,7 +402,7 @@ The Realm page now shows every vassal a "Break free" line: "In 4:12" while a bea
 
 ## Beaten players serve the winner, step 1 — 2026-12-16
 
-A player whose Capital is captured, or who loses the battle for their last province, now becomes the winner's vassal and keeps playing. They keep their other land, gold, Prestige, title, troops and AI lords; a last province stays theirs, undamaged. Their player vassals become independent. They can always attack outside the realm, and can't betray or change lieges for 5 minutes. Director-approved [design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md), [plan](../docs/superpowers/plans/2026-12-16-beaten-players-step-1.md). Changed: `WarfareService`, `PoliticalHierarchyService`, `BuildingService`, `MilitaryService`, `PoliticalPermissionPolicy`, `PoliticalPermissionsService`, `BetrayalService`, `PoliticalAuthorityConfig`, `ContextActionResolver`, and three controllers. The eliminated state, its spectator text and the retired-troop ledger are gone.
+A player whose Capital is captured, or who loses the battle for their last province, now becomes the winner's vassal and keeps playing. They keep their other land, gold, Prestige, title, troops and AI lords; a last province stays theirs, undamaged. Their player vassals become independent. They can always attack outside the realm, and can't betray or change lieges for 5 minutes. Director-approved [design](../../superpowers/specs/2026-12-16-beaten-players-design.md), [plan](../../superpowers/plans/2026-12-16-beaten-players-step-1.md). Changed: `WarfareService`, `PoliticalHierarchyService`, `BuildingService`, `MilitaryService`, `PoliticalPermissionPolicy`, `PoliticalPermissionsService`, `BetrayalService`, `PoliticalAuthorityConfig`, `ContextActionResolver`, and three controllers. The eliminated state, its spectator text and the retired-troop ledger are gone.
 
 - **Settled while building:** vassals can already swear to another ruler who accepts, which would have dodged the 5 minutes, so that is blocked too.
 - **Balance:** worked out on paper in the design, not measured in matches. The winner's gold and realm size barely differ from before; their troop limit grows less. A direct vassal also gets the existing combat bonus, 10% or more, so a beaten player fights slightly better than alone.
@@ -413,7 +413,7 @@ A player whose Capital is captured, or who loses the battle for their last provi
 
 ## Lords break away, step 2 — 2026-12-16
 
-An AI lord at 0 loyalty warns their liege for 60 seconds, then leaves with their province, buildings, gold and troops. A visit, a gift or help in a fight keeps them. A free lord stays home, builds and defends with everyone they have, and anyone can conquer them. This finishes the approved [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md) ([plan](../docs/superpowers/plans/2026-12-16-lord-loyalty-step-2.md)). Changed: `LordConfig`, `LordService`, `PoliticalHierarchyService`, `MilitaryService`, `DiplomacyService`, `ContextActionResolver`, `MapAttentionController`, `MapContextController`, `WarfareController`, and the tester command `;setloyalty <territoryId> <0..100>` in `AdminBridge` and `AdminKohlAddon`.
+An AI lord at 0 loyalty warns their liege for 60 seconds, then leaves with their province, buildings, gold and troops. A visit, a gift or help in a fight keeps them. A free lord stays home, builds and defends with everyone they have, and anyone can conquer them. This finishes the approved [design](../../superpowers/specs/2026-12-16-lord-loyalty-design.md) ([plan](../../superpowers/plans/2026-12-16-lord-loyalty-step-2.md)). Changed: `LordConfig`, `LordService`, `PoliticalHierarchyService`, `MilitaryService`, `DiplomacyService`, `ContextActionResolver`, `MapAttentionController`, `MapContextController`, `WarfareController`, and the tester command `;setloyalty <territoryId> <0..100>` in `AdminBridge` and `AdminKohlAddon`.
 
 - **Settled while building:** the count waits while the province is under attack. Nobody leaves while their liege is standing there. Being next door keeps loyalty up but doesn't end a warning.
 - **Balance, real battles in Studio, two each:** 150 troops took back a lord with no troops and lost about 26; 250 beat 160 troops and lost about 37; 350 beat 160 troops with a level 2 castle and lost about 78. These match the design's simulation. A free lord hardens: simulated, one who left with 80 troops and a level 2 castle has 160 troops after 5 minutes and a level 5 castle after 10, when it takes about 500 troops. How often lords leave is still the design's simulation, not measured play.
@@ -424,7 +424,7 @@ An AI lord at 0 loyalty warns their liege for 60 seconds, then leaves with their
 
 ## Lord loyalty, step 1 of breaking away — 2026-12-16
 
-Each AI lord now has loyalty. Their direct liege sees one word (Loyal, Uneasy or Disloyal) and the main reason in the province panel, and can send a 20 gold gift. Nobody leaves yet. [Design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md), [plan](../docs/superpowers/plans/2026-12-16-lord-loyalty-step-1.md). Changed: `LordConfig`, `LordPolicy`, `LordService`, `MilitaryService`, `MapContextController`.
+Each AI lord now has loyalty. Their direct liege sees one word (Loyal, Uneasy or Disloyal) and the main reason in the province panel, and can send a 20 gold gift. Nobody leaves yet. [Design](../../superpowers/specs/2026-12-16-lord-loyalty-design.md), [plan](../../superpowers/plans/2026-12-16-lord-loyalty-step-1.md). Changed: `LordConfig`, `LordPolicy`, `LordService`, `MilitaryService`, `MapContextController`.
 
 - **Settled while building:** losing loyalty for fighting alone is limited to once every 5 minutes, or a rival could ruin a lord in about 4 minutes with tiny attacks. Being there without sending troops changes nothing. A liege below the realm's top ruler can't send troops, so being there counts as helping. The panel for your own lord is shorter than before: loyalty first, then troops and gold.
 - **Balance:** loyalty has no effect on play yet. Gifts are close to neutral: a simulated safe lord returns 254 gold in 25 minutes with no gifts, 260 after one early gift and 221 after four, counting the gifts' cost.
@@ -435,18 +435,18 @@ Each AI lord now has loyalty. Their direct liege sees one word (Loyal, Uneasy or
 
 ## Presence, step 3 of ruler travel — 2026-12-16
 
-A ruler must now be there to fight. Choosing Conquer, Declare war, Betray or Sea attack sends your ruler first, and the battle begins when they arrive. Away defenders get a **Ride there** button; until they arrive, the province's own defenders hold it. This finishes the approved [design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md) ([plan](../docs/superpowers/plans/2026-12-15-presence-step-3.md)). Changed: `RulerTravelService`, `WarfareService`, `BetrayalService`, `MilitaryService`, `MapContextController`, `MilitaryController`, `ContextActionResolver`.
+A ruler must now be there to fight. Choosing Conquer, Declare war, Betray or Sea attack sends your ruler first, and the battle begins when they arrive. Away defenders get a **Ride there** button; until they arrive, the province's own defenders hold it. This finishes the approved [design](../../superpowers/specs/2026-12-15-ruler-travel-design.md) ([plan](../../superpowers/plans/2026-12-15-presence-step-3.md)). Changed: `RulerTravelService`, `WarfareService`, `BetrayalService`, `MilitaryService`, `MapContextController`, `MilitaryController`, `ContextActionResolver`.
 
 - **Rules settled while building:** nothing is declared, paid or reserved until arrival, so turning away is free. A failed check on arrival stops you in your nearest land with a reason. Win and you are in the new province; lose and you are back where you set out from at once. Sea attacks use the port with the quickest total trip. A defender who is there but sent nobody can still leave. Castle guards only come from an army that is there.
 - **Balance:** the simulated opening hardly moves: 3.1 provinces after 1 minute and 5.7 after 10 (5.8 before). On one island every province is at most 21.7 seconds away, so a defender who reacts within 18 seconds always arrives. From anywhere on the map, 91% of trips still make it after a 10-second pause. Attacking land whose owner stays away now takes about 55 seconds a province (ride, 40-second wait, result), so sweeping a silent realm is much slower. Fights between armies are unchanged.
 - **Studio tested (Solo, made-up rulers):** 123 server checks in four runs, 0 bad: arriving, refusing absent troops, the full 40 seconds, riding in to defend, one battle at a time, changing targets quickly, a target that is taken or contested on the way, home or port lost, rulers removed, castles, AI lords, a vassal defending alone, betrayal, sea attacks on empty and owned land, and a restart during a ride, a voyage and a battle. By mouse at 1459 wide: a land attack, riding in to defend, a sea attack and a betrayal, the last three at 1.1 text and UI scale. No new errors. Two wording changes made after those runs were compiled but not viewed.
 - **Not tested:** two real players, phone, a 963-wide window with the new lines, published server (PRESENCE-MP-01).
 - **Director acceptance:** pending.
-- **Next:** the Director chose AI lords breaking away as the next feature. The [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md) was approved the same day.
+- **Next:** the Director chose AI lords breaking away as the next feature. The [design](../../superpowers/specs/2026-12-16-lord-loyalty-design.md) was approved the same day.
 
 ## Garrisons, step 2 of ruler travel — 2026-12-15
 
-Every owned province now fights with at least 100 defenders. Local fighters fill the gap when fewer troops are sent; they cost nothing, belong to no army and are whole again next battle. [Design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md), [plan](../docs/superpowers/plans/2026-12-15-garrisons-step-2.md). Changed: `MilitaryConfig`, `MilitaryCombat`, `MilitaryService`, `MilitaryController`, `MapContextController`.
+Every owned province now fights with at least 100 defenders. Local fighters fill the gap when fewer troops are sent; they cost nothing, belong to no army and are whole again next battle. [Design](../../superpowers/specs/2026-12-15-ruler-travel-design.md), [plan](../../superpowers/plans/2026-12-15-garrisons-step-2.md). Changed: `MilitaryConfig`, `MilitaryCombat`, `MilitaryService`, `MilitaryController`, `MapContextController`.
 
 - **Screens:** attacks and Info say "Defenders: at least 100", and sending 100 or fewer warns "Probably too few to win." Defenders see that locals fight for free, and how many fought. The result no longer lists an empty castle or zero survivors.
 - **Balance, 10,000 simulated battles per case, defender without a Capital:** taking undefended land cost nothing before, even with 50 troops. Now 50 always lose, 100 win 63% of the time, and 130 always win and lose about 22. A level 1 Capital makes 130 win 95%. A level 5 castle with no army behind it beats 200 attackers 85% of the time, and 350 still win. Armies over 100 fight exactly as before. Unclaimed land is unchanged, so the opening is too.
@@ -458,7 +458,7 @@ Every owned province now fights with at least 100 defenders. Local fighters fill
 
 ## Ruler travel, step 1 — 2026-12-15
 
-Every ruler now has a place on the map, shown as a crest, and players can send themselves to any province in their realm with **Go here**. The Director approved the [design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md); this is step 1 of 3 ([plan](../docs/superpowers/plans/2026-12-15-ruler-travel-step-1.md)). New: `TravelPath`, `TravelConfig`, `RulerTravelService`, `MapRulerCrests`. Also changed: the map, province menu, notices, restart, and admin commands (`;setposition`, and a position in `;inspectruler`).
+Every ruler now has a place on the map, shown as a crest, and players can send themselves to any province in their realm with **Go here**. The Director approved the [design](../../superpowers/specs/2026-12-15-ruler-travel-design.md); this is step 1 of 3 ([plan](../../superpowers/plans/2026-12-15-ruler-travel-step-1.md)). New: `TravelPath`, `TravelConfig`, `RulerTravelService`, `MapRulerCrests`. Also changed: the map, province menu, notices, restart, and admin commands (`;setposition`, and a position in `;inspectruler`).
 
 - **Balance:** no battle, troop, gold or land rule reads a position yet, so nothing about pace changes in this step. Trips take 2.7 to 6.1 seconds to a neighbor (4.5 typical), at most 21.7 across an island and 40.2 for the longest trip on the map.
 - **Automatically tested:** 5,329 route checks: every province reaches every other, both directions take the same time, sea legs match the sea attack's time, and turning around costs only the distance ridden.
@@ -479,7 +479,7 @@ Four known screen problems are fixed. Changed: `StrategyPresentationController`,
 - **Not tested:** phone, published server.
 - **Director acceptance:** pending.
 
-The [ruler travel and garrisons](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md) design was proposed here and approved the same day.
+The [ruler travel and garrisons](../../superpowers/specs/2026-12-15-ruler-travel-design.md) design was proposed here and approved the same day.
 
 ## Empty servers start a new match — 2026-12-15
 
@@ -541,7 +541,7 @@ The Director asked for clearer message sources on the map and an alert on the Me
 
 ## Give land to player vassals — 2026-12-15
 
-A ruler can offer a province to a player who is their direct vassal. The vassal has 30 seconds to accept, then owns it and pays half its gold back while they stay that ruler's vassal. New: `LandGrantService`. Changed: `EconomyService`, `PoliticalHierarchyConfig`, `MatchReplayService`, both map menu modules, `PoliticalHierarchyController`, `MapAttentionController`, `EconomyController`. [Design](../docs/superpowers/specs/2026-12-15-give-land-design.md), [plan](../docs/superpowers/plans/2026-12-15-give-land.md).
+A ruler can offer a province to a player who is their direct vassal. The vassal has 30 seconds to accept, then owns it and pays half its gold back while they stay that ruler's vassal. New: `LandGrantService`. Changed: `EconomyService`, `PoliticalHierarchyConfig`, `MatchReplayService`, both map menu modules, `PoliticalHierarchyController`, `MapAttentionController`, `EconomyController`. [Design](../../superpowers/specs/2026-12-15-give-land-design.md), [plan](../../superpowers/plans/2026-12-15-give-land.md).
 
 - **Settled while planning:** a player can have one land offer waiting at a time, so pop-ups don't stack.
 - **Automatically tested (Studio Solo, made-up rulers and the real player):** offer, accept, decline, cancel, expiry and repeated requests; wrong people refused; Capital, last province, attacked land and sailing ships refused, with the Capital, attack and ships also checked at accept; farm kept, no gold moved; half share, title bonus, real payouts, over-limit land, no pass up to a higher liege; payments stop on capture and betrayal and stay stopped after retaking the land or rejoining; a vassal's battle, the giver's nearby battle and a fleet carried on; restart clears everything. Several checks first failed because of test setup (wrong neighbors, rejected Capital); each was rerun correctly and passed.
@@ -568,7 +568,7 @@ The Director asked for a 100% option to speed up the early game. Every battle sl
 
 ## Land limit and lords' share — 2026-12-15
 
-A ruler can run 4, 6, 10 or 16 provinces themselves on Vale, by title. Extra land earns no gold. AI lords pay their liege half their gold and start with 30. The Director changed the numbers after playtesting: handing over a 14-gold province cost a player 14 of their 39 gold a minute with nothing back. New: `LandLimit`. Changed: `EconomyConfig`, `LordConfig`, `EconomyPayout`, `EconomyService`, `LordService`, `EconomyController`, `MapContextController`. [Design](../docs/superpowers/specs/2026-12-15-land-limit-design.md), [plan](../docs/superpowers/plans/2026-12-15-land-limit.md).
+A ruler can run 4, 6, 10 or 16 provinces themselves on Vale, by title. Extra land earns no gold. AI lords pay their liege half their gold and start with 30. The Director changed the numbers after playtesting: handing over a 14-gold province cost a player 14 of their 39 gold a minute with nothing back. New: `LandLimit`. Changed: `EconomyConfig`, `LordConfig`, `EconomyPayout`, `EconomyService`, `LordService`, `EconomyController`, `MapContextController`. [Design](../../superpowers/specs/2026-12-15-land-limit-design.md), [plan](../../superpowers/plans/2026-12-15-land-limit.md).
 
 - **Automatically tested (Studio Solo, made-up rulers and the real player):** 42 checks, all passed. Limits on maps of 1 to 50 provinces; best land pays first; no gold lost over 1,000 payouts; the Director's example goes 39, 32, 34.5, 37.5; real payouts match the screen; capture, damaged farm, lost liege, title change, match end and restart; victory, title land, Prestige and army limit ignore the limit. Checked separately: a lord's share doesn't reach their liege's own liege.
 - **Studio tested:** Economy, Appoint, Build and lord Info panels at the largest font and UI scale.
@@ -577,7 +577,7 @@ A ruler can run 4, 6, 10 or 16 provinces themselves on Vale, by title. Extra lan
 
 ## AI lords spend their own gold — 2026-12-15
 
-The last part of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md). About every 10 seconds each lord looks at the one thing they want next and buys it if they can pay. With another realm next door: repair, recruit, castle, town, farm. Otherwise: repair, farm, castle, recruit, town. They use the same prices, limits and code paths as players. Their liege sees what they are saving for in the province's Info panel. Changed: `LordConfig`, `LordPolicy`, `LordService`, `BuildingService`, `MapContextController`. [Plan](../docs/superpowers/plans/2026-12-15-lord-decisions.md).
+The last part of the [AI lord design](../../superpowers/specs/2026-12-15-ai-rulers-design.md). About every 10 seconds each lord looks at the one thing they want next and buys it if they can pay. With another realm next door: repair, recruit, castle, town, farm. Otherwise: repair, farm, castle, recruit, town. They use the same prices, limits and code paths as players. Their liege sees what they are saving for in the province's Info panel. Changed: `LordConfig`, `LordPolicy`, `LordService`, `BuildingService`, `MapContextController`. [Plan](../../superpowers/plans/2026-12-15-lord-decisions.md).
 
 - **Settled while planning:** a lord saves for the first thing on the list and never skips ahead.
 - **Automatically tested (Studio Solo, made-up rulers and the real player):** the full order, exact prices, saving, the army limit, repairs after a capture, recruits staying out of a battle already under way, no Capital or other people's land, nothing after match end, clean restart, and unchanged answers to a player's repeated, outdated and refused building requests. One check failed: a lord could still spend in the instant after their liege left. Fixed and rechecked.
@@ -589,7 +589,7 @@ Next: the Director tries AI lords. The design's suggested next feature is giving
 
 ## Appoint AI lords — 2026-12-15
 
-Step 3 of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md), first part. On your own province, **Appoint lord** hands it to a new AI vassal with the troops you choose to leave. The lord earns that province's gold and sends all their troops when it is attacked. They don't spend gold yet. New: `LordConfig`, `LordPolicy`, `LordService`, remotes `LordsClientEvent` / `LordsServerEvent`. [Plan](../docs/superpowers/plans/2026-12-15-appoint-lords.md).
+Step 3 of the [AI lord design](../../superpowers/specs/2026-12-15-ai-rulers-design.md), first part. On your own province, **Appoint lord** hands it to a new AI vassal with the troops you choose to leave. The lord earns that province's gold and sends all their troops when it is attacked. They don't spend gold yet. New: `LordConfig`, `LordPolicy`, `LordService`, remotes `LordsClientEvent` / `LordsServerEvent`. [Plan](../../superpowers/plans/2026-12-15-appoint-lords.md).
 
 - **Added while planning:** appointing is also refused while your own ships are still sailing from that province, because giving it away would recall them.
 - **Automatically tested (Studio Solo, made-up rulers and the real player):** every refusal; 0 gold and only the troops left; army limit 160, or 200 with a level 1 Town; other battles, fleets and treaty offers survive an appointment; the lord mans the Castle first, then fights beside their liege or alone; losses add up; ships landing; the lord goes when the province falls, the liege leaves or the liege loses their Capital; the lord stays when the liege joins a ruler or betrays one; match end and restart. Three ship checks first failed because the fixture used provinces with no sea route; they passed on the right coast.
@@ -601,7 +601,7 @@ Next: lords spend their own gold, above.
 
 ## AI land counts one third — 2026-12-15
 
-Step 2 of the [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md) is built. One new module, `RulerWeight`, makes an AI lord worth one third of a player for victory land, title land and both vassal combat bonuses, at every level of the realm. Sums use whole thirds. Public ruler data gains `isAI`, false for every current ruler, so today's matches count as before. Only server test hooks can create an AI ruler.
+Step 2 of the [AI lord design](../../superpowers/specs/2026-12-15-ai-rulers-design.md) is built. One new module, `RulerWeight`, makes an AI lord worth one third of a player for victory land, title land and both vassal combat bonuses, at every level of the realm. Sums use whole thirds. Public ruler data gains `isAI`, false for every current ruler, so today's matches count as before. Only server test hooks can create an AI ruler.
 
 - **Automatically tested (Studio Solo, made-up rulers):** every split of land on the 32-province map wins at 69 thirds and not below; 8 own plus 15 AI counts as 13; an AI lord under a vassal counts for the top ruler; 3.7 of 4 provinces is refused for Duke and exactly 4 passes the land check; bonuses with players only are unchanged; a resolved battle used the one-third bonus; `;inspectrealm`'s server operation shows 22.7 / 23; restart clears AI rulers.
 - **Studio tested:** top bar, title panel and victory card with fractions ("2.3 of 4", "23.3 / 32").
@@ -613,7 +613,7 @@ Next: step 3, above.
 
 ## Vassals defend their own land — 2026-12-15
 
-Step 1 of the approved [AI lord design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md) is built. When a vassal's own province is attacked, the vassal and the war's defending ruler each choose and lock in troops, fight as one force and split the losses. Changed: `MilitaryCombat`, `MilitaryService`, `WarfareService`, `MilitaryController`. [Plan](../docs/superpowers/plans/2026-12-15-shared-defense.md).
+Step 1 of the approved [AI lord design](../../superpowers/specs/2026-12-15-ai-rulers-design.md) is built. When a vassal's own province is attacked, the vassal and the war's defending ruler each choose and lock in troops, fight as one force and split the losses. Changed: `MilitaryCombat`, `MilitaryService`, `WarfareService`, `MilitaryController`. [Plan](../../superpowers/plans/2026-12-15-shared-defense.md).
 
 - **Automatically tested (Studio Solo, made-up rulers):** 34 server checks, covering combined strength, exact loss split, silent defenders at the 40/55-second limits, overcommitting across two battles, Castle guards, land changing holder mid-battle, a vassal leaving, cancelling and ships landing. The combat self-test passes. An early ship check failed because the fixture asked for more troops than it had; it passed once corrected.
 - **Studio tested:** the real battle panel as the vassal, from map alert to result. As the top ruler and as an attacker, panel text and received data were checked; the attacker receives nothing about either defender before the reveal.
@@ -720,11 +720,11 @@ Implemented export-only Settings action using the existing native theme/componen
 
 ## Actual cloud persistence and cleanup passed — 2026-10-16
 
-Fresh player-free Studio Run sessions, normal server DataStoreService: universe10756019040/place77421850892463 identity matched; isolated key read nil; real ModerationStore.GetSettings read succeeded (nil/defaults, contents withheld); diagnostic UpdateAsync and uncached read matched; Stop/new Run preserved the exact marker and different runtime session; approved exact-key RemoveAsync succeeded and uncached read returned nil. Final Run stopped, command bar cleared; no mock backend, permanent fixture, security/config/source change or real moderation write. Native command-bar Run button worked after the keyboard shortcut's foreground-control failure. [Actual CLOUD Output](../docs/verification/cloud-persistence-output-2026-10-16.txt), [scope/evidence](../docs/verification/moderation-cloud-access-2026-10-16.json). Basic cloud access blocker resolved; full moderation mutation/rejoin/concurrency, filtering, notifications and published joins remain unverified. No Director acceptance, commit/push/publication.
+Fresh player-free Studio Run sessions, normal server DataStoreService: universe10756019040/place77421850892463 identity matched; isolated key read nil; real ModerationStore.GetSettings read succeeded (nil/defaults, contents withheld); diagnostic UpdateAsync and uncached read matched; Stop/new Run preserved the exact marker and different runtime session; approved exact-key RemoveAsync succeeded and uncached read returned nil. Final Run stopped, command bar cleared; no mock backend, permanent fixture, security/config/source change or real moderation write. Native command-bar Run button worked after the keyboard shortcut's foreground-control failure. [Actual CLOUD Output](../../verification/cloud-persistence-output-2026-10-16.txt), [scope/evidence](../../verification/moderation-cloud-access-2026-10-16.json). Basic cloud access blocker resolved; full moderation mutation/rejoin/concurrency, filtering, notifications and published joins remain unverified. No Director acceptance, commit/push/publication.
 
 ## Cloud-access recheck blocked by Studio control — 2026-10-16
 
-Fresh player-free Run started to avoid real directory writes. Normal server DataStore configuration and opt-in mock hook inspected; no mock installed. Read-only probe prepared, but computer control failed twice with `foreground window did not report a process id` after one window-binding recovery. No captured DataStore result or diagnostic write; cloud/cross-session persistence remains UNVERIFIED, not another cloud-denial result. Run may remain active; Stop discards any temporary read-only instance. [Exact evidence/next action](../docs/verification/moderation-cloud-access-2026-10-16.json). No security setting, source, real moderation record, commit/push/publication change.
+Fresh player-free Run started to avoid real directory writes. Normal server DataStore configuration and opt-in mock hook inspected; no mock installed. Read-only probe prepared, but computer control failed twice with `foreground window did not report a process id` after one window-binding recovery. No captured DataStore result or diagnostic write; cloud/cross-session persistence remains UNVERIFIED, not another cloud-denial result. Run may remain active; Stop discards any temporary read-only instance. [Exact evidence/next action](../../verification/moderation-cloud-access-2026-10-16.json). No security setting, source, real moderation record, commit/push/publication change.
 
 ## Political/AI expansion plan — 2026-10-15
 
@@ -736,7 +736,7 @@ Replaced one-storage-batch pages with bounded, deduplicated 100-match UI pages a
 
 ## Hide Kohl About and Market — 2026-10-15
 
-Existing AdminKohlThemeClient now hides/disables both pages for every rank, guards remembered/shortcut reopening, selects an available authorized fallback and remounts reconstructed native Tabs. Fixed an observed native PageEnter/highlight race. About/donate UI callbacks cannot reopen pop-outs; other command/permission logic and vendor credits/license source stay intact. AdminService refreshes legacy client-addon copies. [Scoped evidence/screenshots](../docs/verification/kohl-hidden-tabs-2026-10-15.json).
+Existing AdminKohlThemeClient now hides/disables both pages for every rank, guards remembered/shortcut reopening, selects an available authorized fallback and remounts reconstructed native Tabs. Fixed an observed native PageEnter/highlight race. About/donate UI callbacks cannot reopen pop-outs; other command/permission logic and vendor credits/license source stay intact. AdminService refreshes legacy client-addon copies. [Scoped evidence/screenshots](../../verification/kohl-hidden-tabs-2026-10-15.json).
 
 Actual Solo creator47 checks and client-only synthetic native Moderator6 passed; remaining available native tabs/highlighting, reopening and actual typed About shortcut checked. Native-component reconstruction fixture passed. Both sources compile, stopped Studio fingerprints match and git diff --check passes. Not a second real staff account/published or full vendor hot-reload pass; no Director acceptance. Players/Reports availability, filtering and retries were not investigated/changed. Prior work/recovery preserved; no commit/push/publication.
 
@@ -760,11 +760,11 @@ Implemented literal /report, independent report window, moderation storage/autho
 
 ## Completed implementation finalization — 2026-10-14
 
-Director-authorized main commit/push includes completed Vale32/naval/shared restart, all four buildings/Build drawer, Capital/damage/Repair/elimination/reset, passive markers, current prices, staff/current-server browser and Shift Lock configuration. [Finalization scope, checks, local exclusions and Studio limits](FINALIZATION.md#2026-10-14--completed-local-implementation-finalization); [source/evidence manifest](../docs/verification/completed-implementation-finalization-2026-10-14.json).61 changed/new sources syntax-compile and match live normalized source fingerprints; no new match/runtime acceptance. Old Capital scaffold/stage-price/replay reports are historical and superseded by their implementation reports. Moderation /report/Players/warnings remain planned. Published/multiplayer/human limitations are retained; no Director acceptance or Roblox publication. Disposable fixtures/adapters/recovery and ignored snapshots/tooling remain local by request.
+Director-authorized main commit/push includes completed Vale32/naval/shared restart, all four buildings/Build drawer, Capital/damage/Repair/elimination/reset, passive markers, current prices, staff/current-server browser and Shift Lock configuration. [Finalization scope, checks, local exclusions and Studio limits](FINALIZATION.md#2026-10-14--completed-local-implementation-finalization); [source/evidence manifest](../../verification/completed-implementation-finalization-2026-10-14.json).61 changed/new sources syntax-compile and match live normalized source fingerprints; no new match/runtime acceptance. Old Capital scaffold/stage-price/replay reports are historical and superseded by their implementation reports. Moderation /report/Players/warnings remain planned. Published/multiplayer/human limitations are retained; no Director acceptance or Roblox publication. Disposable fixtures/adapters/recovery and ignored snapshots/tooling remain local by request.
 
 ## Building prices, native current server and Shift Lock — 2026-10-14
 
-Implemented approved individual purchase/half-price Repair revision through existing shared config, current-session row within native Kohl Servers (Already here; Studio/non-routable fallback), and StarterPlayer.EnableMouseLockOption=false. Tracked PresentationBindings/early bootstrap enforce the property; Studio edit property is also false. Native Shift key left MouseBehavior Default in fresh Play with player.DevEnableMouseLock=false. No other shortcut changed. [Price evidence](BUILDINGS_BALANCE_PROPOSAL.md#purchase-price-revision--2026-10-14); [server-browser boundaries/limits](ADMIN_PERMISSIONS.md#native-kohl-current-server-row--2026-10-14); [manifest](../docs/verification/prices-servers-input-runtime-2026-10-14.json). Initial guard/fixture/adapter problems were corrected before passes; no Director acceptance or published routing claim. Prior local work/recovery preserved; no commit/push/publication.
+Implemented approved individual purchase/half-price Repair revision through existing shared config, current-session row within native Kohl Servers (Already here; Studio/non-routable fallback), and StarterPlayer.EnableMouseLockOption=false. Tracked PresentationBindings/early bootstrap enforce the property; Studio edit property is also false. Native Shift key left MouseBehavior Default in fresh Play with player.DevEnableMouseLock=false. No other shortcut changed. [Price evidence](BUILDINGS_BALANCE_PROPOSAL.md#purchase-price-revision--2026-10-14); [server-browser boundaries/limits](ADMIN_PERMISSIONS.md#native-kohl-current-server-row--2026-10-14); [manifest](../../verification/prices-servers-input-runtime-2026-10-14.json). Initial guard/fixture/adapter problems were corrected before passes; no Director acceptance or published routing claim. Prior local work/recovery preserved; no commit/push/publication.
 
 ## Province building markers — 2026-10-14
 
@@ -864,7 +864,7 @@ Implemented personal current-rank Gold bonuses with fractional carry and existin
 
 Documentation-only: consolidated operating rules/context routing in AGENTS.md, reduced Cursor rules to that entry point, recorded Git/Studio/snapshot/external coverage in Architecture and updated active policy links. Historical decisions/acceptance remain intact; older layout/tool claims are explicitly historical.
 
-Checks: clean starting main matched GitHub advertised main; read-only Studio Explorer/properties inspected; latest saved-place hash rechecked; Git/search commands and documentation diff/link checks run. No gameplay source changes, sync/export, runtime suite or new Director acceptance. External Luau compiler unavailable; live source/property parity and published/cloud freshness remain unconfirmed. Coverage/evidence: [Architecture](../docs/ARCHITECTURE.md#repository--studio-coverage). No remaining workflow blocker; next development task starts with AGENTS task routing and establishes coverage for its affected system. The audit initially left changes uncommitted/unpushed; the subsequent finalization request authorizes committing and pushing this documentation cleanup.
+Checks: clean starting main matched GitHub advertised main; read-only Studio Explorer/properties inspected; latest saved-place hash rechecked; Git/search commands and documentation diff/link checks run. No gameplay source changes, sync/export, runtime suite or new Director acceptance. External Luau compiler unavailable; live source/property parity and published/cloud freshness remain unconfirmed. Coverage/evidence: [Architecture](ARCHITECTURE.md#repository--studio-coverage). No remaining workflow blocker; next development task starts with AGENTS task routing and establishes coverage for its affected system. The audit initially left changes uncommitted/unpushed; the subsequent finalization request authorizes committing and pushing this documentation cleanup.
 
 ## 2026-10-11 — Final preservation on main
 
@@ -906,11 +906,11 @@ Communications recovery audit completed: see [COMMUNICATIONS_RECOVERY_AUDIT.md](
 
 Agent ran Studio Play Solo and a two-client Local Server; observed map navigation, Gold/recruitment, Alliance accept/break, NAP decline, vassalage acceptance, title establishment, and combat arithmetic self-test. **Live Studio materially differs from this checkout:** existing Communications service/controller/config, dependencies, GUI, and admin commands are present despite disk design-only status. Provenance is unresolved. A partial five-script preservation snapshot and detailed evidence/limitations are linked in `AI/TAKEOVER_REPORT.md`. No gameplay source edits or new Director acceptance; deferred MIL-MP statuses unchanged. Reconcile versions before synchronizing or implementing.
 
-Use [AGENTS.md](../AGENTS.md) for task-dependent reading, development loop, concise work records and verification policy. This tracker owns state and dated evidence; linked reports hold details. Historical/deferred checks are not new passes.
+Use [AGENTS.md](AGENTS.md) for task-dependent reading, development loop, concise work records and verification policy. This tracker owns state and dated evidence; linked reports hold details. Historical/deferred checks are not new passes.
 
 ## Environment setup
 
-Historical foundation evidence does not guarantee current connectivity. See the [coverage audit](../docs/ARCHITECTURE.md#repository--studio-coverage).
+Historical foundation evidence does not guarantee current connectivity. See the [coverage audit](ARCHITECTURE.md#repository--studio-coverage).
 
 - [x] Cursor local agent configured
 - [x] Roblox Studio MCP connected and tested

@@ -4,7 +4,7 @@ Status: **approved by the Director, 2026-12-16.** All three steps are built. Set
 
 ## Why
 
-[Game Design](../../../AI/GAME_DESIGN.md#relationships--diplomacy) wants diplomacy to be a real path to power. Today an alliance gives you a shared chat and nothing else: you can attack your ally, and they can't help you. A Non-Aggression Pact does stop attacks, but you can break it and attack in the same second. War help was left out of the first diplomacy version on purpose, until battles existed. They do now.
+[Game Design](../../archive/2026-12/GAME_DESIGN.md#relationships--diplomacy) wants diplomacy to be a real path to power. Today an alliance gives you a shared chat and nothing else: you can attack your ally, and they can't help you. A Non-Aggression Pact does stop attacks, but you can break it and attack in the same second. War help was left out of the first diplomacy version on purpose, until battles existed. They do now.
 
 ## How it plays
 

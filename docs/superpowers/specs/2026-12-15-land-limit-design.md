@@ -11,7 +11,7 @@ Handing land to an AI lord is usually worse than keeping it. The Director wants 
 ## Rules
 
 **Ruled**
-- Every ruler has a limit on the provinces they run themselves: a fixed part of the map by title: 12.5% for a Lord, 18.75% for a Duke, 31.25% for a King and 50% for an Emperor. Land held by vassals doesn't use it. The same rule covers players and AI. (The idea was approved earlier in the [expansion plan](../../../AI/POLITICAL_EXPANSION_PLAN.md#6-personal-domain-allowance-and-overextension).)
+- Every ruler has a limit on the provinces they run themselves: a fixed part of the map by title: 12.5% for a Lord, 18.75% for a Duke, 31.25% for a King and 50% for an Emperor. Land held by vassals doesn't use it. The same rule covers players and AI. (The idea was approved earlier in the [expansion plan](../../archive/2026-12/POLITICAL_EXPANSION_PLAN.md#6-personal-domain-allowance-and-overextension).)
 - Land over the limit earns no gold. (Director, 2026-12-15.)
 
 **Proposed: the limit**

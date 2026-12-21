@@ -4,7 +4,7 @@ Status: **approved by the Director, 2026-12-16.** Both steps are built. Names al
 
 ## Why
 
-This is the "territorial titles" part of stage F in the [plan](../../../AI/POLITICAL_EXPANSION_PLAN.md), inspired by Crusader Kings 3. Today every province is worth the same wherever it is, so players take whatever is weakest. Regions give you a place to want, a reason to trade or buy one exact province, and a name that says what you rule.
+This is the "territorial titles" part of stage F in the [plan](../../archive/2026-12/POLITICAL_EXPANSION_PLAN.md), inspired by Crusader Kings 3. Today every province is worth the same wherever it is, so players take whatever is weakest. Regions give you a place to want, a reason to trade or buy one exact province, and a name that says what you rule.
 
 ## How it plays
 

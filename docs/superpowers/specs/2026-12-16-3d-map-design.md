@@ -1,6 +1,6 @@
 # 3D map, first step
 
-Status: **step 1 given the go-ahead by the Director 2026-12-16**, for how the map looks and behaves only. Game rules stay as built. Revised the same day after the Director set the goal: the map should behave and look as close to Mount & Blade II: Bannerlord's as we can get. Built the same day and tested in Studio; not yet accepted by the Director. Results are in [Progress](../../../AI/PROGRESS.md).
+Status: **step 1 given the go-ahead by the Director 2026-12-16**, for how the map looks and behaves only. Game rules stay as built. Revised the same day after the Director set the goal: the map should behave and look as close to Mount & Blade II: Bannerlord's as we can get. Built the same day and tested in Studio; not yet accepted by the Director. Results are in [Progress](../../archive/2026-12/PROGRESS.md).
 
 ## What it is and why
 

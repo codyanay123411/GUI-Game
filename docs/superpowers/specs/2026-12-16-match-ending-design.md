@@ -4,7 +4,7 @@ Status: **replaced by the approved [lobby design](2026-12-16-lobby-design.md).**
 
 ## Why
 
-[Game Design](../../../AI/GAME_DESIGN.md#match-structure) says a match should reach a meaningful end in about 30 minutes. Nothing makes that happen: you win by holding 23 of 32 provinces, however long it takes. In simulation only 6 to 32% of matches end within 30 minutes. An ending is also needed before a lobby, because a lobby has to send players into matches that finish.
+[Game Design](../../archive/2026-12/GAME_DESIGN.md#match-structure) says a match should reach a meaningful end in about 30 minutes. Nothing makes that happen: you win by holding 23 of 32 provinces, however long it takes. In simulation only 6 to 32% of matches end within 30 minutes. An ending is also needed before a lobby, because a lobby has to send players into matches that finish.
 
 ## How it plays
 

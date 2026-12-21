@@ -1,6 +1,6 @@
 # Lobby: pick a match, gather, start together
 
-Status: **approved, 2026-12-16.** All three steps are built ([evidence](../../../AI/PROGRESS.md)), except the check on the published game.
+Status: **approved, 2026-12-16.** All three steps are built ([evidence](../../archive/2026-12/PROGRESS.md)), except the check on the published game.
 
 ## Why
 

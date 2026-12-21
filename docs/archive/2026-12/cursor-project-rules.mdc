@@ -1,0 +1,10 @@
+---
+description: Repository workflow entry point and context routing
+alwaysApply: true
+---
+
+# Project operating rules
+
+Follow [AGENTS.md](AGENTS.md), the authoritative working rules, task-specific reading guide, verification policy and permission boundaries. This file is the Cursor entry point, not a second rule set.
+
+Use the [repository/Studio coverage map](ARCHITECTURE.md#repository--studio-coverage) before making claims about the whole game. Approved mechanics remain in `AI/GAME_DESIGN.md`; decisions, current state and historical evidence remain in their linked AI documents.

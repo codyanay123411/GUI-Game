@@ -1,12 +1,16 @@
 # Decisions
 
+## 2026-12-20 — Documentation overhaul
+
+The Director approved a rebuild of the docs: one page of current rules ([DESIGN.md](../DESIGN.md)), a status page rewritten after every task, and everything older archived word for word. His rulings: long-term systems that were never built (dynasties, succession, religion, traits, schemes, other ways to win) are "future, not scheduled", not dropped. A few compressed screenshots are committed for features he accepts; all other evidence stays on his PC. Cursor is no longer used. The agent's rules name exactly what needs his approval, with publishing to Roblox and uploading assets first among them.
+
 ## 2026-12-17 — Staff get into any server
 
 The Director: staff must reach any server whatever the other players, and a full server may remove someone to make room. This replaces the 2026-12-16 call that staff follow a match's door rules. The agent removes someone only at Roblox's own limit; a match above its own player limit just takes the staff member as one more.
 
 ## 2026-12-16 — Lobby approved
 
-The Director approved the [lobby design](../docs/superpowers/specs/2026-12-16-lobby-design.md), including how timed matches end. One Roblox place holds the lobby and the matches, the host picks the settings, and timed matches take less land to win near the end. "No limit" stays a choice, so nobody is forced into a timer. This settles the match length question below. AI rulers can't win a match.
+The Director approved the [lobby design](../superpowers/specs/2026-12-16-lobby-design.md), including how timed matches end. One Roblox place holds the lobby and the matches, the host picks the settings, and timed matches take less land to win near the end. "No limit" stays a choice, so nobody is forced into a timer. This settles the match length question below. AI rulers can't win a match.
 
 ## 2026-12-16 — Roads first, seasons later
 
@@ -18,15 +22,15 @@ The Director chose to start players away from each other when there is room, as 
 
 ## 2026-12-16 — Towns and castles on the map
 
-The Director approved the [towns and castles design](../docs/superpowers/specs/2026-12-16-towns-and-castles-design.md): Farms, Towns, Castles and Capitals stand on the 3D map as Blender models that show their real level, holder, damage and ruins. Look only; no rule changes. The Director approved the models and their upload the same day.
+The Director approved the [towns and castles design](../superpowers/specs/2026-12-16-towns-and-castles-design.md): Farms, Towns, Castles and Capitals stand on the 3D map as Blender models that show their real level, holder, damage and ruins. Look only; no rule changes. The Director approved the models and their upload the same day.
 
 ## 2026-12-16 — Riders on the map
 
-The Director approved the [riders design](../docs/superpowers/specs/2026-12-16-riders-design.md): every ruler is a medieval rider in their map color, not their Roblox avatar, and sails in a ship on every sea trip. Look only; no rule changes.
+The Director approved the [riders design](../superpowers/specs/2026-12-16-riders-design.md): every ruler is a medieval rider in their map color, not their Roblox avatar, and sails in a ship on every sea trip. Look only; no rule changes.
 
 ## 2026-12-16 — Bannerlord is the goal for the 3D map
 
-The Director wants the 3D map to behave and look as close to Mount & Blade II: Bannerlord's campaign map as possible, and liked the first preview. This covers the map's look and behavior only; travel, battles and every other rule stay as built, so riders can't be chased in the open. Step 1 of the [design](../docs/superpowers/specs/2026-12-16-3d-map-design.md) has the go-ahead.
+The Director wants the 3D map to behave and look as close to Mount & Blade II: Bannerlord's campaign map as possible, and liked the first preview. This covers the map's look and behavior only; travel, battles and every other rule stay as built, so riders can't be chased in the open. Step 1 of the [design](../superpowers/specs/2026-12-16-3d-map-design.md) has the go-ahead.
 
 The Director also approved the Blender scenery models and their upload to the group, and wants everything built with the finished game in mind, so nothing is reworked at release.
 
@@ -44,19 +48,19 @@ Offered the choice of rulers picking their council, the Director kept it automat
 
 ## 2026-12-16 — AI stays where it is; players are the game
 
-The Director turned down [deals with AI rulers](../docs/superpowers/specs/2026-12-16-ai-deals-design.md) and paused new AI features. The game is about players dealing with players; AI only fills gaps where players aren't present, and must never become the main element or slow the game down. Today's AI lords and AI rulers stay as built, with fixes only. This also pauses lords switching sides, AI attacking first and random AI events. The order now is: finish polishing the GUI, then move the map toward a 3D one in the style of Bannerlord. People in castles and farms are a later idea for that 3D world. Each 3D step still needs its own approval.
+The Director turned down [deals with AI rulers](../superpowers/specs/2026-12-16-ai-deals-design.md) and paused new AI features. The game is about players dealing with players; AI only fills gaps where players aren't present, and must never become the main element or slow the game down. Today's AI lords and AI rulers stay as built, with fixes only. This also pauses lords switching sides, AI attacking first and random AI events. The order now is: finish polishing the GUI, then move the map toward a 3D one in the style of Bannerlord. People in castles and farms are a later idea for that 3D world. Each 3D step still needs its own approval.
 
 ## 2026-12-16 — Be there to recruit and build
 
-The Director asked for, then approved, the [design](../docs/superpowers/specs/2026-12-16-be-there-to-act-design.md): what happens in a province needs its ruler there, so leaving the front is a choice with a risk. It supersedes "build, recruit and appoint lords from anywhere" in the ruler travel design, and the Town recruit prices 9.8 to 9 become 9 to 5.
+The Director asked for, then approved, the [design](../superpowers/specs/2026-12-16-be-there-to-act-design.md): what happens in a province needs its ruler there, so leaving the front is a choice with a risk. It supersedes "build, recruit and appoint lords from anywhere" in the ruler travel design, and the Town recruit prices 9.8 to 9 become 9 to 5.
 
 ## 2026-12-16 — Alliances matter
 
-The Director approved the [design](../docs/superpowers/specs/2026-12-16-alliances-design.md): allies are at peace, breaking a deal takes a minute, and one ally on each side can ride to a battle and fight in it. Built in three steps: peace, helping defend, helping attack. This supersedes "breaking has no delay" and "no military help" in Diplomacy V0.1.
+The Director approved the [design](../superpowers/specs/2026-12-16-alliances-design.md): allies are at peace, breaking a deal takes a minute, and one ally on each side can ride to a battle and fight in it. Built in three steps: peace, helping defend, helping attack. This supersedes "breaking has no delay" and "no military help" in Diplomacy V0.1.
 
 ## 2026-12-16 — No time limit on matches until there is a lobby
 
-The Director turned down a [match ending design](../docs/superpowers/specs/2026-12-16-match-ending-design.md) built around 30 minutes, because it limits players. Once the lobby exists, players choose the length there, such as 30 minutes or an hour. This supersedes the fixed 30-minute maximum in Game Design.
+The Director turned down a [match ending design](../superpowers/specs/2026-12-16-match-ending-design.md) built around 30 minutes, because it limits players. Once the lobby exists, players choose the length there, such as 30 minutes or an hour. This supersedes the fixed 30-minute maximum in Game Design.
 
 ## 2026-12-16 — Observer moves into the admin panel
 
@@ -64,39 +68,39 @@ The Director removed the observer screen and moved all it did into the admin Log
 
 ## 2026-12-16 — Regions sit beside the ranks
 
-The Director approved the [design](../docs/superpowers/specs/2026-12-16-regions-design.md). Named groups of land pay 5 gold a minute when held whole and later give names; Duke, King and Emperor don't change. This settles whether territorial titles replace the ranks. Bigger islands pay nothing extra.
+The Director approved the [design](../superpowers/specs/2026-12-16-regions-design.md). Named groups of land pay 5 gold a minute when held whole and later give names; Duke, King and Emperor don't change. This settles whether territorial titles replace the ranks. Bigger islands pay nothing extra.
 
 ## 2026-12-16 — Councils get a say, and land can be bought
 
-The Director approved the [design](../docs/superpowers/specs/2026-12-16-councils-and-buying-land-design.md). A ruler with less than 1.5 times their strongest player vassal's strength shares power: vassals attack and make treaties freely, and buying a vassal's land needs a council vote. Wars and the ruler's own treaties are not voted on. Vassals may see which state applies, never the scores. Land given to a vassal can be bought back, which supersedes "can't be taken back" (2026-12-15).
+The Director approved the [design](../superpowers/specs/2026-12-16-councils-and-buying-land-design.md). A ruler with less than 1.5 times their strongest player vassal's strength shares power: vassals attack and make treaties freely, and buying a vassal's land needs a council vote. Wars and the ruler's own treaties are not voted on. Vassals may see which state applies, never the scores. Land given to a vassal can be bought back, which supersedes "can't be taken back" (2026-12-15).
 
 ## 2026-12-16 — AI rulers start on the map
 
-The Director approved the [design](../docs/superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md): three AI rulers in every match who never attack first, make no deals and serve nobody for now, and don't stop a player from placing a Capital. They are built in two steps: on the map, then fighting back.
+The Director approved the [design](../superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md): three AI rulers in every match who never attack first, make no deals and serve nobody for now, and don't stop a player from placing a Capital. They are built in two steps: on the map, then fighting back.
 
 ## 2026-12-16 — Beaten players keep their land and serve the winner
 
-The Director chose that a beaten player keeps their land, and approved the [design](../docs/superpowers/specs/2026-12-16-beaten-players-design.md): player vassals of a beaten ruler go free, beaten rulers can always attack outside the realm, and they can't break free for 5 minutes. This supersedes Capital elimination, personal surrender and spectating (2026-10-14). "Subordinate trees stay attached" still holds for rulers who join a realm by choice.
+The Director chose that a beaten player keeps their land, and approved the [design](../superpowers/specs/2026-12-16-beaten-players-design.md): player vassals of a beaten ruler go free, beaten rulers can always attack outside the realm, and they can't break free for 5 minutes. This supersedes Capital elimination, personal surrender and spectating (2026-10-14). "Subordinate trees stay attached" still holds for rulers who join a realm by choice.
 
 ## 2026-12-16 — AI lords can break away
 
-The Director chose that a disloyal AI lord breaks away and keeps their land, rather than switching sides or attacking, and approved the [design](../docs/superpowers/specs/2026-12-16-lord-loyalty-design.md). Loyalty is built first, then leaving. This supersedes "always loyal" in the first AI lord version.
+The Director chose that a disloyal AI lord breaks away and keeps their land, rather than switching sides or attacking, and approved the [design](../superpowers/specs/2026-12-16-lord-loyalty-design.md). Loyalty is built first, then leaving. This supersedes "always loyal" in the first AI lord version.
 
 ## 2026-12-15 — Ruler travel and garrisons approved
 
-The Director approved the [design](../docs/superpowers/specs/2026-12-15-ruler-travel-design.md): the whole army travels with its ruler, a ruler leads one battle at a time, and every owned province has at least 100 defenders. It is built in three steps: travel, garrisons, then presence. This settles the garrison size and authorization left open below.
+The Director approved the [design](../superpowers/specs/2026-12-15-ruler-travel-design.md): the whole army travels with its ruler, a ruler leads one battle at a time, and every owned province has at least 100 defenders. It is built in three steps: travel, garrisons, then presence. This settles the garrison size and authorization left open below.
 
 ## 2026-12-15 — Balance is part of building
 
-The Director ruled that balance must be considered whenever something is implemented, because features have repeatedly needed rebalancing afterward. Changes that affect troops, gold, land or speed are measured against the current game before they are called finished. First use: starting troops went from 500 to 350, which supersedes the earlier approved 500. [Evidence](PROGRESS.md).
+The Director ruled that balance must be considered whenever something is implemented, because features have repeatedly needed rebalancing afterward. Changes that affect troops, gold, land or speed are measured against the current game before they are called finished. First use: starting troops went from 500 to 350, which supersedes the earlier approved 500. [Evidence](../archive/2026-12/PROGRESS.md).
 
 ## 2026-12-15 — Vassals defend their own land
 
-The Director ruled that player vassals can send their own troops when their own land is attacked, so AI lords are not better defenders than real players. This will replace the rule that only the two war rulers commit troops. Built the same day. [Design](../docs/superpowers/specs/2026-12-15-ai-rulers-design.md).
+The Director ruled that player vassals can send their own troops when their own land is attacked, so AI lords are not better defenders than real players. This will replace the rule that only the two war rulers commit troops. Built the same day. [Design](../superpowers/specs/2026-12-15-ai-rulers-design.md).
 
 ## 2026-12-15 — Ruler location matters
 
-The Director ruled that where a ruler is on the future campaign map affects the game, rather than being only visual. The Director then ruled that a ruler must be present to fight a battle, because a medieval ruler could not command remotely. This replaced a same-day answer allowing remote command without a bonus. If land is attacked while its ruler is away, its garrison defends. Garrison size and strength are undecided, and implementation is not authorized. [Roadmap](ROADMAP.md).
+The Director ruled that where a ruler is on the future campaign map affects the game, rather than being only visual. The Director then ruled that a ruler must be present to fight a battle, because a medieval ruler could not command remotely. This replaced a same-day answer allowing remote command without a bonus. If land is attacked while its ruler is away, its garrison defends. Garrison size and strength are undecided, and implementation is not authorized. [Roadmap](../archive/2026-12/ROADMAP.md).
 
 ## 2026-12-15 — Build for what comes later
 
@@ -104,11 +108,11 @@ The Director wants features built so later ones (AI betrayal, lobby, 3D world) f
 
 ## 2026-12-15 — Agent chooses save points
 
-The Director does not want to manage commits. The agent may commit and push to `main` at sensible points, under the conditions in [Repository Guidelines](../AGENTS.md#permission-and-handoff). Roblox publication, force-push and history rewrites are not included.
+The Director does not want to manage commits. The agent may commit and push to `main` at sensible points, under the conditions in [Repository Guidelines](../archive/2026-12/AGENTS.md#permission-and-handoff). Roblox publication, force-push and history rewrites are not included.
 
 ## 2026-12-15 — AI vassals are worth about one third
 
-The Director named AI rulers as the next major feature and wants an AI vassal to benefit its liege about one third as much as a player vassal, to keep players courting real players. The Director then ruled that land held by AI vassals counts one third toward victory and land totals. Design only. [Plan](POLITICAL_EXPANSION_PLAN.md#7-ai-rulers-and-quiet-server-events).
+The Director named AI rulers as the next major feature and wants an AI vassal to benefit its liege about one third as much as a player vassal, to keep players courting real players. The Director then ruled that land held by AI vassals counts one third toward victory and land totals. Design only. [Plan](../archive/2026-12/POLITICAL_EXPANSION_PLAN.md#7-ai-rulers-and-quiet-server-events).
 
 ## 2026-12-15 — Report player filter
 
@@ -116,7 +120,7 @@ The Director asked for a report filter between players in this server and the wh
 
 ## New server command — 2026-12-15
 
-The Director asked for an admin command that makes a new server and teleports the admin to it, then approved bringing named players along. Named players are moved without being asked; one bad name moves nobody. Agent defaults: the same GameTester gate as the other debug commands, the person who typed it moves, and the server is a Roblox reserved server, since Roblox cannot create an empty public server on request. [Scope](ADMIN_PERMISSIONS.md#new-server-command--2026-12-15).
+The Director asked for an admin command that makes a new server and teleports the admin to it, then approved bringing named players along. Named players are moved without being asked; one bad name moves nobody. Agent defaults: the same GameTester gate as the other debug commands, the person who typed it moves, and the server is a Roblox reserved server, since Roblox cannot create an empty public server on request. [Scope](../archive/2026-12/ADMIN_PERMISSIONS.md#new-server-command--2026-12-15).
 
 ## 2026-12-15 — Tester restart without a vote
 
@@ -132,55 +136,55 @@ The Director approved changing the saved admin look so admin and report windows 
 
 ## Political/AI expansion direction — 2026-10-15
 
-Record Director directions and approval boundaries in the [single political expansion plan](POLITICAL_EXPANSION_PLAN.md). Forced-vassalage defeat replaces elimination in future intent; grants, compensated acquisition, automatic 1.5× government transitions and personal allowances need the plan's unresolved lifecycle/approval rules before implementation. AI delegation must precede domain penalties. Existing authority, council seat powers (none), title progression and current gameplay remain unchanged. Proposed valuation, rounding, penalties, direct-subject government comparison and AI appointment/events are not blanket-approved. Documentation only; no new implementation acceptance.
+Record Director directions and approval boundaries in the [single political expansion plan](../archive/2026-12/POLITICAL_EXPANSION_PLAN.md). Forced-vassalage defeat replaces elimination in future intent; grants, compensated acquisition, automatic 1.5× government transitions and personal allowances need the plan's unresolved lifecycle/approval rules before implementation. AI delegation must precede domain penalties. Existing authority, council seat powers (none), title progression and current gameplay remain unchanged. Proposed valuation, rounding, penalties, direct-subject government comparison and AI appointment/events are not blanket-approved. Documentation only; no new implementation acceptance.
 
 ## Building purchase-price revision — 2026-10-14
 
-Director-approved: Farm/Town/Castle individual transitions10/15/20/30/40 Gold (115 total each); Capital15/25/35/45/60 (180 total). Repair remains exact half-current-level price, including fractional Gold. Earlier dated purchase-price approvals/recommendations and their verification amounts are superseded; preserve historical evidence. Effects, income, recruitment prices/capacity, support, placement/relocation, damage and elimination rules stay intact. This approves new initial pricing, not tested balance or Director acceptance of implementation. [Current tables/evidence](BUILDINGS_BALANCE_PROPOSAL.md#purchase-price-revision--2026-10-14).
+Director-approved: Farm/Town/Castle individual transitions10/15/20/30/40 Gold (115 total each); Capital15/25/35/45/60 (180 total). Repair remains exact half-current-level price, including fractional Gold. Earlier dated purchase-price approvals/recommendations and their verification amounts are superseded; preserve historical evidence. Effects, income, recruitment prices/capacity, support, placement/relocation, damage and elimination rules stay intact. This approves new initial pricing, not tested balance or Director acceptance of implementation. [Current tables/evidence](../archive/2026-12/BUILDINGS_BALANCE_PROPOSAL.md#purchase-price-revision--2026-10-14).
 
 ## Final building stage — 2026-10-14
 
-Director-approved Capital effects/prices, match-long foreign-border/naval-landing placement restriction, independent40–60% capture damage, exact half-price Repair, Capital elimination/personal surrender and restart clearing are implemented. Server Building/Economy/Military/Title/Territory/Hierarchy retain ownership; existing Build drawer owns presentation. Existing chat eligibility refresh is reused; no communications code change. Domination waits for ordered due captures; defeated troops have an explicit retired ledger. [Authoritative current rules/evidence and limitations](BUILDINGS_BALANCE_PROPOSAL.md#final-building-stage--capital-damagerepair-and-elimination--2026-10-14). Agent checks do not imply Director acceptance. Prior speculative relocation/damage-count/whole-Gold-repair/elimination suggestions are superseded.
+Director-approved Capital effects/prices, match-long foreign-border/naval-landing placement restriction, independent40–60% capture damage, exact half-price Repair, Capital elimination/personal surrender and restart clearing are implemented. Server Building/Economy/Military/Title/Territory/Hierarchy retain ownership; existing Build drawer owns presentation. Existing chat eligibility refresh is reused; no communications code change. Domination waits for ordered due captures; defeated troops have an explicit retired ledger. [Authoritative current rules/evidence and limitations](../archive/2026-12/BUILDINGS_BALANCE_PROPOSAL.md#final-building-stage--capital-damagerepair-and-elimination--2026-10-14). Agent checks do not imply Director acceptance. Prior speculative relocation/damage-count/whole-Gold-repair/elimination suggestions are superseded.
 
 
 ## Towns and Castles — 2026-10-14
 
-Director-approved stage two:500 starting troops/base personal cap; additive personal Town capacity and selected-province exact10-troop prices; retained over-cap troops; Castle exclusive available-reserve backing, linear partial strength and no backing casualties. Implemented through existing Building/Economy/Military authority and contextual Build drawer; Farms retained. Shared restart clears buildings; transfer/disconnect retains levels. Capital/damage/Repair/elimination remain later work. [Rules, changed files, actual checks and limitations](BUILDINGS_BALANCE_PROPOSAL.md#stage-two--towns-and-castles-implemented--2026-10-14). Agent verification is not Director acceptance; synthetic actors are not real multiplayer. No commit, push or publication.
+Director-approved stage two:500 starting troops/base personal cap; additive personal Town capacity and selected-province exact10-troop prices; retained over-cap troops; Castle exclusive available-reserve backing, linear partial strength and no backing casualties. Implemented through existing Building/Economy/Military authority and contextual Build drawer; Farms retained. Shared restart clears buildings; transfer/disconnect retains levels. Capital/damage/Repair/elimination remain later work. [Rules, changed files, actual checks and limitations](../archive/2026-12/BUILDINGS_BALANCE_PROPOSAL.md#stage-two--towns-and-castles-implemented--2026-10-14). Agent verification is not Director acceptance; synthetic actors are not real multiplayer. No commit, push or publication.
 
 
 ## 2026-10-14 — Approved Town pricing and additive personal army cap
 
-Director approved500 starting/base-cap Troops, each functioning personal Town contributing100/250/450/700/1000,10-Troop batches at10 or local9.8/9.6/9.4/9.2/9 Gold and exact fractional prices. All living troops count once, including reservations/support; capacity grants no troops or authority. Supersede100-Troop batches,1000 start and local recruitment-rate windows; prior dated proposals are historical. Retaining over-cap troops and accepting conserved betrayal transfer overflow are recommendations, not approved lifecycle rules; damaged-Town behavior remains open. [Current plan](BUILDINGS_BALANCE_PROPOSAL.md); [stats](BUILDINGS_REFERENCE_STATS.md). No gameplay/UI implementation.
+Director approved500 starting/base-cap Troops, each functioning personal Town contributing100/250/450/700/1000,10-Troop batches at10 or local9.8/9.6/9.4/9.2/9 Gold and exact fractional prices. All living troops count once, including reservations/support; capacity grants no troops or authority. Supersede100-Troop batches,1000 start and local recruitment-rate windows; prior dated proposals are historical. Retaining over-cap troops and accepting conserved betrayal transfer overflow are recommendations, not approved lifecycle rules; damaged-Town behavior remains open. [Current plan](../archive/2026-12/BUILDINGS_BALANCE_PROPOSAL.md); [stats](../archive/2026-12/BUILDINGS_REFERENCE_STATS.md). No gameplay/UI implementation.
 
 ## 2026-10-14 — Latest building/stat-sheet ruling supersedes earlier tuning
 
-Director approved Farm totals2/5/9/14/20 and rank bonuses on base+Farm, retained100-start/5-base and personal Capital progression. Castle25% unsupported baseline/3×unmodified support requirement is approved; fixed point table and local whole-batch Town prices remain recommended. Supersede earlier percentage Castle, global strongest-Town and Farm tables (including prior25 maximum); no price approval implied. Capital defense/garrison combat applicability, standing support, local capacity, repair and elimination/reconnect remain unresolved. [Plan](BUILDINGS_BALANCE_PROPOSAL.md); [reference assumptions](BUILDINGS_REFERENCE_STATS.md). Prior dated rulings retain provenance; this is future design, not implementation/balance acceptance.
+Director approved Farm totals2/5/9/14/20 and rank bonuses on base+Farm, retained100-start/5-base and personal Capital progression. Castle25% unsupported baseline/3×unmodified support requirement is approved; fixed point table and local whole-batch Town prices remain recommended. Supersede earlier percentage Castle, global strongest-Town and Farm tables (including prior25 maximum); no price approval implied. Capital defense/garrison combat applicability, standing support, local capacity, repair and elimination/reconnect remain unresolved. [Plan](../archive/2026-12/BUILDINGS_BALANCE_PROPOSAL.md); [reference assumptions](../archive/2026-12/BUILDINGS_REFERENCE_STATS.md). Prior dated rulings retain provenance; this is future design, not implementation/balance acceptance.
 
 ## 2026-10-14 — Buildings future direction, not implementation
 
-Director approved future starting Gold100/base personal income5, four five-level buildings, personal-only Capital totals (defense15%, combat15%, Prestige10%), Capital-capture personal surrender and 40–60% captured-building Repair with preserved levels/50% cost. This supersedes the prior proposed200/15 economy, replacement Capital3 bonus and Capital4 construction discount. Prices, strength applicability, repair count/basis/effect suspension, slots/Town and elimination lifecycle remain unresolved recommendations. [Approved versus proposed rules](BUILDINGS_BALANCE_PROPOSAL.md). No gameplay/UI implementation or balance acceptance.
+Director approved future starting Gold100/base personal income5, four five-level buildings, personal-only Capital totals (defense15%, combat15%, Prestige10%), Capital-capture personal surrender and 40–60% captured-building Repair with preserved levels/50% cost. This supersedes the prior proposed200/15 economy, replacement Capital3 bonus and Capital4 construction discount. Prices, strength applicability, repair count/basis/effect suspension, slots/Town and elimination lifecycle remain unresolved recommendations. [Approved versus proposed rules](../archive/2026-12/BUILDINGS_BALANCE_PROPOSAL.md). No gameplay/UI implementation or balance acceptance.
 
 ## 2026-10-13 — Approved coastal transport lifecycle
 
-Director authorized the16-ID coastal reshape, personally owned coastal departures, straight geometry-validated travel, locked launch and arrival-only defender window, and cosmetic conquest fronts. Director explicitly approved cancellation/refund during travel after departure ownership, stale target/domain or loss of both permission/autonomy. Accepted battles keep existing lifecycle. [Rules/evidence](CONQUEST_VICTORY.md#vale-coastlands-naval-transport-and-conquest-fronts--2026-10-13); not Director implementation acceptance.
+Director authorized the16-ID coastal reshape, personally owned coastal departures, straight geometry-validated travel, locked launch and arrival-only defender window, and cosmetic conquest fronts. Director explicitly approved cancellation/refund during travel after departure ownership, stale target/domain or loss of both permission/autonomy. Accepted battles keep existing lifecycle. [Rules/evidence](../archive/2026-12/CONQUEST_VICTORY.md#vale-coastlands-naval-transport-and-conquest-fronts--2026-10-13); not Director implementation acceptance.
 
 
 ## 2026-10-13 — Approved vassalage strength rules
 
-Director approved immediate-parent9% +1%/direct subject and own-personal-defense2%/direct subject, multiplicative, uncapped, measured at mechanical resolution. Actual combat actors matter, including nested betrayal defender; no inherited root army bonus, troop scaling or political authority change. [Authoritative rule](GAME_DESIGN.md#approved-vassalage-combat-modifiers--2026-10-13); [verification](OPENFRONT_PLAYABILITY_REVIEW.md#vassalage-combat-bonuses--2026-10-13).
+Director approved immediate-parent9% +1%/direct subject and own-personal-defense2%/direct subject, multiplicative, uncapped, measured at mechanical resolution. Actual combat actors matter, including nested betrayal defender; no inherited root army bonus, troop scaling or political authority change. [Authoritative rule](../archive/2026-12/GAME_DESIGN.md#approved-vassalage-combat-modifiers--2026-10-13); [verification](../archive/2026-12/OPENFRONT_PLAYABILITY_REVIEW.md#vassalage-combat-bonuses--2026-10-13).
 
 
 ## 2026-10-11 — Recoverable strategy command policy
 
 The scoped admin audit authorizes disabling irrelevant commands and adding debug tools for implemented systems, without gameplay redesign or expanded access. Use explicit audited names in AdminCommandPolicy and project Registry overrides; retain initialized dependencies, vendor source, original definitions and pre-edit Studio Config. Kohl creator/admin fast paths require a scoped Auth admission denial as well as harmless replacement handlers. Retain mixed-use tools pending evidence; new/renamed auto-update commands require re-audit rather than blanket disabling.
 
-InspectRealm and CheckLedgers are read-only AdminBridge observability; SeedBattle uses existing Military debug RNG and respects match-end freeze. No arbitrary new mutation API, client authority, force-winner or restart override. Existing AdminConfig and creator presentation permissions remain authoritative. Coverage, classifications and limitations: [ADMIN_PERMISSIONS.md](ADMIN_PERMISSIONS.md). This records implementation decisions, not Director acceptance.
+InspectRealm and CheckLedgers are read-only AdminBridge observability; SeedBattle uses existing Military debug RNG and respects match-end freeze. No arbitrary new mutation API, client authority, force-winner or restart override. Existing AdminConfig and creator presentation permissions remain authoritative. Coverage, classifications and limitations: [ADMIN_PERMISSIONS.md](../archive/2026-12/ADMIN_PERMISSIONS.md). This records implementation decisions, not Director acceptance.
 
 ## 2026-10-10 — Director-authorized retirement of redundant primary GUI
 
 The explicit GUI redundancy request supersedes the previous milestone's temporary retention of full Territory/Diplomacy/Military navigation. Map is primary; Realm, Titles, Economy, Messages and Players remain global destinations. Recruitment, commitment and battle reuse MilitaryController inside a contextual shell. Incoming cards and notices remain available; duplicate ruler/outbound-action lists and templates leave active GUI. Twenty retired assets are retained under ServerStorage recovery. This changes presentation only.
 
-Selection lives in PresentationState.SelectedTerritoryId independently of any panel. ContextTransitions uses CanvasGroup and a dedicated UIScale; logical dismissal clears interaction/map blocking immediately while cosmetic close finishes. Generation tokens prevent stale tween completion. Empty selection dismisses territory context without closing intentionally opened global views. Existing GAME UI PanelOpacity, AnimationsEnabled and AnimationSpeed apply; no redundant settings or authoritative delay. Verification and Studio asset contract: [GUI_REDUNDANCY_CLEANUP.md](GUI_REDUNDANCY_CLEANUP.md). Agent verification remains separate from Director acceptance.
+Selection lives in PresentationState.SelectedTerritoryId independently of any panel. ContextTransitions uses CanvasGroup and a dedicated UIScale; logical dismissal clears interaction/map blocking immediately while cosmetic close finishes. Generation tokens prevent stale tween completion. Empty selection dismisses territory context without closing intentionally opened global views. Existing GAME UI PanelOpacity, AnimationsEnabled and AnimationSpeed apply; no redundant settings or authoritative delay. Verification and Studio asset contract: [GUI_REDUNDANCY_CLEANUP.md](../archive/2026-12/GUI_REDUNDANCY_CLEANUP.md). Agent verification remains separate from Director acceptance.
 
 ## 2026-10-10 — Director-authorized contextual map interaction and attention markers
 
@@ -195,11 +199,11 @@ Substantial architectural decisions belong in this file. Do not silently reverse
 ## Development workflow
 
 - **Cursor Local Agent on This PC.** Local agent work runs on this machine, not a remote cloud agent, unless a later decision says otherwise.
-- **Studio tooling.** MCP was historically used; establish availability each session. See [Architecture coverage](../docs/ARCHITECTURE.md#repository--studio-coverage).
+- **Studio tooling.** MCP was historically used; establish availability each session. See [Architecture coverage](../archive/2026-12/ARCHITECTURE.md#repository--studio-coverage).
 - **Script Sync.** Version-controlled Luau lives on disk and stays in sync with Studio through Script Sync. `.luau` files are the source of truth for scripts.
-- **Empty sync folders.** Placeholder policy and mapping are in [AGENTS.md](../AGENTS.md#architecture-and-boundaries); do not put gameplay in placeholders.
+- **Empty sync folders.** Placeholder policy and mapping are in [AGENTS.md](../archive/2026-12/AGENTS.md#architecture-and-boundaries); do not put gameplay in placeholders.
 - **Git / GitHub.** Use Git for history and rollback. The project’s **private GitHub** repository (`origin`) is an active part of the development workflow.
-- **Working and verification policy.** Canonical rules and context routing: [AGENTS.md](../AGENTS.md#verification-and-acceptance). Scenario status/evidence lives in AI/PLAYTEST_BACKLOG.md; dated acceptance stays in Progress.
+- **Working and verification policy.** Canonical rules and context routing: [AGENTS.md](../archive/2026-12/AGENTS.md#verification-and-acceptance). Scenario status/evidence lives in AI/PLAYTEST_BACKLOG.md; dated acceptance stays in Progress.
 - **Product-development milestones (direction, not a feature-count claim).** V0.1–V0.4: build and integrate core systems; prototype may be visually rough. **Ugly is acceptable. Confusing is not.** Around **V0.5:** first serious playtesting (real players; multiplayer/emergent bugs, pacing, balance, UX friction); compare reports to `AI/PLAYTEST_BACKLOG.md`. V0.5–V0.9: iterate from playtest feedback. **V1.0:** release target with substantially stronger onboarding/polish/tutorial. Distinct from the **first real published playtest** definition below (published server, one map, ~30-minute coherent match). V0.5 is the intended serious-playtest **stage**, not a claim that half of all features exist. Pacing: **the timer should pressure indecision, not punish normal thinking.**
 - **Player communications / chat (PRE-V0.5 REQUIRED — IMPLEMENTED — PARTIALLY AGENT-VERIFIED — NOT DIRECTOR-ACCEPTED).** Recommendation B implementation was authorized 2026-10-09. Diplomatic uses sender-relative root graph distance ≤ 2; Council includes ruler/direct subjects; Allies is per Alliance; Direct uses current personal-territory borders, relationship-independent. Native delivery/privacy remains authoritative. See `AI/COMMUNICATIONS_IMPLEMENTATION.md`; production peer filtering/privacy verification remains outstanding.
 
@@ -374,7 +378,7 @@ Substantial architectural decisions belong in this file. Do not silently reverse
 - **GUI instances are not source-controlled as files.** They are created and edited through Roblox Studio MCP / Studio. Controllers drive GUI behavior; Services own authoritative state and validation. New GUI must integrate into one coherent prototype interface (central map when present; supporting panels/overlays; Play-mode verification). Not a license for an unsolicited full UI redesign. **Critical temporary actions** (incoming Vassalage Accept/Decline) must not depend on leftover space inside a permanently visible info panel; they use a map-centered overlay. Result toasts remain non-interactive outcome notices. **Historical V0.1 geometry (superseded by dated GUI sprint/cleanup decisions):** primary panels (`Main`, `TitlePanel`, `MapStage`, `TerritoryInfo`) keep stable assigned regions; rank/eligibility/tree updates change content inside those regions, not panel Size/Position. Lists scroll in place. Future player-driven open/collapse is separate. **Prototype theme:** `ReplicatedStorage.Shared.Util.PrototypeGuiTheme` is the shared visual language for current panels/overlay/toast/buttons. Overlay stays more prominent; toast stays transient. Not final art.
 - **Historical UI shell direction (subsequently authorized and implemented by the GUI sprint and Realm Overview decisions below).** The map should eventually fill the usable main canvas. Hierarchy, titles, diplomacy, economy, religion, and similar systems should open as contextual panels/overlays, not as permanently stacked chrome. Activation will use on-screen navigation and/or keybinds; **keys are not assigned**; navigation/bindings must be centralized. Major-panel open state should replace or coexist deliberately. Priority action overlays stay above whatever panel is open. Toasts stay separate. Functional clarity first. Do not implement this shell or add keybinds from this checkpoint. **Additional future idea (not Communications V0.x):** Tab could eventually toggle Hierarchy in place of the normal leaderboard/player-list role; Diplomacy could eventually move into/over the map-side interface similarly to Military to free map space. Do not implement from this note.
 - **Historical configurable-controls checkpoint (remapping remains future; presentation settings separately authorized below).** Long-term public product: Settings / Controls to view and rebind supported gameplay and GUI actions. Physical Input → configurable logical action → controller/UI. Example action names (`OpenMilitary`, `OpenDiplomacy`, `OpenRealm`, `OpenEconomy`, `OpenSettings`) are **not locked**. First published playtest may use temporary/default binds; remapping/persistence is **not** a first-playtest requirement unless later authorized. Do not implement Settings GUI, remapping, or DataStore preferences now. Future systems should not hardcode physical keys as the permanent GUI contract where a logical action would do.
-- **Input layering.** Current policy: [Architecture](../docs/ARCHITECTURE.md#input-layering--click-through-standing), including decorative radial pass-through. Earlier named panel blockers are historical after contextual cleanup.
+- **Input layering.** Current policy: [Architecture](../archive/2026-12/ARCHITECTURE.md#input-layering--click-through-standing), including decorative radial pass-through. Earlier named panel blockers are historical after contextual cleanup.
 - **The client is never trusted** for authoritative game decisions.
 - **Player-relevant information (standing).** Player-facing UI must use player/realm-relevant views of authoritative server state. Global server state is not automatically player-visible. Admin/debug inspection is exempt. Systems that intentionally expose global/public information must explicitly define that visibility. Default new-system question: public / local-realm / admin-only. Warfare ordinary GUI: local greater-realm wars only (`PlayerRelevantView`). `;inspectwars` stays global. Economy V0.1 ordinary UI: the local ruler’s Gold / income / payout countdown only.
 - Avoid monolithic scripts. Do not introduce frameworks or external dependencies unless a later decision records that change. **Kohl's Admin** (when installed) is an exception as the chosen command UI; it must not own game state.
@@ -383,7 +387,7 @@ Substantial architectural decisions belong in this file. Do not silently reverse
 
 - **`AI/GAME_DESIGN.md` is the authoritative product/game vision (design bible v0.1).** Agents must not materially change it unless the user explicitly requests a design change. Unspecified mechanics are not a license to invent systems.
 - **`AI/ROADMAP.md` is dependency order.** Do not implement major later-phase gameplay early. **Phase 1 is complete.** Political Hierarchy V0.1 is **accepted / complete**. Territory / Map Foundation V0.1 is **accepted / complete**. Title Progression V0.1 is **accepted / complete**. **Diplomacy V0.1 is accepted / complete.** **Warfare / Conquest V0.1 is IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (same-target multiplicity later **superseded** by Military / Armies V0.1). **Economy / Resources V0.1 is IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED.** **Military / Armies V0.1 is IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED** (ordinary V0.1 scope). **Communications V0.x is implemented with partial agent verification, NOT Director-accepted** (2026-10-09 recommendation B authorization; Direct personal-territory adjacency clarified by Director). Do not start Phase 2 character simulation, Military V0.2, buildings/development, or delegated permissions unless directors authorize them.
-- **Operating rule:** [AGENTS.md](../AGENTS.md) owns workflow and task-dependent reading; the always-applied Cursor rule points to it.
+- **Operating rule:** [AGENTS.md](../archive/2026-12/AGENTS.md) owns workflow and task-dependent reading; the always-applied Cursor rule points to it.
 - Continue using `AI/PROGRESS.md`, `AI/DECISIONS.md`, and `AI/CHANGELOG.md` for state, decisions, and history.
 
 ## 2026-10-09 — Director-authorized presentation/navigation sprint
@@ -415,33 +419,33 @@ Supersedes test-only/no-income and unresolved map-scaling restrictions for this 
 
 Resolve requirements once at server map initialization from conquerable definitions N: Duke ceil(0.125N), King ceil(0.3125N), Emperor ceil(0.625N), Prestige = each derived count ×50. Vale unchanged 2/100, 5/250, 10/500. Existing subtree land eligibility remains; income is personal only. Optional explicit map balance overrides; strict finite/positive/increasing/sufficient-land validation; tiny-map collapse is a clear configuration error, not silent rank policy. These are initial playtest values, not proven balance. Ownership/population changes do not re-resolve requirements.
 
-Authorization is design approval, not Director acceptance of implementation. Agent evidence/limitations: [current report](OPENFRONT_PLAYABILITY_REVIEW.md#prestige-earning-and-map-scaled-titles--2026-10-13). No rank Gold bonuses, political mechanics, persistence, victory-rule changes or publication authorized by this milestone.
+Authorization is design approval, not Director acceptance of implementation. Agent evidence/limitations: [current report](../archive/2026-12/OPENFRONT_PLAYABILITY_REVIEW.md#prestige-earning-and-map-scaled-titles--2026-10-13). No rank Gold bonuses, political mechanics, persistence, victory-rule changes or publication authorized by this milestone.
 
 ## 2026-10-13 — Approved rank income and commitment controls
 
-Director authorized current-rank personal Gold bonuses (0/.5/1/2%) and five commitment stops (10/25/35/50/75). Basis-point fractional carry preserves whole-Gold spending. Percentages remain local; server receipts acknowledge existing integer SetCommit validation and gate Ready. Arbitrary existing reservations are retained; passive preview refresh is not an edit. No Prestige, threshold, combat or authorization expansion. [Implementation evidence](GUI_UX_SPRINT.md#rank-gold-bonuses-and-fixed-stop-commitments--2026-10-13); agent checks do not imply Director acceptance.
+Director authorized current-rank personal Gold bonuses (0/.5/1/2%) and five commitment stops (10/25/35/50/75). Basis-point fractional carry preserves whole-Gold spending. Percentages remain local; server receipts acknowledge existing integer SetCommit validation and gate Ready. Arbitrary existing reservations are retained; passive preview refresh is not an edit. No Prestige, threshold, combat or authorization expansion. [Implementation evidence](../archive/2026-12/GUI_UX_SPRINT.md#rank-gold-bonuses-and-fixed-stop-commitments--2026-10-13); agent checks do not imply Director acceptance.
 
 ## 2026-10-13 — Approved authority/council foundation only
 
-Director approved100 per personal conquerable province plus personal Total/10; direct connected active landholding subjects; up to five seats; immediate vacancies/removal; strict greater and >=10% continuously30 seconds per challenger/incumbent; frozen final membership. Configurable server-only policy and per-player membership projection. This supersedes the unaccepted proposal's delayed vacancy rule and approves only unavoidable seat inference, not numeric strength disclosure. No stronger-subject bypass, delegation, voting or chat audience change. [Evidence](OPENFRONT_PLAYABILITY_REVIEW.md#political-authority-and-council-foundation--2026-10-13-implementation); agent checks are not acceptance.
+Director approved100 per personal conquerable province plus personal Total/10; direct connected active landholding subjects; up to five seats; immediate vacancies/removal; strict greater and >=10% continuously30 seconds per challenger/incumbent; frozen final membership. Configurable server-only policy and per-player membership projection. This supersedes the unaccepted proposal's delayed vacancy rule and approves only unavoidable seat inference, not numeric strength disclosure. No stronger-subject bypass, delegation, voting or chat audience change. [Evidence](../archive/2026-12/OPENFRONT_PLAYABILITY_REVIEW.md#political-authority-and-council-foundation--2026-10-13-implementation); agent checks are not acceptance.
 
 ## 2026-10-13 — Approved requester-only fresh reserved replay
 
-Director selected “Fresh reserved server for the requester.” After match end, Play Again deliberately requests a new reserved server of the current place, starting alone; other players retain their ended match. No public/same-JobId fallback, shared reset, matchmaking/lobby, cohort transfer, rewards or persistence. This narrowly supersedes earlier no-rematch wording, preserving ordinary new-server/disconnect resource lifecycle and final inspection until departure. Approved design is distinct from platform verification and Director acceptance. [Implementation and limits](CONQUEST_VICTORY.md#requester-only-play-again--2026-10-13).
+Director selected “Fresh reserved server for the requester.” After match end, Play Again deliberately requests a new reserved server of the current place, starting alone; other players retain their ended match. No public/same-JobId fallback, shared reset, matchmaking/lobby, cohort transfer, rewards or persistence. This narrowly supersedes earlier no-rematch wording, preserving ordinary new-server/disconnect resource lifecycle and final inspection until departure. Approved design is distinct from platform verification and Director acceptance. [Implementation and limits](../archive/2026-12/CONQUEST_VICTORY.md#requester-only-play-again--2026-10-13).
 
 
 ## 2026-10-13 — Approved personal-domain permissions and betrayal
 
-Director authorized denied-by-default direct-liege War/Diplomacy grants, immediate strict-greater autonomy and conserved confirmed betrayal. Approved all four lifecycle policies: block participant/subtree engagement/result; retain own treaties/no inheritance and check NAPs; invalidate hierarchy/domain-changed offers/revalidate permissions; preserve accepted actors/resources/calculated results and clean stale unresolved wars. Nested ruling: **use the former direct liege as defender**, with their own army/subtree, not ancestor forces. This narrowly supersedes root-only restrictions/older proposed root delegation; no rank defaults, seat powers or chat/admin changes. [Implementation/evidence](OPENFRONT_PLAYABILITY_REVIEW.md#liege-permissions-autonomy-and-betrayal--2026-10-13); agent verification is not Director acceptance.
+Director authorized denied-by-default direct-liege War/Diplomacy grants, immediate strict-greater autonomy and conserved confirmed betrayal. Approved all four lifecycle policies: block participant/subtree engagement/result; retain own treaties/no inheritance and check NAPs; invalidate hierarchy/domain-changed offers/revalidate permissions; preserve accepted actors/resources/calculated results and clean stale unresolved wars. Nested ruling: **use the former direct liege as defender**, with their own army/subtree, not ancestor forces. This narrowly supersedes root-only restrictions/older proposed root delegation; no rank defaults, seat powers or chat/admin changes. [Implementation/evidence](../archive/2026-12/OPENFRONT_PLAYABILITY_REVIEW.md#liege-permissions-autonomy-and-betrayal--2026-10-13); agent verification is not Director acceptance.
 
 
 ## 2026-10-13 — Replacement Vale32/naval/restart/staff scope
 
-Director replaced the earlier combined task:32 conquerable provinces on exactly three islands; land-priority automatic shortest personal coastal departure; retain approved naval guards/combat/front timing; same-server half-connected-player restart vote replaces requester-only reserved replay. New generations must isolate callbacks/requests and reset all match state without changing staff/settings/chat audience rules. Staff server discovery/join includes configured moderator, separately from GameTester, subject to actual Roblox routing credentials/capabilities. No publication or Git mutation authorized. Earlier dated16-province/manual-departure and requester-only replay evidence remains historical. [Implementation and limitations](CONQUEST_VICTORY.md#vale32-automatic-naval-and-shared-restart--2026-10-13).
+Director replaced the earlier combined task:32 conquerable provinces on exactly three islands; land-priority automatic shortest personal coastal departure; retain approved naval guards/combat/front timing; same-server half-connected-player restart vote replaces requester-only reserved replay. New generations must isolate callbacks/requests and reset all match state without changing staff/settings/chat audience rules. Staff server discovery/join includes configured moderator, separately from GameTester, subject to actual Roblox routing credentials/capabilities. No publication or Git mutation authorized. Earlier dated16-province/manual-departure and requester-only replay evidence remains historical. [Implementation and limitations](../archive/2026-12/CONQUEST_VICTORY.md#vale32-automatic-naval-and-shared-restart--2026-10-13).
 
 ## Moderation planning direction — 2026-10-14
 
-Director authorizes planning for ordinary-player /report, staff-only durable reports/notifications, JobId/UserId copy interaction, and a persistent Players directory with warning history alongside Members. Reports/warning counts never automatically punish. [Moderation plan](MODERATION_PLAN.md) records the approved direction separately from proposed limits, rank defaults, storage/search and retention decisions. No implementation, acceptance or expanded permission is established by this planning entry.
+Director authorizes planning for ordinary-player /report, staff-only durable reports/notifications, JobId/UserId copy interaction, and a persistent Players directory with warning history alongside Members. Reports/warning counts never automatically punish. [Moderation plan](../archive/2026-12/MODERATION_PLAN.md) records the approved direction separately from proposed limits, rank defaults, storage/search and retention decisions. No implementation, acceptance or expanded permission is established by this planning entry.
 
 ## 2026-12-15 — Pin Kohl's Admin version
 

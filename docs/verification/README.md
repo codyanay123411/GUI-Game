@@ -1,5 +1,7 @@
 # Intentional verification evidence
 
+**Frozen on 2026-12-20.** Nothing is added here and nothing is removed. The reports this page names as `AI/...` now live in [docs/archive/2026-12/](../archive/2026-12/). How evidence is kept now: [docs/evidence/](../evidence/README.md).
+
 This directory preserves dated agent investigation/test reports, screenshots, runtime-only replay fixtures, source-equality commands, GUI creation/sync commands, metadata and inactive recovered source copies. They document development verification and do not grant Director acceptance or override current design. Some early/failed attempts remain historical evidence; use the corresponding AI system report for settled outcomes and limitations.
 
 Files here are outside active Script Sync gameplay folders. Do not execute historical recovery/fixture commands in a live published match. Current reports: AI/COMMUNICATIONS_IMPLEMENTATION.md, AI/GUI_UX_SPRINT.md, AI/REALM_OVERVIEW.md, AI/CONQUEST_VICTORY.md and AI/FINALIZATION.md.
