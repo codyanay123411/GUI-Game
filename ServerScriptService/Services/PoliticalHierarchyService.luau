@@ -368,6 +368,11 @@ local function validateFealty(fromRulerId: string, toRulerId: string): (boolean,
 	if toRuler.isAI then
 		return false, "AI rulers can't have vassals."
 	end
+	-- Director ruling 2026-12-20: betrayal is the only way out of serving a liege.
+	local currentLiege = if fromRuler.liegeId and fromRuler.liegeId ~= "" then rulersById[fromRuler.liegeId] else nil
+	if currentLiege then
+		return false, "You serve " .. currentLiege.displayName .. ". Betray them first."
+	end
 	if (PoliticalHierarchyService.GetBeaten(fromRulerId) or 0) > workspace:GetServerTimeNow() then
 		return false, "You were just beaten. You can't change lieges yet."
 	end

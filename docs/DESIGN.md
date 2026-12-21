@@ -8,9 +8,7 @@ Each section ends with a **History** line: the design that was approved, Cody's 
 
 Cody ruled on these on 2026-12-20 ([ruling](log/DECISIONS.md#2026-12-20--five-rulings-after-the-docs-overhaul)). The sections below still describe what the game does today; update them when each is built.
 
-- **Changing lieges:** a vassal must break free of or betray their current liege before serving another.
-- **A vassal defending their own land** fights with their own bonuses (their 9% and their own Capital), not the top ruler's.
-- **Joining when no land is free:** the player becomes a vassal instead of getting no land. Whose vassal is still to be decided.
+- **Joining when no land is free:** the player picks a ruler to serve from a list that starts on the ruler with the fewest vassals, and may attack from their liege's borders until they hold one province. [Design](superpowers/specs/2026-12-20-lieges-and-landless-joiners-design.md).
 
 ## What the game is
 
@@ -81,7 +79,7 @@ History: [old design: Landed title ranks](archive/2026-12/GAME_DESIGN.md#landed-
 - You offer vassalage to another player; they have 30 seconds to accept or decline.
 - Their rank must be equal to or higher than yours. Equal rank is allowed, so Lords can join Lords.
 - Your own vassals come with you and stay yours. They are not handed to your new liege.
-- If you already have a liege, accepting moves you to the new one. This is the only peaceful way to leave a liege, and it does not make you independent (agent's call).
+- If you already have a liege, you can't offer to serve anyone else: "You serve [liege]. Betray them first." Betrayal is the only way out of serving a liege.
 - When an independent ruler becomes a vassal, their treaties end.
 - A liege cannot release a vassal, and a vassal cannot simply declare independence.
 
@@ -109,7 +107,7 @@ History: [old design: Landed title ranks](archive/2026-12/GAME_DESIGN.md#landed-
 - Your own treaties stay. You do not inherit your liege's.
 
 **Combat bonuses**
-- A vassal fights with **+9%, plus 1% for each vassal directly under the same liege** (counting themselves). A lone vassal gets +10%.
+- A vassal attacks with **+9%, plus 1% for each vassal directly under the same liege** (counting themselves). A lone vassal gets +10%. It does not count when defending.
 - A ruler defending land they own themselves gets **+2% for each of their direct vassals**.
 - An AI lord counts as one third of a vassal in both (0.33% and 0.67%).
 - The two bonuses multiply. There is no cap. Vassals of vassals add nothing. The bonus raises fighting strength only, not troop counts.
@@ -457,7 +455,8 @@ Owned land always gets the 40 seconds for its defenders to arrive, unless every 
 **Bonuses** (they multiply; they never add soldiers)
 
 - A vassal who attacks is 9% stronger, plus 1% for each direct vassal their liege has.
-- A defence uses the bonuses of the ruler at the top of the defending realm, whoever sent the troops. On land they own themselves, that ruler gets 2% for each of their own direct vassals.
+- A defence of the top ruler's own land uses the top ruler's bonuses, whoever sent the troops: 2% for each of their own direct vassals, and their Capital.
+- A player vassal's own land defends like an independent ruler's with the same Capital: the vassal's Capital and 2% for each of the vassal's own vassals count, and the 9% for serving does not. This covers the whole defending force and the Castle. An AI lord's land has no bonus (agent's call).
 - An AI lord counts as one third of a vassal in both.
 - Capital bonuses: see Buildings.
 

@@ -646,8 +646,23 @@ local function cancelEngagement(eng: Engagement, reason: string)
 	pushAllPlayers()
 end
 
+-- A player vassal's own land defends as that vassal's land (Director ruling 2026-12-20). AI lords' land is unchanged.
+local function vassalHolder(rootId: string, territoryId: string): string?
+	local ownerId = Territory.GetOwnerRulerId(territoryId)
+	if not ownerId or ownerId == rootId then return nil end
+	local holder = findRuler(ownerId)
+	return if holder and not holder.isAI then ownerId else nil
+end
+
 -- What defending this land is worth to its side's ruler: vassals, and their Capital on their own land.
 local function defenseMultiplier(rootId: string, territoryId: string): number
+	local holderId = vassalHolder(rootId, territoryId)
+	if holderId then
+		-- Like an independent ruler with the same Capital: their own vassals and Capital count, the 9% for serving does not.
+		local bonuses = VassalCombat.Bonuses(holderId, Hierarchy.GetSnapshot().rulers)
+		local holderDefense, holderCombat = BuildingPolicy.Capital(Buildings.GetCapitalLevel(holderId))
+		return (1 + bonuses.personalDefenseBonus) * (1 + holderDefense) * (1 + holderCombat)
+	end
 	local own = Territory.GetOwnerRulerId(territoryId) == rootId
 	local multiplier = VassalCombat.Multiplier(VassalCombat.Bonuses(rootId, Hierarchy.GetSnapshot().rulers), true, own)
 	local defense, combat = BuildingPolicy.Capital(Buildings.GetCapitalLevel(rootId))
@@ -710,7 +725,8 @@ local function resolveBattle(eng: Engagement)
 	local castle = BuildingPolicy.Castle(Buildings.GetEffectiveLevel(eng.targetTerritoryId, "Castle"), eng.castleSupport or 0)
 	eng.castleStrength = castle
 	local combatCastle = castle
-	if not ownDefense then
+	-- A player vassal's Capital is already in the defender's strength above; don't count it twice on the Castle.
+	if not ownDefense and not vassalHolder(eng.defenderRootId, eng.targetTerritoryId) then
 		local owner = Territory.GetOwnerRulerId(eng.targetTerritoryId)
 		if owner then
 			local localDefense, localCombat = BuildingPolicy.Capital(Buildings.GetCapitalLevel(owner))

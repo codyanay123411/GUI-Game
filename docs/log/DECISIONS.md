@@ -1,5 +1,12 @@
 # Decisions
 
+## 2026-12-20 — Landless vassals and vassal defence
+
+The Director:
+
+- **A vassal with no land** attacks from their liege's borders until they own one province. The liege can also give them land. The 30-second auto-pick and waiting when only AI holds land are approved.
+- **A vassal defends their own land like an independent ruler with the same Capital level.** Their Capital counts. His sentence about the extra 9% was cut off; the agent read it as "does not count", which is what "like an independent ruler" means, and built that. This replaces his earlier wording the same day ("their 9% and their Capital").
+
 ## 2026-12-20 — Report reasons, lieges, and joining with no land
 
 The Director:

@@ -79,7 +79,6 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | [PRESTIGE-UI-01][prestige] | Titles panel: explanation, personal versus realm counts | Layout checks, four fonts | Needs your test |
 | [PRESTIGE-REJOIN-01][prestige] | Same account rejoins: fresh Lord, zero Prestige | Local Server disconnect cleanup | Can't be tested here: needs the published game |
 | [PRESTIGE-SYNC-01][prestige] | Fractional title-threshold override shown in the running game | Sources match; validation compiled | Put off |
-| [PRESTIGE-TOUCH-01][prestige] | Titles panel by touch | Tried in the phone simulator on 2026-12-20: simulated taps did not open the Menu, so the Titles screen was never reached. Not known yet whether that is the test tool or the game | Put off |
 | [PROV-POL-01][prov] | Do map cues and refusal reasons explain a real decision | 24 policy checks | Needs your test |
 | [PROV-MP-01][prov] | Ordinary-account match: locks, privacy, results, end freeze | Three Studio clients | Needs your test |
 | [PROV-UI-01][prov] | Walkthrough from selecting a province to the result | Solo mouse conquest | Needs your test |
@@ -127,6 +126,7 @@ Not deleted: the full text of each is still in the archived backlog.
 
 | ID | Why it is closed |
 | --- | --- |
+| [PRESTIGE-TOUCH-01][prestige] | Passed in the phone simulator on 2026-12-20: Menu, then Titles, opened by tap; the panel fits and reads; a tap on the greyed-out Establish button does nothing. Establishing a title by tap was not done; a real phone is PHONE-01 |
 | [REPLAY-PROD][replay] | Replaced: Play Again for one player no longer exists; the restart vote returns everyone to the waiting room (LOBBY checks cover it) |
 | [REPLAY-UX][replay] | Replaced, same reason |
 | [RESTART-LATE][vale32] | Replaced: there are no spectators now, and the vote leads to the waiting room |
