@@ -233,7 +233,7 @@ function Controller.Start()
 		end
 		if kind == "State" or kind == "BattleResult" then sync() end
 	end)
-	Map.CameraChanged.Event:Connect(reposition)
+	Map.Follow(reposition)
 	Theme.PresentationChanged.Event:Connect(function()
 		if not Theme.Presentation.AnimationsEnabled then
 			for id, tween in tweens do tween:Cancel(); tweens[id] = nil end

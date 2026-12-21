@@ -76,7 +76,7 @@ function Radial.Start(screen: ScreenGui, activate: (string) -> ())
 	detail:GetPropertyChangedSignal("TextSize"):Connect(Radial.Layout)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(Radial.Layout)
 	heading:GetPropertyChangedSignal("TextSize"):Connect(Radial.Layout)
-	Map.CameraChanged.Event:Connect(Radial.Layout)
+	Map.Follow(Radial.Layout)
 	Device.Changed.Event:Connect(Radial.Layout)
 	Theme.PresentationChanged.Event:Connect(Radial.Layout)
 	Radial.Activate = activate

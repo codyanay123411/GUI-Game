@@ -195,7 +195,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `StrategyPresentationController` | Responsive layout, navigation, which drawer is open (`OpenSystem`), top bar, hold-Tab overview |
 | `GameSettingsController` | Applies font, density, opacity and sound settings to all game GUI |
 | `PanelWidgets` | Shared rows for panels: sections, lines, progress bars, choices |
-| `TerritoryMapController` | The map window, names, map input and input blocking. The one way in to the map: `Select`, `Focus`, `Project`, `ProjectMapPoint`, `SelectionChanged`, `CameraChanged` |
+| `TerritoryMapController` | The map window, names, map input and input blocking. The one way in to the map: `Select`, `Focus`, `Project`, `ProjectMapPoint`, `SelectionChanged`, `Follow` |
 | `MapViewLand` | The 3D view: builds land and wires camera, marks, riders, settlements, sky |
 | `MapViewFlat` | The old flat ViewportFrame view, same functions |
 | `MapLand` | Writes terrain, sea and scenery; province color slots; `SetYard`, `Paint` |

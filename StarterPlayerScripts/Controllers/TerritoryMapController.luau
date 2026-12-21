@@ -25,7 +25,12 @@ local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 local TerritoryMapController = {}
 TerritoryMapController.SelectionChanged = Instance.new("BindableEvent")
-TerritoryMapController.CameraChanged = Instance.new("BindableEvent")
+-- Whatever sits on top of the map asks to be called each time the view moves, in the same frame.
+-- Not an event: a handler would run after the frame is drawn, leaving its marks one frame behind the map.
+local followers: { () -> () } = {}
+function TerritoryMapController.Follow(callback: () -> ())
+	table.insert(followers, callback)
+end
 
 local SELECT_COLOR = Color3.fromRGB(255, 214, 64)
 local REGION_COLOR = Color3.fromRGB(236, 240, 245)
@@ -329,14 +334,14 @@ function TerritoryMapController.Start()
 		for _, t in mapDef.territories do if t.id ~= selectedId then place(t) end end
 	end
 
-	-- Everything on top of the map follows the view through this one event.
+	-- Everything on top of the map follows the view from here, in order: names, building icons, then the rest.
 	local placeBuildings: (() -> ())? = nil
 	local function moved()
 		if not view then return end
 		layoutNames()
 		-- Building icons lift names clear of them, in this same frame so a name never shows in two places.
 		if placeBuildings then placeBuildings() end
-		TerritoryMapController.CameraChanged:Fire()
+		for _, follow in followers do follow() end
 	end
 	view = require(script.Parent.MapViewFlat).Start(viewport, mapDef, gui, battleColors, moved)
 	view.Show(true)
@@ -367,7 +372,7 @@ function TerritoryMapController.Start()
 		local point, moving = view.RiderHead(rulerId)
 		return if point then viewport.AbsolutePosition - mapStage.AbsolutePosition + point else nil, moving
 	end
-	require(script.Parent.MapRulerCrests).Start(mapStage, gui, TerritoryMapController.ProjectMapPoint, TerritoryMapController.CameraChanged, ownerColor, riderHead)
+	require(script.Parent.MapRulerCrests).Start(mapStage, gui, TerritoryMapController.ProjectMapPoint, TerritoryMapController.Follow, ownerColor, riderHead)
 	function TerritoryMapController.Focus(territoryId: string): boolean
 		local definition = byId[territoryId]
 		if not definition then return false end

@@ -14,7 +14,7 @@ local REFRESH_SECONDS = 0.5
 local STEP = "CampaignMapCrests"
 
 -- `riderHead` is the point above a ruler's 3D figure and whether it is moving, or nothing without one.
-function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) -> Vector2?, changed: BindableEvent, colorOf: (string) -> Color3, riderHead: (string) -> (Vector2?, boolean))
+function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) -> Vector2?, follow: (() -> ()) -> (), colorOf: (string) -> Color3, riderHead: (string) -> (Vector2?, boolean))
 	if stage:FindFirstChild("RulerCrests") then return end
 	local viewport = stage:WaitForChild("MapView") :: ViewportFrame
 	local layer = Instance.new("Frame")
@@ -188,7 +188,7 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 	State.Changed.Event:Connect(function(system, kind)
 		if kind == "Reset" or (kind == "State" and (system == "travel" or system == "hierarchy" or system == "territory")) then mark() end
 	end)
-	changed.Event:Connect(mark)
+	follow(mark)
 	Theme.PresentationChanged.Event:Connect(mark)
 	UserInputService.InputChanged:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseMovement then hover() end
