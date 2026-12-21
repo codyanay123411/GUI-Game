@@ -1,0 +1,26 @@
+--!strict
+-- Tips shown on the loading screen. Each one states a rule from docs/DESIGN.md; change them together.
+return {
+	"You must be in a province to recruit, build or fight there.",
+	"Your army travels with you. Leave, and only the garrison and castle hold your land.",
+	"Land over your limit earns no gold. A higher title raises the limit.",
+	"Titles are never automatic. Press Establish yourself when you qualify.",
+	"No Capital means 5% weaker defence on your own land. Build one early.",
+	"Place your Capital early. Once another player's land touches yours, it can't be moved.",
+	"Lose your Capital and you serve the winner. Guard it.",
+	"Beaten is not out. Grow stronger than your liege, then betray.",
+	"Betrayal hands 30% of your troops to your old liege.",
+	"Allies can't attack each other, and one ally can join each side of a battle.",
+	"A pact only stops attacks. Only an alliance lets you help in battles.",
+	"Breaking a deal takes 1 minute. The peace holds until then.",
+	"A castle with no guards gives a quarter of its strength. Be there when it's attacked.",
+	"Each direct vassal makes your own land 2% harder to take.",
+	"A vassal attacks at least 10% stronger. Serving has its uses.",
+	"An AI lord is worth a third of a player vassal, and leaves if neglected. Visit or send gifts.",
+	"Hold a whole region for 5 extra gold a minute, and its name.",
+	"Towns raise your army limit and make troops cheaper.",
+	"You never see enemy numbers before a battle is decided.",
+	"Empty land has 300 militia. They don't grow back after a failed attack.",
+	"Late in a timed match, less land is needed to win. Watch the top bar.",
+	"Your realm wins at 70% of the map. Vassals' land counts in full.",
+}

@@ -1,6 +1,6 @@
 # Transitions and the loading screen
 
-Status: **transitions, timing and tips approved by Cody 2026-12-20 ([ruling](../../log/DECISIONS.md#2026-12-20--transitions-approved-with-the-crest-redrawn)). Crest approved the same day. Built so far: the crest module only (`ReplicatedFirst/LoadingCrest.luau`).** Asked for by Cody: moving between the lobby and a match, restarting, and returning after a victory feel abrupt. They should be smooth, branded and useful while players wait. No game rule changes.
+Status: **transitions, timing and tips approved by Cody 2026-12-20 ([ruling](../../log/DECISIONS.md#2026-12-20--transitions-approved-with-the-crest-redrawn)). Crest approved the same day. Built so far: the crest and the loading screen for joining the game (transitions 1 and 6). Transitions 2 to 5 and 7 to 9 are not built.** Asked for by Cody: moving between the lobby and a match, restarting, and returning after a victory feel abrupt. They should be smooth, branded and useful while players wait. No game rule changes.
 
 ## What the player sees
 

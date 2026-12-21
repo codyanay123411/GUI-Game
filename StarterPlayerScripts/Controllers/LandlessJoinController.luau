@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
 local ChatIdentity = require(ReplicatedStorage.Shared.Util.ChatIdentity)
+local LoadingScreen = require(game:GetService("ReplicatedFirst"):WaitForChild("LoadingScreen"))
 
 local Controller = {}
 local started = false
@@ -190,9 +191,9 @@ function Controller.Start()
 			task.wait(0.25)
 			if not cover.Visible then continue end
 			paint()
-			-- The 30 seconds start once the "What are you playing on?" card is out of the way (Director, 2026-12-20).
+			-- The 30 seconds start once the loading screen and the "What are you playing on?" card are out of the way (Director, 2026-12-20).
 			local device = gui:FindFirstChild("DevicePicker")
-			local hidden = device ~= nil and device:IsA("GuiObject") and device.Visible
+			local hidden = (device ~= nil and device:IsA("GuiObject") and device.Visible) or LoadingScreen.IsShown()
 			if (tonumber(state.endsAt) or 0) <= 0 and not hidden and os.clock() - askedAt > 2 then
 				askedAt = os.clock()
 				MatchIntent.Send(intent, "Shown")

@@ -307,6 +307,9 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `PrototypeGuiTheme` | GUI tokens and apply helpers |
 | `GuiSounds` | Semantic UI sounds |
 | `LoadingCrest` (in `ReplicatedFirst`, not Shared) | The crest drawn from interface shapes, for the loading screen; `Build(parent)`, `Animate(crest)` |
+| `LoadingScreen` (`ReplicatedFirst`) | The cover shown while the game gets ready; `Show`, `Hide`, `IsShown`, `Mark(name)`, `WaitFor(names, seconds)`. Writes how long each part took as attributes on its ScreenGui |
+| `LoadingTips` (`ReplicatedFirst`) | The tips; each states a rule from DESIGN.md |
+| `LoadingBoot` (`ReplicatedFirst`, LocalScript) | Joining: replaces Roblox's loading screen with the cover until the game is ready |
 | `KohlPrototypeTheme` | The admin panel's look |
 | `KohlAppearanceSession` | Applies that look for the session without saving |
 | `KohlAppearanceExport` | Read-only export of Kohl's current look |

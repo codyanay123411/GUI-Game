@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-20 — Build the loading screen
+
+The Director:
+
+- "Crest approved, build the loading screen."
+- The glow's stepped rings should become a smoother fade, "if it's easy".
+- He wants "a short recording of the animation running, on computer and phone sizes, including several tip changes."
+
 ## 2026-12-20 — Crest approved; build the crest first
 
 The Director:

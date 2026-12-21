@@ -89,10 +89,10 @@ function Crest.Build(parent: Instance): Frame
 	breathe.Parent = body
 
 	-- A soft glow: faint discs stacked so the middle is brightest.
-	for step = 0, 9 do
-		local size = 1.7 - step * 0.11
+	for step = 0, 29 do
+		local size = 1.75 - step * 0.04
 		local disc = shape(body, "Glow", 0.5, 0.5, size, size, GOLD)
-		disc.BackgroundTransparency = 0.98
+		disc.BackgroundTransparency = 0.993
 		round(disc)
 	end
 	local outer = ring(body, "Ring", 1.2, 0)
