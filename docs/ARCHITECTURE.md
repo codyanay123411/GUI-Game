@@ -309,7 +309,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `LoadingCrest` (in `ReplicatedFirst`, not Shared) | The crest drawn from interface shapes, for the loading screen; `Build(parent)`, `Animate(crest)` |
 | `LoadingScreen` (`ReplicatedFirst`) | The cover shown while the game gets ready; `Show`, `Hide`, `IsShown`, `Mark(name)`, `WaitFor(names, seconds)`, `TeleportCopy`. `VictoryController` raises it for restarts on the server's "Cover" push, `LobbyController` for moves between servers. Writes how long each part took as attributes on its ScreenGui |
 | `LoadingTips` (`ReplicatedFirst`) | The tips; each states a rule from DESIGN.md |
-| `SoundBoard` (`StarterPlayerScripts`) and `SoundBoardOptions` (`Shared/Config`) | Studio-only test tool: library sound options for the Director to hear and pick. Remove once the sounds are built |
+| `SoundBoard` (`StarterPlayerScripts`) and `SoundBoardOptions` (`Shared/Config`) | Test tool for the Director and game testers: library sound options to hear and vote on. `SoundBoardService` (server) decides who may open it, saves each tester's picks in the data store `SoundBoardVotes_v1`, and gives the owner the tally. Remove all three once the sounds are built |
 | `LoadingBoot` (`ReplicatedFirst`, LocalScript) | Joining: replaces Roblox's loading screen with the cover until the game is ready |
 | `KohlPrototypeTheme` | The admin panel's look |
 | `KohlAppearanceSession` | Applies that look for the session without saving |

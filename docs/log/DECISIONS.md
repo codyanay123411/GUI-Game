@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-20 — Sound board goes into the published game for testers
+
+The Director:
+
+- "Move the sound board into the published game so my playtesters and I can vote on sounds faster."
+- "only me and my playtesters, through the same tester gate as ;fillmap ... never ordinary players. Sounds from the board play only for the person using it."
+- "add a Submit button that saves each tester's picks (I approve writing this to saved data). Keep the picks box too, as a backup."
+- The tally shows, for each row, the votes per option and who voted. Skipped rows and "None of these" are not errors.
+- "remove the board once the sounds are built."
+
 ## 2026-12-20 — Sound design: events, music and groups approved; sources changed
 
 The Director:

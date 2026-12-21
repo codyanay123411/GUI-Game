@@ -104,6 +104,8 @@ Events with no sound at all: everything under Map, Battle, Politics and Match in
 - **A drum and drone layer of our own**, with no fixed tempo, added on top of whatever track is playing. Its loudness follows a single "tension" number from 0 to 1: your battles, land lost recently, and the match clock. Early game it is silent; late game it never fully leaves.
 - **Which tracks may play** widens as the match goes on: the first third uses only the sparsest calm tracks, the last third allows the fullest.
 
+**Tracks end; they do not loop (measured 2026-12-20).** Every one of the 12 music options fades to silence in its last 1 to 3 seconds. So music is a playlist, not a loop: a track plays once to its own ending, then silence (calm) or the next track of that state after a 2-second overlap (war and final). A change of state crossfades over 4 seconds wherever the track is. Ambience that fades at its ends (the sea options) is looped with two players overlapping by 3 seconds; steady ambience loops as it is.
+
 **Not getting tired of it.**
 
 - 3 to 4 tracks per state, shuffled, never the same one twice running.

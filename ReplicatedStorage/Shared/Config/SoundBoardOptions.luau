@@ -78,6 +78,8 @@ local sections: { Section } = {
 		{ id = "battle_distant", label = "Battle going on (distant, under the map)", options = {
 			{ id = "9114010740", name = "Crowd Fight 4", by = "Pro Sound Effects" },
 			{ id = "9114010861", name = "Crowd Fight 1", by = "Pro Sound Effects" },
+			{ id = "9114526505", name = "Foreign Crowd Yelling 2", by = "Pro Sound Effects" },
+			{ id = "9114010953", name = "Crowd Fight 2", by = "Pro Sound Effects" },
 		} },
 	} },
 	{ title = "Politics", music = false, slots = {
@@ -92,7 +94,9 @@ local sections: { Section } = {
 			{ id = "113677207252764", name = "Brooding Skies - Sting", by = "APM Music" },
 		} },
 		{ id = "cheer", label = "A vassal swears / alliance made (cheer)", options = {
-			{ id = "9113273642", name = "Bar Crowd Yelling 2", by = "Pro Sound Effects" },
+			{ id = "9114360476", name = "Excited Foreign Crowd 2", by = "Pro Sound Effects" },
+			{ id = "9114360647", name = "Excited Foreign Crowd 5", by = "Pro Sound Effects" },
+			{ id = "9114013719", name = "Crowd Scream 1", by = "Pro Sound Effects" },
 			{ id = "9114015739", name = "Crowd Yell 2", by = "Pro Sound Effects" },
 		} },
 		{ id = "gavel_or_small_bell", label = "Council vote called", options = {
@@ -102,7 +106,7 @@ local sections: { Section } = {
 		} },
 	} },
 	{ title = "Map and interface", music = false, slots = {
-		{ id = "hooves", label = "Ruler rides out", options = {
+		{ id = "hooves", label = "Ruler rides out (the libraries have no real horse)", options = {
 			{ id = "9120986406", name = "Hooves Tapping 5", by = "Pro Sound Effects" },
 			{ id = "9120986720", name = "Hooves Tapping 9", by = "Pro Sound Effects" },
 			{ id = "9120986088", name = "Hooves Tapping 3", by = "Pro Sound Effects" },

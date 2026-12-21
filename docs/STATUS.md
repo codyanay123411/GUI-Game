@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the sound board was built.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after the sound board was moved into the game for testers.
 
 ## Where the game is
 
@@ -16,7 +16,7 @@ The newest game code on GitHub is "Cover restarts, match start and server moves 
 4. **Try joining with no free land** (LANDLESS-01): run `;fillmap`, then have a second account join, or leave and come back yourself. `;fillmap off` undoes it.
 5. **Loading screen, after publishing:** join on a computer and a real phone and say how long it stays (LOAD-01); move between the lobby and a match, press Play again and start a match with a second account (LOAD-02). Then the agent finds what takes the 13 seconds.
 6. **After publishing, join with a second account that has no rank** and confirm no Kohl's VIP notice or panel appears (KOHL-VIP-01).
-7. **Pick the sounds.** Press Play in Studio, wait for the loading screen, press the gold "Sound board" button at the bottom left, listen, press Pick on each row, then copy the picks box and paste it to the agent. Design: [sound design](superpowers/specs/2026-12-20-sound-design.md).
+7. **Sound votes.** After publishing, you and the testers press the gold "Sound board" button at the top, Pick, then Submit. You read the result with the Tally button. Check an ordinary account sees no button (SOUND-BOARD-01). Then say which sounds win, and whether hooves should be left out. Design: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 
@@ -33,6 +33,8 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 
 ## Known problems
 
+- The sound board is a test tool in the live game for testers. It and `SoundBoardService` come out once the sounds are built.
+- Neither sound library has a real horse.
 - Between two servers the loading screen is a still picture, and that part has only been read about, not seen.
 - Kohl's VIP offer is off, but not yet seen by a player with no rank.
 - In Studio the game needs about 13 seconds to be ready, close to the loading screen's 20-second limit. Real load times are not measured.

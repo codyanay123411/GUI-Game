@@ -59,4 +59,5 @@ require(script.Parent.Services.ModerationService).Start()
 AdminService.Start()
 require(script.Parent.Services.StaffServerService).Start()
 require(script.Parent.Services.GameSettingsService).Start()
+require(script.Parent.Services.SoundBoardService).Start()
 if ServerRole.IsLobby() then require(script.Parent.Services.LobbyService).Start() else require(script.Parent.Services.MatchDoorService).Start() end
