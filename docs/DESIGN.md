@@ -4,12 +4,6 @@ The rules of Oathbound Realms as they stand now. This page is the only place to 
 
 Each section ends with a **History** line: the design that was approved, Cody's ruling, and the older text it replaced. Those are background, never the current rule. "(agent's call)" marks behaviour the developer chose where no ruling existed; Cody can change any of them. Exact numbers live in the config modules named in [ARCHITECTURE.md](ARCHITECTURE.md), and this page must match them.
 
-## Ruled, not built yet
-
-Cody ruled on these on 2026-12-20 ([ruling](log/DECISIONS.md#2026-12-20--five-rulings-after-the-docs-overhaul)). The sections below still describe what the game does today; update them when each is built.
-
-- **Joining when no land is free:** the player picks a ruler to serve from a list that starts on the ruler with the fewest vassals, and may attack from their liege's borders until they hold one province. [Design](superpowers/specs/2026-12-20-lieges-and-landless-joiners-design.md).
-
 ## What the game is
 
 Oathbound Realms is a multiplayer feudal strategy game on Roblox. You play one ruler for one match, through menus over a 3D campaign map. The world is fictional and starts empty of history: the realms, wars, alliances and betrayals of each match are made by its players. Players are the game. AI only fills the gaps where players aren't, and never becomes the main element or slows the game down.
@@ -263,7 +257,7 @@ A match is played on one hand-made map. The map is **The Vale**: 32 provinces on
 - An attack across a corner works like any other. It crosses a full border when the attacker has one, otherwise it enters at the corner.
 - Maps don't change with the number of players. Other maps may have any number of provinces, so no rule assumes 32. Rules that depend on map size use a share of the map.
 
-**Starting.** Each player starts with one random free province, 350 troops and 100 gold. The province has no other ruler next door when there is room. Otherwise it is the one with the fewest rulers next door, and beside AI rulers before players. A player who joins when no province is free gets no land (agent's call).
+**Starting.** Each player starts with one random free province, 350 troops and 100 gold. The province has no other ruler next door when there is room. Otherwise it is the one with the fewest rulers next door, and beside AI rulers before players. A player who joins when no province is free picks a ruler to serve: see [Joining late](#joining-late-with-no-free-land).
 
 **Unclaimed land.** Land nobody owns is defended by its own militia.
 
@@ -598,7 +592,20 @@ Matches opened by Play have no host, and their settings can't be changed. The ma
 
 Anyone refused goes back to the lobby and is told why. A failed move between servers leaves you where you were, with a message.
 
-**Joining late.** You get one province as a new ruler, away from other rulers when there is room, or none if no land is free. Return to match also brings you back as a new ruler, without your old land.
+**Joining late.** You get one province as a new ruler, away from other rulers when there is room. Return to match also brings you back as a new ruler, without your old land.
+
+### Joining late with no free land
+
+- You get a card, "Choose a ruler to serve". It lists every player ruler who holds land and may take you: name in their map colour, rank, provinces, vassals. AI rulers are never listed.
+- The list starts with the fewest vassals, then the least land, then by name. The first row is picked for you, in gold. Tap another row to change it, then "Serve".
+- After 30 seconds the picked-for-you first row is used.
+- You become that ruler's vassal at once; they do not have to accept. They read "[Name] joined your realm. They have no land." You start in their Capital, or their first province, with the usual 350 troops and 100 gold.
+- While your own domain holds no land, you may attack any province next to the land of your liege (or the nearest liege above them who has land), with no war permission needed. This never covers betrayal or sea attacks. Once you hold a province, the ordinary rules apply. Your liege can also give you land.
+- If only AI holds land, there is no card: a note says "No land is free. You get the next free province.", and you get it when one frees up.
+- If your liege leaves while you still have no land, you get a free province if there is one, or the card again.
+- A new player's "What are you playing on?" card shows first and the 30 seconds keep running behind it (agent's call).
+
+**History:** [design](superpowers/specs/2026-12-20-lieges-and-landless-joiners-design.md), approved 2026-12-20; [rulings](log/DECISIONS.md#2026-12-20--landless-vassals-and-vassal-defence).
 
 **Leaving.** A Lobby button is in the waiting room, on the result card and in the side menu (two presses during a match). When everyone has left, the match is over: it leaves the list and resets to an empty waiting room with the starting settings.
 

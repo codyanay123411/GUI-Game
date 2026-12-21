@@ -179,6 +179,14 @@ local function assignStartingTerritory(rulerId: string, resetting: boolean?)
 	pushState()
 end
 
+-- For a ruler who joined when no land was free, once some is (LandlessJoinService).
+function TerritoryMapService.AssignStart(rulerId: string): boolean
+	if not TerritoryMapService.PickStart() then return false end
+	assignStartingTerritory(rulerId)
+	local owned = territoriesByRuler[rulerId]
+	return owned ~= nil and #owned > 0
+end
+
 function TerritoryMapService.GetOwnershipRevision(territoryId: string): number
 	return revisionByTerritory[territoryId] or 0
 end

@@ -18,6 +18,7 @@ local Hierarchy = require(ServerScriptService.Services.PoliticalHierarchyService
 local Territory = require(ServerScriptService.Services.TerritoryMapService)
 local Diplomacy = require(ServerScriptService.Services.DiplomacyService)
 local WarfareAdjacency = require(ReplicatedStorage.Shared.Util.WarfareAdjacency)
+local LandlessBorders = require(ReplicatedStorage.Shared.Util.LandlessBorders)
 
 local MatchState = require(script.Parent.MatchState)
 local Neutral = require(script.Parent.NeutralDefenseService)
@@ -180,9 +181,20 @@ local function ownedByGreaterRealm(rootId: string): { string }
 	return owned
 end
 
-local function isGreaterRealmAdjacent(attackerRootId: string, targetTerritoryId: string): boolean
+-- A player vassal whose domain holds no land fights from their liege's borders until they hold a province
+-- (Director ruling 2026-12-20). Empty for everyone else.
+local function borrowedBorders(rulerId: string): { string }
+	if #ownedByGreaterRealm(rulerId) > 0 then return {} end
+	local byId = {}
+	for _, ruler in Hierarchy.GetSnapshot().rulers do byId[ruler.rulerId] = ruler end
+	return LandlessBorders.From(byId, rulerId, Territory.GetOwnedTerritoryIds)
+end
+
+local function isGreaterRealmAdjacent(attackerRootId: string, targetTerritoryId: string, ownOnly: boolean?): boolean
 	local mapDef = Territory.GetMapDefinition()
-	return WarfareAdjacency.IsTargetAdjacentToOwned(mapDef.territories, targetTerritoryId, ownedByGreaterRealm(attackerRootId))
+	local owned = ownedByGreaterRealm(attackerRootId)
+	if #owned == 0 and not ownOnly then owned = borrowedBorders(attackerRootId) end
+	return WarfareAdjacency.IsTargetAdjacentToOwned(mapDef.territories, targetTerritoryId, owned)
 end
 
 local function noticePlayer(player: Player, message: string)
@@ -337,8 +349,10 @@ function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritory
 		return false, "Cannot declare war: invalid target."
 	end
 	local attacker = findRuler(attackerRootId)
+	-- From a liege's borders no permission is needed. Betrayal never borrows them.
+	local borrowing = not betrayalLiege and not navalDeparture and #borrowedBorders(attackerRootId) > 0
 	local admitted, reason = Permissions.Can(attackerRootId, "War")
-	if not admitted then return false, reason end
+	if not admitted and not borrowing then return false, reason end
 	local mapDef = Territory.GetMapDefinition()
 	local exists = false
 	for _, t in mapDef.territories do
@@ -369,7 +383,7 @@ function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritory
 		if Territory.GetOwnerRulerId(navalDeparture) ~= attackerRootId then return false, "Departure must be personally owned." end
 		route = Routes.Find(mapDef, navalDeparture, targetTerritoryId)
 		if not route then return false, "No valid straight water route between these coasts." end
-	elseif not isGreaterRealmAdjacent(attackerRootId, targetTerritoryId) then
+	elseif not isGreaterRealmAdjacent(attackerRootId, targetTerritoryId, betrayalLiege ~= nil) then
 		return false, "Cannot declare war: target not adjacent."
 	end
 	if not neutral and Diplomacy.AtPeace(attackerRootId, ownerId) then
@@ -406,6 +420,13 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 				if not origin or (entry and entry.corner and candidate and not candidate.corner) then origin, entry = land, candidate end
 			end
 			if origin then break end
+		end
+		if not origin and not betrayalLiege then
+			for _, land in borrowedBorders(attackerRootId) do
+				if not table.find(byId[land].adjacentIds, targetTerritoryId) then continue end
+				local candidate = Geometry.SharedEntry(byId[land], byId[targetTerritoryId])
+				if not origin or (entry and entry.corner and candidate and not candidate.corner) then origin, entry = land, candidate end
+			end
 		end
 	end
 	local travel = nil

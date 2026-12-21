@@ -9,7 +9,7 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 ## Now
 
 1. **Report reasons after the author leaves.** Built and passed in Studio on 2026-12-20. Real censoring is checked first thing after publishing.
-2. **Joining with no free land.** Approved [design](superpowers/specs/2026-12-20-lieges-and-landless-joiners-design.md); not built. The liege rule and vassal defence are built.
+2. **Joining with no free land.** Built and passed in Studio on 2026-12-20, with the liege rule and vassal defence. [Rule](DESIGN.md#joining-late-with-no-free-land). Waiting for Cody's test.
 4. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.
 5. **Beta testers**, once the phone layout holds up on a real phone.
 

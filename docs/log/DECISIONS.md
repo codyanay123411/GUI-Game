@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-20 — The 9% reading confirmed; build the landless join
+
+The Director: "Yes: no 9% on defense, and AI lords unchanged is fine." He then asked for joining with no free land to be built, with a test of betraying and then swearing to a new liege.
+
 ## 2026-12-20 — Landless vassals and vassal defence
 
 The Director:

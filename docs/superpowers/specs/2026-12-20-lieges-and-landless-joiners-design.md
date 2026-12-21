@@ -1,6 +1,6 @@
 # Changing lieges, and joining with no free land
 
-Status: approved by Cody on 2026-12-20. Part 1 (changing lieges) is built. Part 2 (joining with no free land) is not built. He chose option 1 for how a landless vassal gets land, and approved the 30-second auto-pick and the wait when only AI holds land.
+Status: approved by Cody on 2026-12-20. Both parts are built (2026-12-20). The current rule is in [DESIGN.md](../../DESIGN.md#joining-late-with-no-free-land). He chose option 1 for how a landless vassal gets land, and approved the 30-second auto-pick and the wait when only AI holds land.
 
 ## Why
 

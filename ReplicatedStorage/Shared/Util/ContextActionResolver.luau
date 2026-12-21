@@ -11,6 +11,7 @@ local LordPolicy = require(script.Parent.LordPolicy)
 local LandPurchasePolicy = require(script.Parent.LandPurchasePolicy)
 local TravelPath = require(script.Parent.TravelPath)
 local MapRegions = require(script.Parent.MapRegions)
+local Borders = require(script.Parent.LandlessBorders)
 local Resolver = {}
 
 function Resolver.Resolve(state: any, definitions: { any }, territoryId: string, userId: number, ended: boolean, now: number, mapDef: any?): any
@@ -63,6 +64,17 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	local betrayal = capabilities.betrayal == true and me and holder and me.liegeId ~= ""
 		and Domain.Contains(state.hierarchy.rulers, me.liegeId, holder.rulerId)
 		and not Domain.Contains(state.hierarchy.rulers, me.rulerId, holder.rulerId)
+	-- A landless player vassal fights from their liege's borders, and needs no permission for it (WarfareService rule).
+	local borrowing = false
+	if me and #lands == 0 and not betrayal then
+		local byOwner: { [string]: { string } } = {}
+		for id, ownerId in ownership do
+			byOwner[ownerId] = byOwner[ownerId] or {}
+			table.insert(byOwner[ownerId], id)
+		end
+		lands = Borders.From(rulers, me.rulerId, function(id: string) return byOwner[id] or {} end)
+		borrowing = #lands > 0
+	end
 	local landAdjacent = Adjacency.IsTargetAdjacentToOwned(definitions, territoryId, lands)
 	local navalRoute = if mapDef and me and not landAdjacent then Routes.Closest(mapDef, personal, territoryId) else nil
 	local navalDepartures = if navalRoute then { { id = navalRoute.departureId, route = navalRoute } } else {}
@@ -71,7 +83,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	local reason = nil
 	if ended then reason = "Match ended"
 	elseif not me or not province then reason = "Waiting for authoritative state"
-	elseif not me.independent and not capabilities.war then reason = capabilities.warReason or "Waiting for your liege permissions"
+	elseif not me.independent and not capabilities.war and not borrowing then reason = capabilities.warReason or "Waiting for your liege permissions"
 	elseif holder and targetRoot == localRoot and not betrayal then reason = "Target belongs to your realm"
 	elseif peace then
 		reason = if peaceEndsAt > 0 then string.format("Peace here ends in %s.", LandPurchasePolicy.Clock(peaceEndsAt - now))

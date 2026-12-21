@@ -135,7 +135,9 @@ local function settle(): boolean
 		local allowed = if ruler.isAI then mine else realm[ruler.rootRulerId] or {}
 		local position = positions[id]
 		if not position then
-			if #mine > 0 then positions[id] = { provinceId = mine[1] }; changed = true end
+			-- A player vassal with no land of their own starts on their liege's land.
+			local start = mine[1] or (if not ruler.isAI then (own[ruler.liegeId] or allowed)[1] else nil)
+			if start then positions[id] = { provinceId = start }; changed = true end
 		elseif position.battle or (position.trip and position.trip.warId) then
 			continue
 		elseif #allowed == 0 then
@@ -339,6 +341,15 @@ function Service.LeaveBattle(rulerId: string, warId: string): boolean
 	if not position or not leave(position, warId) then return false end
 	Service.PublishMatch()
 	task.defer(refresh)
+	return true
+end
+
+-- Where a landless joiner starts: their liege's Capital. The realm rule still applies.
+function Service.Place(rulerId: string, territoryId: string): boolean
+	local ruler = findRuler(rulerId)
+	if not ruler or ruler.isLord or Service.IsFighting(rulerId) or not graph.centers[territoryId] or not mayStop(ruler, territoryId) then return false end
+	positions[rulerId] = { provinceId = territoryId }
+	Service.PublishMatch()
 	return true
 end
 

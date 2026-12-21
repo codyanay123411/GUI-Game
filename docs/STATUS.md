@@ -1,18 +1,18 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the liege rule and vassal defence.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after joining with no free land.
 
 ## Where the game is
 
 A playable match from start to finish on one map (Vale, 32 provinces, 3 islands), on a 3D campaign map with a flat-map fallback. Built: a lobby with host, join, Play, invites and return; a waiting room with match settings; matches that end by land or by the clock; ranks and titles; vassals; AI lords and AI rulers; alliances; councils and votes; ruler travel; buildings; messages; reports and moderation; the admin panel; and a phone layout.
 
-The newest game code on GitHub is "Make betrayal the only way to leave a liege" (2026-12-20).
+The newest game code on GitHub is "Let a player with no free land pick a ruler to serve" (2026-12-20).
 
 ## Waiting on Cody
 
-1. **Save again.** Studio has two new changes since his last Ctrl+S: the liege rule and vassal defence.
-2. **Confirm the 9% reading.** His message was cut off; built as "a vassal's 9% does not count on defence". A vassal with no Capital now defends 5% weaker than before.
-3. **Publish**, then run the live checks: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
+1. **Save again.** Studio has changes since his last Ctrl+S: the liege rule, vassal defence, and joining with no free land (three new scripts).
+2. **Publish**, then run the live checks: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
+3. **Try joining with no free land** when a match is full, or say if a tester tool to fill the map would help (LANDLESS-01).
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 
@@ -20,18 +20,18 @@ What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.m
 
 All of it is the roadmap's "Now".
 
-1. Build joining with no free land: the pick-a-ruler list, and a landless vassal attacking from their liege's borders. [Design](superpowers/specs/2026-12-20-lieges-and-landless-joiners-design.md), approved.
-2. Cody publishes and runs the live checks.
-3. Beta testers.
+1. Cody publishes and runs the live checks.
+2. Beta testers.
 
-Built on 2026-12-20, agent-tested, not yet tried by Cody: report reasons readable after the author leaves; betrayal as the only way to leave a liege; a vassal's land defending like an independent ruler's.
+Built on 2026-12-20, agent-tested, not yet tried by Cody: report reasons readable after the author leaves; betrayal as the only way to leave a liege; a vassal's land defending like an independent ruler's (he confirmed the rule: no 9% on defence, AI lords unchanged); joining with no free land by picking a ruler to serve.
 
 New AI features are paused. Visiting provinces, hosted events, day and night, and consoles are ideas only. Full order: [ROADMAP.md](ROADMAP.md).
 
 ## Known problems
 
 - Rejoining a match gives a fresh ruler; the old land is not returned.
-- A player who joins when no land is free gets none.
+- A vassal with no land cannot betray: they have no border of their own to strike from.
+- The pick-a-ruler card has not been seen with the largest text size.
 - Notices cover part of the map key on a computer screen.
 - The moderation and admin windows have not been checked on a phone.
 - A staff join ticket lasts 3 minutes and is not tied to one match.

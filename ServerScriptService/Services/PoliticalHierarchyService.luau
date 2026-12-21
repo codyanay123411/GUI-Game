@@ -484,6 +484,24 @@ function PoliticalHierarchyService.AcceptFealty(requestId: string, actorRulerId:
 	return true, "Vassalage accepted."
 end
 
+-- The same checks as an offer, for the list a landless joiner picks from.
+function PoliticalHierarchyService.CanServe(fromRulerId: string, toRulerId: string): boolean
+	return (validateFealty(fromRulerId, toRulerId))
+end
+
+-- A player who joined with no free land serves the ruler they picked at once: no offer to accept (LandlessJoinService).
+function PoliticalHierarchyService.JoinAsVassal(fromRulerId: string, toRulerId: string): (boolean, string)
+	if MatchState.IsEnded() then return false, "Match ended." end
+	local ok, err = validateFealty(fromRulerId, toRulerId)
+	if not ok then return false, err end
+	local fromRuler, toRuler = rulersById[fromRulerId], rulersById[toRulerId]
+	attachVassal(toRuler, fromRuler)
+	pushState()
+	noticeRuler(toRuler, fromRuler.displayName .. " joined your realm. They have no land.")
+	noticeRuler(fromRuler, "You serve " .. toRuler.displayName .. ". Attack from their borders to win land.")
+	return true, "Joined."
+end
+
 function PoliticalHierarchyService.GetSnapshot()
 	return buildSnapshot()
 end

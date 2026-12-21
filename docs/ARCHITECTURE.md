@@ -128,6 +128,7 @@ Every module in `ServerScriptService/Services`. The match and lobby modules are 
 | `NeutralDefenseService` | Militia of unclaimed provinces. Never a ruler or a troop pool | `Get`, `ApplySurvivors` |
 | `BuildingService` | Building levels, damage, Capitals, placement blockers, purchase receipts | `Purchase`, `PurchaseForRuler`, `GetLevel`, `GetArmyCap`, `GetRecruitPriceTenths`, `GetProvinceIncome`, `AcceptBattleCapture`; signal `Changed` |
 | `LandGrantService` | Land offers to player vassals and who gave each province | `Offer`, `Accept`, `Decline`, `Cancel`, `GetGiver` |
+| `LandlessJoinService` | The choice a player makes when they join with no free land: the list, the 30-second pick, waiting for land. Remotes `JoinServerEvent`, `JoinClientEvent` | `Choose`, `GetForPlayer` |
 | `LandPurchaseService` | A ruler buying a vassal's province, by council vote when rule is shared | `Buy`, `GetPrice` |
 | `RulerTravelService` | Every ruler's position and trip. Public; no troop numbers | `MustGo`, `Go`, `March`, `IsPresent`, `GetPosition`, `EnterBattle`, `Sail`, `EndBattle`, `LeaveBattle` |
 
@@ -214,6 +215,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `RideHere` | Words "you must be there" and offers the ride |
 | `MapAttentionController` | Queue of map alerts, edge-clamped markers, Locate |
 | `AllyHelpNotice` | "Your ally is under attack" with a ride button |
+| `LandlessJoinController` | The "Choose a ruler to serve" card and the waiting-for-land note |
 | `MilitaryController` | Own troops, recruit, commit and lock, battle results |
 | `WarfareController` | War notices only |
 | `DiplomacyController` | Incoming diplomacy offers and notices |
@@ -277,6 +279,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `RealmGraph` | Realm adjacency and distance |
 | `MapAdjacency` | Validates a map's adjacency |
 | `WarfareAdjacency` | Is a target next to the attacker's land |
+| `LandlessBorders` | Whose land a landless player vassal attacks from; shared by `WarfareService` and `ContextActionResolver` |
 | `MapRegions` | Who holds a region or island |
 | `MapGeometry` | 2D polygon geometry |
 | `MapTriangles` | Draws triangles for the flat map |
