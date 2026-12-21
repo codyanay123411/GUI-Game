@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-20 — A lord's province can be taken back for a price
+
+The Director, after the [AI review](../superpowers/specs/2026-12-20-ai-parity-review.md):
+
+- Approved: "Take back a lord's province for a price, with the appoint screen and the lord's province clearly showing that it's possible and what it costs."
+- "The lord's troops come back to me, up to my army limit."
+- "It shares the 3-minute wait with buying land."
+- "Measure the balance (including the returning troops) and show me before building."
+- Asked for small, limited proposals where AI felt lacking (AI rulers never sail, never start anything, lords feel passive), each marked as a new AI feature "so I can choose what to unpause". None is approved yet.
+
 ## 2026-12-20 — Tally stays private; hooves go to the vote
 
 The Director:

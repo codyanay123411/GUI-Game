@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the review of what AI can do compared with players.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after the take-back numbers and the small AI proposals.
 
 ## Where the game is
 
@@ -17,7 +17,7 @@ The newest game code on GitHub is "Cover restarts, match start and server moves 
 5. **Loading screen, after publishing:** join on a computer and a real phone and say how long it stays (LOAD-01); move between the lobby and a match, press Play again and start a match with a second account (LOAD-02). Then the agent finds what takes the 13 seconds.
 6. **After publishing, join with a second account that has no rank** and confirm no Kohl's VIP notice or panel appears (KOHL-VIP-01).
 7. **Sound votes.** After publishing, you and the testers press the gold "Sound board" button at the top, Pick, then Submit. You read the result with the Tally button. Check an ordinary account sees no button (SOUND-BOARD-01). Then say which sounds win. If 'None of these' wins for hooves, riding out stays silent for now. Design: [sound design](superpowers/specs/2026-12-20-sound-design.md).
-8. **Decide on the AI review.** A friend could not take back land given to an AI lord: that is a written rule, not a bug. The review proposes two fixes (a paid "Take back" for a lord's province, and saying so on the appoint screen) and no new AI features. Nothing is built. [AI review](superpowers/specs/2026-12-20-ai-parity-review.md).
+8. **AI review.** You approved a paid "Take back" for a lord's province. The numbers are in [the review](superpowers/specs/2026-12-20-ai-parity-review.md), section 4, with three suggestions to rule on; nothing is built until you say go. Section 5 lists six small AI changes (A to F), all new AI features: say which to unpause, if any.
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 

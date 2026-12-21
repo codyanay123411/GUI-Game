@@ -1,6 +1,6 @@
 # What AI can do compared with players: review and proposals
 
-Status: **proposed 2026-12-20, nothing built.** The Director authorized this review while new AI features are paused. Each recommendation below needs his yes before it is built.
+Status: **take-back approved 2026-12-20, to be measured and shown before building (section 4). Small AI changes proposed, none approved (section 5). Nothing built.** The Director authorized this review while new AI features are paused. Each recommendation below needs his yes before it is built.
 
 ## 1. Why the buy-back failed
 
@@ -98,3 +98,59 @@ Only rows where AI differs. **Fix** = repairs a trap or an unclear rule. **New A
 
 1. Should the lord's troops come back to you (up to your army limit) instead of vanishing?
 2. Is 3 minutes between dismissals right, or should dismissing have its own, shorter wait?
+
+## 4. Take-back: approved shape and the numbers
+
+Approved by the Director on 2026-12-20: take back a lord's province for a price; the appoint screen and the lord's province say so and show the cost; the lord's troops come back, up to the army limit; it shares the 3-minute wait with buying land. He asked to see the balance before building.
+
+Calculated from the game's settings with a small script that follows a lord's own buying rules. Nothing was played.
+
+**Price over a match** (30% of 300 + buildings; the lord builds with their own gold)
+
+| Lord appointed at the start | After 5 min | 10 min | 20 min | 25 min |
+| --- | --- | --- | --- | --- |
+| Away from rivals, price | 104 | 112 | 147 | 159 to 162 |
+| Next to a rival, price | 90 to 98 | 90 to 104 | 90 to 112 | 90 to 112 |
+
+The lowest is 90 and the highest possible is 194.
+
+**Troops that come back**
+
+| Lord | You left 0 | You left 160 (the most with no Town) |
+| --- | --- | --- |
+| Away from rivals, at 20 min | 0 | 160 |
+| Away from rivals, at 25 min | 50 | 200 |
+| Next to a rival, at 20 min | 80 | 160 |
+
+- A lord buys few troops: at most about 90 in 25 minutes. Most of what returns is what you left.
+- Recruiting 160 troops yourself costs 160 gold. So a take-back near a rival can return more troop value than it costs, but those troops were yours, or bought with the half of the income you gave up.
+- Appoint and take back at once is a loss: the lord's free 30 gold buys at most 30 troops or 25 gold of Farm, and the take-back costs 90 to 98.
+
+**Late in a 30-minute match**
+
+- Each take-back adds two thirds of a province toward winning. With the 3-minute wait, at most 4 fit in the last 10 minutes: up to 2.67 provinces, for 360 to about 590 gold.
+- A late realm earns that gold easily, so the wait is what limits it, not the price.
+- In the same time the land needed drops by 3 or 4 every 2 minutes, and one won battle adds a whole province. A take-back moves the result less than either.
+
+**Three things the numbers raise (agent's suggestions, each needs a yes)**
+
+1. **A silent win.** A take-back is instant and from anywhere, so a realm two thirds of a province short could win with no battle to answer. Suggestion: tell every player, as a lord breaking away already does: "Vee took back Riverholt."
+2. **Troops from nowhere in a fight.** Up to 160 troops could arrive during your own battle without recruiting. Suggestion: no take-back while you are in a battle.
+3. **Loyalty bites less.** During a lord's 60-second warning, taking back for about 100 gold saves the land. Suggestion: allow it; that is the undo the Director asked for, and a 20 gold gift was already cheaper.
+
+## 5. Small changes to make AI feel more alive
+
+Proposed 2026-12-20 after the Director said AI rulers never sail, never start anything, and lords feel passive. **Every item is a new AI feature and stays unbuilt until he unpauses it.** None raises an AI's caps or lets it attack a player first.
+
+| # | Change | Limit | Why it stays in its place |
+| --- | --- | --- | --- |
+| A | **AI rulers sail to empty land** | Same cap of 3 provinces, same 1.15× rule, still stops at 8 empty provinces | No more land than now; they simply reach islands |
+| B | **AI rulers fight each other** | Only AI rulers and broken-away lords as targets; one attack every few minutes; never another AI's last province | The map moves, but no player is ever the target |
+| C | **AI rulers speak** | One short line at moments that already happen (losing land, a retake, a neighbour close to winning); at most one per ruler every 5 minutes | Words only |
+| D | **Lords report** | One short line to their liege: building finished, army full, "A rival is at our border"; at most one per lord every 2 minutes | Tells the liege what they could already see by looking |
+| E | **Tell a lord what to favour** | Two buttons on the lord's province: Build or Arm | The player decides; the lord gets no stronger |
+| F | **Lords ask** | "Aldren asks for 20 gold for the Castle": the existing gift, prompted | No new numbers |
+
+Considered and not recommended: lords sending troops to their liege's battles, and AI rulers attacking whoever is about to win. Both would make AI decide fights between players.
+
+Agent's order if several are unpaused: D and E first (they answer "lords feel passive" most cheaply), then A, then C, then B. A and B change how the map fills, so they would be simulated and shown first.
