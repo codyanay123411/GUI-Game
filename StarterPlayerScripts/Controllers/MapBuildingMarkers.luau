@@ -12,7 +12,7 @@ local Markers={}
 -- Pixels per map unit from which icons show their level. One rule for the whole map, so provinces never mix icons and dots.
 local DETAIL_SCALE=.55
 local DETAIL_SIZE=12
-function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,number)->Vector2?,changed: BindableEvent,standing: ()->boolean,under: (Vector2)->(string?,string?))
+function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,number)->Vector2?,standing: ()->boolean,under: (Vector2)->(string?,string?)): ()->()
 	if stage:FindFirstChild("BuildingMarkers") then return end
 	local layer=Instance.new("Frame");layer.Name="BuildingMarkers";layer.Size=UDim2.fromScale(1,1)
 	layer.BackgroundTransparency=1;layer.Active=false;layer.ClipsDescendants=true;layer.ZIndex=2;layer.Parent=stage
@@ -126,10 +126,11 @@ function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,num
 		if system=="buildings" or system=="match" then rows={};for _,row in State.buildings.provinces or {} do rows[row.territoryId]=row end;render()
 		elseif system=="military" then render() end
 	end)
-	changed.Event:Connect(render)
 	Theme.PresentationChanged.Event:Connect(render)
 	UIS.InputChanged:Connect(function(input) if input.UserInputType==Enum.UserInputType.MouseMovement then hover() end end)
 	for _,row in State.buildings.provinces or {} do rows[row.territoryId]=row end
 	render()
+	-- The map calls this itself each time the view moves. An event would land a frame after the names are drawn.
+	return render
 end
 return Markers

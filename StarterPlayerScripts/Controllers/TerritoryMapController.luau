@@ -330,9 +330,12 @@ function TerritoryMapController.Start()
 	end
 
 	-- Everything on top of the map follows the view through this one event.
+	local placeBuildings: (() -> ())? = nil
 	local function moved()
 		if not view then return end
 		layoutNames()
+		-- Building icons lift names clear of them, in this same frame so a name never shows in two places.
+		if placeBuildings then placeBuildings() end
 		TerritoryMapController.CameraChanged:Fire()
 	end
 	view = require(script.Parent.MapViewFlat).Start(viewport, mapDef, gui, battleColors, moved)
@@ -357,7 +360,7 @@ function TerritoryMapController.Start()
 		if from.X < 0 or from.Y < 0 or from.X > viewport.AbsoluteSize.X or from.Y > viewport.AbsoluteSize.Y then return nil, nil end
 		return view.BuildingAt(from)
 	end
-	require(script.Parent.MapBuildingMarkers).Start(mapStage,mapDef,gui,TerritoryMapController.ProjectMapPoint,TerritoryMapController.CameraChanged,buildingsStand,buildingAt)
+	placeBuildings = require(script.Parent.MapBuildingMarkers).Start(mapStage,mapDef,gui,TerritoryMapController.ProjectMapPoint,buildingsStand,buildingAt)
 	-- Crests ride above the 3D figures, when there are any.
 	local function riderHead(rulerId: string): (Vector2?, boolean)
 		if not view.RiderHead then return nil, false end

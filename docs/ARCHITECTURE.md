@@ -206,7 +206,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapSky` | Light, haze and sea look |
 | `MapGeography` | Flat map only: decorative coast and water art |
 | `MapBattleEffects` | Flat map only: ships and battle fronts |
-| `MapBuildingMarkers` | Building icons when zoomed out or on the flat map |
+| `MapBuildingMarkers` | Building icons when zoomed out or on the flat map. `TerritoryMapController` calls its redraw directly whenever the view moves, so names over icons are placed in the same frame |
 | `MapRulerCrests` | Every ruler's crest and trip time; clicks pass through |
 | `MapContextState` | Read-only mirrors of server snapshots for the map screens |
 | `MapContextController` | Province selection and its workflows: attack review, build, recruit, appoint, give or buy land |

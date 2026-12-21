@@ -1,18 +1,19 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the join timer change and the fillmap tool.
+Rewritten at the end of every task. Last rewritten 2026-12-20, after the fix for province names jumping while dragging the map.
 
 ## Where the game is
 
 A playable match from start to finish on one map (Vale, 32 provinces, 3 islands), on a 3D campaign map with a flat-map fallback. Built: a lobby with host, join, Play, invites and return; a waiting room with match settings; matches that end by land or by the clock; ranks and titles; vassals; AI lords and AI rulers; alliances; councils and votes; ruler travel; buildings; messages; reports and moderation; the admin panel; and a phone layout.
 
-The newest game code on GitHub is "Start the join timer when the device card closes; add fillmap" (2026-12-20).
+The newest game code on GitHub is "Place names over building icons in the same frame as the map" (2026-12-20).
 
 ## Waiting on Cody
 
-1. **Save again.** Studio has changes since his last Ctrl+S: the join timer now waits for the device card, and the `;fillmap` tester command.
+1. **Save again.** Studio has changes since his last Ctrl+S: the join timer now waits for the device card, the `;fillmap` tester command, and the fix for province names jumping while dragging.
 2. **Publish**, then run the live checks: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
-3. **Try joining with no free land** (LANDLESS-01): run `;fillmap`, then have a second account join, or leave and come back yourself. `;fillmap off` undoes it.
+3. **Drag the map** on the published game, zoomed out and at medium zoom, on a computer and a phone: names should stay steady (MAP-NAMES-01).
+4. **Try joining with no free land** (LANDLESS-01): run `;fillmap`, then have a second account join, or leave and come back yourself. `;fillmap off` undoes it.
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 
@@ -30,6 +31,7 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 ## Known problems
 
 - Rejoining a match gives a fresh ruler; the old land is not returned.
+- Ruler badges, alerts and the action ring trail the 3D map by one frame while it moves.
 - The pick-a-ruler card has not been seen with the largest text size.
 - Notices cover part of the map key on a computer screen.
 - The moderation and admin windows have not been checked on a phone.
