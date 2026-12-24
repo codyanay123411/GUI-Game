@@ -18,6 +18,7 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 Asked for by Cody, waiting for his go-ahead or a design.
 
 - **Admin server list, the rest.** Each match's settings (length, AI rulers, player limit, who can join, joining late) behind a button on its row, and a more polished look. Lobby and match labels and a working Join are done.
+- **Marching armies, captured rulers, succession and the dungeon.** [Designed together](superpowers/specs/2026-12-24-armies-capture-succession-design.md) on 2026-12-24, waiting for Cody's answers. Approved and built one part at a time.
 - **More interface polish**, one screen at a time.
 - **Sound: music and effects.** Built 2026-12-20 from the testers' votes; the interface sounds wait for an upload, and the mix waits for Cody's ear: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 - **3D map, next steps.** Each needs its own design and approval. Roads and paths must stay clear of mountains on every map, present and future.

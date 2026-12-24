@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-24, after Cody reported saving, publishing and testing.
+Rewritten at the end of every task. Last rewritten 2026-12-24, after the armies, capture and succession design was written.
 
 ## Where the game is
 
@@ -20,6 +20,8 @@ The newest game code on GitHub is "Cover restarts, match start and server moves 
 8. **Take back a lord's province** (TAKEBACK-01), in your next playtest: appoint a lord and check the appoint screen shows the price; select the lord's land and press Take back; check the troops that return, that the other players see "… took back …", that a second take-back or a land purchase waits 3 minutes, and that it is refused while you are in a battle.
 9. **AI that feels more alive** (AI-ALIVE-01), same playtest: do the lords' reports, the Favour buildings / Favour the army / Their choice buttons and the AI rulers' lines read well, and are they rare enough?
 10. **A 6-AI match.** Play one with D, E and C in it; then we revisit AI rulers fighting each other (B). A and B are left out for now.
+
+11. **Approve or change the new design**, one part at a time: [marching armies, captured rulers and succession](superpowers/specs/2026-12-24-armies-capture-succession-design.md). It has 13 choices and 10 rule clashes to answer. Part 1 (marching armies) can start on "yes to all recommended for Part 1". Nothing is built.
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 

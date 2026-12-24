@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-24 — Marching armies, capture and succession: the Director's rules for the design
+
+Design only: "Design only, don't build yet." He approves and builds the parts one at a time. The full rules and the open choices are in the [design](../superpowers/specs/2026-12-24-armies-capture-succession-design.md). His rules:
+
+- **Armies** march visibly along the roads, with bigger models for bigger armies, and can attack without their ruler. A ruler who fights in an attack gives +10%, each vassal ruler who joins about +1%. Everything else that needs the ruler there still does.
+- **Capture:** rulers on the losing side can be captured, more likely the worse they were outnumbered. When a player's Capital is taken the winner picks Vassalize (the default, today's rule) or Capture. Ransom is any mix of provinces, gold and troops. At most 5 minutes. The captor earns a little extra gold.
+- **Execution:** with a Capital the player carries on as their heir under a succession law. Without one, all land goes to the strongest council member, or to the victor if there is no council, and the player restarts as a landless Lord serving the captor with about 300 troops.
+- **Dungeon** last. "Nobody is ever out of the match."
+
 ## 2026-12-20 — Sound votes: the winners, ties settled by the Director's own vote
 
 Three voters: the Director and two testers. Seventeen rows had a winner, ten were tied one vote each, none was won by "None of these", every row had votes. Hooves won outright (Hooves Tapping 5), so riding out has a sound. On the ties the Director said: "Use my votes". Tied rows and his picks: war music Empire At War; war horn Big Deep Horn Swell; war drum Bass Drum Various Hits 1; battle lost Showdown At The Docks 18; betrayal Brooding Skies; ship Wood Strain Creaking; coins Coin Throws 3; seal Stamp Big Impact 2; wind Desert Wind Light Gusts 1; birds Rural Daytime Birds 1.
