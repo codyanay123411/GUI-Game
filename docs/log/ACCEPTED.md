@@ -25,6 +25,7 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Date | What the record says | Record |
 | --- | --- | --- | --- |
+| The published game with the December 20 work | 2026-12-24 | "I've saved and published and tested lots of things, so it's all good to go." No feature, player count or device named; the open checks stay open. | [Log](2026-12.md#2026-12-24-saved-published-and-tested-by-cody) |
 | 3D map, first preview (before step 1 was built) | 2026-12-16 | The Director "liked the first preview". The built steps are in the next table. | [Decisions](DECISIONS.md#2026-12-16--bannerlord-is-the-goal-for-the-3d-map) |
 | AI lords break away (lord loyalty, step 2) | 2026-12-16 | "I tested stuff. works good." No scenario, player count or device named; backlog scenarios stay open. | [Progress](../archive/2026-12/PROGRESS.md#lords-break-away-step-2--2026-12-16) |
 | AI lords, land limit and lords' share, sending 100% of troops | 2026-12-15 | Testing with a friend: "it all looks pretty solid". Cases tried were not named; AI-MP-01 stays open. | [Progress](../archive/2026-12/PROGRESS.md#director-playtest-of-ai-lords-land-limit-and-100-troops--2026-12-15) |

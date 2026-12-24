@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-20, after the sound design was built.
+Rewritten at the end of every task. Last rewritten 2026-12-24, after Cody reported saving, publishing and testing.
 
 ## Where the game is
 
@@ -10,8 +10,8 @@ The newest game code on GitHub is "Cover restarts, match start and server moves 
 
 ## Waiting on Cody
 
-1. **Save again.** Studio has changes since his last Ctrl+S: the join timer now waits for the device card, the `;fillmap` tester command, and the two map fixes (names jumping while dragging; badges, alerts and the action ring trailing), the loading screen on every transition, Kohl's VIP offer turned off (Kohl's settings live only in Studio), and the new sound system (the sound board is gone).
-2. **Publish**, then run the live checks: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
+1. **What you tested.** On 2026-12-24 Cody said he has saved, published and "tested lots of things, so it's all good to go". He did not name the tests, so the checks below stay open until he says which ones passed.
+2. **The live checks**, any not done yet: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
 3. **Drag the map** on the published game, zoomed out and at medium zoom, on a computer and a phone: names should stay steady, and badges, alerts and the action ring should keep up (MAP-NAMES-01).
 4. **Try joining with no free land** (LANDLESS-01): run `;fillmap`, then have a second account join, or leave and come back yourself. `;fillmap off` undoes it.
 5. **Loading screen, after publishing:** join on a computer and a real phone and say how long it stays (LOAD-01); move between the lobby and a match, press Play again and start a match with a second account (LOAD-02). Then the agent finds what takes the 13 seconds.
@@ -27,10 +27,10 @@ What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.m
 
 All of it is the roadmap's "Now".
 
-1. Cody publishes and runs the live checks.
+1. Cody names what he tested on the published game; fix anything he found.
 2. Beta testers.
 
-Built on 2026-12-20, agent-tested, not yet tried by Cody: the sound design (music, ambience, event sounds, each player's volume sliders); taking back a lord's province for a price; lords' reports; the lord's Build or Arm choice; AI rulers' lines; report reasons readable after the author leaves; betrayal as the only way to leave a liege; a vassal's land defending like an independent ruler's (he confirmed the rule: no 9% on defence, AI lords unchanged); joining with no free land by picking a ruler to serve (he ruled: a vassal with no land cannot betray).
+Built on 2026-12-20 and agent-tested; Cody has not said which of these he tried: the sound design (music, ambience, event sounds, each player's volume sliders); taking back a lord's province for a price; lords' reports; the lord's Build or Arm choice; AI rulers' lines; report reasons readable after the author leaves; betrayal as the only way to leave a liege; a vassal's land defending like an independent ruler's (he confirmed the rule: no 9% on defence, AI lords unchanged); joining with no free land by picking a ruler to serve (he ruled: a vassal with no land cannot betray).
 
 New AI features are paused. Visiting provinces, hosted events, day and night, and consoles are ideas only. Full order: [ROADMAP.md](ROADMAP.md).
 
