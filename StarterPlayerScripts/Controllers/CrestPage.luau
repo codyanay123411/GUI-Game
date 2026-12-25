@@ -56,11 +56,11 @@ function Page.Start()
 	render = function()
 		local mine: any = nil
 		for _, ruler in State.hierarchy.rulers or {} do if tonumber(ruler.userId) == player.UserId then mine = ruler end end
-		local before, lobby = gui:GetAttribute("WaitingRoom") == true, gui:GetAttribute("InLobby") == true
+		local before = gui:GetAttribute("WaitingRoom") == true
 		panel.Header.Text = if mine and not before then RankRules.FullName(mine) else player.DisplayName
 		-- Titles start with the match.
-		row.Parent = if before or lobby then panel else content
-		content.Visible = not before and not lobby
+		row.Parent = if before then panel else content
+		content.Visible = not before
 		row.Position = UDim2.fromOffset(0, math.max(40, 36 * Theme.Presentation.UIScale) - 2)
 		local ended = gui:GetAttribute("MatchEnded") == true
 		buttons.FindMe.set({ icon = "Find", text = "Find me", off = mine == nil })
@@ -71,7 +71,7 @@ function Page.Start()
 		if before then inviteWords, canInvite = Waiting.InviteButton() end
 		buttons.Invite.set({ icon = "Recruit", text = inviteWords })
 		buttons.Match.set({ icon = "Scroll", text = "Match" })
-		local shown = if lobby then { "Settings" } elseif before then (if canInvite then { "Match", "Settings", "Invite", "Leave" } else { "Match", "Settings", "Leave" })
+		local shown = if before then (if canInvite then { "Match", "Settings", "Invite", "Leave" } else { "Match", "Settings", "Leave" })
 			elseif ended then { "FindMe", "Settings", "Result", "Leave" } else { "FindMe", "Settings", "Leave" }
 		for name, item in buttons do item.button.Visible = table.find(shown, name) ~= nil end
 		local tall = Places.For(gui).Crest.Height
@@ -82,7 +82,7 @@ function Page.Start()
 		end
 	end
 	State.Changed.Event:Connect(function(system) if system == "hierarchy" or system == "match" then render() end end)
-	for _, attribute in { "MatchEnded", "WaitingRoom", "InLobby" } do gui:GetAttributeChangedSignal(attribute):Connect(render) end
+	for _, attribute in { "MatchEnded", "WaitingRoom" } do gui:GetAttributeChangedSignal(attribute):Connect(render) end
 	Waiting.Changed.Event:Connect(render)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)
 	Theme.PresentationChanged.Event:Connect(render)

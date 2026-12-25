@@ -7,6 +7,7 @@ local TeleportService = game:GetService("TeleportService")
 local LoadingScreen = require(game:GetService("ReplicatedFirst"):WaitForChild("LoadingScreen"))
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Config = require(ReplicatedStorage.Shared.Config.MatchSettingsConfig)
+local Look = require(script.Parent.ScreenLook)
 local Widgets = require(script.Parent.PanelWidgets)
 local Controller = {}
 local started = false
@@ -130,41 +131,37 @@ function Controller.Start()
 	backTitle.Text = "Your match"
 	local back = Widgets.ActionRow(content, "Back", 3, true, function() ask("Join", backKey) end)
 
-	local play = Instance.new("TextButton")
-	play.Name = "PlayButton"
-	play.Text = "Play"
-	play.LayoutOrder = 4
-	play.ZIndex = Z
-	Theme.applyPrimaryButton(play, true)
-	play.Parent = content
-	play.Activated:Connect(function() ask("Play") end)
-
-	Widgets.Section(content, "HostTitle", 5).Text = "Host a match"
+	-- Play and Host. Host asks one thing, who can join, and then opens the match.
+	local main = Instance.new("Frame") :: any
+	main.Name = "Main"; main.BackgroundTransparency = 1; main.LayoutOrder = 4; main.ZIndex = Z; main.Parent = content
+	local hosting = false
+	local showHosting: () -> ()
+	local _, setPlay = Look.Act(main, "PlayButton", function() ask("Play") end)
+	local _, setHost = Look.Act(main, "HostButton", function() hosting = not hosting; showHosting() end)
+	for _, item in main:GetDescendants() do if item:IsA("GuiObject") then item.ZIndex = Z + (if item:IsA("TextButton") then 0 else 1) end end
 	local join = Config.Find("join") :: any
-	local texts, picked = {}, 1
-	for index, choice in join.choices do
-		table.insert(texts, choice.text)
-		if choice.value == join.default then picked = index end
-	end
-	Widgets.Note(content, "WhoNote", 6).Text = join.name .. ". You pick the rest in the waiting room."
-	local who: any
-	who = Widgets.Choices(content, "Who", 7, texts, function(index)
-		picked = index
-		who.Set(picked)
+	local texts = {}
+	for _, choice in join.choices do table.insert(texts, choice.text) end
+	local question = Widgets.Note(content, "WhoNote", 6)
+	question.Text = join.name .. "?"
+	local who = Widgets.Choices(content, "Who", 7, texts, function(index)
+		hosting = false
+		showHosting()
+		ask("Host", join.choices[index].value)
 	end)
-	who.Set(picked)
-	local host = Instance.new("TextButton")
-	host.Name = "HostButton"
-	host.Text = "Host"
-	host.LayoutOrder = 8
-	host.ZIndex = Z
-	Theme.applyPrimaryButton(host, true)
-	host.Parent = content
-	host.Activated:Connect(function() ask("Host", join.choices[picked].value) end)
+	who.Set(0)
 	local function resize()
-		play.Size = UDim2.new(1, 0, 0, math.ceil(46 * Theme.Presentation.UIScale))
-		host.Size = UDim2.new(1, 0, 0, math.ceil(38 * Theme.Presentation.UIScale))
+		local scale = Theme.Presentation.UIScale
+		main.Size = UDim2.new(1, 0, 0, math.max(44, math.ceil(46 * scale)))
+		main.PlayButton.Size = UDim2.new(0.6, -4, 1, 0)
+		main.HostButton.Position = UDim2.new(0.6, 4, 0, 0); main.HostButton.Size = UDim2.new(0.4, -4, 1, 0)
 	end
+	showHosting = function()
+		setPlay({ icon = "Attack", text = "Play", gold = true })
+		setHost({ icon = "Crown", text = if hosting then "Cancel" else "Host" })
+		question.Visible = hosting; who.Root.Visible = hosting
+	end
+	showHosting()
 	Theme.PresentationChanged.Event:Connect(resize)
 	resize()
 

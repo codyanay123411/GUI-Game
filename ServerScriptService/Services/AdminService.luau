@@ -127,6 +127,7 @@ local function shouldReplaceAddon(existing: ModuleScript, sourceName: string): b
 	if sourceName == "AdminKohlThemeClient" then
 		return not moduleSourceContains(existing, "_strategyHiddenDashboardTabs")
 			or not moduleSourceContains(existing, "StrategyHiddenRankRemoval")
+			or not moduleSourceContains(existing, "local function fingers()")
 			or not moduleSourceContains(existing, "KohlAppearanceExport")
 			or not moduleSourceContains(existing, "KohlAppearanceSession")
 	end

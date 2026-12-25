@@ -21,13 +21,22 @@ return function(_K)
 	local appearanceExport = require(ReplicatedStorage.Shared.Util.KohlAppearanceExport)
 	appearanceExport.Mount(_K)
 
+	-- Kohl's buttons are 28 points tall. On a phone they become 40, the smallest a finger hits well.
+	local controllers = game:GetService("Players").LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("Controllers")
+	local Device = require(controllers:WaitForChild("DeviceController")) :: any
+	local function fingers()
+		local phone = Device.IsPhone()
+		_K.UI.Theme.FontSize(if phone then 18 else theme.FontSize)
+		_K.UI.Theme.Padding(if phone then UDim.new(0, 11) else theme.Padding)
+	end
+	fingers()
+	Device.Changed.Event:Connect(fingers)
+
 	-- On a phone the small x that takes a rank away is easy to hit by accident and asks nothing, so it is hidden there.
 	-- Staff type ;unrole instead. Only the button is hidden: who may remove ranks is still Kohl's own check.
 	local function hideRankRemoval(page: Instance)
 		if page:GetAttribute("StrategyHiddenRankRemoval") then return end
 		page:SetAttribute("StrategyHiddenRankRemoval", true)
-		local controllers = game:GetService("Players").LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("Controllers")
-		local Device = require(controllers:WaitForChild("DeviceController")) :: any
 		local allowed: { [GuiObject]: boolean } = {}
 		local function show(button: GuiObject)
 			local visible = allowed[button] and not Device.IsPhone()

@@ -211,6 +211,7 @@ function AdminFeedbackController.Start()
 			inspectHeader.Text = TITLES[operation] or "Inspect"
 			inspectScroll.CanvasPosition = Vector2.zero
 			inspectBody.Text = message
+			require(script.Parent.ModerationController).MakeWay()
 			inspect.Visible = true
 		else
 			inspect.Visible = false

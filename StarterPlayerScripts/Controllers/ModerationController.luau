@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local Http = game:GetService("HttpService")
 local Pagination = require(game.ReplicatedStorage.Shared.Util.ModerationPagination)
 local SharedTheme = require(game.ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Device = require(script.Parent.DeviceController)
 local Controller = {}
 local K: any
 local UI: any
@@ -38,6 +39,8 @@ local function request(action, payload, callback)
 	end)
 end
 local function height() return UI.Theme.FontSize() + UI.Theme.PaddingDouble().Offset end
+-- The small square buttons.
+local function square() return if Device.IsPhone() then height() else height()-4 end
 local function raw(value) return if typeof(value) == "table" then value._instance else value end
 local function clear(parent)
 	for _, child in parent:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
@@ -166,14 +169,14 @@ local function row(parent, person, mode, selectTarget, selected)
 		FontFace = UI.Theme.Font, TextSize = UI.Theme.FontSizeSmall, TextColor3 = UI.Theme.PrimaryText, RichText = false, TextTruncate = Enum.TextTruncate.AtEnd }
 	if selecting then
 		local choose = button(base,if selected == person.userId then "✓" else "+",function() selectTarget(person) end)
-		UI.edit(choose,{LayoutOrder=5,Size=function() return UDim2.fromOffset(height()-4,height()-4) end})
+		UI.edit(choose,{LayoutOrder = 5, Size = function() return UDim2.fromOffset(square(),square()) end})
 		if selected == person.userId then UI.edit(base,{ BackgroundColor3 = UI.Theme.Secondary, BackgroundTransparency = UI.Theme.TransparencyHeavy }) end
 	else
 		local add = button(base,"+",function()
 			if warning then warning.native._instance:Destroy() end
 			warning = Controller.Warning(person)
 		end,permissions.issue)
-		UI.edit(add,{ LayoutOrder = 5, Size = function() return UDim2.fromOffset(height()-4,height()-4) end })
+		UI.edit(add,{ LayoutOrder = 5, Size = function() return UDim2.fromOffset(square(),square()) end })
 		tooltip(add,"Add warning — not a role")
 	end
 	return base
@@ -295,12 +298,38 @@ history=function(userId,name)
 	view.reload=function()if view.native._instance.Parent then load(0)end end
 	load(0)
 end
+local UP=44
 local function newForm(title,kind,person)
 	local view=window(title,kind=="Warning")
 	local form={native=view.native,content=view.content,selected=person,pending=false,saved=false}
 	form.caption=text(view.content,if permissions.verification then "SYNTHETIC — mock storage/filtering" else "No automatic warning, ban or punishment.",true)
 	form.status=text(view.content,"",true)
 	local reason=input(view.content,"Reason · 10–500 characters");reason._input.Name="ModerationReason";form.reason=reason._input
+	-- On a phone the keyboard takes the lower half: the reason and Submit stand in one row, and while you type
+	-- everything above them steps aside.
+	local phone=Device.IsPhone()
+	local line: any = nil
+	if phone then
+		line=UI.new "Frame"{Parent=view.content,Name="ReasonRow",BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height())end}
+		reason._instance.Parent=line
+		UI.edit(reason,{Size=function()return UDim2.new(1,-UI.Theme.FontSize()*6-UI.Theme.Padding().Offset,0,height())end})
+		local put, size = view.native._instance.Position, view.native._instance.Size
+		reason._input.Focused:Connect(function()
+			local aside={}
+			for _,item in view.content:GetChildren()do if item:IsA("GuiObject")and item~=line and item.Visible then item.Visible=false;table.insert(aside,item)end end
+			local window=view.native._instance
+			while reason._input:IsFocused()and window.Parent do
+				local top=Device.KeyboardTop()
+				local room=if top<math.huge then top else size.Y.Offset
+				-- Into the strip beside Roblox's own buttons.
+				window.Position=UDim2.new(put.X.Scale,put.X.Offset,0,-UP)
+				window.Size=UDim2.fromOffset(size.X.Offset,math.clamp(room+UP-4,height()*2+30,size.Y.Offset+UP))
+				task.wait(.1)
+			end
+			window.Position=put;window.Size=size
+			for _,item in aside do if item.Parent then item.Visible=true end end
+		end)
+	end
 	local submit
 	local function update()
 		local value=form.reason.Text:match("^%s*(.-)%s*$")or"";local length=utf8.len(value)
@@ -319,7 +348,7 @@ local function newForm(title,kind,person)
 		update()
 	end
 	local function commit() request(if kind=="Report"then"SubmitReport"else"Warn",{ticket=form.ticket},finish)end
-	submit=button(view.content,"Submit",function()
+	submit=button(if phone then line else view.content,"Submit",function()
 		if form.pending or form.saved or not form.selected then return end
 		form.pending=true;form.reason.TextEditable=false;form.status.Text="Submitting…";update()
 		if form.ticket then commit();return end
@@ -330,6 +359,7 @@ local function newForm(title,kind,person)
 		end)
 	end,false)
 	submit._instance.Name="ModerationSubmit";form.submit=submit
+	if phone then UI.edit(submit,{AnchorPoint=Vector2.new(1,0),Position=UDim2.fromScale(1,0),Size=function()return UDim2.fromOffset(UI.Theme.FontSize()*6,height())end,Padding=UDim.new()})end
 	button(view.content,"Cancel",function()view.native._instance.Visible=false end)
 	form.reason:GetPropertyChangedSignal("Text"):Connect(update)
 	update()
@@ -344,7 +374,7 @@ showReport=function()
 	if report then report.native._instance:Destroy()end
 	local form=newForm("Report a player","Report",nil);report=form
 	form.native._instance.Name="StrategyReportWindow"
-	local holder=UI.new "Frame"{Parent=form.content,LayoutOrder=-1,BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height()*8)end}
+	local holder=UI.new "Frame"{Parent=form.content,LayoutOrder=-1,BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height()*(if Device.IsPhone()then 4.6 else 8))end}
 	local list=listPanel(holder,"Search a name or UserId")
 	local scope, searched, allStatus = "Server",nil,"Includes players who left."
 	local selectedLabel=text(form.content,"Pick a player to report.",true);selectedLabel.LayoutOrder=-1
@@ -616,8 +646,16 @@ function Controller.Attach(interface)
 		local list=UI.new "List"{Name="Moderation permissions",Parent=settings._scroller,Label="MODERATION PERMISSIONS",Collapsible=true,LayoutOrder=8}
 		for _,permission in{"Submit","Read","Warn","RemoveWarn","RemoveReport"}do
 			local choices=if permission=="Submit"then{"Everyone","Moderator","Admin","SuperAdmin","Off"}else{"Moderator","Admin","SuperAdmin","Off"}
-			local item=button(list,permission.." · Loading policy…",function()
+			-- Two presses, because it changes what every moderator may do.
+			local item, sure
+			item=button(list,permission.." · Loading policy…",function()
 				if not permissions.settings then return end
+				if not sure then
+					sure=true;item.Label(permission.." · Press again to change")
+					task.delay(4,function()if sure then sure=false;applyPermissions(permissions)end end)
+					return
+				end
+				sure=false
 				local role=permissions.permissions and permissions.permissions[permission];local index=table.find(choices,role)or 1
 				request("Setting",{permission=permission,role=choices[index%#choices+1]},function(ok,result)if ok then permissions.permissions=result.permissions;applyPermissions(permissions)end end)
 			end,false)
@@ -643,6 +681,11 @@ function Controller.OpenPanel()
 	if not Controller.IsStaff() or not client or not client.dashboard or not client.dashboard.Window then return end
 	-- A second try when Kohl's button still counted as pressed.
 	for _=1,2 do if not client.dashboard.Window._instance.Visible then client.hotkeys.dashboard.callback()end end
+end
+-- A command run from the panel shows its answer on the screen behind it; on a phone the panel makes way.
+function Controller.MakeWay()
+	local dashboard=K and K.client and K.client.dashboard
+	if Device.IsPhone()and dashboard and dashboard.Window then dashboard.Window._instance.Visible=false end
 end
 function Controller.CanRead():boolean return permissions.read==true end
 function Controller.CanSubmit():boolean return permissions.submit==true end

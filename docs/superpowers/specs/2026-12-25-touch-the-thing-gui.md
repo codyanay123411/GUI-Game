@@ -124,8 +124,8 @@ Everything below this line is the agent's. A ticked box is built and pushed; "ch
 - [x] 5a. War room without its bar; the same crest, People and Chat
 - [x] 5b. One button for what you are next to; names only near you
 - [x] 5c. Small chat while walking
-- [ ] 6a. Lobby and every pop-up in the same style
-- [ ] 6b. Staff tools on a phone
+- [x] 6a. Lobby and every pop-up in the same style
+- [x] 6b. Staff tools on a phone
 - [ ] 7a. Keys on a computer
 - [ ] 7b. Old GUI taken out
 - [ ] T1. Smallest phone at the largest text, a normal phone, a computer
@@ -263,3 +263,11 @@ Added as they are made.
 - On a phone an open page hides Start until you close it, so a thumb can't start the match by mistake.
 - The last three things said stay small at the top left for 20 seconds. Press them to open the whole chat.
 - There is no Map/Walk switch yet, because the war room is the only place to walk and you can't leave it for the map before a match.
+
+**Lobby, pop-ups and staff tools**
+- The lobby shows Play and Host side by side, and the open matches under them at once. Host asks one thing, who can join, and then opens the match.
+- In the lobby your crest opens your settings directly, because nothing else belongs to you there.
+- On a phone Kohl's buttons are 40 points tall instead of 28, through its own theme settings.
+- While you type a report or a warning on a phone, only the reason and Submit stay, above the keyboard.
+- A command run from Kohl's panel on a phone closes the panel, so its answer is not hidden behind it.
+- Moderation permissions change on the second press.

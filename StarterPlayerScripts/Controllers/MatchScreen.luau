@@ -75,7 +75,9 @@ function Screen.Start()
 		local panel = false
 		for _, holder in { layer :: any, inset :: any } do
 			for _, item in holder:GetChildren() do
-				if (item.Name == "Window" or item.Name == "Dialog") and item:IsA("GuiObject") and item.Visible then panel = true end
+				if (item.Name == "Window" or item.Name == "Dialog") and item:IsA("GuiObject") and item.Visible
+					-- Kohl's small notices cover nothing of ours.
+					and item.AbsoluteSize.X * item.AbsoluteSize.Y > screen.AbsoluteSize.X * screen.AbsoluteSize.Y * 0.3 then panel = true end
 			end
 		end
 		local command = strip and strip:FindFirstChild("CommandBar", true) :: any
@@ -150,7 +152,15 @@ function Screen.Start()
 	lineButton()
 	local people, setPeople = Look.Act(screen, "People", function() open("Realm") end, true, true)
 	local chat, setChat = Look.Act(screen, "Chat", function() open("Communications") end, true, true)
-	local crest, setCrest = Look.Act(screen, "Crest", function() open("Titles") end, true, true)
+	local crest, setCrest = Look.Act(screen, "Crest", function()
+		-- The lobby has nothing under your crest but your settings.
+		if lobby() then
+			if not closeWindows() then Device.Open() end
+			refresh()
+			return
+		end
+		open("Titles")
+	end, true, true)
 	-- Your own badge, as it is on the map.
 	local badge = Instance.new("TextLabel")
 	badge.Name = "Badge"; badge.AnchorPoint = Vector2.new(0.5, 0); badge.Position = UDim2.fromScale(0.5, 0.14); badge.Size = UDim2.fromScale(0.46, 0.46)
@@ -278,7 +288,9 @@ function Screen.Start()
 		local paged = panelOpen() or #covers > 0
 		-- With a phone's keyboard up, only the attack or offer and the line being typed stay.
 		local typing = phone and Device.KeyboardTop() < math.huge
-		local result = gui.VictoryOverlay.Visible
+		-- The match's result, picking a ruler to serve and moving between servers take the whole screen.
+		local picker, moving = gui:FindFirstChild("RulerPicker"), gui:FindFirstChild("MoveNotice")
+		local result = gui.VictoryOverlay.Visible or (picker ~= nil and picker.Visible) or (moving ~= nil and moving.Visible)
 		local admin, command = adminOpen()
 		-- The admin panel fills a phone up to the top line, so an attack takes that line, as it does while typing.
 		local small = phone and (admin or command ~= nil)
