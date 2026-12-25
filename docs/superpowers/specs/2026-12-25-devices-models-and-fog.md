@@ -101,9 +101,9 @@ Ticked when done, checked and pushed.
 
 **Part 2: ship and Capital**
 - [x] 2.1 The real cause of the sinking ship found and fixed with the current model
-- [ ] 2.2 New Capital: 5 levels, damaged, ruined
-- [ ] 2.3 New ship
-- [ ] 2.4 Pictures of both next to the current ones, phone and computer (no upload)
+- [x] 2.2 New Capital: 5 levels, damaged, ruined
+- [x] 2.3 New ship
+- [x] 2.4 Pictures of both next to the current ones, phone and computer (no upload)
 
 **Part 3: fog**
 - [ ] 3.1 Speed and loading measured before
@@ -133,3 +133,10 @@ Filled in as they come up.
 - "Small screen" means under 520 points high, or Phone picked. A touch computer or a small window counts too.
 - A tablet keeps its attack card beside an open page, like the computer. It only folds to one line when an on-screen keyboard leaves little room.
 - Sound is the one thing that still asks for the device card, because it stays as it is.
+
+**Part 2**
+
+- The new models are described, with pictures, in [the new Capital and ship](2026-12-25-new-capital-and-ship.md). Not uploaded and not in the game.
+- The Capital has flat tops with battlements and one gold crown-shaped ring, never a steep roof or a spire.
+- It is much taller and heavier than a castle, but its ground plan is a little narrower (44 against 48), because a wider one does not fit the small provinces.
+- Capital levels change by adding towers, walls and wings around the same keep. The keep itself grows at levels 3 and 5.
