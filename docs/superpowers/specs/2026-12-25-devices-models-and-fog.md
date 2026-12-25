@@ -107,7 +107,7 @@ Ticked when done, checked and pushed.
 
 **Part 3: fog**
 - [ ] 3.1 Speed and loading measured before
-- [ ] 3.2 Edge test: more than one way, both maps, pictures and speed
+- [x] 3.2 Edge test: more than one way, both maps, pictures and speed
 - [ ] 3.3 Bigger maps plan, steps 1 and 2
 - [ ] 3.4 The server's view for each player, and only that is sent
 - [ ] 3.5 `;fog on` and `;fog off`
@@ -140,3 +140,7 @@ Filled in as they come up.
 - The Capital has flat tops with battlements and one gold crown-shaped ring, never a steep roof or a spire.
 - It is much taller and heavier than a castle, but its ground plan is a little narrower (44 against 48), because a wider one does not fit the small provinces.
 - Capital levels change by adding towers, walls and wings around the same keep. The keep itself grows at levels 3 and 5.
+
+**Part 3**
+
+- The fog's edge: scattered squares on the strong map, a smooth fade on the weak-phone map. [The test, with pictures](2026-12-25-fog-edge-test.md).

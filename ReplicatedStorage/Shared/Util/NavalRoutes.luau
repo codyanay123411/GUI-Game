@@ -3,6 +3,16 @@
 local Geometry = require(script.Parent.MapGeometry)
 local Routes = {}
 local cache: { [any]: { [string]: any } } = setmetatable({}, { __mode = "k" }) :: any
+local boxes: { [any]: { { number } } } = setmetatable({}, { __mode = "k" }) :: any
+local function boxesOf(map: any): { { number } }
+	local known = boxes[map]
+	if not known then
+		known = {}
+		for index, province in map.territories do known[index] = { Geometry.PolygonBounds(province.polygon) } end
+		boxes[map] = known
+	end
+	return known
+end
 local function midpoint(edge: any): any
 	return { x = (edge.a.x + edge.b.x) / 2, y = (edge.a.y + edge.b.y) / 2 }
 end
@@ -23,7 +33,13 @@ function Routes.Validate(map: any, departure: any, target: any, from: any, to: a
 	local dx, dy = to.x - from.x, to.y - from.y
 	if dx * dx + dy * dy < 1 then return false, "No water crossing" end
 	local cuts = { 0, 1 }
-	for _, province in map.territories do
+	-- Only provinces whose box the way touches can be in its way.
+	local near = {}
+	local left, right, top, bottom = math.min(from.x, to.x) - 1, math.max(from.x, to.x) + 1, math.min(from.y, to.y) - 1, math.max(from.y, to.y) + 1
+	for index, box in boxesOf(map) do
+		if box[1] <= right and box[3] >= left and box[2] <= bottom and box[4] >= top then table.insert(near, map.territories[index]) end
+	end
+	for _, province in near do
 		for i, a in province.polygon do
 			local b = province.polygon[i % #province.polygon + 1]
 			local ex, ey = b.x - a.x, b.y - a.y
@@ -62,7 +78,7 @@ function Routes.Validate(map: any, departure: any, target: any, from: any, to: a
 		if cuts[i + 1] - cuts[i] < 1e-8 then continue end
 		local t = (cuts[i] + cuts[i + 1]) / 2
 		local x, y = from.x + dx * t, from.y + dy * t
-		for _, province in map.territories do
+		for _, province in near do
 			if Geometry.PointInPolygon(x, y, province.polygon) then return false, "Route crosses land" end
 		end
 		local water = false
@@ -83,7 +99,8 @@ function Routes.Find(map: any, departureId: string, targetId: string): any?
 		if province.id == targetId then target = province end
 	end
 	if not departure or not target or departure.conquerable == false or target.conquerable == false then return nil end
-	local best = nil
+	-- Every way across, shortest first (then as authored), so the first one that is clear is the answer.
+	local ways: { any } = {}
 	for _, coast in departure.coastEdges or {} do
 		for _, landing in target.coastEdges or {} do
 			-- Closest segment projections plus interior points around authored bays.
@@ -96,13 +113,17 @@ function Routes.Find(map: any, departureId: string, targetId: string): any?
 				local from = projected(p, coast);table.insert(pairs, { from, projected(from, landing) })
 			end
 			for _, pair in pairs do
-			local from, to = pair[1], pair[2]
-			if Routes.Validate(map, departure, target, from, to) then
-				local distance = math.sqrt((to.x - from.x)^2 + (to.y - from.y)^2)
-				if not best or distance < best.distance then best = { departureId = departureId, targetId = targetId, from = from, to = to,
-					distance = distance, entry = Geometry.Entry(landing, target.polygon) } end
+				local from, to = pair[1], pair[2]
+				table.insert(ways, { from = from, to = to, landing = landing, order = #ways, distance = math.sqrt((to.x - from.x)^2 + (to.y - from.y)^2) })
 			end
-			end
+		end
+	end
+	table.sort(ways, function(one, two) return if one.distance ~= two.distance then one.distance < two.distance else one.order < two.order end)
+	local best = nil
+	for _, way in ways do
+		if Routes.Validate(map, departure, target, way.from, way.to) then
+			best = { departureId = departureId, targetId = targetId, from = way.from, to = way.to, distance = way.distance, entry = Geometry.Entry(way.landing, target.polygon) }
+			break
 		end
 	end
 	entries[key] = best or false
