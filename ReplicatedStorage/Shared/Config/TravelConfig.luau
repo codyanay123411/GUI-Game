@@ -1,9 +1,10 @@
 --!strict
--- Riding speed. Sailing uses the sea attack's own speed and limits in MilitaryConfig.
+-- Speeds on land. Sailing uses the sea attack's own speed and limits in MilitaryConfig.
 return {
+	-- A ruler, alone or leading an army.
 	LandMapUnitsPerSecond = 25,
-	-- Any army on the march, led or sent. Slow enough for everyone to see it coming.
-	ArmyMapUnitsPerSecond = 15,
+	-- An army without its ruler, going out and coming home.
+	SentArmyMapUnitsPerSecond = 12.5,
 	-- Fewer than this can't be sent without their ruler.
 	SmallestSentArmy = 50,
 	-- What other players may know of a sent army: which of these sizes it has reached, never the number.

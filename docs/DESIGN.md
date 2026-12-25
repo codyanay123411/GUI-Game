@@ -319,8 +319,8 @@ Every ruler is somewhere on the map, and their troops are with them, except an a
 **Travel**
 
 - You can go to any province in your realm, and to the land of an ally or the ally's vassals.
-- An army is slower than a ruler riding alone: 15 map units a second. That holds whether you lead it to an attack or send it.
-- You ride from province to province at 25 map units a second: about 3 to 6 seconds to a neighbour, and at most about 22 seconds across an island.
+- You ride from province to province at 25 map units a second: about 3 to 8 seconds to a neighbour, and at most about 22 seconds across an island.
+- An army you lead moves at the same speed. An army you send without you moves at half of it, 12.5, going out and coming home: about 5 to 16 seconds to a neighbour. Sailing is the same for everyone.
 - You may cross any land on the way, but can only stop where you are allowed to stand.
 - Between islands you sail (see Sea crossings). The longest trip on the map takes about 40 seconds.
 - On land you can change your mind and turn toward another province. You can't turn a ship around.
@@ -394,7 +394,7 @@ There is no war between whole realms. Every attack is for one province and ends 
 - If the attack is no longer allowed when it arrives, it turns back.
 - If a returning army has no way to reach your ruler, or your ruler has nowhere to stand, it disbands. Its troops are free at once, wherever they were.
 - Others see its size group: I under 150 troops, II 150 to 399, III 400 to 799, IV 800 or more. Only you see the number.
-- AI rulers still lead their own attacks, with everything they have, at the same marching speed.
+- AI rulers still lead their own attacks, with everything they have, at the ruler's speed.
 
 **If the attacker wins**
 

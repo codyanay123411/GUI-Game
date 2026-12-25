@@ -156,7 +156,7 @@ local function retake(rulerId: string)
 	local army: any = Military.GetInspect(rulerId)
 	if not position or position.trip or Travel.IsFighting(rulerId) or not army then return end
 	for _, id in ready do
-		local seconds = Travel.SecondsTo(rulerId, id, true)
+		local seconds = Travel.SecondsTo(rulerId, id)
 		if not seconds or not Warfare.CheckDeclaration(rulerId, id) or army.available < Military.ExpectedDefense(id, seconds) * Config.RetakeMargin then continue end
 		if not Warfare.Attack(rulerId, id) then continue end
 		ruler.lost[id] = nil
@@ -182,7 +182,7 @@ local function grow(rulerId: string)
 		for _, id in byId[ownedId].adjacentIds do
 			local militia = Neutral.Get(id)
 			if not militia or army.available < militia.current * Config.AttackMargin or not Warfare.CheckDeclaration(rulerId, id) then continue end
-			local seconds = Travel.SecondsTo(rulerId, id, true)
+			local seconds = Travel.SecondsTo(rulerId, id)
 			if not seconds then continue end
 			if militia.current < bestDefenders or (militia.current == bestDefenders and seconds < bestSeconds) then
 				best, bestDefenders, bestSeconds = id, militia.current, seconds

@@ -615,7 +615,7 @@ function Controller.Start()
 				task.delay(8, function()
 					if busy() and token == pendingToken then pending = nil; if mode then redraw() end end
 				end)
-			end, context.canDeclare and leading > 0 and not blocked and not busy(), false, blocked or "You ride with them" .. takes(trip and trip.marchSeconds))
+			end, context.canDeclare and leading > 0 and not blocked and not busy(), false, blocked or "You ride with them" .. takes(trip and trip.seconds))
 			action(string.format("Send %d%s", sendable, unit), function()
 				local latest = resolve()
 				local n = if latest then CommitmentPolicy.Amount(latest.available, selectedPercent) else 0

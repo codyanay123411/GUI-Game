@@ -117,7 +117,7 @@ local function sailBack(army: Army): (string) -> { Path.Stop }?
 		local x, y = Path.At(trip.stops, elapsed)
 		local coast = trip.stops[1]
 		local stops: { Path.Stop } = { { x = x, y = y, seconds = 0, sea = false, turns = {} }, { x = coast.x, y = coast.y, seconds = elapsed, sea = true, turns = {} } }
-		local inland = elapsed + math.sqrt((rest[1].x - coast.x) ^ 2 + (rest[1].y - coast.y) ^ 2) / TravelConfig.ArmyMapUnitsPerSecond
+		local inland = elapsed + math.sqrt((rest[1].x - coast.x) ^ 2 + (rest[1].y - coast.y) ^ 2) / TravelConfig.SentArmyMapUnitsPerSecond
 		for index, stop in rest do
 			local later = table.clone(stop)
 			later.seconds += inland
