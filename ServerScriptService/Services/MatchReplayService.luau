@@ -6,6 +6,7 @@ local Match = require(script.Parent.MatchState)
 local Votes = require(script.Parent.RestartVotes)
 local Settings = require(script.Parent.MatchSettings)
 local Setup = require(script.Parent.MatchSetupService)
+local Recorder = require(script.Parent.MatchRecorder)
 local Service = {}
 local started = false
 local ledger = Votes.New()
@@ -24,6 +25,8 @@ function Service.SendStatus(player: Player)
 	local row = Votes.Snapshot(ledger, player.UserId)
 	row.revision = revision;row.generation = Match.GetGeneration()
 	row.description = "When half of you want to play again, everyone goes back to the waiting room."
+	row.failure = failure
+	row.opensAt = Recorder.PlayedAt()
 	row.message = failure or string.format("%d / %d votes · %d connected · %d more needed", row.votes, row.required, row.connected, row.needed)
 	Match.Send(push, player, "ReplayStatus", HttpService:JSONEncode(row))
 end
@@ -98,11 +101,20 @@ local function coverThen(gather: boolean, due: () -> boolean, after: ((boolean) 
 		if after then after(ok) end
 	end)
 end
+-- The replay gets to play once first, unless everyone still here has voted.
 local function voted(): boolean
-	return Match.IsEnded() and not Match.IsWaiting() and not Match.IsResetting() and Votes.ShouldRestart(ledger)
+	if not Match.IsEnded() or Match.IsWaiting() or Match.IsResetting() or not Votes.ShouldRestart(ledger) then return false end
+	local row, played = Votes.Snapshot(ledger), Recorder.PlayedAt()
+	return row.votes >= row.connected or played == nil or workspace:GetServerTimeNow() >= played
 end
 local function evaluate()
 	if voted() then coverThen(true, voted) end
+end
+-- VictoryService: the votes so far may be enough once the replay has played.
+function Service.Ended()
+	publish()
+	local played = Recorder.PlayedAt()
+	if played then task.delay(played - workspace:GetServerTimeNow() + 0.1, evaluate) end
 end
 local function waiting(): boolean
 	return Match.IsWaiting() and not Match.IsResetting() and not Match.IsLobby()
@@ -157,6 +169,7 @@ end
 function Service.Start(serverPush: RemoteEvent)
 	if started then return end
 	started = true;push = serverPush;membership()
+	Recorder.Start(serverPush)
 	Match.OnAdmission(function() membership();publish();evaluate() end)
 	Players.PlayerRemoving:Connect(function(player)
 		membership(player);publish();evaluate()

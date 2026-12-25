@@ -552,9 +552,12 @@ local function applyCasualties(eng: Engagement, battle: MilitaryCombat.BattleRes
 		notifyTotal(rulerId)
 		setReserved(eng.warId, rulerId, survivors)
 	end
-	for _, role in { "Attacker", "Defender" } do
-		for _, share in sharesFor(eng, battle, role) do apply(share.rulerId, share.sent, share.lost) end
+	local attackers, defenders = sharesFor(eng, battle, "Attacker"), sharesFor(eng, battle, "Defender")
+	for _, side in { attackers, defenders } do
+		for _, share in side do apply(share.rulerId, share.sent, share.lost) end
 	end
+	require(script.Parent.MatchRecorder).Battle(eng.targetTerritoryId, attackers, if eng.targetKind == "Unclaimed" then {} else defenders, battle.attackerCasualties, battle.defenderCasualties,
+		if eng.targetKind == "Unclaimed" then nil else eng.holderId or eng.defenderRootId, battle.winner == "Attacker", battle.unopposed == true)
 end
 
 local function returnSurvivors(eng: Engagement)
@@ -986,6 +989,7 @@ function MilitaryService.Recruit(rulerId: string, troopAmount: any, provinceId: 
 	local ok, err = Economy.TrySpend(rulerId, goldCost)
 	if not ok then return false, err end
 	totalByRuler[rulerId] += troopAmount
+	require(script.Parent.MatchRecorder).Raised(rulerId, troopAmount)
 	notifyTotal(rulerId); pushAllPlayers()
 	return true, string.format("Recruited %d troops for %g gold.", troopAmount, goldCost)
 end

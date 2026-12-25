@@ -107,7 +107,10 @@ function Service.GetSnapshot(): any
 end
 
 function Service.PublishMatch()
-	if started then Match.Send(push, nil, "State", HttpService:JSONEncode(Service.GetSnapshot())) end
+	if not started then return end
+	local snapshot = Service.GetSnapshot()
+	require(script.Parent.MatchRecorder).Travel(snapshot)
+	Match.Send(push, nil, "State", HttpService:JSONEncode(snapshot))
 end
 
 function Service.GetPosition(rulerId: string): any?

@@ -1,6 +1,7 @@
 --!strict
 -- What belongs to you and to no land: Find me, Settings and Leave, on top of your title and what the next one needs.
 -- Before a match it holds the match settings, Invite and the way back to the lobby.
+-- After a match: the final map, the result, and the way back to the lobby.
 -- It lives in the page "TitlePanel".
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +11,8 @@ local Device = require(script.Parent.DeviceController)
 local Look = require(script.Parent.ScreenLook)
 local Map = require(script.Parent.TerritoryMapController)
 local Places = require(script.Parent.ScreenPlaces)
+local ReplayPage = require(script.Parent.ReplayPage)
+local ResultRoom = require(script.Parent.ResultRoom)
 local State = require(script.Parent.MapContextState)
 local Strategy = require(script.Parent.StrategyPresentationController)
 local Waiting = require(script.Parent.WaitingRoomController)
@@ -44,10 +47,14 @@ function Page.Start()
 	-- Before a match.
 	add("Match", function() Strategy.OpenSystem("Map"); gui:SetAttribute("RoomPanel", "Settings") end)
 	add("Invite", function() Waiting.Invite() end)
-	add("Result", function() Strategy.OpenSystem("Map"); gui.VictoryOverlay.Visible = true end)
+	add("Result", function() 
+		Strategy.OpenSystem("Map")
+		if ResultRoom.Has() then ReplayPage.Open() else gui.VictoryOverlay.Visible = true end
+	end)
+	add("FinalMap", function() ResultRoom.FinalMap() end)
 	-- Leaving takes two presses, because it gives up your place.
 	add("Leave", function()
-		if sure or gui:GetAttribute("WaitingRoom") then Waiting.Leave(); return end
+		if sure or gui:GetAttribute("WaitingRoom") or gui:GetAttribute("MatchEnded") then Waiting.Leave(); return end
 		sure = true; token += 1
 		local mine = token
 		render()
@@ -65,14 +72,15 @@ function Page.Start()
 		local ended = gui:GetAttribute("MatchEnded") == true
 		buttons.FindMe.set({ icon = "Find", text = "Find me", off = mine == nil, key = if Device.IsPhone() or Device.UsesTouch() then nil else "V" })
 		buttons.Settings.set({ icon = "Settings", text = "Settings" })
+		buttons.FinalMap.set({ icon = "Map", text = "Final map" })
 		buttons.Result.set({ icon = "Crown", text = "Result" })
-		buttons.Leave.set({ icon = "Leave", text = if before then "Lobby" elseif sure then "Leave?" else "Leave", danger = sure })
+		buttons.Leave.set({ icon = "Leave", text = if before or ended then "Lobby" elseif sure then "Leave?" else "Leave", danger = sure })
 		local inviteWords, canInvite = "Invite", false
 		if before then inviteWords, canInvite = Waiting.InviteButton() end
 		buttons.Invite.set({ icon = "Recruit", text = inviteWords })
 		buttons.Match.set({ icon = "Scroll", text = "Match" })
 		local shown = if before then (if canInvite then { "Match", "Settings", "Invite", "Leave" } else { "Match", "Settings", "Leave" })
-			elseif ended then { "FindMe", "Settings", "Result", "Leave" } else { "FindMe", "Settings", "Leave" }
+			elseif ended then { if gui:GetAttribute("InRoom") then "FinalMap" else "FindMe", "Settings", "Result", "Leave" } else { "FindMe", "Settings", "Leave" }
 		for name, item in buttons do item.button.Visible = table.find(shown, name) ~= nil end
 		local tall = Places.For(gui).Crest.Height
 		row.Size = UDim2.new(1, 0, 0, tall)
@@ -82,7 +90,7 @@ function Page.Start()
 		end
 	end
 	State.Changed.Event:Connect(function(system) if system == "hierarchy" or system == "match" then render() end end)
-	for _, attribute in { "MatchEnded", "WaitingRoom" } do gui:GetAttributeChangedSignal(attribute):Connect(render) end
+	for _, attribute in { "MatchEnded", "WaitingRoom", "InRoom" } do gui:GetAttributeChangedSignal(attribute):Connect(render) end
 	Waiting.Changed.Event:Connect(render)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)
 	Theme.PresentationChanged.Event:Connect(render)

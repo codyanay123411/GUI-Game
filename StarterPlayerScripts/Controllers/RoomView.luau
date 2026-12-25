@@ -7,6 +7,8 @@ local Players = game:GetService("Players")
 local Map = require(script.Parent.TerritoryMapController)
 local View = {}
 View.Changed = Instance.new("BindableEvent")
+-- After a match you may look at the final map while your ruler waits in the room.
+View.SetAway = function(_: boolean) end
 
 local player = Players.LocalPlayer
 local FADE = 0.25
@@ -52,9 +54,9 @@ function View.Start()
 	local black = Instance.new("Frame")
 	black.Size = UDim2.fromScale(1, 1); black.BackgroundColor3 = Color3.new(0, 0, 0); black.Parent = cover
 	cover.Parent = player.PlayerGui
-	local inside, turn = false, 0
+	local inside, turn, away = false, 0, false
 	local function follow()
-		local wanted = player:GetAttribute("InRoom") ~= nil
+		local wanted = player:GetAttribute("InRoom") ~= nil and not away
 		if wanted == inside then return end
 		inside = wanted
 		turn += 1
@@ -79,7 +81,15 @@ function View.Start()
 		while mine == turn and os.clock() - from < FADE do black.BackgroundTransparency = (os.clock() - from) / FADE; task.wait() end
 		if mine == turn then cover.Enabled = false end
 	end
-	player:GetAttributeChangedSignal("InRoom"):Connect(follow)
+	player:GetAttributeChangedSignal("InRoom"):Connect(function()
+		if player:GetAttribute("InRoom") == nil then away = false; gui:SetAttribute("FinalMap", nil) end
+		follow()
+	end)
+	View.SetAway = function(on: boolean)
+		away = on and player:GetAttribute("InRoom") ~= nil
+		gui:SetAttribute("FinalMap", if away then true else nil)
+		follow()
+	end
 	follow()
 end
 

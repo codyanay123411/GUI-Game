@@ -674,6 +674,7 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 	local Victory = require(script.Parent.VictoryService)
 	-- The realm is counted once, after the land and the loser have both moved.
 	Victory.BeginCaptureBatch()
+	local wasCapital = previousId ~= nil and require(script.Parent.BuildingService).GetCapital(previousId) == targetId
 	require(script.Parent.BuildingService).AcceptBattleCapture(warId, targetId, Territory.GetOwnerRulerId(targetId), spared)
 	local ok, err = true, ""
 	if not spared then ok, err = Territory.SetOwner(targetId, attackerId) end
@@ -682,6 +683,7 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 	Travel.EndBattle(warId, if ok then targetId else nil)
 	pushState()
 	if joined and loserId then announceDefeat(loserId, attackerId, freed) end
+	if ok then require(script.Parent.MatchRecorder).Taken(targetId, attackerId, previousId, wasCapital and not spared, if joined then loserId else nil) end
 	Victory.EndCaptureBatch()
 	if not ok then return false, err end
 	if not spared then capturedBindable:Fire(targetId, previousId, attackerId) end

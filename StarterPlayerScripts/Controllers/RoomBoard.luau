@@ -4,7 +4,7 @@
 local TextService = game:GetService("TextService")
 local Board = {}
 
-export type Line = { left: string, right: string?, color: Color3?, faint: boolean? }
+export type Line = { left: string, right: string?, color: Color3?, faint: boolean?, wrap: boolean? }
 
 local INK, FAINT = Color3.fromRGB(58, 40, 26), Color3.fromRGB(110, 84, 56)
 local PIXELS = 40 -- For each stud.
@@ -85,7 +85,10 @@ function Board.Hang(part: BasePart, name: string): (SurfaceGui, (heading: string
 			-- A long name is written smaller before it is cut short.
 			local space = across - start - needs
 			local long = TextService:GetTextSize(line.left, size, Enum.Font.GothamBold, Vector2.new(10000, tall)).X + 4
-			row.left.TextSize = math.floor(size * math.clamp(space / long, 0.65, 1))
+			-- Whole sentences take two lines instead.
+			local two = line.wrap == true and long > space * 1.15
+			row.left.TextWrapped = two
+			row.left.TextSize = if two then math.floor(math.min(size, tall * 0.44)) else math.floor(size * math.clamp(space / long, 0.65, 1))
 			row.left.Position = UDim2.fromOffset(x + start, y); row.left.Size = UDim2.fromOffset(space, tall)
 			row.right.Position = UDim2.fromOffset(x + across - needs, y); row.right.Size = UDim2.fromOffset(needs, tall)
 			row.dot.Visible = line.color ~= nil; row.left.Visible = true; row.right.Visible = true

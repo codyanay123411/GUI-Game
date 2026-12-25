@@ -66,6 +66,7 @@ local function strike(actor: string, target: string, agreed: any): (boolean, str
 	end
 	agreed.warId = warId
 	Hierarchy.PublishBetrayal()
+	require(script.Parent.MatchRecorder).Betrayed(actor, current.liegeId)
 	Military.PublishTroopTransfer(actor, current.liegeId)
 	return true, warId
 end

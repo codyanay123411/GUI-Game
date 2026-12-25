@@ -208,10 +208,10 @@ function Controller.Start()
 	gui.DescendantAdded:Connect(watch)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	-- The result card and the waiting room both hold the map still behind them.
-	local function cover() gui:SetAttribute("VictoryOverlayOpen", overlay.Visible or gui:GetAttribute("WaitingRoom") == true or gui:GetAttribute("MoveNotice") == true) end
+	local function cover() gui:SetAttribute("VictoryOverlayOpen", overlay.Visible or gui:GetAttribute("InRoom") == true or gui:GetAttribute("ResultOpen") == true or gui:GetAttribute("WaitingRoom") == true or gui:GetAttribute("MoveNotice") == true) end
 	gui:GetAttributeChangedSignal("MoveNotice"):Connect(cover)
 	overlay:GetPropertyChangedSignal("Visible"):Connect(cover)
-	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(cover)
+	for _, name in { "WaitingRoom", "InRoom", "ResultOpen" } do gui:GetAttributeChangedSignal(name):Connect(cover) end
 	inspectButton.Activated:Connect(function() overlay.Visible = false end)
 	replay.Activated:Connect(function()
 		if not replayEnabled() then return end
@@ -285,7 +285,9 @@ function Controller.Start()
 		body.Text = state.realmName .. "\n\n" .. string.format("%s / %d territories  ·  %.1f%% controlled", RulerWeight.Text(state.controlled), state.total, state.controlPercent * 100)
 			.. string.format("\n%d provinces were needed. The match lasted %d min.", state.required, math.max(1, math.round((state.durationSeconds or 0) / 60)))
 			.. "\n\nThe match is over. You can still look around and chat."
-		if not shown then overlay.Visible = true; shown = true end
+		-- With a war room the result is told there (ResultRoom). This window is for a game without one.
+		if not shown and not workspace:FindFirstChild("WarRoom") then overlay.Visible = true end
+		shown = true
 		layout()
 	end)
 	Theme.PresentationChanged.Event:Connect(function() styleReplay(); layout() end)

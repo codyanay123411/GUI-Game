@@ -97,16 +97,16 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 
 	local function layout()
 		-- Off since the "touch the thing" GUI. The one switch that brings it back: the attribute CornerMap on Workspace.
-		frame.Visible = workspace:GetAttribute("CornerMap") == true and gui:GetAttribute("WaitingRoom") ~= true and gui:GetAttribute("InLobby") ~= true
+		frame.Visible = workspace:GetAttribute("CornerMap") == true and gui:GetAttribute("WaitingRoom") ~= true and gui:GetAttribute("InLobby") ~= true and gui:GetAttribute("InRoom") ~= true
 		local place = Places.For(gui).SmallMap
-		local at = Vector2.new(place.Min.X, Places.For(gui).Switch.Min.Y) + gui.AbsolutePosition - window.AbsolutePosition
+		local at = Vector2.new(place.Min.X, Places.For(gui).News.Max.Y + Places.For(gui).gap) + gui.AbsolutePosition - window.AbsolutePosition
 		frame.Position = window.Position + UDim2.fromOffset(at.X, at.Y)
 		frame.Size = UDim2.fromOffset(place.Width, math.floor(place.Width * span.Y / span.X))
 		draw()
 	end
 	scope.Connect(window:GetPropertyChangedSignal("AbsoluteSize"), layout)
 	scope.Connect(window:GetPropertyChangedSignal("Position"), layout)
-	for _, attribute in { "WaitingRoom", "InLobby" } do scope.Connect(gui:GetAttributeChangedSignal(attribute), layout) end
+	for _, attribute in { "WaitingRoom", "InLobby", "InRoom" } do scope.Connect(gui:GetAttributeChangedSignal(attribute), layout) end
 	scope.Connect(workspace:GetAttributeChangedSignal("CornerMap"), layout)
 	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(draw)
 	scope.Connect(Device.Changed.Event, layout)

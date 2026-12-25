@@ -1,5 +1,5 @@
 --!strict
--- This player's side of the war room before a match: the map on the wall and the two boards beside it. At the bottom of the
+-- This player's side of the war room, before a match and after one (ResultRoom fills in After). Before: the map on the wall and the two boards beside it. At the bottom of the
 -- screen: one line about the match, the thing you stand next to, and Start. Your crest, People and Chat are MatchScreen's.
 -- What it shows and sends all goes through WaitingRoomController; RoomView does the walking in and out.
 local Players = game:GetService("Players")
@@ -23,6 +23,9 @@ local NEXT_TO = 13
 -- The last things said, small, while you walk.
 local TALK_LINES, TALK_SECONDS = 3, 20
 function Controller.CloseMap(): boolean return false end
+export type After = { status: string, again: string, active: boolean, ready: boolean, realms: { Board.Line }, moments: { Board.Line }, look: () -> (), press: () -> () }
+Controller.After = nil :: After?
+Controller.Render = function() end
 
 function Controller.Start()
 	require(script.Parent.RoomView).Start()
@@ -32,10 +35,11 @@ function Controller.Start()
 	local talk: { { who: string, words: string, at: number } } = {}
 	local renderTalk: () -> ()
 	require(script.Parent.CommunicationsController).Said.Event:Connect(function(userId, words, kind)
-		if kind ~= "waiting" then return end
+		if kind ~= "waiting" and not (kind == "diplomatic" and Controller.After) then return end
 		Figures.Say(userId, words)
 		local setup = Waiting.Setup
-		local who = "Someone"
+		local speaker = Players:GetPlayerByUserId(userId)
+		local who = if speaker then speaker.DisplayName else "Someone"
 		for _, guest in if setup then setup.people else {} do if guest.userId == userId then who = guest.name end end
 		table.insert(talk, { who = who, words = words, at = os.clock() })
 		while #talk > TALK_LINES do table.remove(talk, 1) end
@@ -52,7 +56,9 @@ function Controller.Start()
 	local nextTo: string? = nil
 	local useNext: () -> ()
 	local near, setNear = Look.Act(foot, "NextTo", function() useNext() end)
-	local start, setStart = Look.Act(foot, "Start", function() Waiting.Press() end)
+	local start, setStart = Look.Act(foot, "Start", function()
+		if Controller.After then Controller.After.press() else Waiting.Press() end
+	end)
 	-- What was just said. Pressing it opens the whole chat.
 	local small = Look.Panel(gui, "RoomTalk")
 	small.Visible = false; small.ZIndex = 24
@@ -118,6 +124,10 @@ function Controller.Start()
 		gui:SetAttribute("RoomPanel", name)
 	end
 	useNext = function()
+		if Controller.After then
+			if Controller.After.ready then panel(nil); Controller.After.look() end
+			return
+		end
 		if nextTo == "Map" then panel(nil); showMap(true)
 		elseif nextTo == "BoardLeft" then panel("Settings")
 		elseif nextTo == "BoardRight" then panel("People") end
@@ -149,7 +159,7 @@ function Controller.Start()
 		local words = math.ceil(24 * at.scale)
 		-- An open page takes the foot's place where both don't fit.
 		local paged = gui:GetAttribute("RoomPanel") ~= nil or (gui:GetAttribute("SelectedSystem") or "Map") ~= "Map"
-		foot.Visible = Waiting.Setup ~= nil and gui:GetAttribute("InRoom") == true and not big.Visible and not (paged and (at.phone or place.Max.X > (Device.Drawer(gui))))
+		foot.Visible = (Waiting.Setup ~= nil or Controller.After ~= nil) and gui:GetAttribute("ResultOpen") ~= true and gui:GetAttribute("InRoom") == true and not big.Visible and not (paged and (at.phone or place.Max.X > (Device.Drawer(gui))))
 		foot.Position = UDim2.fromOffset(place.Min.X, place.Max.Y - tall - words - gap - 2)
 		foot.Size = UDim2.fromOffset(place.Width, tall + words + gap)
 		local wide = math.min(place.Width, Places.Measure(statusWords.Text, 14, true) + math.ceil(24 * at.scale))
@@ -172,7 +182,16 @@ function Controller.Start()
 	type Show = (string, string, { Board.Line }) -> ()
 	local settings: Show?, here: Show? = nil, nil
 	local function render()
-		local setup = Waiting.Setup
+		local after, setup = Controller.After, Waiting.Setup
+		if after then
+			statusWords.Text = after.status
+			hasStart = true
+			setStart({ icon = "Flag", text = after.again, gold = true, off = not after.active })
+			layout()
+			if settings then settings("Final ranking", "Land", after.realms) end
+			if here then here("Key moments", "", after.moments) end
+			return
+		end
 		if not setup then showMap(false); foot.Visible = false; renderTalk(); return end
 		local host: string? = nil
 		local names: { Board.Line } = {}
@@ -197,9 +216,13 @@ function Controller.Start()
 		if here then here("Here now", string.format("%d of %d", #setup.people, setup.settings.players), names) end
 	end
 
+	Controller.Render = render
+
+	local AFTER = { "Look", "Look closer" }
 	local NAMES = { Map = { "Map", "See the map" }, BoardLeft = { "Settings", "Match settings" }, BoardRight = { "People", "Who is here" } }
 	-- The one thing you stand next to. E presses it on a computer.
 	task.spawn(function()
+		local wasAfter = false
 		while true do
 			task.wait(0.2)
 			local found: string?, best = nil, NEXT_TO
@@ -215,9 +238,13 @@ function Controller.Start()
 					if away < best then best = away; found = name end
 				end
 			end
-			if found ~= nextTo then
-				nextTo = found
-				if found then setNear({ icon = NAMES[found][1], text = NAMES[found][2], key = if Device.UsesTouch() then nil else "E" }) end
+			local after = Controller.After
+			-- After a match the result can be opened from anywhere in the room.
+			if after then found = if after.ready and foot.Visible then "Map" else nil end
+			if found ~= nextTo or wasAfter ~= (after ~= nil) then
+				nextTo = found; wasAfter = after ~= nil
+				local words = if after then AFTER else NAMES[found or "Map"]
+				if found then setNear({ icon = words[1], text = words[2], key = if Device.UsesTouch() then nil else "E" }) end
 				layout()
 			end
 			if talk[1] then renderTalk() end
@@ -253,7 +280,9 @@ function Controller.Start()
 		-- Tapping the map on the wall is the same as the Map button.
 		local click = Instance.new("ClickDetector")
 		click.MaxActivationDistance = 100; click.Parent = wall
-		click.MouseClick:Connect(function() if foot.Visible then panel(nil); showMap(true) end end)
+		click.MouseClick:Connect(function() if not foot.Visible then return end
+			if Controller.After then useNext() else panel(nil); showMap(true) end
+		end)
 		render()
 	end)
 	gui:GetAttributeChangedSignal("InRoom"):Connect(function()
@@ -262,7 +291,7 @@ function Controller.Start()
 		render()
 	end)
 	Waiting.Changed.Event:Connect(render)
-	for _, attribute in { "RoomPanel", "SelectedSystem", "RoomMapOpen" } do gui:GetAttributeChangedSignal(attribute):Connect(function() layout() end) end
+	for _, attribute in { "RoomPanel", "SelectedSystem", "RoomMapOpen", "ResultOpen" } do gui:GetAttributeChangedSignal(attribute):Connect(function() layout() end) end
 	Device.Changed.Event:Connect(render)
 	Theme.PresentationChanged.Event:Connect(function() task.defer(render) end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)

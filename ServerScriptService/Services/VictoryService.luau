@@ -8,6 +8,8 @@ local MatchState = require(script.Parent.MatchState)
 local Domination = require(ReplicatedStorage.Shared.Util.Domination)
 local Clock = require(ReplicatedStorage.Shared.Util.MatchClock)
 local Replay = require(script.Parent.MatchReplayService)
+local Recorder = require(script.Parent.MatchRecorder)
+local Room = require(script.Parent.WarRoomService)
 local Settings = require(script.Parent.MatchSettings)
 local Setup = require(script.Parent.MatchSetupService)
 local Service = {}
@@ -47,6 +49,7 @@ end
 
 function Service.Restarted()
 	startedAt = workspace:GetServerTimeNow()
+	Recorder.Restarted()
 	Service.Evaluate()
 end
 
@@ -76,6 +79,10 @@ function Service.Evaluate(): any
 			require(script.Parent.MilitaryService).FreezeMatch()
 			require(script.Parent.WarfareService).FreezeMatch()
 			require(script.Parent.ArmyService).FreezeMatch()
+			local map = Territory.GetMapDefinition()
+			Recorder.Finish(final, Clock.Required(result.total, map.victory.territoryControlPercent))
+			Replay.Ended()
+			Room.Ended()
 			print("[Victory] Domination", final.winnerRootId, final.controlled, final.total)
 		end
 	end
@@ -103,7 +110,7 @@ function Service.Start()
 	Setup.Start(push)
 	Replay.Start(push)
 	MatchState.ConnectIntent(intent, function(player, action, key, value)
-		if action == "Ready" then send(player); Setup.Publish(player); Replay.SendStatus(player)
+		if action == "Ready" then send(player); Setup.Publish(player); Replay.SendStatus(player); Recorder.Send(player)
 		elseif action == "PlayAgain" then Replay.Request(player)
 		else Setup.Handle(player, action, key, value) end
 	end)

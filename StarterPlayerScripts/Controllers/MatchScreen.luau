@@ -20,6 +20,7 @@ local Bindings = require(ReplicatedStorage.Shared.Config.PresentationBindings)
 local Context = require(script.Parent.MapContextController)
 local Places = require(script.Parent.ScreenPlaces)
 local RealmColors = require(ReplicatedStorage.Shared.Config.RealmColors)
+local ReplayPage = require(script.Parent.ReplayPage)
 local Room = require(script.Parent.WarRoomController)
 local Settings = require(script.Parent.GameSettingsController)
 local State = require(script.Parent.MapContextState)
@@ -291,7 +292,7 @@ function Screen.Start()
 		local typing = phone and Device.KeyboardTop() < math.huge
 		-- The match's result, picking a ruler to serve and moving between servers take the whole screen.
 		local picker, moving = gui:FindFirstChild("RulerPicker"), gui:FindFirstChild("MoveNotice")
-		local result = gui.VictoryOverlay.Visible or (picker ~= nil and picker.Visible) or (moving ~= nil and moving.Visible)
+		local result = gui.VictoryOverlay.Visible or gui:GetAttribute("ResultOpen") == true or (picker ~= nil and picker.Visible) or (moving ~= nil and moving.Visible)
 		local admin, command = adminOpen()
 		-- The admin panel fills a phone up to the top line, so an attack takes that line, as it does while typing.
 		local small = phone and (admin or command ~= nil)
@@ -300,7 +301,7 @@ function Screen.Start()
 
 		-- 1. What always shows.
 		local waiting, inLobby = before(), lobby()
-		lineFrame.Visible = calm and not waiting and not inLobby
+		lineFrame.Visible = calm and not waiting and not inLobby and gui:GetAttribute("InRoom") ~= true
 		people.Visible = calm and not inLobby; chat.Visible = calm and not inLobby; crest.Visible = calm
 		local list = facts(phone)
 		for index, fact in list do factIcons[index] = fact.icon or "" end
@@ -310,7 +311,7 @@ function Screen.Start()
 			lineFrame:Destroy()
 			lineFrame, line = Look.Line(screen)
 			lineButton()
-			lineFrame.Visible = calm and not waiting and not inLobby
+			lineFrame.Visible = calm and not waiting and not inLobby and gui:GetAttribute("InRoom") ~= true
 		end
 		line(list, at.Line)
 		local page, mine = gui:GetAttribute("SelectedSystem"), me()
@@ -409,8 +410,9 @@ function Screen.Start()
 		end
 	end
 
-	for _, attribute in { "WaitingRoom", "InLobby", "RoomPanel" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
+	for _, attribute in { "WaitingRoom", "InLobby", "RoomPanel", "InRoom", "ResultOpen" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
 	-- Nothing said in one place is news in the next.
+	gui:GetAttributeChangedSignal("InRoom"):Connect(function() table.clear(pending); table.clear(missed); aside = nil; refresh() end)
 	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(function() table.clear(pending); table.clear(missed); aside = nil end)
 	for _, attribute in { "PersonalGold", "PersonalGoldIncome", "PersonalPrestige", "PrestigePerMinute", "MilitaryAvailable", "MilitaryCommitted", "MatchEnded",
 		"UnreadMessages", "MilitaryContextMode", "TitleReady", "DominationControlled", "DominationRequired", "MatchClock" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
@@ -428,6 +430,7 @@ function Screen.Start()
 	end)
 	-- One step back: a window, the big map, a page, then a card.
 	local function closeOne()
+		if ReplayPage.IsOpen() then ReplayPage.Close(); return end
 		if gui.VictoryOverlay.Visible then gui.VictoryOverlay.Visible = false; return end
 		if not closeWindows() and not Room.CloseMap() and not Strategy.Back() then Context.CloseCard() end
 	end

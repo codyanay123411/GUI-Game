@@ -186,7 +186,8 @@ render = function()
 			end
 		end
 		local place = landOf(holder.rulerId)
-		if place then add("Find", "Find", "Find", function() Map.Focus(place) end) end
+		-- From the war room there is no map to move.
+		if place and gui():GetAttribute("InRoom") ~= true then add("Find", "Find", "Find", function() Map.Focus(place) end) end
 	end
 	card.Show({
 		title = RankRules.FullName(holder), sub = if context.relation == "Unrelated ruler" or context.relation == "AI ruler" then "" else Resolver.ShortRelation(context.relation),

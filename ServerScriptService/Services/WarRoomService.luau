@@ -7,6 +7,8 @@ local Players = game:GetService("Players")
 local RankRules = require(game:GetService("ReplicatedStorage").Shared.Util.PoliticalRankRules)
 local Hierarchy = require(script.Parent.PoliticalHierarchyService)
 local MatchState = require(script.Parent.MatchState)
+local Territory = require(script.Parent.TerritoryMapService)
+local Recording = require(game:GetService("ReplicatedStorage").Shared.Util.MatchRecording)
 local Rooms = require(script.Parent.RoomService)
 local Service = {}
 
@@ -22,7 +24,7 @@ local function pieces(): { Rooms.Piece }
 	local list: { Rooms.Piece } = {}
 	local function add(piece: string, x: number, y: number, z: number, turn: number?, color: Color3?)
 		table.insert(list, { piece = piece, at = Vector3.new(x, y, z), turn = turn, color = color,
-			solid = piece == "Wall" or piece == "WallWindow" or piece == "Ceiling" })
+			solid = piece == "Wall" or piece == "WallWindow" or piece == "Ceiling" or piece == "Door" })
 	end
 	for _, x in { -18, -6, 6, 18 } do
 		add("Wall", x, 0, -18); add("Wall", x, 0, 18, math.pi)
@@ -90,6 +92,8 @@ local function blocks(): { any }
 end
 
 local room: Rooms.Room? = nil
+-- After a match the final map says who won for a moment, and then the room opens again.
+local afterwards = false
 
 -- Kings and Emperors wear a crown, so everyone sees their rank.
 local function crown(player: Player)
@@ -104,19 +108,35 @@ end
 function Service.Refresh()
 	local here = room
 	if not here then return end
-	local open = MatchState.IsWaiting() and not MatchState.IsResetting()
+	if not MatchState.GetFinal() or MatchState.IsWaiting() then afterwards = false end
+	local open = (MatchState.IsWaiting() or afterwards) and not MatchState.IsResetting()
 	for _, player in Players:GetPlayers() do
-		if open and MatchState.IsAdmitted(player) then Rooms.Enter(here, player) else Rooms.Leave(player) end
+		if open and MatchState.IsAdmitted(player) then
+			local came = Rooms.Enter(here, player)
+			-- After a match they wear the color their realm had on the map.
+			local color = if came and afterwards then Territory.GetColorIndex(Hierarchy.GetRulerIdForUserId(player.UserId) or "") else nil
+			if color and player.Character then player.Character:SetAttribute("RoomColor", color) end
+		else Rooms.Leave(player) end
 		crown(player)
 	end
 end
 
+-- VictoryService: everyone comes back here once the winner has been shown.
+function Service.Ended()
+	local final = MatchState.GetFinal()
+	task.delay(Recording.WinnerSeconds, function()
+		if MatchState.GetFinal() ~= final or MatchState.IsResetting() then return end
+		afterwards = true
+		Service.Refresh()
+	end)
+end
+
 function Service.Start()
 	if MatchState.IsLobby() or workspace:GetAttribute("WarRoom") == false then return end
-	-- Facing the map, with the door behind.
+	-- Facing the map, with the door behind, far enough from it that the camera has room.
 	local looks = pieces()
 	local finished = Rooms.HasPieces(looks)
-	room = Rooms.Build("WarRoom", PLACE, CFrame.new(0, 3.5, 6), if finished then frame() else blocks(), if finished then looks else nil)
+	room = Rooms.Build("WarRoom", PLACE, CFrame.new(0, 3.5, 3), if finished then frame() else blocks(), if finished then looks else nil)
 	MatchState.OnAdmission(function() Service.Refresh() end)
 	Hierarchy.StateChanged:Connect(function() for _, player in Players:GetPlayers() do crown(player) end end)
 	local function watch(player: Player)
