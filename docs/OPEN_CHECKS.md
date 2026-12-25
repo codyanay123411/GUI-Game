@@ -9,8 +9,9 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | CORNER-01 | The corner map: right place on computer and phone, pressing and dragging it, the outline, nothing hidden behind it | Studio alone, simulated phones | Needs your test |
 | ROOM-01 | The war room as the waiting room: the size and feel, walking, each button, names and words above heads, the host starting, coming back after Play again | Studio alone and with 2 and 3 Studio players; simulated small phone (layout only) | Needs your test |
 | ROOM-02 | The war room on a real phone with up to 16 people: smooth, thumbstick, readable | 15 stand-ins at this PC's speed | Needs your test (after publishing) |
+| LIMIT-01 | The player limit follows the map: more people waiting than a smaller map allows | Studio alone: the choices on the Vale and on a 22-province test map. More people than allowed: logic only | Can't be tested by players until there is a second real map |
 | ANYMAP-01 | The match uses the map picked in the settings | Studio alone, on a hidden test map and the Vale | Can't be tested by players until there is a second real map |
-| RULER-01 | The finished ruler in the game: up close, walking, and 16 on a weak phone | Blender pictures only | Can't be tested here: needs the upload |
+| RULER-01 | The finished ruler in the game: up close, walking, helm for everyone and a crown for a King or an Emperor | Studio alone, up close and walking; 16 on a simulated weak phone at this PC's speed; the crown by setting the rank | Needs your test |
 | [STAFF-01][lobby] | Staff join from the Servers tab: lobby, waiting, running, invite-only and closed servers | Studio, move recorded not made | Needs your test |
 | [STAFF-01-FULL][lobby] | Staff join into a server at 60 players | Studio only | Put off |
 | [NEWSERVER-PROD][farm] | `;newserver`: new reserved server, alone and with a second account, old match keeps running | None | Can't be tested here: needs the published game |

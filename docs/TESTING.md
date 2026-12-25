@@ -51,6 +51,16 @@ One Roblox place holds everything. A public server is the lobby; each match is i
 
 Anything that touches the map is tried on the Vale **and** here: press Play, open Settings, pick Test map, start. After Play again, change the map and start once more.
 
+## Heavy tests
+
+On 2026-12-24 Studio closed by itself while the agent was testing. Since then:
+
+- **Push to GitHub first.** Then test.
+- **Never in Cody's Studio window.** Open a second window on a copy of the place, and close it afterwards.
+- **Start small** (about 48 provinces, not 96), one short test at a time, and restart that window between big ones.
+
+**After a crash:** Studio offers a recovered copy. Compare every script with disk, and the models, interface and place settings with the copy on Roblox, before anyone saves. The recovered copy is a file on the PC, so Ctrl+S saves only that file. It has to go back to Roblox with File, Save to Roblox As, choosing the existing game.
+
 ## Phones
 
 Simulated iPhones show layout and single touches. Pinch and twist, the phone's own keyboard, notches and the device choice carrying between servers need a real phone.

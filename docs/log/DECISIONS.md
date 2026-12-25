@@ -1,5 +1,24 @@
 # Decisions
 
+## 2026-12-24 — The ruler approved, the player limit, bigger maps, and one GUI for phones first
+
+The Director, after reviewing commit 7265c9f: "it's good."
+
+- **The ruler:** "approved." "Everyone wears the helm. You get the crown when you become King or Emperor, so everyone can see your rank." The crown on the map's rider: "Tell me what it would take [...] but don't do that yet." The upload: "one file, once, with both heads. This yes covers only that file." Done the same day; that yes is used up.
+- **Bigger maps:** "I want room for 100 or more someday. Before fog of war is built, find a way past that limit that also works with fog, the weak-phone map and the corner map. Show me your plan and what it costs before you build it. Vale must look the same."
+- **Player limit:** "every map allows 1 player for every 2 provinces, rounded down, and never more than 16 for now." "The settings should only offer what the map allows."
+- **War room:** "build step 3, the finished room, in Blender and show me pictures. Uploading it needs its own yes. Don't start step 4 or the win screen until I approve the GUI design below."
+- **One GUI for the whole game, designed for phones first:** propose only. "This replaces my earlier answer about only wanting the news line and the 'answer now' spot. Keep those two ideas in it." "I don't want to overhaul the GUI twice."
+  - "Start with a small, cheap phone at the largest text size." "PC is the same layout with more room and keybinds."
+  - "One system for the map, the war room, visiting provinces, the dungeon and the lobby."
+  - "Walking and the map are two modes. Switching takes one tap each way, and you always know which one you're in."
+  - "While walking, only the essentials are on screen: the small map, anything you need to answer now, one button for whatever you're next to, and a way back to the map. Tapping the small map makes it full screen with all the normal map buttons."
+  - "Nothing covers anything else, and nothing sits where your thumbs go." "Keep as much of the map visible as you can."
+  - "Every button, pop-up and color looks like one set." "Every button can be reached in order without a mouse or a tap, so controllers work later."
+- **Fog of war** "stays approved, and starts after the war room and the bigger maps plan."
+- **After Studio crashed:** find out if the last command caused it. "If it was the big map test, run it smaller from now on. Save your work to GitHub before any heavy test." "Don't upload the ruler again, use the one that's already on Roblox."
+- "Nothing else here is a yes to upload or publish."
+
 ## 2026-12-24 — Any map, the ruler character, war room step 2, and fog approved
 
 The Director, after reviewing commit 6d86082: "it's good."

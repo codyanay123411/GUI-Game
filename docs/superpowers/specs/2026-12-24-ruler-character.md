@@ -1,6 +1,6 @@
 # The ruler character
 
-Status: **made in Blender on 2026-12-24, waiting for Cody to look. Not uploaded, not in the game.** Plain block figures stand in for it.
+Status: **approved by Cody on 2026-12-24, uploaded once with both heads, and in the waiting room.** It replaced the plain figures there.
 
 **Cody's words:** "Players never use their own Roblox avatar in our 3D places. They walk around as their ruler, everywhere: the war room, the lobby, the dungeon and visiting provinces." "Same art style and shapes as the ruler on the horse on the map, but full size." [Ruling](../../log/DECISIONS.md#2026-12-24--any-map-the-ruler-character-war-room-step-2-and-fog-approved).
 
@@ -11,13 +11,24 @@ Status: **made in Blender on 2026-12-24, waiting for Cody to look. Not uploaded,
 ![Walking, five moments of one step](images/2026-12-24-ruler-walk.jpg)
 ![Several together](images/2026-12-24-ruler-room.jpg)
 
-These are Blender pictures. In the game light and shadows will be plainer.
+These are Blender pictures.
 
 It is the rider from the map: the helm with the nose guard, mail, a tunic and cloak in the player's colour, belt, sword, gloves and boots. New: a gold band on the helm and a gold clasp, a face with a beard, and hands. About as tall as a Roblox character.
 
-## Your choice
+## In the game
 
-**The head:** the helm with a gold band (agent's pick, because it matches the rider), or the crown in the last figure. Both are made. The other one could become the first skin.
+![In the game, up close, walking, and sixteen together](images/2026-12-24-ruler-in-game.jpg)
+
+**The head:** everyone wears the helm. A King or an Emperor wears the crown. In normal play nobody has that rank before a match starts, so the crown will first show when everyone comes back to the room after a match (war room step 4).
+
+## The crown on the map's rider
+
+Not done; this is what it would take.
+
+- The rider on the map is one piece, helm included. A crowned one needs a second rider piece, made in Blender from the same rider, and **one more upload with its own yes**.
+- A small change in the code: swap the piece when a ruler becomes, or stops being, King or Emperor. Speed stays about the same.
+- **The catch:** from normal zoom a rider's crown is a few dots. To see rank from far away, the round crest above the rider would need a small crown as well. That needs no upload.
+- **With fog**, a rival's crown shows only while you can see them.
 
 ## Swapping looks
 
@@ -40,10 +51,8 @@ How a look is stored in the game is written at the top of `RulerFigure`.
 | Movement | Worked out on each phone. The server sends only where people stand, as now |
 | Shadows | Off, like the riders and soldiers |
 
-**Measured in Studio:** sixteen walking stand-ins ran at a steady 60 frames a second at this PC's speed. **Not measured:** sixteen of the finished rulers. That needs the model in the game, and so the upload. If it is too heavy, a simpler version for figures farther away is the next step.
+**Measured in Studio:** sixteen finished rulers on a simulated Galaxy A06 at the lowest graphics ran at 59 to 60 frames a second, the same as without them. A simulated phone still uses this PC's speed, so a **real weak phone is not measured** (ROOM-02). If it is too heavy there, a simpler version for figures farther away is the next step.
 
 ## Next
 
-1. Cody looks, and picks the head.
-2. The upload, one file, which **needs its own yes**.
-3. It replaces the stand-ins, is checked up close in the game, and is measured with 16.
+Cody looks at it in the game (RULER-01), then a real phone after publishing (ROOM-02).

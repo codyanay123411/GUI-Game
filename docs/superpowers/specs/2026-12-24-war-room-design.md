@@ -1,6 +1,6 @@
 # The war room: a 3D waiting room
 
-Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Steps 1 and 2 are built: the waiting room is a room you walk in, made of plain blocks with plain figures. Nothing is uploaded.** Step 3 waits until he has seen it. It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
+Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Steps 1 and 2 are built: the waiting room is a room you walk in, made of plain blocks, with the finished rulers in it. [Step 3](#step-3-the-finished-room), the finished room, is made in Blender: not uploaded, not in the game.** Step 4 waits for the [GUI design](2026-12-24-phone-first-gui-design.md). It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
 
 **Cody's words:** a small medieval 3D room as my Roblox character, with the other players. (Changed the same day: everyone is their [ruler](2026-12-24-ruler-character.md), never a Roblox avatar.) A big war table map on the wall shows the game's map and all its territories. When the match ends, everyone goes back to that room, and the whole match replays on the war table.
 
@@ -155,6 +155,21 @@ The names on these pictures are blurred on purpose.
 **To fill the room with 15 walking figures,** in Studio only: add the attribute `WarRoomBots`, a number, 15, to Workspace, and remove it afterwards.
 
 What was tested is in [the log](../../log/2026-12.md).
+
+## Step 3: the finished room
+
+![The finished room, in Blender](images/2026-12-24-war-room-finished.jpg)
+
+Blender pictures. In the game light and shadows will be plainer.
+
+- Stone walls, a beamed ceiling, a wall map with a gold edge, two boards, a table with maps and pieces, banners, torches, windows, benches, barrels and a carpet.
+- **The wall map and boards are drawn by the game**, so they work for any map. The banners can take a colour.
+- 75 pieces made from 17 shapes, about 10,000 triangles, one painted picture. That is about the same as three rulers.
+- The kit is built so other rooms, such as the dungeon, can use the same pieces.
+
+**Still to do:** the last line on each board is cut off in these pictures; the game's own text will be fitted. In one check from the corner, a small spot near the ceiling looked different when seen from behind; it gets looked at before the upload. Speed on a phone can only be measured once it is in the game.
+
+**The upload needs its own yes:** one file, `WarRoomKit.glb`.
 
 ## Not in this design
 

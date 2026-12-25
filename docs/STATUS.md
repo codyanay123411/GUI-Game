@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-24, after any map, the ruler character and the 3D waiting room.
+Rewritten at the end of every task. Last rewritten 2026-12-24, after the ruler went into the game, a Studio crash, and the GUI and bigger-maps proposals.
 
 ## Where the game is
 
@@ -10,14 +10,17 @@ A playable match from start to finish on one map (Vale, 32 provinces, 3 islands)
 
 New on 2026-12-24, on GitHub and in Studio, tested by the agent and **not yet tested by Cody** (he will test in bulk with friends):
 
-- **The waiting room is a 3D room** (war room step 2), with plain blocks and plain figures. Your Roblox avatar never shows.
+- **The waiting room is a 3D room** (war room step 2), in plain blocks, with the finished rulers. Your Roblox avatar never shows. Kings and Emperors wear a crown.
+- **The player limit follows the map:** 1 for every 2 provinces, at most 16.
 - **The map picked in the settings is the one played.** Only the Vale can be picked until a second map is drawn. [What a new map needs](ARCHITECTURE.md#a-new-map).
 - **Weak phones show all the land,** through a small copy of the map when zoomed out.
 - **The corner map:** bottom right on a computer, under Menu on a phone.
 
-**The ruler character** is made in Blender, not uploaded: [pictures](superpowers/specs/2026-12-24-ruler-character.md).
+**The ruler character** is approved, uploaded once, and in the game: [pictures](superpowers/specs/2026-12-24-ruler-character.md).
 
-Whether any of this is saved or published is up to Cody: **he presses Ctrl+S to keep it.**
+**Studio crashed on 2026-12-24** and reopened a recovered copy. Nothing was missing. [What happened](log/2026-12.md), [rules since](TESTING.md#heavy-tests).
+
+**Not yet saved to Roblox when this was written.** The recovered window is a file on Cody's PC, so Ctrl+S alone does not reach Roblox. Once: File, Save to Roblox As, choose the existing Oathbound Realms. After that, Ctrl+S works as before.
 
 **To get the old waiting screen back:** set the attribute `WarRoom` to false on Workspace.
 
@@ -27,10 +30,13 @@ Whether any of this is saved or published is up to Cody: **he presses Ctrl+S to 
 
 ## Waiting on Cody
 
-0. **Press Ctrl+S, then look at two things:** the [ruler character](superpowers/specs/2026-12-24-ruler-character.md) (is it right, and helm or crown?), and the 3D waiting room (ROOM-01: press Play in Studio). War room step 3 waits for his word.
-   **The upload of the ruler** needs its own yes, after he likes it.
+0. **Save the recovered copy to Roblox** (above), then answer four things:
+   - **The GUI design**: [phones first](superpowers/specs/2026-12-24-phone-first-gui-design.md), with four rules it clashes with. War room step 4 and the win screen wait for it.
+   - **The bigger-maps plan**: [100 provinces](superpowers/specs/2026-12-24-bigger-maps-plan.md). Fog waits for it.
+   - **The finished war room**: [pictures](superpowers/specs/2026-12-24-war-room-design.md#step-3-the-finished-room). Its upload needs its own yes.
+   - **The crown on the map's rider**: [what it takes](superpowers/specs/2026-12-24-ruler-character.md#the-crown-on-the-maps-rider).
+   **To look at in Studio:** the ruler and the waiting room (RULER-01, ROOM-01): press Play.
    **In his bulk test:** the corner map (CORNER-01), the weak-phone map (MAP-LOW-01) and many armies close together (ARMY-03), the last two on a real phone after publishing.
-   **The player limit on small maps:** up to 16 was chosen for the Vale's 32 provinces. A small map may need its own limit; that is his rule to make.
 1. **What you tested.** On 2026-12-24 Cody said he has saved, published and "tested lots of things, so it's all good to go". He did not name the tests, so the checks below stay open until he says which ones passed.
 2. **The live checks**, any not done yet: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
 3. **Drag the map** on the published game, zoomed out and at medium zoom, on a computer and a phone: names should stay steady, and badges, alerts and the action ring should keep up (MAP-NAMES-01).
@@ -42,8 +48,7 @@ Whether any of this is saved or published is up to Cody: **he presses Ctrl+S to 
 9. **AI that feels more alive** (AI-ALIVE-01), same playtest: do the lords' reports, the Favour buildings / Favour the army / Their choice buttons and the AI rulers' lines read well, and are they rare enough?
 10. **A 6-AI match.** Play one with D, E and C in it; then we revisit AI rulers fighting each other (B). A and B are left out for now.
 
-11. **Uploading the war room's models**, later: that needs its own yes.
-12. **Parts 2 to 4 of the [armies design](superpowers/specs/2026-12-24-armies-capture-succession-design.md)** (capture, succession, dungeon) are not approved. Before Part 3, the agent shows when a captor would choose ransom over execution.
+11. **Parts 2 to 4 of the [armies design](superpowers/specs/2026-12-24-armies-capture-succession-design.md)** (capture, succession, dungeon) are not approved. Before Part 3, the agent shows when a captor would choose ransom over execution.
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
 
@@ -51,12 +56,11 @@ What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.m
 
 All of it is the roadmap's "Now".
 
-1. Cody looks at the ruler character and the 3D waiting room; fix anything he finds.
-2. War room step 3, the finished room in Blender, then the win screen in the same room. Cody sees each step before the next.
-3. After the war room, fog of war, approved: the edge test first, then show him.
-4. Cody names what he tested on the published game. Then beta testers.
-
-Interface polish (army screens, center-screen pop-ups, then the news line and the "answer now" spot) is saved on the roadmap and waits for his "go".
+1. Cody answers the four things above.
+2. The finished war room goes in, after his yes to the upload.
+3. The GUI, step by step, if approved. Then war room step 4 and the win screen in that design.
+4. Fog of war, approved: the edge test first, after the bigger-maps plan is answered.
+5. Cody names what he tested on the published game. Then beta testers.
 
 **Reminder:** when marching armies, capture and succession, and the win screen are all finished, remind Cody about the [walk-around lobby idea](superpowers/specs/2026-12-24-walk-around-lobby-brief.md).
 
@@ -69,7 +73,8 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 - On a phone, "+700 in battle" runs off the end of the top bar at normal text size, and "+100 away" at the largest. "+40/min" also runs into "Prestige".
 - The weak-phone map has small steps along the shore, and thin dark lines between ground pieces close up. It has not been on a real phone.
 - The war room is plain blocks. A name can cover part of the wall map when someone stands in front of it.
-- Sixteen of the finished rulers have not been measured; only the plain figures have.
+- Sixteen finished rulers have not been measured on a real phone.
+- Big maps load too slowly today: about 42 seconds for 96 provinces, mostly ship routes.
 - Close up at high graphics, the grass hides the soldiers' legs.
 - How the soldiers run on a real phone is not measured; a simulated phone uses the PC's speed.
 - The take-back notice to other players has only been seen by one Studio player.

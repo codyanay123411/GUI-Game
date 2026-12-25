@@ -387,7 +387,7 @@ Cody's rule (2026-12-24): everything must work on any map. Code asks `MapCatalog
 | Give | Rules |
 | --- | --- |
 | `mapId`, `displayName` | The ID never changes once published |
-| `territories` | At most 39. Each has `id`, `displayName`, `island`, `terrain` (Plain, Forest or Mountain), `baseGoldIncome` and `polygon` |
+| `territories` | At most 39 today ([plan for more](superpowers/specs/2026-12-24-bigger-maps-plan.md)). The number also sets the player limit: 1 for every 2 provinces, at most 16. Each has `id`, `displayName`, `island`, `terrain` (Plain, Forest or Mountain), `baseGoldIncome` and `polygon` |
 | Shapes | Neighbors use **exactly the same points** along their shared edge. An edge nobody shares becomes a coast |
 | Size | Provinces about as large as the Vale's (100 map units across), so rides take about as long |
 | Islands | Any number, any distance. An island is reached only if one of its coasts has a straight line over open water to another |

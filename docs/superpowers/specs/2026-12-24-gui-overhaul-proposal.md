@@ -1,6 +1,6 @@
 # One frame for the whole match
 
-Status: **two parts wanted, the rest dropped (Cody, 2026-12-24): "I only want the news line and the 'answer now' spot, not the full frame." Not to be started:** it waits with the interface polish until he says go, and the list of center-screen pop-ups comes first. The pictures are drawings over real pictures of the game; names and numbers are made up.
+Status: **replaced on 2026-12-24 by [one GUI for the whole game, phones first](2026-12-24-phone-first-gui-design.md)**, which keeps the news line and the "answer now" spot. The pictures are drawings over real pictures of the game; names and numbers are made up.
 
 ## The idea
 
