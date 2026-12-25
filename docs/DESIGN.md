@@ -639,7 +639,7 @@ Anyone refused goes back to the lobby and is told why. A failed move between ser
 
 **History:** [design](superpowers/specs/2026-12-20-lieges-and-landless-joiners-design.md), approved 2026-12-20; [rulings](log/DECISIONS.md#2026-12-20--landless-vassals-and-vassal-defence), [later rulings](log/DECISIONS.md#2026-12-20--landless-betrayal-the-timer-and-the-fill-tool).
 
-**Leaving.** A Lobby button is in the waiting room, on the result card and in the side menu (two presses during a match). When everyone has left, the match is over: it leaves the list and resets to an empty waiting room with the starting settings.
+**Leaving.** A Lobby button is in the waiting room, under your crest (two presses during a match, one after it). When everyone has left, the match is over: it leaves the list and resets to an empty waiting room with the starting settings.
 
 **Staff** can join any server from the admin panel, whatever the match's rules: full, friends only, invite only, started, or removed by the host. They come in above the match's player limit, so nobody loses a place. Only a server at Roblox's own limit (60 players) makes room, by disconnecting the last non-staff player to arrive, with a message (agent's call).
 
@@ -673,11 +673,18 @@ There is one way to win: your realm holds enough of the map. On Vale that is 23 
 - AI rulers can't win.
 - Allies don't share a win. Only one realm wins.
 
-**What players see.** The top bar shows the land needed and counts down to the next drop. Two minutes before each drop everyone is told the new number, or, if a realm already has enough for it: "Vee wins in 2 minutes unless someone takes their land!"
+**What players see.** The line at the top shows the time left and the land needed. Press it for the next drop. Two minutes before each drop everyone is told the new number, or, if a realm already has enough for it: "Vee wins in 2 minutes unless someone takes their land!"
 
-**The end.** The match ends once. Attacks, building, recruiting and deals all stop. The result card says Victory for the winning ruler, Realm Victory for their vassals and Defeat for everyone else, and offers **Inspect final map**, **Play again** and **Lobby**.
+**The end.** The match ends once. Attacks, building, recruiting and deals all stop. For three seconds the winner's name stands over the final map: Victory for the winning ruler, Realm Victory for their vassals and Defeat for everyone else. Then everyone is back in the war room.
 
-**Play again** is a vote. When half of the connected players (rounded up) have voted, everyone goes back to this match's waiting room, which works as before.
+- **The replay** plays on the wall for everyone at the same moment: 30 seconds for a 30-minute match, 40 for an hour, 50 for one without a limit, over and over. Boards beside it show the final ranking and the moments that mattered.
+- **Look closer** opens it on your own screen: pause, 2x, a bar to drag, everyone's numbers, and key moments that jump to their place.
+- **Final map**, **Result** and **Lobby** are under your crest.
+- Someone who left keeps their place in the ranking, marked "left".
+
+**Play again** is a vote. It takes effect when half of the connected players (rounded up) have voted **and** the replay has played once, at most 50 seconds after the end. If everyone has voted, it goes at once. Then everyone is in this match's waiting room, which works as before.
+
+[Win screen design](superpowers/specs/2026-12-24-win-screen-design.md).
 
 History: [Lobby design](superpowers/specs/2026-12-16-lobby-design.md), [Match ending design](superpowers/specs/2026-12-16-match-ending-design.md), [Lobby approved](log/DECISIONS.md#2026-12-16--lobby-approved), [No time limit until there is a lobby](log/DECISIONS.md#2026-12-16--no-time-limit-on-matches-until-there-is-a-lobby), [AI vassals are worth about one third](log/DECISIONS.md#2026-12-15--ai-vassals-are-worth-about-one-third), [Victory Conditions](archive/2026-12/GAME_DESIGN.md#victory-conditions), [Domination](archive/2026-12/GAME_DESIGN.md#authorized-unclaimed-conquest-and-domination-v0x--2026-10-10), [Conquest and victory report](archive/2026-12/CONQUEST_VICTORY.md)
 
@@ -784,7 +791,7 @@ History: [AI rulers on the map design](superpowers/specs/2026-12-16-ai-rulers-on
 
 ## Messages
 
-Chat is in the Messages panel. Roblox filters all text, and Roblox's own chat window is off.
+All chats are behind the Chat button. Roblox filters all text, and Roblox's own chat window is off.
 
 | Chat | Who can read it |
 | --- | --- |
@@ -801,7 +808,7 @@ Chat is in the Messages panel. Roblox filters all text, and Roblox's own chat wi
 
 **Names.** A speaker's title is in their realm's map color and their name in their own color. One badge follows, the highest that applies to you as the reader: Realm leader, Your liege, Council, Ally, Your vassal, or none.
 
-**Notices.** The Messages tab shows a red "!" until every chat with something new has been opened. Dots on the map mark where a message came from; clicking them opens that chat. Each chat explains in one line who can read it.
+**Notices.** The Chat button shows a red dot until every chat with something new has been opened. Each chat explains in one line who can read it.
 
 History: [Chat names show territory color and highest status](log/DECISIONS.md#2026-12-16--chat-names-show-territory-color-and-highest-status), [Observer moves into the admin panel](log/DECISIONS.md#2026-12-16--observer-moves-into-the-admin-panel), [Player communications](archive/2026-12/GAME_DESIGN.md#player-communications-pre-v05-required--implemented--not-director-accepted), [Communications report](archive/2026-12/COMMUNICATIONS_IMPLEMENTATION.md), [Lobby design](superpowers/specs/2026-12-16-lobby-design.md)
 
@@ -813,7 +820,7 @@ The map is real 3D land seen from a tilted camera. It changes the look and the c
 
 - Hills, mountains, forests, beaches and sea, built from the map's own data. Natural up close; zoomed out, realm colors spread over it.
 - Borders are strong between realms, lighter between liege and vassal, and faint inside one ruler's land.
-- No marks show which provinces you can attack. The province menu says so.
+- No marks show which provinces you can attack. The land's card says so, and dragging your ruler lights up the land you can reach.
 
 **Roads.** Every way a ruler can ride has a clear track that goes around mountains and buildings. This must hold on every future map.
 
@@ -837,7 +844,7 @@ The map is real 3D land seen from a tilted camera. It changes the look and the c
 
 **Weak devices.** A device that can't draw the far land sees a small, plainer copy of the same map when zoomed out: small steps along the shore and no bare yards. Everyone else sees the map as it was. [Ruling](log/DECISIONS.md#2026-12-24--armies-accepted-the-weak-phone-map-the-corner-map-and-two-proposals).
 
-**Corner map.** The whole map, always on screen in a match: bottom right on a computer, under Menu on a phone. On the [new screens](superpowers/specs/2026-12-24-phone-first-gui-design.md#steps-2-and-3-the-real-screens) it is top left everywhere. It shows each realm's color and an outline of what you are looking at. Press it and the camera goes there.
+**Corner map.** Off since 2026-12-25: zooming all the way out shows the whole realm. The attribute `CornerMap` on Workspace brings it back, at the top left under the news line.
 
 **Flat map.** The old flat map shows while the land is being built, and stays if the models are missing. A tester can switch a whole server to it.
 
@@ -847,12 +854,12 @@ History: [3D map design](superpowers/specs/2026-12-16-3d-map-design.md), [Riders
 
 ## Devices
 
-- On joining, a card asks "What are you playing on?": **Phone**, **Tablet** or **Computer**, with the game's guess in gold. The Device tab reopens it during a match.
+- On joining, a card asks "What are you playing on?": **Phone**, **Tablet** or **Computer**, with the game's guess in gold. Settings, under your crest, reopens it.
 - The choice changes only the layout. Touch, mouse and keyboard always work, whatever you picked.
-- **Phone:** the map fills the screen. The numbers are one line at the top, and one Menu button holds the tabs and the map key. Landscape only.
+- **Phone:** the map fills the screen. Landscape only.
 - **Tablet:** the computer layout, with touch tips and landscape only (agent's call).
-- **Touch:** one finger selects or drags, two fingers zoom and turn, troop sliders follow a finger, and Find me does what V does.
-- The choice is kept between the lobby and matches, and forgotten when you leave the game.
+- **Touch:** one finger selects or drags, two fingers zoom and turn, troop sliders follow a finger, and dragging your ruler onto land attacks it or rides there. Tapping the land and pressing the button does the same.
+- The choice, and each player's own text size, are kept between the lobby and matches, and forgotten when you leave the game.
 - Consoles are undecided and not offered. Phones come first.
 
 History: [Phone layout and touch](archive/2026-12/PROGRESS.md#phone-layout-and-touch--2026-12-16), [Explicitly Deferred Features](archive/2026-12/GAME_DESIGN.md#explicitly-deferred-features)
@@ -900,7 +907,6 @@ Design: [sound design](superpowers/specs/2026-12-20-sound-design.md). Sounds cho
 | `;newserver [names]` | Opens a new match with you as host and brings the named players. Only friends can find it |
 | `;flatmap on/off` | Switches everyone in the server between the flat map and the 3D map |
 | `;smallmap on/off` | Lets weak devices use the small copy of the map, or not. On unless switched off |
-| `;newscreens on/off` | Shows everyone in the server the new match screen or the old one. Old unless switched on |
 
 **Servers list.** Rows say Lobby or Match, and waiting, playing or ended. Join works on every row.
 

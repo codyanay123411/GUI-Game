@@ -65,6 +65,7 @@ One place. A public server (or a player-bought private server) is the **lobby**.
 | `MatchSettings` | This server's chosen settings; refuses any value `MatchSettingsConfig` does not list |
 | `MatchReplayService` | Same-server restarts (old name; no teleport). `Begin` starts a match, the Play-again vote returns to the waiting room, `ForceRestart` goes straight into a new match, an emptied server resets itself |
 | `WarRoomService` | Who stands in the war room, and when. `Refresh` puts everyone where they belong now. `RoomService` does the moving; `WarRoomBots` is for tests |
+| `MatchRecorder` | Listens to land, realms, trips, armies and battles during a match and keeps a small recording, the ranking and the key moments. It changes nothing. `MatchRecording` (shared) is its format and the film that plays it |
 | `TestMapOffer` | Offers the maps in `ServerScriptService/TestMaps` in the settings, in Studio only while the attribute `TestMaps` is true |
 | `RestartVotes` | Pure vote ledger for Play again |
 | `StaffServerService` / `StaffServerPolicy` | Staff server list and join, `;newserver`. Separate from match rules |
@@ -198,15 +199,21 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | Module | Shows / handles |
 | --- | --- |
 | `DeviceController` | Layout choice (Phone, Tablet, Computer) and its card; `IsPhone`, `UsesTouch`, `Bar`, `Drawer`, `KeyboardTop` |
-| `StrategyPresentationController` | Responsive layout, navigation, which drawer is open (`OpenSystem`), top bar, hold-Tab overview |
+| `StrategyPresentationController` | Which page is open (`OpenSystem`) and its place |
 | `GameSettingsController` | Applies font, density, opacity and sound settings to all game GUI |
-| `ScreenPlaces` | New GUI: the fixed place of everything on screen, from its size |
-| `ScreenLook` | New GUI: the one set of buttons, panels, cards and icons |
-| `ScreenCheck` | New GUI: finds anything covered, cut off, off the screen or too small to press |
-| `ScreenSample` | New GUI, step 1: made-up examples, Studio only, with the Workspace attribute `ScreenSample`. Goes away when the real screens use every place |
-| `MatchScreen` | New GUI, steps 2 and 3: the real top line, Find me, Menu, news line and answer now. Up only while `Device.NewScreens()`; the old screens stay underneath |
+| `ScreenPlaces` | The fixed place of everything on screen, from its size |
+| `ScreenLook` | The one set of buttons, panels, cards and the line |
+| `ScreenIcons` | Every icon, drawn with lines |
+| `ScreenCard` | The small card at the bottom of the map, used by land, people and your army |
+| `PersonCard` | One ruler: who they are to you and what you can do with them |
+| `PeoplePage` | The People list |
+| `CrestPage` | Your own page: Find me, Settings, Leave, and the title ladder |
+| `ArmyDrag` | Dragging your ruler onto land, and what pressing a badge opens |
+| `BattleMarks` | Crossed swords and the time on a land, and the arrow when it is off screen |
+| `ScreenCheck` | Finds anything covered, cut off, off the screen or too small to press |
+| `MatchScreen` | Everything always on screen: the line, People, Chat, crest, news line and alerts, on the map and in rooms |
 | `MatchAnswers` | Everything waiting for this player's answer, and what ran out unanswered. Reads what the server sent; the server owns each one |
-| `MatchNews` | The one way to show a short message. The new screen's news line takes it, or the old notice box does |
+| `MatchNews` | The one way to show a short message, on the news line |
 | `PanelWidgets` | Shared rows for panels: sections, lines, progress bars, choices |
 | `TerritoryMapController` | The map window, names, map input and input blocking. The one way in to the map: `Select`, `Focus`, `Project`, `ProjectMapPoint`, `SelectionChanged`, `Follow` |
 | `MapViewLand` | The 3D view: builds land and wires camera, marks, riders, settlements, sky |
@@ -215,14 +222,18 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapStage` | Which map is drawn: the real land or the small copy. Turns places on one into places on the other |
 | `MapDrawDistance` | Tests how far this device really draws, with small balls inside `CampaignMap` |
 | `MapSmallLand` | Builds the small copy's ground from flat plates |
-| `CornerMap` | The map in the corner. Its place is the `SPOTS` table; `Avoid` moves other boxes off it |
+| `CornerMap` | The small map, off unless Workspace has the attribute `CornerMap` |
 | `MapScope` | Everything drawn or listening for one map, so a new map can clear it all away |
 | `MapSheet` | A whole map drawn flat in one picture, any shape: the corner map, the war room's wall, and that map filling the screen |
 | `RoomView` | The inside of any room: fade, camera, light, thumbstick |
 | `RoomFigures` | A ruler for everyone in your room, with name and spoken words; places them over the unseen avatars |
 | `RoomBoard` | A board on a wall with a heading and lines, fitted to however many there are |
 | `RulerFigure` | One ruler on foot: joints, pieces, standing and walking. A look (skin) is a folder of pieces |
-| `WarRoomController` | The war room's bar, boards and wall. Its data and requests go through `WaitingRoomController` |
+| `WarRoomController` | The war room's boards, wall and the buttons at the foot, before and after a match. Its data and requests go through `WaitingRoomController` and `MatchResult` |
+| `MatchResult` | After a match, what the server said: winner, recording, numbers, votes |
+| `ResultRoom` | The winner over the final map, then the replay on the wall and the two boards |
+| `ReplayPage` | Look closer: your own replay, everyone's numbers, key moments |
+| `ReplayMap` | Draws one moment of the replay |
 | `MapLandCamera` | Move, turn, zoom, follow and pinch over the land |
 | `MapLandMarks` | Borders, selection, region outline, battle lines on the land |
 | `MapRiders` | Each ruler as a rider or ship on the land |
@@ -233,26 +244,23 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapBattleEffects` | Flat map only: ships and battle fronts |
 | `MapBuildingMarkers` | Building icons when zoomed out or on the flat map. `TerritoryMapController` calls its redraw directly whenever the view moves, so names over icons are placed in the same frame |
 | `MapRulerCrests` | Every ruler's crest and trip time, the size of an army they lead, a crown for Kings and Emperors, and each sent army's square badge; clicks pass through |
-| `ArmyStatus` | Your sent army in one line at the bottom of the map, with Call back |
+| `ArmyStatus` | The card of the army you sent, with Call back |
 | `MapContextState` | Read-only mirrors of server snapshots for the map screens |
 | `MapContextController` | Province selection and its workflows: attack review, build, recruit, appoint, give or buy land |
-| `ContextRadialController` | The province menu card beside the selected province |
 | `CommitmentBar` | The fixed-stop slider for troops and recruiting |
 | `RideHere` | Words "you must be there" and offers the ride |
-| `MapAttentionController` | Queue of map alerts, edge-clamped markers, Locate |
 | `AllyHelpNotice` | "Your ally is under attack" with a ride button |
 | `LandlessJoinController` | The "Choose a ruler to serve" card and the waiting-for-land note |
 | `MilitaryController` | Own troops, recruit, commit and lock, battle results |
 | `WarfareController` | War notices only |
 | `DiplomacyController` | Incoming diplomacy offers and notices |
 | `EconomyController` | Own gold and income. Sends `Ready` only |
-| `TitleProgressionController` | Titles panel and the Establish request |
-| `PoliticalHierarchyController` | Realm panel: tree, fealty offers, council seats |
-| `PoliticalCouncilController` | Receives the filtered council list for the Realm panel |
-| `PoliticalPermissionsController` | Own permissions and grants to direct vassals, in the Realm panel |
-| `RealmOverviewController` | Players overview (public facts only) |
-| `CommunicationsController` | Messages panel: channels, contacts, history; joins native chat receipts to identity |
-| `VictoryController` | Result card, Play again vote, match clock |
+| `TitleProgressionController` | The title ladder on your own page, and the Establish request |
+| `PoliticalHierarchyController` | The liege, vassals and council part of the People page |
+| `PoliticalCouncilController` | Receives the filtered council list for the People page |
+| `PoliticalPermissionsController` | Own permissions and grants to direct vassals, on your own page and on a vassal's card |
+| `CommunicationsController` | Chat: channels, contacts, history; joins native chat receipts to identity |
+| `VictoryController` | Match clock and covers. Its old result window shows only when the war room is switched off |
 | `WaitingRoomController` | Waiting room: settings, people, ready, start, invite |
 | `LobbyController` | Lobby screen and, on every server, the cover shown while moving |
 | `AdminFeedbackController` | Admin command results and the inspect panel. Display only |
@@ -383,7 +391,7 @@ Presentation only, built on each client from map data; the server sends nothing 
 - Roblox's importer turns models half a circle. Place any model that has a front with `MapLandShape.ModelTurn`.
 - **Fallback:** a match opens on the flat map while the land is built (work is spread over frames). If `MapScenery` is missing or the build fails, the flat map stays. Without `MapRiders` rulers show as crests only; without `MapArmies` a sent army shows as one rider and a led army as its ruler alone; without `MapSettlements` buildings show as icons only. The workspace attribute `FlatMap` (admin command `flatmap`) switches every client.
 - **Weak devices:** Roblox draws only about 500 studs at graphics level 1. When far land would be missing, `MapViewLand` points the camera at a copy a ninth of the size, close by. The workspace attribute `SmallMapCopy` set to false (admin command `smallmap off`) turns it off; without the attribute it is on. New things drawn on the map must go through `MapStage`, or they won't show on the copy.
-- **Rooms:** `RoomService` (server) builds a room far from the map, puts players in and out and hides their Roblox avatars; it knows nothing about waiting or winning. `WarRoomService` uses it for the waiting room: people with a place in the match are inside while the match is waiting. The workspace attribute `WarRoom` set to false brings the old waiting screen back; `WarRoomBots` (Studio only) adds up to 15 walking stand-ins.
+- **Rooms:** `RoomService` (server) builds a room far from the map, puts players in and out and hides their Roblox avatars; it knows nothing about waiting or winning. `WarRoomService` uses it for the waiting room: people with a place in the match are inside while the match is waiting, and again from 3 seconds after it ends. The workspace attribute `WarRoom` set to false brings the old waiting screen back; `WarRoomBots` (Studio only) adds up to 15 walking stand-ins.
 - The camera turns, so nothing may assume north is up. A new map gets land, tracks and lanes from its own data; nothing names a province.
 
 ## A new map
@@ -414,7 +422,7 @@ Cody's rule (2026-12-24): everything must work on any map. Code asks `MapCatalog
 
 - Map camera keys use the Input Action System: `MapLandCamera` creates an `InputContext` with `InputAction`s `Move`, `Turn` and `FollowRuler`, and disables the context while a screen covers the map or a text box has focus.
 - Pointer and touch on the map belong to `TerritoryMapController`: one finger selects or drags, two fingers go to the view's `Pinch`, wheel zooms, right-drag turns.
-- `PresentationBindings.HoldRealmOverview` (Tab) is the one other project key. New keys go there, not into a controller. Player remapping is not built.
+- `PresentationBindings` holds the project's other keys (People, Chat, You, answers). New keys go there, not into a controller. Player remapping is not built.
 - `DeviceController.IsPhone()` is about layout only. `UsesTouch()` (Roblox `PreferredInput`) is about tips and button size. Never limit input by either: fingers, mouse and keyboard work on every layout.
 - Roblox's touch walking controls are off (`GuiService.TouchControlsEnabled = false`). The device choice travels with teleport settings and is forgotten on leaving the game. Consoles are not offered.
 
@@ -438,7 +446,7 @@ Details and tokens are in [GUI.md](GUI.md). The architectural rules:
 - **Three levels:** GameTester (listed UserIds or Kohl superadmin rank; game-state commands), staff (Kohl mod rank and up; moderation and the Servers tab), and `CanConfigureGame` (owner only; presentation settings).
 - **`ModerationService`** owns reports and warnings in `ModerationStore`, through Kohl's existing transport and `AdminBridge.ExecuteModeration`. It is independent of rulers, elimination and match resets.
 - **Project addons** live in `Services` and are copied into Kohl's `Addons` by `AdminService`: `AdminKohlAddon`, `AdminKohlThemeClient`, `GamePresentationKohlClient`, `CurrentServerKohlClient`, `ModerationKohlAddon`. `AdminCommandPolicy` denies vendor character and world commands by explicit name; re-audit it after any vendor update. The client addons must also be copied into Kohl's client folder, which `AdminService` does itself: before 2026-12-24 some were skipped, so the game settings pages, our look and the VIP guard could be missing.
-- **Staff buttons** (Menu and waiting room) ask `ModerationController.IsStaff()`. That only decides what shows; the server checks every request.
+- **Staff screens** ask `ModerationController.IsStaff()`. That only decides what shows; the server checks every request. Kohl's own button is the way in.
 
 ## Checks and commands
 

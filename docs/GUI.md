@@ -2,36 +2,36 @@
 
 Rules for building and changing the game's interface. The code is the final word on names and numbers; the full dated record is in [the archived presentation report](archive/2026-12/GAME_PRESENTATION_SETTINGS.md).
 
-GUI instances (`HierarchyPrototypeGui` and its panels) live in Studio, not in Git. Controllers in `StarterPlayerScripts/Controllers` lay them out and fill them. Inspect the live interface before changing it.
+The page instances (`HierarchyPrototypeGui`) live in Studio, not in Git. Controllers in `StarterPlayerScripts/Controllers` lay them out and fill them. Inspect the live interface before changing it.
 
-## The new GUI
+## The idea: touch the thing
 
-Being built from the [approved design](superpowers/specs/2026-12-24-phone-first-gui-design.md), one step at a time. Until a step is accepted, the rest of this page describes the live screens. New screens take their place from `ScreenPlaces`, their pieces from `ScreenLook`, and must pass `ScreenCheck` on the smallest phone at the largest text. **Steps 2 and 3 are real screens** behind the Workspace attribute `NewScreens` (`;newscreens`), off by default: `MatchScreen`, `MatchAnswers`, `MatchNews`. Keep both sets working until Cody accepts the new one. Send a short message with `MatchNews`, never your own box. Anything needing an answer goes through `MatchAnswers`.
+Every action is about **land, a person, or you**, so there is no menu. You touch the thing you want to do something with, and only what works now shows up. [Cody's words, and where everything went](superpowers/specs/2026-12-25-touch-the-thing-gui.md).
 
-**Typing on a phone:** the typing box and any attack stay above the phone's keyboard, on every screen. Use `Device.KeyboardTop()`. In Studio the Workspace attribute `TestKeyboard` (a number of pixels) pretends one is open.
+**A future feature must fit land, people, you, or an alert. Otherwise it doesn't get a button.**
 
-Extra colours in `ScreenLook` are `slate` (buttons on panels), `attackText`, `attackEdge`, `prestige` and `troops`.
+- **As little on screen as possible.** In a match: one line (gold, troops, time, land), People, Chat and your crest. Before adding any button, check if it is really needed.
+- **Land:** a card with at most three actions. The land stays visible above it. Its name opens the details.
+- **A person:** one card, reached from their land, their badge, the People list or chat.
+- **You:** the crest. Title, Find me, Settings, Leave.
+- **An alert:** everything waiting for an answer goes through `MatchAnswers`, most urgent first, with a count. Nothing runs out without a Missed line.
+- **A short message** goes through `MatchNews`, never your own box.
+- Dragging is never the only way: tapping the land and pressing the button does the same.
+- The switch for the old corner map is the Workspace attribute `CornerMap`.
+
+**Typing on a phone:** the typing box and any attack stay above the keyboard, on every screen. Use `Device.KeyboardTop()`. In Studio the Workspace attribute `TestKeyboard` (pixels) pretends one is open.
 
 ## The look
 
-Slate panels, warm text, gold actions, red for destructive actions, thin borders, small corners. One visual language everywhere; no second GUI framework and no copied colour values.
+A medieval war table, not a website: dark wood pages, parchment buttons, gold for the main thing, thin borders, icons drawn with lines (`ScreenIcons`, no uploads). One visual language everywhere; no second GUI framework and no copied colour values.
 
-**Gold means you can do it now. Dark means you can't.** This is the Director's rule and applies to every button and choice:
+- Gold (`action`): the main thing to do here, and it works now. Also the current pick.
+- Parchment (`slate`, with `ink` words): everything else that works now.
+- Dark (`disabled`): won't work now; say why in a few words.
+- Red (`danger`): destructive or hostile: Betray, Break, errors, attacks.
+- Bright gold (`accentGold`): emphasis, not a button: alerts' borders, finished progress, selection, your own ring, victory.
 
-- Gold (`action`): pressing it works right now, from where you are. Also the current pick in a row of choices, and Start/Ready.
-- Dark (`disabled`): it won't work now. A dark button that still opens a panel explaining why stays pressable (see the province menu below).
-- Slate (`well`): secondary. Back, Cancel, Close, Help, navigation, the choices not picked.
-- Red (`danger`): destructive or hostile: Betray, Break, errors, failed attacks, unread alert.
-- Bright gold (`accentGold`): emphasis, not a button: urgent offer borders, finished progress bars, selection on the map, your own crest ring, victory.
-
-**Text is short and glanceable.**
-
-- One fact per line. No paragraphs in game menus.
-- A button says what it does and its amount.
-- Costs, locks and results that cannot be undone always stay visible.
-- Facts are label-and-value rows; a sentence takes the whole width.
-- Use `Resolver.ShortRelation` and `Resolver.PlainReason` for relation and refusal wording. AI rulers' names end in "(AI)" on every screen.
-- Notices clear themselves after about six seconds.
+**Text is short and glanceable.** One fact per line, no paragraphs. A button is an icon and a short word. The choice and its button come first, the facts under them. Costs and results that cannot be undone stay visible. What can't be taken back asks twice. AI rulers' names end in "(AI)".
 
 **Purposeful exceptions to the theme** (keep them; add new ones to this list): realm and ruler colours on the map and crests, the near-white region outline, gold selection, red hostile/error states, province name plates on the 3D map (`panel` at 0.3 transparency), modal scrims, round badges, the corner map (realm colours, sea and a white outline), and native Roblox and Kohl chrome.
 
@@ -43,7 +43,8 @@ Colour tokens (`Theme.Colors`):
 
 | Token | Use |
 | --- | --- |
-| `panel`, `well`, `row` | Panel surface; inset areas, inputs, secondary buttons; list rows |
+| `panel`, `well`, `row` | Dark wood page; inset areas and inputs; list rows |
+| `slate`, `ink` | Parchment buttons; the words and icons on them |
 | `stroke`, `scrollBar` | Borders; scrollbars |
 | `mapStage` | Behind the map |
 | `overlay`, `toast`, `toastError` | Urgent offers; notices; error notices |
@@ -60,7 +61,7 @@ Helpers:
 | --- | --- |
 | `applyPanel(panel, urgent?)` | Panel surface, corner and border; `urgent` gives the gold-bordered offer style |
 | `applyPrimaryButton(button, enabled)` | Gold when enabled, dark when not |
-| `applySecondaryButton(button, enabled)` | Slate button |
+| `applySecondaryButton(button, enabled)` | Parchment button |
 | `applyDangerButton(button)` | Red; reads `button.Active` |
 | `applyInput(textBox)`, `applyInputState(textBox)` | Text boxes; the second repaints after `TextEditable` changes |
 | `applyScroll(scroll)` | Scrolling area and its bar |
@@ -99,47 +100,26 @@ How styling reaches a control:
 
 Other shared pieces:
 
-- `CommitmentBar`: the troop slider. Any number of evenly spaced stops; battles use six ending at 100%, recruiting and lords use five.
-- Offer card and overlay: vassalage, treaty, land offers and council votes share it, one card at a time. A vote puts its time left in the title.
-- `AllyHelpNotice`: urgent panel with one gold button and "Not now".
-- `ContextTransitions`: opens and closes context panels and sets their input flags.
-- `ChatIdentity`: formats speakers for Messages and admin Logs. Don't colour names by hand. Ruler colours come from `RealmColors.Readable`; badges from `CommunicationsConfig.Badges`. Player text goes through `ChatIdentity.Typed` and `Safe` before rich text.
-- Build buttons are cards: what pressing does and costs in bold, then what you get.
-
-**Province menu** (`ContextRadialController`): a solid two-column card beside the province that follows zoom and pan and stays inside the map. The main action (`Resolver.MainAction`) is first, Info last. Each action carries `ready`; not-ready buttons are dark, keep `Active`, take the `Unavailable` role, and open a panel that says why. Away from a province, Build, Recruit and Appoint lord still open and offer "Go here".
+- `ScreenCard`: the one small card at the bottom of the map. Land, people and your army all use it.
+- `ScreenLook`: buttons with an icon, panels, the line. `ScreenPlaces`: where everything goes, from the screen's size. `ScreenCheck`: finds anything covered, cut off or too small to press; every screen must pass it on the smallest phone at the largest text.
+- `CommitmentBar`: the troop slider. Battles use six stops ending at 100%, recruiting and lords use five.
+- `ContextTransitions`: opens and closes pages and sets their input flags.
+- `ChatIdentity`: formats speakers for Chat and admin Logs. Don't colour names by hand. Ruler colours come from `RealmColors.Readable`; badges from `CommunicationsConfig.Badges`. Player text goes through `ChatIdentity.Typed` and `Safe` before rich text.
+- `ContextActionResolver.CardActions` decides which buttons a land's card has; `PersonCard` decides a person's.
 
 ## Layout
 
-`StrategyPresentationController` places the top bar, navigation, map and side panel. `DeviceController` decides the layout and supplies positions. **New side panels take their place from `DeviceController.Drawer(gui)`** (x, y, width, height); don't compute your own.
+`ScreenPlaces` places what is always on screen, the card and the alerts. `DeviceController` decides the layout. **A page takes its place from `DeviceController.Drawer(gui)`**; don't compute your own.
 
-The player picks Phone, Tablet or Computer on a card shown once; the Device button reopens it. The choice only changes layout. Mouse, keyboard and fingers work on every layout: use `Device.IsPhone()` for layout and `Device.UsesTouch()` for what the player is holding now.
+The player picks Phone, Tablet or Computer on a card shown once; Settings under the crest reopens it. The choice only changes layout. Mouse, keyboard and fingers always work: use `Device.IsPhone()` for layout and `Device.UsesTouch()` for what the player is holding now.
 
-**Computer and Tablet** (same layout; Tablet and Phone hold the screen in landscape):
-
-- Top bar: 64 px high across the top. Gold, Prestige and Troops each have a column: bold value, secondary-colour rate.
-- Navigation rail on the left: 100 px × UI Scale (80 below 760 px wide), buttons 42 px × UI Scale.
-- Side panel on the right: 34% of the width × UI Scale, at most 400 px, from y = 76 down. The map takes what is left and reserves the panel's space.
-- Players list: below 720 px each row becomes a short card.
-- Corner map: bottom right of the map, 240 px. A box placed over the map asks `CornerMap.Avoid` for a free place.
-- Map key and province caption sit with the map; the caption adds only what the province menu doesn't show.
-
-**Phone:**
-
-- One 30 px line of numbers at the top (`DeviceController.Bar`), beside Roblox's own buttons when there is room, otherwise on its own row.
-- Side panels: 40% of the width × UI Scale, clamped to 240–350 px, nearly full height.
-- Map buttons are 40 px high. Menu opens the navigation as a two-column grid.
-- Corner map: under Menu, 150 px; hidden while Menu is open.
-- The map key shows only while Menu is open. Province text is a thin strip at the bottom, shown only after a selection.
-- Notices sit under the map buttons; two offers stand side by side.
-- `Device.KeyboardTop()` gives the top of the on-screen keyboard; keep the typing box above it.
-
-**Lobby and waiting room** (the `WaitingRoom` attribute hides the top bar, navigation, key and caption):
-
-- Lobby: one standard panel on the left (42% of the width, 360 to 520 px × UI Scale), map beside it; under 700 px wide the panel takes everything. Play is the tallest button. A full match's Return button is dark.
-- Waiting room: panel left, map middle, Messages right. A small screen drops the map and the panel scrolls. Guests, and everyone in a match without a host, see settings as plain lines.
-- Screens shorter than 500 px use the hidden top bar's space.
+- The line is at the top left, beside Roblox's button; People, Chat and the crest are at the top right, on the map, in rooms and while walking. They never sit under the thumbstick or a thumb.
+- The news line is under the line. A page opens on the right, under the three buttons. A card is at the bottom middle.
+- **Phone:** alerts are one line across the top; "+2" opens the rest. **Computer:** alerts are cards at the top right.
+- **Rooms:** one line and at most two buttons at the foot. A button for a thing appears when you stand next to it.
+- **Lobby:** one page on the left, the map beside it; only the crest is at the top.
 - `MoveNotice` covers the whole screen during a server move and shows OK only if the move failed.
-- Leaving a match and removing someone take two presses.
+- Leaving a match and removing someone take two presses. After a match, Lobby takes one.
 
 **Always:** measure text at its applied size, reflow long text, and make every control reachable by scrolling. Hide a section that has nothing to say.
 
@@ -176,9 +156,9 @@ Defined in `ReplicatedStorage/Shared/Config/GameSettingsConfig.luau`. They are s
 
 - The map ignores a pointer that is over a panel. A panel, button or marker placed over the map sets the `BlocksMapInput` attribute so a press on it never selects land underneath. Labels and decoration stay passive (`Active = false`) so drags and zoom pass through.
 - `ContextTransitions.Show` sets `BlocksMapInput` and `Active` for context panels and clears them the moment a panel closes, before any fade ends. A panel that wants clicks to pass through its background sets `MapInputThroughBackground = true` first; none does today.
-- The province menu card blocks map clicks.
-- Offers, the Players overview and the match result take precedence over province panels and dismiss them. Empty-map selection closes province panels; Back returns to the province menu. The Map tab closes province panels.
-- Hold Tab shows Players; typing in a text box suppresses it. The Players button does the same for anyone without a keyboard. Roblox's own player list is hidden; chat and other Roblox controls are untouched.
+- The map answers first to a badge under the finger, then to land. Dragging from your own badge drags your ruler; anywhere else it moves the map.
+- One x, always in the same corner, closes whatever is open; so do X and Esc.
+- **Keys** (computer only, shown small on the button): Tab People, C Chat, R You, F and G answer an alert, 1 to 9 press a card's buttons, V finds you, E the button in a room, WASD, Q and E move the map. Typing in a box suppresses them. Roblox's own player list is hidden.
 - Touch: tap to select, drag to move, pinch to zoom, twist to turn the 3D map. Touch has no hover, so nothing may be reachable only by hovering. Targets are 40 px high on phones and whenever touch is in use.
 - 3D camera keys go through `InputContext` and `InputAction` objects in `MapLandCamera`; add bindings there instead of reading keys directly.
 - A transition never delays a request to the server. The server decides every action; buttons only ask.
@@ -204,8 +184,9 @@ Every sound goes through `ReplicatedStorage/Shared/Util/GameSounds.luau`; what e
 1. Inspected the live interface first, and reused the theme helpers and widgets.
 2. Checked it in Play beside existing screens, at a wide window (about 1460) and a narrow one (about 960).
 3. Checked at 1.1 text, 1.1 UI scale and 0.8 opacity; four fonts if text changed.
-4. Checked on the phone simulator with Phone picked (iPhone 7 is the smallest used).
+4. Checked on the phone simulator with Phone picked (iPhone 7 is the smallest used), smallest phone at the largest text first.
 5. Reopened it, and checked generated rows, empty, disabled and error states.
 6. No clipped text; every control reachable; nothing over the map swallows or leaks clicks.
-7. Text is short: one fact per line, gold only where it works now.
-8. Said plainly what was seen in Play and what was not tested. Compiling is not a visual check.
+7. Text is short: one fact per line, gold only for the main thing that works now.
+8. Counted the taps for the action, and asked whether a new player would know what to touch.
+9. Said plainly what was seen in Play and what was not tested. Compiling is not a visual check.

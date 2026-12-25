@@ -1,5 +1,29 @@
 # Decisions
 
+## 2026-12-25 — The GUI is replaced: touch the thing
+
+The Director, after playing GUI steps 2 and 3.
+
+- "I played the new GUI and it isn't intuitive. It feels clunky, on a phone too. We're replacing how it works. The battles, offers, votes, armies and server code stay. Only how the player sees and touches them changes."
+- "Every action is about a piece of land, a person, or you. So there is no main menu."
+- "A future feature must fit land, people, you, or an alert. Otherwise it doesn't get a button."
+- "Yes, remove the old GUI parts you replace, so everyone gets the new one with no command."
+- "I'm away and I'm not testing between steps. This one time, do every stage without stopping."
+- Then the approved win screen, "Then stop. Don't start fog."
+- "This is not a yes to publish, upload anything, change game rules or balance numbers, change AGENTS.md, touch saved data, or edit Kohl's own code."
+
+[The whole message](../superpowers/specs/2026-12-25-touch-the-thing-gui.md). It replaces the phone-first GUI design and any GUI message before it.
+
+## 2026-12-25 — The small x, minimal GUI, and testing in bulk
+
+The Director, after reviewing commit 3bfbea8.
+
+- **The small x in Members:** "Hide it on phones, and staff type ;unrole instead."
+- **Minimal GUI:** "as little on the screen as possible [...] Before adding any button, check if it's really needed." No Report button; "Typing /report in chat is enough for now."
+- **Testing:** "I'll test everything in bulk when my friends come on, in the real published game, not in Studio. Don't wait for my test before moving on."
+- **Names in the war room:** "Only show names for people near you, so they don't overlap."
+- "I'm publishing the current version myself. That is not a yes for you to publish or upload anything."
+
 ## 2026-12-24 — GUI step 1 accepted, steps 2 and 3 together, typing on a phone, and staff tools
 
 The Director, after reviewing commit eee0bb1.

@@ -1,6 +1,6 @@
 # One GUI for the whole game, phones first
 
-Status: **approved by Cody on 2026-12-24 with [three fixes](#the-three-fixes). [Step 1](#step-1-the-look-and-the-places), the look and the places, is accepted. [Steps 2 and 3](#steps-2-and-3-the-real-screens) are built as real screens and wait for his look. The old screens stay on until he accepts the new ones.** It replaces the [earlier frame](2026-12-24-gui-overhaul-proposal.md) and keeps its news line and "answer now" spot.
+Status: **replaced on 2026-12-25 by the [touch-the-thing GUI](2026-12-25-touch-the-thing-gui.md)**, after Cody played it: "I played the new GUI and it isn't intuitive. It feels clunky, on a phone too." Its menu, its screens and `;newscreens` are gone from the game. Kept from it: the news line, one place for what needs an answer, and the staff tools on a phone.
 
 Unless a section says otherwise, the pictures are drawings over real pictures of the game and of Blender models. Names and numbers are made up. The Capital, the dungeon and fog don't exist in the game yet.
 

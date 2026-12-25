@@ -14,11 +14,11 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 2. **Joining with no free land.** Built and passed in Studio on 2026-12-20, with the liege rule and vassal defence. [Rule](DESIGN.md#joining-late-with-no-free-land). Waiting for Cody's test.
 3. **Marching armies, Part 1.** Steps 1 and 2 (sent armies, speeds, soldiers in columns) are accepted; a real phone is still to be tried. Step 3 (+10% for leading, vassals riding along) comes after. [Design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), [look](superpowers/specs/2026-12-24-army-look.md).
 4. **The map on weak phones, and the corner map.** Both built on 2026-12-24; Cody tests them in bulk with friends, then a real cheap phone. [What was built, and the switch](superpowers/specs/2026-12-24-zoom-limit-and-corner-map.md).
-5. **The war room, then the win screen in the same room.** The finished waiting room is in the game and waits for Cody's look. The result, the replay and the win screen come in step 6 of the GUI below. [Room](superpowers/specs/2026-12-24-war-room-design.md), [win screen](superpowers/specs/2026-12-24-win-screen-design.md).
+5. **The war room, the GUI and the win screen.** All built, waiting for Cody's bulk test with friends. [Room](superpowers/specs/2026-12-24-war-room-design.md), [win screen](superpowers/specs/2026-12-24-win-screen-design.md).
    - **The ruler character** is approved, uploaded and in the waiting room. [Pictures](superpowers/specs/2026-12-24-ruler-character.md).
-   - **One GUI for the whole game, phones first.** Approved with three fixes. Built step by step, each shown to Cody; the old screens stay until he accepts a step. Step 1 is accepted. Steps 2 and 3 are built and wait for his look, behind `;newscreens`. Staff tools on a phone are part of step 7. [Design](superpowers/specs/2026-12-24-phone-first-gui-design.md).
+   - **The touch-the-thing GUI.** Built in full on 2026-12-25 and on for everyone; the old one is gone. [Cody's words, the table and the choices](superpowers/specs/2026-12-25-touch-the-thing-gui.md). It replaced the phone-first design.
    - **Room for maps of 100 provinces.** Steps 1 and 2 are approved and done with the fog edge test. Steps 3 to 5 wait until Cody wants a big map. [Plan](superpowers/specs/2026-12-24-bigger-maps-plan.md).
-   - **Fog of war**, after the GUI and the win screen. Approved. It starts with the edge test, shown to Cody before anything else. [Design](superpowers/specs/2026-12-24-fog-of-war-design.md).
+   - **Fog of war**, next, once Cody has tried the GUI and the win screen and says go. Approved. It starts with the edge test, shown to Cody before anything else. [Design](superpowers/specs/2026-12-24-fog-of-war-design.md).
 6. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.
 7. **Beta testers**, once the phone layout holds up on a real phone.
 
@@ -28,7 +28,6 @@ Asked for by Cody, waiting for his go-ahead or a design.
 
 - **Admin server list, the rest.** Each match's settings (length, AI rulers, player limit, who can join, joining late) behind a button on its row, and a more polished look. Lobby and match labels and a working Join are done.
 - **Captured rulers, succession and the dungeon.** Parts 2 to 4 of the [design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), not approved. Before Part 3, show Cody when a captor would choose ransom over execution.
-- **Interface polish, from Cody's playtests.** Now part of the [phone-first GUI design](superpowers/specs/2026-12-24-phone-first-gui-design.md), which is approved and under "Now". What he asked for: army screens that match the rest, center-screen pop-ups that feel like one set, and nothing covering anything else on computer, phone or at the largest text size.
 - **Sound: music and effects.** Built 2026-12-20 from the testers' votes; the interface sounds wait for an upload, and the mix waits for Cody's ear: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 - **3D map, next steps.** Each needs its own design and approval. Roads and paths must stay clear of mountains on every map, present and future.
 

@@ -128,106 +128,138 @@ Everything below this line is the agent's. A ticked box is built and pushed; "ch
 - [x] 6b. Staff tools on a phone
 - [x] 7a. Keys on a computer
 - [x] 7b. Old GUI taken out
-- [ ] T1. Smallest phone at the largest text, a normal phone, a computer
-- [ ] T2. A full match by touch only
-- [ ] T3. Several players: attacks, offers and votes at once
-- [ ] T4. Taps counted for each common action
-- [ ] T5. Every row of the table checked in a real match
-- [ ] 8. Win screen in the war room, only if all of the above is done
+- [x] T1. Smallest phone at the largest text, a normal phone, a computer (all simulated in Studio)
+- [x] T2. A full match by touch only
+- [x] T3. Several players: attacks, offers and votes at once
+- [x] T4. Taps counted for each common action
+- [x] T5. Every row of the table checked, except the few that need the published game; the last column says how
+- [x] 8. Win screen in the war room, only if all of the above is done
 
 # Where everything goes
 
-Every action (A) and fact (F) a player could reach on 2026-12-25, and its new home. The last column is filled in at the end, from a real match. "Details" is what opens when you press a land's name. "Crest" is your own page.
+Every action (A) and fact (F) a player could reach on 2026-12-25, and its new home. The last column says where the agent saw it work: **S** smallest phone at the largest text, by touch only; **N** normal phone; **C** computer; **M** two or three Studio players. "Stage 5 only" means it was checked when that stage was built and not again at the end. All of it is Studio; no real phone. In the runs with several players a script pressed the buttons, so those rows prove the button works, not that a thumb finds it. "Details" is what opens when you press a land's name. "Crest" is your own page.
 
 | # | | Today | New home | Checked |
 | --- | --- | --- | --- | --- |
-| 1 | F | Gold, top bar | The line | |
-| 2 | F | Gold per minute, next payout, where it comes from, land limit | Press the gold on the line | |
-| 3 | F | Troops ready, away | The line; press troops for the rest (army size and limit, marching, in battle, castle guards, bonuses) | |
-| 4 | F | Time left, next drop in land needed | The line; press the time | |
-| 5 | F | Land held and needed | The line; press it | |
-| 6 | F | Prestige and prestige per minute | Crest, next to what the next title needs | |
-| 7 | F | Your name and title | Crest | |
-| 8 | A | Menu, and the side menu | Gone. Each entry has its own row here | |
-| 9 | A | Recenter, Whole map | Gone. Zoom out | |
-| 10 | F | Map key: your realm, unclaimed, border, your ring | Gone from the screen. Colors are named on each land's card and by the dot beside each person | |
-| 11 | F | Caption at the bottom: who rules, why you can't attack | The land card | |
-| 12 | F | Controls hint | First moments of a match, as one news line | |
-| 13 | F | Small map | Off, behind one switch | |
-| 14 | A | Find me (V) | Crest, and V | |
-| 15 | A | Pick land, move, zoom, turn | The map, unchanged | |
-| 16 | A | Go here | Land card: Go there. Or drag your ruler | |
-| 17 | A | Build, upgrade, repair, move the Capital | Land card: Build | |
-| 18 | F | What each building gives now and next, its cost, why not | Build | |
-| 19 | A | Recruit, how many | Land card: Recruit | |
-| 20 | F | Price for 10, room in the army, a cheaper town | Recruit | |
-| 21 | A | Appoint a lord, with troops | Land card: Hand over | |
-| 22 | A | Give land to a vassal, cancel the offer | Land card: Hand over | |
-| 23 | F | What a lord or a gift pays and costs you | Hand over | |
-| 24 | A | Buy a vassal's land; ask the council; call off the vote | Land card: Buy | |
-| 25 | A | Take back a lord's land | Land card: Take back | |
-| 26 | A | Declare war, conquer | Land card: Attack. Or drag your ruler | |
-| 27 | A | Sea attack | Land card: Attack | |
-| 28 | A | Betray, with its cost, and check the cost again | Land card: Attack. The button says Betray | |
-| 29 | A | Lead or Send, how many, travel time | Attack | |
-| 30 | F | Defenders at least, who defends, ride and sail times | Attack | |
-| 31 | F | Info: ruler, tie to you, provinces, realm, liege, what it counts as | Details, and the person's card | |
-| 32 | F | Info: buildings, damage, region and island, region gold | Details | |
-| 33 | F | Info: what a land pays you or your liege | Details | |
-| 34 | A | Message someone from their land | Person card: Message | |
-| 35 | A | Offer alliance or pact, break one | Person card | |
-| 36 | F | When a deal ends, and the notice after breaking one | Person card | |
-| 37 | A | Offer to be someone's vassal | Person card: Serve | |
-| 38 | F | An AI lord's loyalty, reason, troops, gold, plan, share, leaving | Person card | |
-| 39 | A | Gift to a lord; favour buildings, army or their choice | Person card | |
-| 40 | F | Realm page: your liege, vassals, whole tree | People | |
-| 41 | F | Council seats, who decides, last vote | People: Council | |
-| 42 | A | Vote yes or no | Alert spot, and People: Council | |
-| 43 | F | What you may do: wars, treaties, break free and when | Crest, under your liege | |
-| 44 | A | What each vassal may do: wars, treaties | Person card of that vassal | |
-| 45 | F | Vassal combat bonuses | Press troops on the line | |
-| 46 | F | Titles: ladder, next title, provinces and prestige still needed | Crest | |
-| 47 | A | Claim a title | Crest; it glows | |
-| 48 | F | Players: name, username, title, liege, land, tie to you | People, and the person card | |
-| 49 | A | Sort the players | Gone. Biggest realm first | |
-| 50 | A | Answer an attack: choose troops, ride there | Alert spot, or the swords on the land | |
-| 51 | A | Battle: how many, lock in | Battle page | |
-| 52 | F | Battle: sides, allies and what they sent, castle, time, result | Battle page | |
-| 53 | F | Last battle's losses | News line, and the land's Battle page for a while | |
-| 54 | A | Answer offers: vassal, alliance, pact, land | Alert spot | |
-| 55 | A | Help an ally, or not now | Alert spot | |
-| 56 | F | Missed lines | News line; stays until pressed | |
-| 57 | F | Marks on land for battles, a lord leaving, a result | On the land: swords and the time, or a small mark | |
-| 58 | F | Marks on land for offers and messages | Gone from the land. Alert spot and Chat's mark | |
-| 59 | F | Sent army: size, where to, how long | Tap the army, or press troops on the line | |
-| 60 | A | Call the army back | The same two places | |
-| 61 | F | Someone else's army: whose, about how big | Tap it | |
-| 62 | F | Rulers' badges, crowns, name on hover, ride countdown | On the map, unchanged | |
-| 63 | A | Chats: pick one, write, read back, /report, what a chat is for | Chat | |
-| 64 | A | Message a neighbor | Chat, and the person card | |
-| 65 | F | Unread mark | On Chat | |
-| 66 | A | Device | Crest: Settings | |
-| 67 | A | Music, effects, interface sound, mute, sound check | Crest: Settings | |
-| 68 | A | Text size | New, only for this player. Crest: Settings | |
-| 69 | A | Leave to the lobby, press twice | Crest | |
-| 70 | A | Admin button | Gone. Kohl's own button | |
-| 71 | F | News and results | News line | |
-| 72 | A | Match result, inspect the map, Play again, Lobby | Results window; the crest brings it back | |
-| 73 | A | War room: Start or Ready | The one main button | |
-| 74 | A | War room: match settings | Crest: Match settings, or stand at its board | |
-| 75 | A | War room: Invite, Lobby | Crest | |
-| 76 | A | War room: the map, big | Stand at the wall map, or tap it | |
-| 77 | F | War room: whose match, how many, what it waits for | One line above the main button; the boards | |
-| 78 | F | War room: who is here, host, ready, joining | People; the board | |
-| 79 | A | War room: host removes someone, press twice | People | |
-| 80 | A | War room: chat, words over heads | Chat; small lines while walking | |
-| 81 | A | Lobby: return, Play, Host and who may join, open matches | Lobby, same style | |
-| 82 | F | Lobby: why you were sent back, no list | Lobby | |
-| 83 | A | Pick a ruler to serve, waiting for land | Same card, same style | |
-| 84 | F | Moving between servers, loading | Same, same style | |
-| 85 | A | Staff: every Kohl window, inspect, reports | Kohl's own button, bigger on phones | |
-| 86 | A | Hold Tab for players | Tab opens People | |
-| 87 | A | Esc closes | Esc closes | |
+| 1 | F | Gold, top bar | The line | S N C |
+| 2 | F | Gold per minute, next payout, where it comes from, land limit | Press the gold on the line | S |
+| 3 | F | Troops ready, away | The line; press troops for the rest (army size and limit, marching, in battle, castle guards, bonuses) | S N |
+| 4 | F | Time left, next drop in land needed | The line; press the time | S |
+| 5 | F | Land held and needed | The line; press it | S |
+| 6 | F | Prestige and prestige per minute | Crest, next to what the next title needs | S N |
+| 7 | F | Your name and title | Crest | S N C |
+| 8 | A | Menu, and the side menu | Gone. Each entry has its own row here | Gone: S N C |
+| 9 | A | Recenter, Whole map | Gone. Zoom out | Gone: S N C |
+| 10 | F | Map key: your realm, unclaimed, border, your ring | Gone from the screen. Colors are named on each land's card and by the dot beside each person | Gone: S N C |
+| 11 | F | Caption at the bottom: who rules, why you can't attack | The land card | S N |
+| 12 | F | Controls hint | First moments of a match, as one news line | S |
+| 13 | F | Small map | Off, behind one switch | N C |
+| 14 | A | Find me (V) | Crest, and V | S C, with V too |
+| 15 | A | Pick land, move, zoom, turn | The map, unchanged | S N C |
+| 16 | A | Go here | Land card: Go there. Or drag your ruler | C, by dragging |
+| 17 | A | Build, upgrade, repair, move the Capital | Land card: Build | S C: build, upgrade, repair, first Capital, moving it |
+| 18 | F | What each building gives now and next, its cost, why not | Build | S |
+| 19 | A | Recruit, how many | Land card: Recruit | S |
+| 20 | F | Price for 10, room in the army, a cheaper town | Recruit | S |
+| 21 | A | Appoint a lord, with troops | Land card: Hand over | S C |
+| 22 | A | Give land to a vassal, cancel the offer | Land card: Hand over | M: offered, answered, cancelled |
+| 23 | F | What a lord or a gift pays and costs you | Hand over | C |
+| 24 | A | Buy a vassal's land; ask the council; call off the vote | Land card: Buy | M: page, vote, calling it off |
+| 25 | A | Take back a lord's land | Land card: Take back | S |
+| 26 | A | Declare war, conquer | Land card: Attack. Or drag your ruler | S N C |
+| 27 | A | Sea attack | Land card: Attack | S |
+| 28 | A | Betray, with its cost, and check the cost again | Land card: Attack. The button says Betray | M: page. The betrayal itself ran on the server, not by touch |
+| 29 | A | Lead or Send, how many, travel time | Attack | S N |
+| 30 | F | Defenders at least, who defends, ride and sail times | Attack | S N |
+| 31 | F | Info: ruler, tie to you, provinces, realm, liege, what it counts as | Details, and the person's card | S N M |
+| 32 | F | Info: buildings, damage, region and island, region gold | Details | N |
+| 33 | F | Info: what a land pays you or your liege | Details | N |
+| 34 | A | Message someone from their land | Person card: Message | M: the button is there. The chat it opens: C |
+| 35 | A | Offer alliance or pact, break one | Person card | M: offered, answered, broken on the second press |
+| 36 | F | When a deal ends, and the notice after breaking one | Person card | M |
+| 37 | A | Offer to be someone's vassal | Person card: Serve | M |
+| 38 | F | An AI lord's loyalty, reason, troops, gold, plan, share, leaving | Person card | S C |
+| 39 | A | Gift to a lord; favour buildings, army or their choice | Person card | S C |
+| 40 | F | Realm page: your liege, vassals, whole tree | People | S N M |
+| 41 | F | Council seats, who decides, last vote | People: Council | M |
+| 42 | A | Vote yes or no | Alert spot, and People: Council | M |
+| 43 | F | What you may do: wars, treaties, break free and when | Crest, under your liege | M |
+| 44 | A | What each vassal may do: wars, treaties | Person card of that vassal | M |
+| 45 | F | Vassal combat bonuses | Press troops on the line | M |
+| 46 | F | Titles: ladder, next title, provinces and prestige still needed | Crest | S N |
+| 47 | A | Claim a title | Crest; it glows | S |
+| 48 | F | Players: name, username, title, liege, land, tie to you | People, and the person card | S M |
+| 49 | A | Sort the players | Gone. Biggest realm first | Gone |
+| 50 | A | Answer an attack: choose troops, ride there | Alert spot, or the swords on the land | S M |
+| 51 | A | Battle: how many, lock in | Battle page | S M |
+| 52 | F | Battle: sides, allies and what they sent, castle, time, result | Battle page | S M |
+| 53 | F | Last battle's losses | News line, and the land's Battle page for a while | S |
+| 54 | A | Answer offers: vassal, alliance, pact, land | Alert spot | S M |
+| 55 | A | Help an ally, or not now | Alert spot | M |
+| 56 | F | Missed lines | News line; stays until pressed | S |
+| 57 | F | Marks on land for battles, a lord leaving, a result | On the land: swords and the time, or a small mark | S |
+| 58 | F | Marks on land for offers and messages | Gone from the land. Alert spot and Chat's mark | Gone: S |
+| 59 | F | Sent army: size, where to, how long | Tap the army, or press troops on the line | N |
+| 60 | A | Call the army back | The same two places | N |
+| 61 | F | Someone else's army: whose, about how big | Tap it | M: tapping it opens its ruler's card; the badge shows how big |
+| 62 | F | Rulers' badges, crowns, name on hover, ride countdown | On the map, unchanged | S N C |
+| 63 | A | Chats: pick one, write, read back, /report, what a chat is for | Chat | S N C, /report too |
+| 64 | A | Message a neighbor | Chat, and the person card | S |
+| 65 | F | Unread mark | On Chat | M |
+| 66 | A | Device | Crest: Settings | S N C |
+| 67 | A | Music, effects, interface sound, mute, sound check | Crest: Settings | S: opened. Nobody has listened to it |
+| 68 | A | Text size | New, only for this player. Crest: Settings | S |
+| 69 | A | Leave to the lobby, press twice | Crest | The button is there. Not pressed: in Studio it opens the saved copy |
+| 70 | A | Admin button | Gone. Kohl's own button | Gone |
+| 71 | F | News and results | News line | S N C |
+| 72 | A | Match result, inspect the map, Play again, Lobby | The war room: Look closer and Play again at the foot; Final map, Result and Lobby under the crest | Now the win screen: S N C M |
+| 73 | A | War room: Start or Ready | The one main button | S N C M |
+| 74 | A | War room: match settings | Crest: Match settings, or stand at its board | S |
+| 75 | A | War room: Invite, Lobby | Crest | The buttons are there. Real invites need the published game |
+| 76 | A | War room: the map, big | Stand at the wall map, or tap it | C again |
+| 77 | F | War room: whose match, how many, what it waits for | One line above the main button; the boards | S N C M |
+| 78 | F | War room: who is here, host, ready, joining | People; the board | C again |
+| 79 | A | War room: host removes someone, press twice | People | Stage 5 only |
+| 80 | A | War room: chat, words over heads | Chat; small lines while walking | N: words and small lines |
+| 81 | A | Lobby: return, Play, Host and who may join, open matches | Lobby, same style | S, C: the page and an empty list. Going back, Play and Host: stage 6 only |
+| 82 | F | Lobby: why you were sent back, no list | Lobby | C, with a made-up message |
+| 83 | A | Pick a ruler to serve, waiting for land | Same card, same style | S, with a made-up list |
+| 84 | F | Moving between servers, loading | Same, same style | **Not checked**: needs the published game |
+| 85 | A | Staff: every Kohl window, inspect, reports | Kohl's own button, bigger on phones | Stage 6 only, nothing submitted |
+| 86 | A | Hold Tab for players | Tab opens People | C |
+| 87 | A | Esc closes | Esc closes | C, with X. Esc also opens Roblox's own menu |
+
+# Taps for each common action
+
+Counted on the smallest phone, from the bare map.
+
+| Action | Taps |
+| --- | --- |
+| Attack | 1 drag and 1 tap, or 3 taps |
+| Answer an offer | 1 |
+| Ride to a land under attack | 1 |
+| Take a title | 2 |
+| Find a person | 2 |
+| Settings | 2 |
+| Build | 3 |
+| Recruit | 3 |
+| Take back a lord's land | 3 |
+| Attack by sea | 3 |
+| Call an army back | 2 by tapping the army, 3 from the troops number |
+| Appoint a lord | 3, or up to 5 to change the troops |
+| See the replay and everyone's numbers | 1 |
+
+**Failed the question "would a new player know what to touch?", and fixed:** the land you picked hid behind its own card; a sent army could only be called back by finding it; claiming a title and handing over land sat below the facts; the result could only be opened by walking up to the wall.
+
+# Pictures from the game
+
+![On a phone](images/2026-12-25-touch-gui-phone.jpg)
+
+![On a computer](images/2026-12-25-touch-gui-computer.jpg)
+
+![The win screen on a phone](images/2026-12-25-win-screen-game-phone.jpg)
+
+![The win screen on a computer](images/2026-12-25-win-screen-game-computer.jpg)
 
 # Choices made for Cody
 
@@ -277,3 +309,22 @@ Added as they are made.
 - On a card, 1 to 9 press its buttons. V finds you, WASD moves the map, Q and E turn it, E presses the button in the war room.
 - Keys show only on a computer without a touch screen in use.
 - The old screens and the `;newscreens` command are gone, so there is one set to look after. Everything that lived only in Studio is in `ServerStorage.OldGuiBackup_20261225`; the scripts are in Git.
+
+**After the test matches**
+- The land you pick slides up so it stays visible above its card.
+- Handing over land, buying it and claiming a title show their button first and the facts under it.
+- "The army you sent" on Your realm's page has its own button, because an army can be hard to find on the map.
+- A vassal's card shows no realm size, because the realm is yours.
+- The optional corner map sits below the news line.
+- On the pick-a-ruler card only the small square has the ruler's color. Colored names were hard to read.
+
+**Win screen**
+- Look closer shows from anywhere in the room, not only next to the wall.
+- After a match, Lobby takes one press, because you no longer give up your place.
+- The board shows the nine biggest moments. Look closer has all twelve.
+- The first lead only counts once a realm holds three provinces, and a tie changes nothing.
+- The battle that beats a ruler and the beating itself are one moment, not two.
+- After a match everyone wears their own map color in the room.
+- There is no Find button on a person's card in the room, because there is no map to move.
+- Where people arrive in the room moved three steps from the door. The door posts blocked the view.
+- The old result window is kept for one case: the war room switched off.

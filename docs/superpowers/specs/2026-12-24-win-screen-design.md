@@ -1,6 +1,6 @@
 # The win screen: replay, ranks and key moments
 
-Status: **updated 2026-12-24 for the [war room](2026-12-24-war-room-design.md), and approved by Cody the same day.** It is built in the war room, after the waiting room works. His three earlier answers are kept, and the 50 seconds in the first one count from when the replay starts.
+Status: **updated 2026-12-24 for the [war room](2026-12-24-war-room-design.md), and approved by Cody the same day.** **Built on 2026-12-25 and tested by the agent in Studio; not yet seen by Cody.** [What it looks like in the game](2026-12-25-touch-the-thing-gui.md#pictures-from-the-game). It follows the [touch-the-thing GUI](2026-12-25-touch-the-thing-gui.md): no bar at the bottom, and Final map, Result and Lobby are under your crest. His three earlier answers are kept, and the 50 seconds in the first one count from when the replay starts.
 The reference is a clip of another game's ending. It only shows which systems he wants and how they work; the look is our own game's.
 
 Anything not in Cody's answers below is the agent's suggestion and easy to change.
@@ -151,3 +151,10 @@ Each is shown to Cody before the next. The [war room's steps](2026-12-24-war-roo
 ## Not in this design
 
 Sharing or saving replays, watching old matches, and medals or rewards. The ranks here could later feed the Ranked mode in the [walk-around lobby idea](2026-12-24-walk-around-lobby-brief.md).
+
+## Measured on 2026-12-25
+
+- **A made-up heavy match** (22 rulers, 60 minutes, a trip every 20 seconds each): 221 KB, against the limit of 600 KB. Reading it takes about 9 ms on Cody's PC; jumping to any moment about 1 ms.
+- **Real test matches** were only 1 to 2 minutes long and under 1 KB. A real 30-minute match has not been measured.
+- **On the server**, following everyone's trips costs less than 0.01 ms each time they change.
+- **Play again:** with 2 of 3 votes in, the room opened 39 seconds after the end, when the replay had played once. When everyone had voted it opened at once.
