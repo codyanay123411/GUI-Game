@@ -214,14 +214,7 @@ local function pushState(toPlayer: Player?)
 	if debugSnapshot then
 		debugSnapshot.Value = encoded
 	end
-	local n = #payload.rulers
-	if toPlayer then
-		print("[Hierarchy] push State to", toPlayer.Name, "rulers=", n, "requests=", #payload.requests)
-		MatchState.Send(serverPush, toPlayer, "State", encoded)
-	else
-		print("[Hierarchy] push State all clients rulers=", n, "requests=", #payload.requests)
-		MatchState.Send(serverPush, nil, "State", encoded)
-	end
+	require(script.Parent.SightService).Publish("hierarchy", serverPush, buildSnapshot, toPlayer)
 	if councilRefresh then councilRefresh() end
 	if permissionsRefresh then permissionsRefresh() end
 	if diplomacyRefresh then diplomacyRefresh() end
@@ -705,7 +698,8 @@ local function onClientIntent(player: Player, action: any, a: any, b: any)
 		end
 		local ok, result = PoliticalHierarchyService.OfferFealty(fromId, toId)
 		if not ok then
-			notice(player, result)
+			-- The reason could tell the rank or realm of someone they have never seen.
+			notice(player, if require(script.Parent.SightService).Knows(fromId, toId) then result else "They can't take you as a vassal right now.")
 		else
 			notice(player, "Vassalage offered.")
 		end

@@ -25,6 +25,7 @@ local Diplomacy = require(ServerScriptService.Services.DiplomacyService)
 local Domain = require(ReplicatedStorage.Shared.Util.PoliticalDomain)
 
 local MatchState = require(script.Parent.MatchState)
+local Sight = require(script.Parent.SightService)
 local Neutral = require(script.Parent.NeutralDefenseService)
 local Buildings = require(script.Parent.BuildingService)
 local BuildingPolicy = require(ReplicatedStorage.Shared.Util.BuildingPolicy)
@@ -369,6 +370,9 @@ local function playerPayload(rulerId: string)
 			if mine.locked and not bothLocked then
 				opponentState = "Waiting for opponent"
 			end
+			-- Ships bound for land the attacker has never seen: who or what waits there stays unknown.
+			local unknown = eng.travel ~= nil and role == "Attacker" and not Sight.KnowsLand(rulerId, eng.targetTerritoryId)
+			if unknown and not mine.locked then opponentState = "Nobody has seen who holds this land" end
 			local row: any = {
 				warId = eng.warId,
 				targetTerritoryId = eng.targetTerritoryId,
@@ -383,15 +387,15 @@ local function playerPayload(rulerId: string)
 				ownCastleStrength = if role == "Defender" then eng.castleStrength else nil,
 				ownGarrison = if role == "Defender" then eng.garrison else nil,
 				ownResolvedStrengthMultiplier = if role == "Attacker" then eng.attackerStrengthMultiplier else eng.defenderStrengthMultiplier,
-				targetKind = eng.targetKind,
-				minimumDefenders = if eng.targetKind == "Unclaimed" then nil else minimumDefenders(eng),
-				neutralDefenders = if eng.targetKind == "Unclaimed" then eng.defender.lockedAmount else nil,
+				targetKind = if unknown then "Unknown" else eng.targetKind,
+				minimumDefenders = if unknown or eng.targetKind == "Unclaimed" then nil else minimumDefenders(eng),
+				neutralDefenders = if eng.targetKind == "Unclaimed" and not unknown then eng.defender.lockedAmount else nil,
 				intended = if mine.interacted then mine.intended else nil,
 				locked = mine.locked,
 				windowEndsAt = eng.startedAt + MilitaryConfig.CommitWindowSeconds,
 				hardEndsAt = eng.startedAt + MilitaryConfig.HardTimeoutSeconds,
 				opponentState = if bothLocked then nil else opponentState,
-				travel = eng.travel,
+				travel = if eng.travel and role ~= "Attacker" then { arrivesAt = eng.travel.arrivesAt } else eng.travel,
 				visualResult = if eng.battle then { winner = eng.battle.winner, entry = eng.entry,
 					attackerId = eng.attackerRootId, startedAt = eng.resolvedAt, endsAt = eng.presentationUntil } else nil,
 				phase = if eng.travel then "travel" elseif eng.concluded
@@ -1474,6 +1478,7 @@ function MilitaryService.Start()
 	serverPush = remotesFolder:WaitForChild("MilitaryServerEvent") :: RemoteEvent
 	MatchState.ConnectIntent(clientIntent, onClientIntent)
 	Buildings.Changed:Connect(pushAllPlayers)
+	Sight.OnView(pushPlayer)
 	Territory.OwnershipChanged:Connect(function()
 		syncHolders()
 		syncHelpers()

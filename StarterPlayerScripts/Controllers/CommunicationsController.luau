@@ -383,7 +383,7 @@ function Controller.Start()
 	TextChatService.MessageReceived:Connect(function(message)
 		local channel = message.TextChannel
 		if message.Status ~= Enum.TextChatMessageStatus.Success or not message.TextSource
-			or not channel or not channel:GetAttribute("CommunicationsContextId") or channel:GetAttribute("MatchGeneration") ~= MatchIntent.GetGeneration() then return end
+			or not channel or not channel:GetAttribute("GameChat") or channel:GetAttribute("MatchGeneration") ~= MatchIntent.GetGeneration() then return end
 		local id = message.MessageId
 		pending[id] = message
 		received(id)

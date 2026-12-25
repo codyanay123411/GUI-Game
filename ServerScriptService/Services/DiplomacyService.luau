@@ -221,13 +221,7 @@ local function pushState(toPlayer: Player?)
 	if debugSnapshot then
 		debugSnapshot.Value = encoded
 	end
-	if toPlayer then
-		print("[Diplomacy] push State to", toPlayer.Name)
-		MatchState.Send(serverPush, toPlayer, "State", encoded)
-	else
-		print("[Diplomacy] push State all clients agreements=", #payload.agreements, "requests=", #payload.requests)
-		MatchState.Send(serverPush, nil, "State", encoded)
-	end
+	require(script.Parent.SightService).Publish("diplomacy", serverPush, buildSnapshot, toPlayer)
 end
 
 local function typeLabel(agreementType: string): string
@@ -507,7 +501,8 @@ local function onClientIntent(player: Player, action: any, a: any, b: any)
 		local kind = if action == "OfferAlliance" then "Alliance" else "NAP"
 		local ok, result = DiplomacyService.Offer(fromId, a, kind)
 		if not ok then
-			noticePlayer(player, result)
+			-- The reason could tell the rank or realm of someone they have never seen.
+			noticePlayer(player, if require(script.Parent.SightService).Knows(fromId, a) then result else "They can't take a deal right now.")
 		else
 			noticePlayer(player, typeLabel(kind) .. " offered.")
 		end

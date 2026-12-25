@@ -195,6 +195,26 @@ end
 local RANGE = { 34, 30, 26, 22, 19, 16, 14, 12, 11, 10 }
 local ROUGHNESS = { Plain = 3.5, Forest = 5, Mountain = 9 }
 
+-- What a province's buildings are fitted around. Kept apart so the server can ask where they stand without building the land.
+local function infoOf(province: any): any
+	local x1, y1, x2, y2 = Geometry.PolygonBounds(province.polygon)
+	local cx, cy = Geometry.Centroid(province.polygon)
+	local ax, ay, unit = Layout.Anchor(province.polygon)
+	return { polygon = province.polygon, terrain = province.terrain, x1 = x1, y1 = y1, x2 = x2, y2 = y2,
+		cx = cx, cy = cy, ax = ax, ay = ay, unit = unit, id = province.id }
+end
+
+-- Where every building of a map stands, the same as in its land.
+function Shape.Spots(map: any, pause: () -> ()): { [string]: { [string]: Spot } }
+	local legs = Tracks.Legs(map, pause)
+	local spots = {}
+	for _, province in map.territories do
+		spots[province.id] = spotsFor(infoOf(province), legs)
+		pause()
+	end
+	return spots
+end
+
 function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 	local pause = pauseOrNil or function() end
 	local cell = Shape.CellUnits
@@ -211,12 +231,8 @@ function Shape.Build(map: any, pauseOrNil: (() -> ())?): Land
 	local count = columns * rows
 	local names, infos = {}, {}
 	for index, province in map.territories do
-		local x1, y1, x2, y2 = Geometry.PolygonBounds(province.polygon)
-		local cx, cy = Geometry.Centroid(province.polygon)
-		local ax, ay, unit = Layout.Anchor(province.polygon)
 		names[index] = province.id
-		infos[index] = { polygon = province.polygon, terrain = province.terrain, x1 = x1, y1 = y1, x2 = x2, y2 = y2,
-			cx = cx, cy = cy, ax = ax, ay = ay, unit = unit, id = province.id }
+		infos[index] = infoOf(province)
 	end
 	pause()
 

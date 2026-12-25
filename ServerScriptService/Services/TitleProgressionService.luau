@@ -170,13 +170,7 @@ local function pushState(toPlayer: Player?)
 	if debugSnapshot then
 		debugSnapshot.Value = encoded
 	end
-	if toPlayer then
-		print("[Title] push State to", toPlayer.Name)
-		MatchState.Send(serverPush, toPlayer, "State", encoded)
-	else
-		print("[Title] push State all clients")
-		MatchState.Send(serverPush, nil, "State", encoded)
-	end
+	require(script.Parent.SightService).Publish("titles", serverPush, buildSnapshot, toPlayer)
 end
 
 local function notice(player: Player, message: string)

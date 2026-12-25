@@ -14,6 +14,7 @@ local Council = require(script.Parent.PoliticalCouncilService)
 local AdminConfig = require(script.Parent.AdminConfig)
 local Policy = require(script.Parent.CommunicationsPolicy)
 local MatchState = require(script.Parent.MatchState)
+local Sight = require(script.Parent.SightService)
 local Service = {}
 
 type Context = {
@@ -54,8 +55,9 @@ local function eligible(w: any, context: Context, player: Player): boolean
 	return not excluded[player.UserId] and Policy.Member(w, context, w.users[player.UserId])
 end
 
--- Who is speaking, in the map's own colors. The badge depends on who reads it.
-local function speaker(w: any, sender: any, badgeFor: (onCouncil: boolean) -> (string?, string?)): any
+-- Who is speaking, in the map's own colors. The badge depends on who reads it. Someone the reader has never seen is only a name.
+local function speaker(w: any, sender: any, badgeFor: (onCouncil: boolean) -> (string?, string?), reader: any?): any
+	if reader and not Sight.Knows(reader.rulerId, sender.rulerId) then return { title = "", name = sender.displayName } end
 	local seats = if sender.liegeId ~= "" then Council.GetCouncilMembers(sender.liegeId) else {}
 	local badge, badgeText = badgeFor(table.find(seats, sender.rulerId) ~= nil)
 	return {
@@ -87,7 +89,7 @@ local function identityFor(context: Context, from: Player, to: Player, messageId
 	return {
 		messageId = messageId, contextId = context.id, kind = context.kind,
 		label = context.label, ordinary = ordinary, observing = observing,
-		speaker = if ordinary then speaker(w, sender, function(onCouncil) return Policy.Badge(w, sender, reader, onCouncil), nil end) else nil,
+		speaker = if ordinary then speaker(w, sender, function(onCouncil) return Policy.Badge(w, sender, reader, onCouncil), nil end, reader) else nil,
 		observedChat = chat, observedSpeaker = observedSpeaker,
 	}
 end
@@ -147,8 +149,9 @@ local function create(id: string, kind: string, label: string, fields: any?): Co
 		left = fields and fields.left, right = fields and fields.right,
 	}
 	local channel = Instance.new("TextChannel")
-	channel.Name = "Comms_" .. id
-	channel:SetAttribute("CommunicationsContextId", id)
+	-- Everyone can see that this exists, so its name says nothing about who is in it.
+	channel.Name = "Chat_" .. HttpService:GenerateGUID(false)
+	channel:SetAttribute("GameChat", true)
 	channel:SetAttribute("MatchGeneration", MatchState.GetGeneration())
 	channel.Parent = channels
 	context.channel = channel
@@ -174,8 +177,9 @@ local function stateFor(player: Player, w: any): any
 	for _, other in Players:GetPlayers() do
 		local ruler = w.users[other.UserId]
 		if other ~= player and not excluded[other.UserId] and Policy.Direct(w, me, ruler) then
-			table.insert(contacts, { userId = other.UserId, name = ruler.displayName, title = ruler.titleName,
-				color = Territory.GetColorIndex(ruler.rulerId) })
+			local known = Sight.Knows(me.rulerId, ruler.rulerId)
+			table.insert(contacts, { userId = other.UserId, name = ruler.displayName, title = if known then ruler.titleName else "",
+				color = if known then Territory.GetColorIndex(ruler.rulerId) else nil })
 		end
 	end
 	table.sort(rows, function(a, b) return a.id < b.id end)
@@ -349,13 +353,14 @@ function Service.Start()
 		if child:IsA("TextChannel") then child.ShouldDeliverCallback = function() return false end end
 	end
 	channels.ChildAdded:Connect(function(child)
-		if child:IsA("TextChannel") and not child:GetAttribute("CommunicationsContextId") then
+		if child:IsA("TextChannel") and not child:GetAttribute("GameChat") then
 			child.ShouldDeliverCallback = function() return false end
 		end
 	end)
 	Hierarchy.StateChanged:Connect(queueSync)
 	Territory.OwnershipChanged:Connect(queueSync)
 	Diplomacy.StateChanged:Connect(queueSync)
+	Sight.OnView(function() queueSync() end)
 	Players.PlayerAdded:Connect(function(player) excluded[player.UserId] = nil; queueSync() end)
 	MatchState.OnAdmission(queueSync)
 	Players.PlayerRemoving:Connect(function(player) excluded[player.UserId] = true; lastIntent[player.UserId] = nil; observers[player.UserId] = nil; queueSync() end)

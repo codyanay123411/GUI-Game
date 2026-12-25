@@ -1,5 +1,5 @@
 --!strict
--- Where every ruler is, and the trips they are on. Positions are public. Of troops only an army's size group is, never a number.
+-- Where every ruler is, and the trips they are on. SightService decides who sees which. Of troops only an army's size group is, never a number.
 -- Territory and Hierarchy own the land and the realm. WarfareService owns attacks and MilitaryService
 -- owns battles; they ask here who is present, and tell us when a battle takes or frees a ruler.
 local HttpService = game:GetService("HttpService")
@@ -10,6 +10,7 @@ local Hierarchy = require(script.Parent.PoliticalHierarchyService)
 local Territory = require(script.Parent.TerritoryMapService)
 local Match = require(script.Parent.MatchState)
 local Diplomacy = require(script.Parent.DiplomacyService)
+local Sight = require(script.Parent.SightService)
 local Domain = require(ReplicatedStorage.Shared.Util.PoliticalDomain)
 local Path = require(ReplicatedStorage.Shared.Util.TravelPath)
 local Routes = require(ReplicatedStorage.Shared.Util.NavalRoutes)
@@ -110,7 +111,7 @@ function Service.PublishMatch()
 	if not started then return end
 	local snapshot = Service.GetSnapshot()
 	require(script.Parent.MatchRecorder).Travel(snapshot)
-	Match.Send(push, nil, "State", HttpService:JSONEncode(snapshot))
+	Sight.Publish("travel", push, Service.GetSnapshot)
 end
 
 function Service.GetPosition(rulerId: string): any?
@@ -472,7 +473,11 @@ local function sendPlan(player: Player, targetId: any)
 	local armyOrigin, _, armyReason = setOut(rulerId, true)
 	local portId, portSeconds, sailSeconds = Service.BestPort(rulerId, targetId)
 	local armyPortId, armyPortSeconds, armySailSeconds = Service.BestPort(rulerId, targetId, true)
-	Match.Send(push, player, "Plan", HttpService:JSONEncode({ targetId = targetId, blocked = if origin then nil else reason,
+	-- For land in the fog the screen can't tell by itself whether an attack is possible. Only yes or no.
+	local Warfare = require(script.Parent.WarfareService)
+	local canAttack = Warfare.CheckDeclaration(rulerId, targetId)
+	local bySea = not canAttack and portId ~= nil and Warfare.CheckDeclaration(rulerId, targetId, nil, portId)
+	Match.Send(push, player, "Plan", HttpService:JSONEncode({ targetId = targetId, canAttack = canAttack, bySea = bySea, blocked = if origin then nil else reason,
 		sendBlocked = if armyOrigin then nil else armyReason, sendSeconds = Service.SecondsTo(rulerId, targetId, true),
 		seconds = Service.SecondsTo(rulerId, targetId),
 		portId = portId, portSeconds = portSeconds, sailSeconds = sailSeconds,
@@ -506,7 +511,7 @@ function Service.Start()
 	push = remote("TravelServerEvent")
 	Match.ConnectIntent(remote("TravelClientEvent"), function(player: Player, action: any, territoryId: any)
 		if action == "Ready" then
-			Match.Send(push, player, "State", HttpService:JSONEncode(Service.GetSnapshot()))
+			Sight.Publish("travel", push, Service.GetSnapshot, player)
 			return
 		end
 		if action == "Plan" then sendPlan(player, territoryId); return end

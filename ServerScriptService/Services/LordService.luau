@@ -12,6 +12,7 @@ local Warfare = require(script.Parent.WarfareService)
 local Military = require(script.Parent.MilitaryService)
 local Travel = require(script.Parent.RulerTravelService)
 local Match = require(script.Parent.MatchState)
+local Sight = require(script.Parent.SightService)
 local Config = require(ReplicatedStorage.Shared.Config.LordConfig)
 local Policy = require(ReplicatedStorage.Shared.Util.LordPolicy)
 local RecruitmentPolicy = require(ReplicatedStorage.Shared.Util.RecruitmentPolicy)
@@ -111,7 +112,7 @@ local function breakAway(rulerId: string, liegeId: string)
 	if not Hierarchy.ReleaseLord(rulerId) then return end
 	lord.leavesIn, lord.event, lord.eventAt = nil, nil, nil
 	for _, ruler in Hierarchy.GetSnapshot().rulers do
-		if ruler.hasUser then
+		if ruler.hasUser and Sight.Follows(ruler.rulerId, lord.provinceId, { rulerId, liegeId }) then
 			notice(ruler.rulerId, if ruler.rulerId == liegeId then string.format("%s left your realm and kept %s.", name, place)
 				else string.format("%s broke away from %s.", name, liegeName))
 		end
@@ -146,7 +147,7 @@ local function report(rulerId: string, message: string, border: boolean?)
 	notice(liegeId, message)
 end
 
--- A lord tells their liege when a rival ruler comes to stand next door. Where rulers stand is public already.
+-- A lord tells their liege when a rival ruler comes to stand next door, if the lord can see them there.
 local function watchBorders()
 	if Match.IsEnded() or Match.IsResetting() or next(lords) == nil then return end
 	local liegeOf = lieges()
@@ -166,7 +167,7 @@ local function watchBorders()
 		for _, id in neighbors[lord.provinceId] or {} do
 			for _, rulerId in standing[id] or {} do
 				-- Lords never leave home, so only rulers who travel are news.
-				if lords[rulerId] or roots[rulerId] == roots[lordId] then continue end
+				if lords[rulerId] or roots[rulerId] == roots[lordId] or not Sight.SeesFigure(lordId, rulerId) then continue end
 				seen[rulerId] = true
 				if not (lord.rivals and lord.rivals[rulerId]) then
 					report(lordId, string.format("%s: %s is near %s.", names[lordId] or "Your lord", names[rulerId] or "A rival", placeName(lord.provinceId)), true)

@@ -122,6 +122,7 @@ local function shouldReplaceAddon(existing: ModuleScript, sourceName: string): b
 			or not moduleSourceContains(existing, "flatmap")
 			or not moduleSourceContains(existing, "fillmap")
 			or not moduleSourceContains(existing, "smallmap")
+			or not moduleSourceContains(existing, "Fog of war")
 			-- The old screens are gone, so a saved copy that can still switch to them is replaced.
 			or moduleSourceContains(existing, "newscreens")
 	end

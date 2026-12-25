@@ -70,6 +70,7 @@ function AdminBridge.HelpText(): string
 		";restartmap — DEBUG restart the match for everyone in this server with the same settings; skips the waiting room",
 		";matchtime <minutes> — DEBUG jump to this many minutes into a match that has a time limit",
 		";flatmap [on|off] — show everyone in this server the old flat map, or the 3D one again",
+		";fog [on|off] — fog of war for everyone in this server; off shows the whole map",
 		";smallmap [on|off] — let weak devices in this server use the small copy of the 3D map, or give everyone the usual one",
 		";fillmap [on|off] — DEBUG test rulers take all free land and keep the map full, so the next player to join picks a ruler to serve; off removes them",
 		";newserver [names] — make a new private server and go there, alone or with players you name (Name1,Name2); this match keeps running",
@@ -557,6 +558,10 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		local allowed = if word == "" then workspace:GetAttribute("SmallMapCopy") == false else word == "on"
 		workspace:SetAttribute("SmallMapCopy", allowed)
 		return done(true, if allowed then "Weak devices here now use the small map copy." else "Everyone here now uses the usual 3D map.")
+	elseif op == "Fog" then
+		local word = if a == nil then "" else string.lower(tostring(a))
+		if word ~= "" and word ~= "on" and word ~= "off" then return done(false, "Use fog on or fog off.") end
+		return done(require(script.Parent.SightService).SetOn(if word == "" then nil else word == "on"))
 	elseif op == "FillMap" then
 		local word = if a == nil then "" else string.lower(tostring(a))
 		if word ~= "" and word ~= "on" and word ~= "off" then return done(false, "Use fillmap on or fillmap off.") end

@@ -12,6 +12,7 @@ local Neutral = require(script.Parent.NeutralDefenseService)
 local Travel = require(script.Parent.RulerTravelService)
 local Lords = require(script.Parent.LordService)
 local Match = require(script.Parent.MatchState)
+local Sight = require(script.Parent.SightService)
 local Policy = require(script.Parent.AIRulerPolicy)
 local Settings = require(script.Parent.MatchSettings)
 local Config = require(ReplicatedStorage.Shared.Config.AIRulerConfig)
@@ -258,12 +259,12 @@ function Service.Start()
 			local near, to = {}, {}
 			for _, id in neighbors do
 				local owner = Territory.GetOwnerRulerId(id)
-				if owner and owner ~= takerId and not near[owner] then near[owner] = true; table.insert(to, owner) end
+				if owner and owner ~= takerId and not near[owner] and Sight.Sees(owner, territoryId) then near[owner] = true; table.insert(to, owner) end
 			end
 			if rulers[takerId] and #to > 0 then speak(takerId, to, string.format("%s claimed %s, next to your land.", nameOf(takerId), place)) end
 		elseif names[previousId] and #Territory.GetOwnedTerritoryIds(previousId) == 0 then
 			for _, row in snapshot do
-				if row.hasUser then Warfare.NotifyRuler(row.rulerId, string.format("%s's realm has fallen to %s.", names[previousId], nameOf(takerId))) end
+				if row.hasUser and Sight.Follows(row.rulerId, territoryId, { takerId }) then Warfare.NotifyRuler(row.rulerId, string.format("%s's realm has fallen to %s.", names[previousId], nameOf(takerId))) end
 			end
 			names[previousId] = nil
 		elseif names[previousId] then

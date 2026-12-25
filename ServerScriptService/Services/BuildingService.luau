@@ -8,6 +8,7 @@ local Hierarchy = require(script.Parent.PoliticalHierarchyService)
 local Economy = require(script.Parent.EconomyService)
 local Match = require(script.Parent.MatchState)
 local Travel = require(script.Parent.RulerTravelService)
+local Sight = require(script.Parent.SightService)
 local Config = require(ReplicatedStorage.Shared.Config.BuildingConfig)
 local Buildings = require(ReplicatedStorage.Shared.Util.BuildingPolicy)
 local Policy = require(ReplicatedStorage.Shared.Util.FarmPolicy)
@@ -124,15 +125,13 @@ function Service.GetSnapshot(): any
 end
 function Service.PublishMatch()
 	if not started then return end
-	for _, player in Players:GetPlayers() do
-		local state = Service.GetSnapshot()
+	Sight.Publish("buildings", push, Service.GetSnapshot, nil, function(player, state)
 		local ruler = Hierarchy.GetRulerIdForUserId(player.UserId)
 		state.capitalProvince = if ruler then capitals[ruler] else nil
 		state.capitalRevision = if ruler then capitalRevision[ruler] or 0 else 0
 		state.capitalLevel = if ruler and capitals[ruler] then Service.GetLevel(capitals[ruler], "Capital") else 0
 		state.placementReason = if ruler then Service.GetPlacementReason(ruler) else "No active ruler."
-		Match.Send(push, player, "State", HttpService:JSONEncode(state))
-	end
+	end)
 end
 -- One rule path for players and AI lords. Fills in `result`; the caller owns any receipt.
 local function purchase(rulerId: string?, result: any, kind: string, id: string, expected: number, revision: number, operation: string, expectedCapital: number?)

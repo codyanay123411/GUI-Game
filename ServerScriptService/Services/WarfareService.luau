@@ -28,6 +28,7 @@ local Geometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local MilitaryConfig = require(ReplicatedStorage.Shared.Config.MilitaryConfig)
 local Permissions = require(script.Parent.PoliticalPermissionsService)
 local Travel = require(script.Parent.RulerTravelService)
+local Sight = require(script.Parent.SightService)
 local AuthorityConfig = require(script.Parent.PoliticalAuthorityConfig)
 local WarfareService = {}
 -- Server-only: a province changed hands in battle. (territoryId, previous owner or nil, new owner)
@@ -289,13 +290,7 @@ local function pushState(toPlayer: Player?)
 	if debugSnapshot then
 		debugSnapshot.Value = encoded
 	end
-	if toPlayer then
-		print("[Warfare] push State to", toPlayer.Name)
-		MatchState.Send(serverPush, toPlayer, "State", encoded)
-	else
-		print("[Warfare] push State all clients wars=", #payload.wars)
-		MatchState.Send(serverPush, nil, "State", encoded)
-	end
+	Sight.Publish("warfare", serverPush, buildSnapshot, toPlayer)
 end
 
 -- A capture frees its attacker separately, once the land is theirs to stand in.
@@ -354,7 +349,7 @@ local function wouldBeatForAI(targetId: string, attackerId: string): boolean
 	return Hierarchy.IsAI(attackerId) and beatenAt(targetId, attackerId) ~= nil
 end
 
-function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritoryId: string, betrayalLiege: string?, navalDeparture: string?): (boolean, any)
+local function checkDeclaration(attackerRootId: string, targetTerritoryId: string, betrayalLiege: string?, navalDeparture: string?): (boolean, any)
 	if MatchState.IsEnded() then return false, "Match ended." end
 	if typeof(targetTerritoryId) ~= "string" or targetTerritoryId == "" then
 		return false, "Cannot declare war: invalid target."
@@ -412,6 +407,22 @@ function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritory
 		end
 	end
 	return true, { defenderId = defenderRoot, neutral = neutral, route = route }
+end
+
+-- Refusals that would tell something about land the attacker can't see all become the same words.
+local TELLING = {
+	["AI rulers leave a Capital or last province alone."] = true,
+	["Cannot declare war: target belongs to your realm."] = true,
+	["Cannot declare war: defender is no longer available."] = true,
+	["Cannot declare war: target not adjacent."] = true,
+	["You have a peace deal here."] = true,
+	["Territory is already contested."] = true,
+	["Territory is on post-war cooldown."] = true,
+}
+function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritoryId: string, betrayalLiege: string?, navalDeparture: string?): (boolean, any)
+	local ok, result = checkDeclaration(attackerRootId, targetTerritoryId, betrayalLiege, navalDeparture)
+	if not ok and TELLING[result] and not Sight.KnowsLand(attackerRootId, targetTerritoryId) then return false, "You can't attack here." end
+	return ok, result
 end
 
 -- `amount` was chosen before setting out. Without one the attacker still picks when the battle begins (betrayal).
@@ -477,7 +488,7 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 	noticeRulerId(attackerRootId, if travel then "Your ships are on their way to " .. place .. "." else "The battle for " .. place .. " has begun!")
 	for _, id in { defenderRoot, holderOf(targetTerritoryId, defenderRoot) } do
 		local here = Travel.IsPresent(id, targetTerritoryId)
-		noticeRulerId(id, if travel then "Enemy ships are heading for " .. place .. "! " .. (if here then "Stay to lead the defense." else "Ride there to lead the defense.")
+		noticeRulerId(id, if travel then (if Sight.SeesShip(id, attackerRootId) then "Enemy ships are heading for " .. place .. "! " else "Ships are sailing for " .. place .. ". ") .. (if here then "Stay to lead the defense." else "Ride there to lead the defense.")
 			else place .. " is under attack! " .. (if here then "Choose your troops." else "Ride there to lead the defense."), "Waiting")
 	end
 	-- Allies who can help hear of it only if they are there, or can still arrive in time.
@@ -485,7 +496,7 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 	for id, row in militaryModule().GetFriends(warId) do
 		local friend, ally, seconds = findRuler(id), findRuler(row.allyId), Travel.SecondsTo(id, targetTerritoryId)
 		local wording = if row.role == "Attacker" then (if travel then "%s's ships are heading for %s!" else "%s is attacking %s!")
-			else (if travel then "Enemy ships are heading for %s's %s!" else "%s is under attack at %s!")
+			else (if travel then (if Sight.SeesShip(id, attackerRootId) then "Enemy ships are heading for %s's %s!" else "Ships are sailing for %s's %s.") else "%s is under attack at %s!")
 		local player = if friend and friend.hasUser then Players:GetPlayerByUserId(friend.userId) else nil
 		if not player or not ally or not seconds or workspace:GetServerTimeNow() + seconds >= endsAt then continue end
 		MatchState.Send(serverPush, player, "Help", HttpService:JSONEncode({ warId = warId, territoryId = targetTerritoryId, endsAt = endsAt,
@@ -609,12 +620,12 @@ function WarfareService.CancelWar(warId: string, reason: string)
 	noticeRulerId(holderOf(war.targetTerritoryId, defender), "War cancelled (" .. reason .. ").")
 end
 
-local function announceDefeat(loserId: string, winnerId: string, freed: { string })
+local function announceDefeat(loserId: string, winnerId: string, freed: { string }, territoryId: string)
 	local loser, winner = findRuler(loserId), findRuler(winnerId)
 	if not loser or not winner then return end
 	local lands = #Territory.GetOwnedTerritoryIds(loserId)
 	for _, ruler in Hierarchy.GetSnapshot().rulers do
-		if not ruler.hasUser then continue end
+		if not ruler.hasUser or (not table.find(freed, ruler.rulerId) and not Sight.Follows(ruler.rulerId, territoryId, { loserId, winnerId })) then continue end
 		noticeRulerId(ruler.rulerId, if ruler.rulerId == loserId then string.format("You were beaten. You now serve %s and keep %d province%s.", winner.displayName, lands, if lands == 1 then "" else "s")
 			elseif ruler.rulerId == winnerId then string.format("You beat %s! They now serve you.", loser.displayName)
 			elseif table.find(freed, ruler.rulerId) then string.format("%s was beaten. You're independent now.", loser.displayName)
@@ -682,7 +693,7 @@ function WarfareService.ApplyMilitaryOutcome(warId: string, outcome: string): (b
 	if ok and loserId then joined, freed = Hierarchy.Subjugate(loserId, attackerId, AuthorityConfig.BeatenWaitSeconds) end
 	Travel.EndBattle(warId, if ok then targetId else nil)
 	pushState()
-	if joined and loserId then announceDefeat(loserId, attackerId, freed) end
+	if joined and loserId then announceDefeat(loserId, attackerId, freed, war.targetTerritoryId) end
 	if ok then require(script.Parent.MatchRecorder).Taken(targetId, attackerId, previousId, wasCapital and not spared, if joined then loserId else nil) end
 	Victory.EndCaptureBatch()
 	if not ok then return false, err end

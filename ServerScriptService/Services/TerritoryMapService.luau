@@ -135,13 +135,7 @@ local function pushState(toPlayer: Player?)
 	if debugSnapshot then
 		debugSnapshot.Value = encoded
 	end
-	if toPlayer then
-		print("[Territory] push State to", toPlayer.Name)
-		MatchState.Send(serverPush, toPlayer, "State", encoded)
-	else
-		print("[Territory] push State all clients")
-		MatchState.Send(serverPush, nil, "State", encoded)
-	end
+	require(script.Parent.SightService).Publish("territory", serverPush, buildSnapshot, toPlayer)
 	if councilRefresh then councilRefresh() end
 	ownerChangedBindable:Fire()
 end

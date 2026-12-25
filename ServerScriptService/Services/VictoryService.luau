@@ -5,8 +5,10 @@ local HttpService = game:GetService("HttpService")
 local Hierarchy = require(script.Parent.PoliticalHierarchyService)
 local Territory = require(script.Parent.TerritoryMapService)
 local MatchState = require(script.Parent.MatchState)
+local Sight = require(script.Parent.SightService)
 local Domination = require(ReplicatedStorage.Shared.Util.Domination)
 local Clock = require(ReplicatedStorage.Shared.Util.MatchClock)
+local Regions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Replay = require(script.Parent.MatchReplayService)
 local Recorder = require(script.Parent.MatchRecorder)
 local Room = require(script.Parent.WarRoomService)
@@ -33,19 +35,53 @@ local function evaluate(): any
 	return Domination.Evaluate(Territory.GetMapDefinition(), Hierarchy.GetSnapshot().rulers, Territory.GetSnapshot().territories, share())
 end
 
+-- In the last minutes before winning takes less land, everyone hears who already has enough and where their land is.
+-- Each screen says it at two minutes, so it is sent a moment before.
+local WARN_SECONDS = 123
+local function leading(result: any): any
+	local length = if MatchState.IsWaiting() then 0 else Settings.Get("length")
+	local map = Territory.GetMapDefinition()
+	local elapsed = workspace:GetServerTimeNow() - startedAt
+	local at, nextShare = Clock.Next(map.victory.territoryControlPercent, length, elapsed)
+	if not at or not nextShare or at - elapsed > WARN_SECONDS then return nil end
+	local best, held, second = nil, 0, 0
+	for id, count in result.counts do
+		if count > held then best, held, second = id, count, held else second = math.max(second, count) end
+	end
+	if not best or held < Clock.Required(result.total, nextShare) or held <= second then return nil end
+	local roots, name = {}, nil
+	for _, ruler in Hierarchy.GetSnapshot().rulers do
+		roots[ruler.rulerId] = ruler.rootRulerId
+		if ruler.rulerId == best then
+			if ruler.isAI then return nil end
+			name = ruler.displayName
+		end
+	end
+	local groups = Regions.Islands(map)
+	if #groups < 2 then groups = map.regions or {} end
+	local places = {}
+	for _, group in groups do
+		for _, id in group.provinces do
+			local owner = Territory.GetOwnerRulerId(id)
+			if owner and roots[owner] == best then table.insert(places, group.displayName); break end
+		end
+	end
+	return { rootId = best, name = name, places = places }
+end
+
 function Service.GetSnapshot(): any
 	local waiting = MatchState.IsWaiting()
 	if MatchState.IsEnded() and not waiting then return MatchState.GetFinal() end
 	local result = evaluate()
-	return { ended = false, waiting = waiting, startedAt = startedAt, length = if waiting then 0 else Settings.Get("length"), type = "Domination", total = result.total, required = result.required, threshold = result.threshold, counts = result.counts }
+	return { ended = false, waiting = waiting, startedAt = startedAt, length = if waiting then 0 else Settings.Get("length"), type = "Domination", total = result.total, required = result.required, threshold = result.threshold, counts = result.counts, leader = leading(result) }
 end
 
-local function send(player: Player?)
+local function build(): any
 	local snapshot = table.clone(Service.GetSnapshot())
 	snapshot.generation = MatchState.GetGeneration()
-	local payload = HttpService:JSONEncode(snapshot)
-	if player then MatchState.Send(push, player, "State", payload) else MatchState.Send(push, nil, "State", payload) end
+	return snapshot
 end
+local function send(player: Player?) Sight.Publish("victory", push, build, player) end
 
 function Service.Restarted()
 	startedAt = workspace:GetServerTimeNow()
@@ -115,9 +151,13 @@ function Service.Start()
 		else Setup.Handle(player, action, key, value) end
 	end)
 	task.spawn(function()
+		local warned = false
 		while true do
 			task.wait(0.5)
-			if not MatchState.IsEnded() and share() ~= checkedShare then Service.Evaluate() end
+			if MatchState.IsEnded() then warned = false; continue end
+			if share() ~= checkedShare then Service.Evaluate() end
+			local warning = leading(evaluate()) ~= nil
+			if warning ~= warned then warned = warning; send(nil) end
 		end
 	end)
 	Hierarchy.StateChanged:Connect(Service.Evaluate)

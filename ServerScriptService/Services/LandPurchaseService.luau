@@ -15,6 +15,7 @@ local Lords = require(script.Parent.LordService)
 local Military = require(script.Parent.MilitaryService)
 local Travel = require(script.Parent.RulerTravelService)
 local Match = require(script.Parent.MatchState)
+local Sight = require(script.Parent.SightService)
 local Config = require(ReplicatedStorage.Shared.Config.LandPurchaseConfig)
 local Policy = require(ReplicatedStorage.Shared.Util.LandPurchasePolicy)
 local Service = {}
@@ -191,7 +192,7 @@ function Service.TakeBack(buyerId: string, territoryId: any, revision: any, show
 	Military.PublishTroopTransfer(lordId, buyerId)
 	wait(buyerId, Config.WaitSeconds)
 	for _, ruler in Hierarchy.GetSnapshot().rulers do
-		if ruler.rulerId ~= buyerId then Votes.Notice(ruler.rulerId, string.format("%s took back %s from %s.", buyerName, name, lordName)) end
+		if ruler.rulerId ~= buyerId and Sight.Follows(ruler.rulerId, territoryId, { buyerId }) then Votes.Notice(ruler.rulerId, string.format("%s took back %s from %s.", buyerName, name, lordName)) end
 	end
 	local came = if troops == 0 then "" elseif returning == troops then string.format(" %d troops came back.", returning)
 		else string.format(" %d troops came back; %d had no room.", returning, troops - returning)
