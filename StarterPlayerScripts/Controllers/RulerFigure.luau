@@ -3,6 +3,7 @@
 -- set of pieces: a skin swaps some or all of them and nothing here changes.
 -- A look is a folder in ReplicatedStorage.RulerLooks holding one MeshPart for each piece below, by name, each with the
 -- attribute Middle: the middle of its mesh measured from its joint, in meters. A look may leave pieces out.
+-- HeadCrown is worn instead of Head by Kings and Emperors.
 -- Until a look is there, plain blocks stand in.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Figure = {}
@@ -47,15 +48,18 @@ local function plain(part: BasePart)
 	part.Anchored = true; part.CanCollide = false; part.CanTouch = false; part.CanQuery = false; part.CastShadow = false
 end
 
-function Figure.New(color: Color3, look: string?): Figure
+function Figure.New(color: Color3, look: string?, crowned: boolean?): Figure
 	local model = Instance.new("Model")
 	model.Name = "Ruler"
 	local items: { Item } = {}
 	local looks = ReplicatedStorage:FindFirstChild("RulerLooks")
-	local pieces = looks and (looks:FindFirstChild(look or "Default") or looks:FindFirstChild("Default"))
+	local plainLook = looks and looks:FindFirstChild("Default")
+	local pieces = looks and (looks:FindFirstChild(look or "Default") or plainLook)
 	for name in JOINTS do
 		local part: BasePart, offset: CFrame
 		local mesh = pieces and pieces:FindFirstChild(name)
+		-- Rank always shows, so a look without its own crown borrows the plain one.
+		if name == "Head" and crowned and pieces then mesh = pieces:FindFirstChild("HeadCrown") or plainLook:FindFirstChild("HeadCrown") or mesh end
 		if mesh and mesh:IsA("MeshPart") then
 			local copy = mesh:Clone()
 			copy.Size *= SCALE

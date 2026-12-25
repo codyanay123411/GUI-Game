@@ -80,15 +80,21 @@ function Controller.Start()
 	for index, row in Config.Rows do
 		local holder = Widgets.Stack(content, row.key, 2 + index, 6)
 		local line = Widgets.Line(holder, "Line", 1)
-		local choices: any = nil
-		if #row.choices > 1 then
-			local texts = {}
-			for _, choice in row.choices do table.insert(texts, choice.text) end
-			choices = Widgets.Choices(holder, "Choices", 2, texts, function(picked)
-				if not starting then MatchIntent.Send(intent, "ChooseSetting", row.key, row.choices[picked].value) end
-			end)
-		end
-		table.insert(rows, { row = row, line = line, choices = choices })
+		table.insert(rows, { row = row, line = line, holder = holder, choices = nil, offered = {}, made = "" })
+	end
+	-- The buttons follow what the picked map allows.
+	local function offer(item: any, mapId: any)
+		local offered = Config.Choices(item.row.key, mapId)
+		local texts = {}
+		for _, choice in offered do table.insert(texts, choice.text) end
+		local made = table.concat(texts, "|")
+		if made == item.made then return end
+		if item.choices then item.choices.Root:Destroy(); item.choices = nil end
+		item.made, item.offered = made, offered
+		if #offered < 2 then return end
+		item.choices = Widgets.Choices(item.holder, "Choices", 2, texts, function(picked)
+			if not starting then MatchIntent.Send(intent, "ChooseSetting", item.row.key, offered[picked].value) end
+		end)
 	end
 	local ending = Widgets.Note(content, "Ending", 30)
 	local count = Widgets.Section(content, "Count", 31)
@@ -185,14 +191,19 @@ function Controller.Start()
 		notice.Visible = setup.notice ~= nil and hosting
 		for _, item in rows do
 			local value = setup.settings[item.row.key]
+			offer(item, setup.settings.map)
 			local pick = hosting and item.choices ~= nil
-			item.line.Set(item.row.name, if pick then "" else Config.Text(item.row.key, value) or "")
+			item.line.Set(item.row.name, if pick then "" else Config.Text(item.row.key, value, setup.settings.map) or "")
 			if not item.choices then continue end
 			item.choices.Root.Visible = pick
 			local current = 0
-			for index, choice in item.row.choices do if choice.value == value then current = index end end
-			-- The limit can't go below the people already here.
-			item.choices.Set(current, if item.row.key == "players" then function(index) return item.row.choices[index].value < #setup.people end else nil)
+			for index, choice in item.offered do if choice.value == value then current = index end end
+			-- Everyone already here must fit.
+			local key, offered = item.row.key, item.offered
+			item.choices.Set(current, function(index)
+				local here = #setup.people
+				return (key == "players" and offered[index].value < here) or (key == "map" and Config.MostPlayers(offered[index].value) < here)
+			end)
 		end
 		ending.Text = if setup.settings.length == 0 then "The match lasts until someone holds enough land."
 			else "Near the end, winning takes less and less land."

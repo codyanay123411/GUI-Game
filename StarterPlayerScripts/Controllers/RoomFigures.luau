@@ -58,7 +58,7 @@ local function consider(body: Instance)
 		task.delay(0.2, function() if body.Parent then consider(body) end end)
 		return
 	end
-	local figure = Figure.New(RealmColors.ByIndex(tonumber(body:GetAttribute("RoomColor")) or 1), body:GetAttribute("RulerLook"))
+	local figure = Figure.New(RealmColors.ByIndex(tonumber(body:GetAttribute("RoomColor")) or 1), body:GetAttribute("RulerLook"), body:GetAttribute("Crowned") == true)
 	people[body] = { figure = figure, root = root :: BasePart, humanoid = humanoid, last = (root :: BasePart).Position, speed = 0,
 		words = tag(figure, body:GetAttribute("PersonName") or ""), wordsUntil = 0 }
 	figure.model.Parent = folder
@@ -79,11 +79,16 @@ function Figures.Start()
 	local made = Instance.new("Folder")
 	made.Name = "RoomFigures"; made.Parent = workspace
 	folder = made
-	CollectionService:GetInstanceAddedSignal("RoomPerson"):Connect(function(body)
+	local function watch(body: Instance)
 		body:GetAttributeChangedSignal("Room"):Connect(function() consider(body) end)
+		-- Another head or another look is another figure.
+		for _, name in { "Crowned", "RulerLook" } do
+			body:GetAttributeChangedSignal(name):Connect(function() remove(body); consider(body) end)
+		end
 		consider(body)
-	end)
-	for _, body in CollectionService:GetTagged("RoomPerson") do body:GetAttributeChangedSignal("Room"):Connect(function() consider(body) end) end
+	end
+	CollectionService:GetInstanceAddedSignal("RoomPerson"):Connect(watch)
+	for _, body in CollectionService:GetTagged("RoomPerson") do watch(body) end
 	CollectionService:GetInstanceRemovedSignal("RoomPerson"):Connect(remove)
 	player:GetAttributeChangedSignal("InRoom"):Connect(all)
 	all()

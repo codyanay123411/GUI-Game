@@ -4,6 +4,8 @@
 -- Off when the attribute WarRoom on Workspace is false: then the older waiting screen shows instead.
 -- Plain blocks for now. The finished pieces from Blender will take their place; the names of the blocks stay.
 local Players = game:GetService("Players")
+local RankRules = require(game:GetService("ReplicatedStorage").Shared.Util.PoliticalRankRules)
+local Hierarchy = require(script.Parent.PoliticalHierarchyService)
 local MatchState = require(script.Parent.MatchState)
 local Rooms = require(script.Parent.RoomService)
 local Service = {}
@@ -42,6 +44,15 @@ end
 
 local room: Rooms.Room? = nil
 
+-- Kings and Emperors wear a crown, so everyone sees their rank.
+local function crown(player: Player)
+	local character, rulerId = player.Character, Hierarchy.GetRulerIdForUserId(player.UserId)
+	if not character or not Rooms.IsInside(player) then return end
+	local rank = 0
+	for _, ruler in Hierarchy.GetSnapshot().rulers do if ruler.rulerId == rulerId then rank = ruler.titleRank end end
+	Rooms.SetCrowned(character, rank >= RankRules.King)
+end
+
 -- Puts everyone where they belong now.
 function Service.Refresh()
 	local here = room
@@ -49,6 +60,7 @@ function Service.Refresh()
 	local open = MatchState.IsWaiting() and not MatchState.IsResetting()
 	for _, player in Players:GetPlayers() do
 		if open and MatchState.IsAdmitted(player) then Rooms.Enter(here, player) else Rooms.Leave(player) end
+		crown(player)
 	end
 end
 
@@ -57,6 +69,7 @@ function Service.Start()
 	-- Facing the map, with the door behind.
 	room = Rooms.Build("WarRoom", PLACE, CFrame.new(0, 3.5, 6), blocks())
 	MatchState.OnAdmission(function() Service.Refresh() end)
+	Hierarchy.StateChanged:Connect(function() for _, player in Players:GetPlayers() do crown(player) end end)
 	local function watch(player: Player)
 		player.CharacterAdded:Connect(function(character)
 			if character:WaitForChild("Humanoid", 10) then Service.Refresh() end

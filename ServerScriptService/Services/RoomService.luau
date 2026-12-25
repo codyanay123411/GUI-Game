@@ -96,6 +96,11 @@ function Service.Place(room: Room, character: Model, name: string, userId: numbe
 	character:PivotTo(room.door * CFrame.new((spots % 5 - 2) * 4, 0, (spots // 5 % 3) * 3))
 end
 
+-- A crown instead of the helm. Kept on the body, so only people who are sent that body learn of it.
+function Service.SetCrowned(character: Model, crowned: boolean)
+	character:SetAttribute("Crowned", if crowned then true else nil)
+end
+
 function Service.IsInside(player: Player): boolean return where[player] ~= nil end
 function Service.Enter(room: Room, player: Player): boolean
 	local character = player.Character

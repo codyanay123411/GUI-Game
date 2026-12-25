@@ -194,7 +194,7 @@ function Controller.Start()
 		layout()
 		if settings then
 			local lines = {}
-			for _, row in Config.Rows do table.insert(lines, { row.name, Config.Text(row.key, setup.settings[row.key]) or "" }) end
+			for _, row in Config.Rows do table.insert(lines, { row.name, Config.Text(row.key, setup.settings[row.key], setup.settings.map) or "" }) end
 			settings(lines)
 		end
 		if here then table.insert(names, { count, "" }); here(names) end

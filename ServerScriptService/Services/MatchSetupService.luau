@@ -101,7 +101,7 @@ function Service.Handle(player: Player, action: any, key: any, value: any)
 	if action == "ChooseSetting" then
 		-- The limit can't go below the people already here.
 		if key == "players" and typeof(value) == "number" and value < #order then return end
-		if Settings.Get(key) ~= value and Settings.Set(key, value) then Service.Publish() end
+		if Settings.Get(key) ~= value and Settings.Set(key, value, #order) then Service.Publish() end
 	elseif action == "RemovePlayer" then
 		if typeof(key) == "number" and key ~= hostId then require(script.Parent.MatchDoorService).Remove(key) end
 	elseif action == "StartMatch" then

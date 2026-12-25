@@ -20,7 +20,7 @@ Config.Rows = {
 	{ key = "aiRulers", name = "AI rulers", default = AIRulerConfig.Count, choices = {
 		{ value = 0, text = "None" }, { value = 3, text = "3" }, { value = 6, text = "6" },
 	} },
-	-- The Vale has 32 provinces, so more than 16 rulers would have no room to grow.
+	-- What each map really offers comes from Config.Choices.
 	{ key = "players", name = "Player limit", default = 12, choices = {
 		{ value = 4, text = "4" }, { value = 8, text = "8" }, { value = 12, text = "12" }, { value = 16, text = "16" },
 	} },
@@ -47,16 +47,42 @@ function Config.Find(key: any): Row?
 	return nil
 end
 
--- What this value is called, or nil when it isn't one of the choices.
-function Config.Text(key: any, value: any): string?
+-- One player for every two provinces, and never more than 16 for now.
+local MOST_PLAYERS, PROVINCES_EACH = 16, 2
+function Config.MostPlayers(mapId: any): number
+	local map = MapCatalog.Get(mapId) or MapCatalog.GetDefault()
+	return math.clamp(#map.territories // PROVINCES_EACH, 1, MOST_PLAYERS)
+end
+
+-- What can be picked on this map: only the player limits it has room for, its own highest one included.
+function Config.Choices(key: any, mapId: any): { Choice }
 	local row = Config.Find(key)
-	if row then for _, choice in row.choices do if choice.value == value then return choice.text end end end
+	if not row then return {} end
+	if key ~= "players" then return row.choices end
+	local most, choices = Config.MostPlayers(mapId), {}
+	for _, choice in row.choices do if choice.value < most then table.insert(choices, choice) end end
+	table.insert(choices, { value = most, text = tostring(most) })
+	return choices
+end
+
+-- The highest player limit on this map that isn't above `wished` and still holds everyone already here.
+function Config.FitPlayers(wished: number, mapId: any, here: number): number
+	local choices = Config.Choices("players", mapId)
+	local best = choices[1].value
+	for _, choice in choices do if choice.value <= wished or best < here then best = choice.value end end
+	return best
+end
+
+-- What this value is called, or nil when it isn't one of the choices on this map.
+function Config.Text(key: any, value: any, mapId: any): string?
+	for _, choice in Config.Choices(key, mapId) do if choice.value == value then return choice.text end end
 	return nil
 end
 
 function Config.Defaults(): { [string]: any }
 	local values = {}
 	for _, row in Config.Rows do values[row.key] = row.default end
+	values.players = Config.FitPlayers(values.players, values.map, 0)
 	return values
 end
 
