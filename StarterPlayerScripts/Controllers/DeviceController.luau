@@ -37,12 +37,6 @@ function Device.IsPhone(): boolean return choice == "Phone" end
 -- What the player is using right now, whatever the layout.
 function Device.UsesTouch(): boolean return UserInputService.PreferredInput == Enum.PreferredInput.Touch end
 
--- The one switch between the old and the new match screen: the attribute NewScreens on Workspace, or ;newscreens in a
--- match. Old unless it is true.
-function Device.NewScreens(): boolean return workspace:GetAttribute("NewScreens") ~= false end
--- Whether the new match screen is up right now. MatchScreen sets this, with where a panel may go: PlaceLeft, PlaceTop, PlaceRight.
-function Device.New(gui: ScreenGui): boolean return gui:GetAttribute("NewPlaces") == true end
-
 function Device.Set(wanted: string)
 	if not table.find(CHOICES, wanted) then return end
 	choice = wanted
@@ -71,20 +65,10 @@ end
 -- Where a side panel goes: x, y, width and height.
 function Device.Drawer(gui: ScreenGui): (number, number, number, number)
 	local size, density = gui.AbsoluteSize, Theme.Presentation.UIScale
-	if Device.New(gui) then
-		local top, right = gui:GetAttribute("PlaceTop") :: number, gui:GetAttribute("PlaceRight") :: number
-		local width = if Device.IsPhone() then math.clamp(size.X * 0.4 * density, 240, 350) else math.clamp(size.X * 0.34 * density, 260, 400)
-		return right - width, top, width, math.max(60, size.Y - top - (if Device.IsPhone() then 4 else 8))
-	end
-	if Device.IsPhone() then
-		local _, _, _, _, below = Device.Bar(gui)
-		local width = math.clamp(size.X * 0.4 * density, 240, 350)
-		return size.X - width - 4, below, width, math.max(120, size.Y - below - 4)
-	end
-	local rail = (if size.X < 760 then 80 else 100) * density
-	local most = math.max(180, math.min(400, size.X - rail - 200))
-	local width = math.clamp(size.X * 0.34 * density, math.min(260, most), most)
-	return math.max(12, size.X - width - 12), 76, width, math.max(180, size.Y - 108)
+	-- MatchScreen sets where a panel may go: PlaceLeft, PlaceTop and PlaceRight. Before it has, a panel starts under the top row.
+	local top, right = gui:GetAttribute("PlaceTop") or 60, gui:GetAttribute("PlaceRight") or size.X - 8
+	local width = if Device.IsPhone() then math.clamp(size.X * 0.4 * density, 240, 350) else math.clamp(size.X * 0.34 * density, 260, 400)
+	return right - width, top, width, math.max(60, size.Y - top - (if Device.IsPhone() then 4 else 8))
 end
 
 -- The top of the phone's own keyboard while it covers part of the screen.
@@ -211,9 +195,9 @@ local function buildCard(gui: ScreenGui)
 	Device.Changed.Event:Connect(paint)
 	Theme.PresentationChanged.Event:Connect(paint)
 	paint()
-	-- The new match screen keeps the top for what waits for an answer.
+	-- The top is for what waits for an answer.
 	local function place()
-		local new = Device.New(gui)
+		local top = gui:GetAttribute("PlaceTop")
 		local settings = cover:GetAttribute("FromMenu") == true
 		sizes.Visible = settings;
 		(card:FindFirstChild("Title") :: TextLabel).Text = if settings then "Settings" else "What are you playing on?"
@@ -222,15 +206,15 @@ local function buildCard(gui: ScreenGui)
 		list.Padding = UDim.new(0, if tight then 5 else 14)
 		for _, side in { "PaddingTop", "PaddingBottom" } do (pad :: any)[side] = UDim.new(0, if tight then 8 else 20) end
 		most.MaxSize = Vector2.new(if tight then 540 else 460, math.huge)
-		local room = gui.AbsoluteSize.Y - (if new then (gui:GetAttribute("PlaceTop") :: number) else 16) - 8
+		local room = gui.AbsoluteSize.Y - (top or 16) - 8
 		card.Size = UDim2.new(1, -240, 0, math.min(room, list.AbsoluteContentSize.Y + (if tight then 16 else 40)))
-		card.AnchorPoint = Vector2.new(0.5, if new then 0 else 0.5)
-		card.Position = if new then UDim2.new(0.5, 0, 0, 100 + (gui:GetAttribute("PlaceTop") :: number)) else UDim2.fromScale(0.5, 0.5)
+		card.AnchorPoint = Vector2.new(0.5, if top then 0 else 0.5)
+		card.Position = if top then UDim2.new(0.5, 0, 0, 100 + top) else UDim2.fromScale(0.5, 0.5)
 	end
 	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() place() end)
 	cover:GetAttributeChangedSignal("FromMenu"):Connect(function() paint(); place() end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() place() end)
-	for _, attribute in { "NewPlaces", "PlaceTop" } do gui:GetAttributeChangedSignal(attribute):Connect(place) end
+	gui:GetAttributeChangedSignal("PlaceTop"):Connect(place)
 	card.Parent = cover
 	place()
 	cover.Visible = remembered() == nil

@@ -62,7 +62,7 @@ function Drag.Start()
 	end
 	local function middle(item: GuiObject): Vector2 return item.AbsolutePosition + item.AbsoluteSize / 2 end
 	local function able(): boolean
-		return Device.New(gui) and gui:GetAttribute("MatchEnded") ~= true and gui:GetAttribute("WaitingRoom") ~= true
+		return gui:GetAttribute("MatchEnded") ~= true and gui:GetAttribute("WaitingRoom") ~= true
 	end
 
 	-- Every land letting go on would do something, and what.

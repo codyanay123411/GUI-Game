@@ -35,6 +35,8 @@ function Places.For(gui: ScreenGui): Places
 	local left, barY = Device.Bar(gui)
 	local tile = math.ceil((if phone or Device.UsesTouch() then 46 else 44) * math.max(1, scale))
 	local wideTile = math.max(tile, Places.Measure("People", 11, true) + 10)
+		-- Room for the key in the corner.
+		+ (if phone or Device.UsesTouch() then 0 else 16)
 	local top = if barY < 0 then math.max(math.floor(barY + 15 - tile / 2), barY + 1) else gap
 	local under = math.max(top + tile, 0) + gap
 	local right = size.X - gap

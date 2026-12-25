@@ -128,14 +128,13 @@ function Controller.Start()
 			return
 		end
 		transcript.Visible = not contacts.Visible
-		-- On the match screen the x takes the corner, and the neighbors stand beside it, so the talk keeps the room.
-		local new = Device.New(panel.Parent :: ScreenGui)
-		local small = math.ceil((if new then 34 else 60) * scale)
-		help.Text = if new then "?" else "Help"
-		local corner = if new then math.ceil(math.max(40, 36 * scale)) else 0
-		place(panel:FindFirstChild("Header") :: GuiObject, 12, 10, width - small - 8, if new then 28 else 26)
-		place(help, 12 + width - small - corner, if new then 4 else 8, small, if new then corner else math.ceil(28 * scale))
-		local y = if new then corner + 10 else 8 + math.ceil(28 * scale) + 10
+		-- The x takes the corner, and the neighbors stand beside it, so the talk keeps the room.
+		local small = math.ceil(34 * scale)
+		help.Text = "?"
+		local corner = math.ceil(math.max(40, 36 * scale))
+		place(panel:FindFirstChild("Header") :: GuiObject, 12, 10, width - small - 8, 28)
+		place(help, 12 + width - small - corner, 4, small, corner)
+		local y = corner + 10
 		status.Visible = status.Text ~= ""
 		if status.Visible then
 			local tall = TextService:GetTextSize(status.Text, status.TextSize, status.Font, Vector2.new(width, 100000)).Y + 4
@@ -151,13 +150,12 @@ function Controller.Start()
 		-- Nobody has neighbors before the match starts.
 		direct.Visible = not (rows.diplomatic and rows.diplomatic.kind == "waiting")
 		local actions = height - 12 - control
-		local entry = if direct.Visible and not new then actions - 8 - control else actions
+		local entry = actions
 		local wide = math.ceil(64 * scale)
 		place(inputFrame, 12, entry, width - wide - 8, control)
 		place(send, 12 + width - wide, entry, wide, control)
-		if new then place(direct, 12 + width - small - corner - 6 - math.ceil(92 * scale), 4, math.ceil(92 * scale), corner) else place(direct, 12, actions, width, control) end
-		direct.Text = if new then (if contacts.Visible then "Back" else "Neighbors") elseif contacts.Visible then "Back to chat"
-			elseif width < 180 * scale then "Neighbors" else "Message a neighbor"
+		place(direct, 12 + width - small - corner - 6 - math.ceil(92 * scale), 4, math.ceil(92 * scale), corner)
+		direct.Text = if contacts.Visible then "Back" else "Neighbors"
 		place(transcript, 12, y, width, math.max(60, entry - 10 - y))
 		place(contacts, 12, y, width, math.max(60, entry - 10 - y))
 	end

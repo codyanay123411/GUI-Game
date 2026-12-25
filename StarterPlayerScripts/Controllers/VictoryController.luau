@@ -84,12 +84,12 @@ function Controller.Start()
 			local totals = Domination.Evaluate(Catalog.Current(), State.hierarchy.rulers, State.territory.territories)
 			count = totals.counts[root] or 0
 		end
-		gui.StrategyTopbar:SetAttribute("DominationControlled", count)
+		gui:SetAttribute("DominationControlled", count)
 	end
 	State.Changed.Event:Connect(function(system, kind)
 		if kind == "State" and (system == "hierarchy" or system == "territory") then progress() end
 	end)
-	-- A match with a time limit: the countdown in the top bar, and a warning before winning takes less land.
+	-- A match with a time limit: the countdown in the top line, and a warning before winning takes less land.
 	local WARNING_SECONDS = 120
 	local function baseShare(): number return Catalog.Current().victory.territoryControlPercent end
 	local warnedAt: number? = nil
@@ -139,7 +139,7 @@ function Controller.Start()
 				text = if left > 0 then "  ·  " .. minutes(left) .. " left" else "  ·  Overtime"
 			end
 		end
-		gui.StrategyTopbar:SetAttribute("MatchClock", text)
+		gui:SetAttribute("MatchClock", text)
 		gui:SetAttribute("NextLandDrop", drop)
 	end
 	task.spawn(function()
@@ -186,7 +186,7 @@ function Controller.Start()
 		-- What still works after the match: the people, Find me, Settings and Leave.
 		if button:FindFirstAncestorWhichIsA("Frame") and (button:FindFirstAncestor("YourButtons") or button:FindFirstAncestor("PeopleRealm") or button:FindFirstAncestor("PeopleOthers")) then return false end
 		if button.Name == "DeclareWar" then return true end
-		for _, name in { "Main", "TitlePanel", "MilitaryWorkflowPanel", "VassalageOfferOverlay", "DiplomacyOfferOverlay" } do
+		for _, name in { "Main", "TitlePanel", "MilitaryWorkflowPanel" } do
 			local container = gui:FindFirstChild(name)
 			if container and button:IsDescendantOf(container) then return true end
 		end
@@ -223,7 +223,6 @@ function Controller.Start()
 		-- Resynchronize only; never unlock or start a second transfer on a guessed timeout.
 		task.delay(12,function() if requestPending then MatchIntent.Send(intent, "Ready") end end)
 	end)
-	gui.StrategyNavigation.MatchResult.Activated:Connect(function() if state and state.ended then overlay.Visible = true end end)
 	local push = remotes:WaitForChild("VictoryServerEvent") :: RemoteEvent
 	-- The cover over a restart on this server: up before the map is rebuilt, down once the new one is drawn.
 	local cover = { on = false, turn = 0 }
@@ -275,8 +274,7 @@ function Controller.Start()
 		tick()
 		local ended = state.ended == true
 		gui:SetAttribute("MatchEnded", ended)
-		gui.StrategyNavigation.MatchResult.Visible = ended
-		gui.StrategyTopbar:SetAttribute("DominationRequired", state.required)
+		gui:SetAttribute("DominationRequired", state.required)
 		progress()
 		styleReplay()
 		if not ended then shown = false; overlay.Visible = false; return end
@@ -299,7 +297,6 @@ function Controller.Start()
 		state = nil;warnedAt = nil;shown = false;requestPending = false;voted = false
 		replayRevision, requestFloorRevision = -1, -1
 		overlay.Visible = false;gui:SetAttribute("MatchEnded", false)
-		gui.StrategyNavigation.MatchResult.Visible = false
 		feedback.Text = "New match started in this server.";styleReplay();layout()
 	end)
 	MatchIntent.Send(intent, "Ready")

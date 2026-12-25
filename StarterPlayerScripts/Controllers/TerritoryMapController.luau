@@ -17,9 +17,7 @@ local MapCatalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 local RealmColors = require(ReplicatedStorage.Shared.Config.RealmColors)
 local MapGeometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
-local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
 local State = require(script.Parent.MapContextState)
-local Device = require(script.Parent.DeviceController)
 local CornerMap = require(script.Parent.CornerMap)
 local Scope = require(script.Parent.MapScope)
 local RunService = game:GetService("RunService")
@@ -94,115 +92,7 @@ function TerritoryMapController.Start()
 		viewport.Parent = mapStage
 	end
 	viewport.Active = false
-	viewport.Position = UDim2.fromOffset(0, 48)
-	viewport.Size = UDim2.new(1, 0, 1, -144)
-	local function caption(name: string): TextLabel
-		local label = Instance.new("TextLabel")
-		label.Name = name; label.Active = false; label.BackgroundTransparency = 1
-		label.TextWrapped = true; label.TextXAlignment = Enum.TextXAlignment.Left
-		label.TextYAlignment = Enum.TextYAlignment.Top; label.Font = Enum.Font.Gotham
-		label.TextSize = 11; label.TextColor3 = Theme.Colors.textPrimary; label.ZIndex = 3
-		label.Parent = mapStage
-		return label
-	end
-	local legend = Instance.new("Frame")
-	legend.Name = "OwnershipLegend"; legend.Active = false; legend.BackgroundTransparency = 1; legend.ZIndex = 3
-	legend.Position = UDim2.fromOffset(10, 10); legend.Size = UDim2.new(1, -104, 0, 24)
-	legend.Parent = mapStage
-	local legendLayout = Instance.new("UIListLayout")
-	legendLayout.FillDirection = Enum.FillDirection.Horizontal; legendLayout.Wraps = true
-	legendLayout.SortOrder = Enum.SortOrder.LayoutOrder; legendLayout.VerticalAlignment = Enum.VerticalAlignment.Top
-	legendLayout.Padding = UDim.new(0, 12); legendLayout.Parent = legend
-	local function legendItem(order: number, name: string, text: string): Frame
-		local item = Instance.new("Frame")
-		item.Name = name; item.LayoutOrder = order; item.BackgroundTransparency = 1; item.Active = false
-		item.AutomaticSize = Enum.AutomaticSize.XY; item.ZIndex = 3; item.Parent = legend
-		local row = Instance.new("UIListLayout")
-		row.FillDirection = Enum.FillDirection.Horizontal; row.VerticalAlignment = Enum.VerticalAlignment.Center
-		row.SortOrder = Enum.SortOrder.LayoutOrder; row.Padding = UDim.new(0, 6); row.Parent = item
-		local label = caption("Label")
-		label.LayoutOrder = 2; label.TextSize = 12; label.TextWrapped = false
-		label.AutomaticSize = Enum.AutomaticSize.XY; label.Size = UDim2.fromOffset(0, 18)
-		label.TextYAlignment = Enum.TextYAlignment.Center; label.Text = text; label.Parent = item
-		return item
-	end
-	local function swatch(item: Frame): Frame
-		local chip = Instance.new("Frame")
-		chip.Name = "Swatch"; chip.LayoutOrder = 1; chip.Size = UDim2.fromOffset(14, 14); chip.BorderSizePixel = 0
-		chip.Active = false; chip.ZIndex = 3; chip:SetAttribute("SemanticColor", true)
-		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0.2, 0); corner.Parent = chip
-		chip.Parent = item
-		return chip
-	end
-	local realmSwatch = swatch(legendItem(1, "YourRealm", "Your realm"))
-	local unclaimedSwatch = swatch(legendItem(2, "Unclaimed", "Unclaimed"))
-	local borderSwatch = swatch(legendItem(3, "BorderOwner", "Border: who holds it"))
-	borderSwatch.BackgroundTransparency = 1
-	local borderStroke = Instance.new("UIStroke"); borderStroke.Thickness = 2; borderStroke.Parent = borderSwatch
-	borderSwatch.Size = UDim2.fromOffset(10, 10)
-	-- The same gold ring as your crest.
-	local crestSwatch = swatch(legendItem(4, "YourCrest", "You"))
-	crestSwatch.BackgroundTransparency = 1; crestSwatch.Size = UDim2.fromOffset(11, 11)
-	local crestRound = crestSwatch:FindFirstChildWhichIsA("UICorner") :: UICorner
-	crestRound.CornerRadius = UDim.new(0.5, 0)
-	local crestStroke = Instance.new("UIStroke"); crestStroke.Thickness = 2; crestStroke.Color = Theme.Colors.accentGold; crestStroke.Parent = crestSwatch
-	local decision = caption("ProvinceDecision")
-	decision.Position = UDim2.new(0, 8, 1, -92); decision.Size = UDim2.new(1, -16, 0, 88)
-	decision.TextSize = 12; decision.Text = "Select a province to see who rules it and what you can do."
-	local recenter = Instance.new("TextButton")
-	recenter.Name = "RecenterMap"; recenter.Text = "Recenter"; recenter.TextSize = 11; recenter.Font = Enum.Font.Gotham
-	recenter.AnchorPoint = Vector2.new(1, 0); recenter.Position = UDim2.new(1, -8, 0, 8); recenter.Size = UDim2.fromOffset(74, 28)
-	recenter.ZIndex = 4; recenter:SetAttribute("BlocksMapInput", true); recenter.Parent = mapStage
-	Theme.applyPrimaryButton(recenter, true)
-	-- For anyone without a keyboard: the same as V.
-	local findMe = recenter:Clone()
-	findMe.Name = "FindMe"; findMe.Text = "Find me"; findMe.Visible = false; findMe.Parent = mapStage
-	-- Caption height follows supported font/scale settings and the drawer's width.
-	-- Keep this space outside the map viewport so text never becomes a map hitbox.
-	local function layoutCaptions()
-		local width = mapStage.AbsoluteSize.X
-		if width <= 0 then return end
-		local function height(label: TextLabel, inset: number, minimum: number): number
-			return math.max(minimum, TextService:GetTextSize(label.Text, label.TextSize, label.Font,
-				Vector2.new(math.max(1, width - inset), 100000)).Y + 4)
-		end
-		-- Recenter fits its text at every font size, and the key stops short of it.
-		local words = TextService:GetTextSize(recenter.Text, recenter.TextSize, recenter.Font, Vector2.new(1000, 1000))
-		local recenterWidth = math.ceil(words.X) + 24
-		local phone = Device.IsPhone() or Device.New(gui)
-		recenter.Size = UDim2.fromOffset(recenterWidth, math.max(if phone then 40 else 28, math.ceil(words.Y) + 12))
-		recenter.Position = UDim2.new(1, if phone then -4 else -8, 0, if phone then 0 else 8)
-		findMe.Size = recenter.Size
-		findMe.Position = recenter.Position - UDim2.fromOffset(recenterWidth + 6, 0)
-		local legendHeight = math.max(24, math.ceil(legendLayout.AbsoluteContentSize.Y))
-		if phone then
-			-- The map gets the whole window. The province text, or the key while Menu is open, lies over its bottom edge.
-			local tall = height(decision, 32, 16)
-			decision.Position = UDim2.new(0, 16, 1, -tall - 8); decision.Size = UDim2.new(1, -32, 0, tall)
-			legend.Position = UDim2.new(0, 16, 1, -legendHeight - 10); legend.Size = UDim2.new(1, -32, 0, legendHeight)
-			viewport.Position = UDim2.new(); viewport.Size = UDim2.fromScale(1, 1)
-			return
-		end
-		legend.Position = UDim2.fromOffset(10, 10)
-		-- Reserve three lines so ordinary selections never resize the map under the pointer.
-		local reserved = TextService:GetTextSize("A\nA\nA", decision.TextSize, decision.Font, Vector2.new(1000, 1000)).Y + 4
-		local decisionHeight = height(decision, 16, reserved)
-		legend.Size = UDim2.new(1, -recenterWidth - 28 - (if findMe.Visible then recenterWidth + 6 else 0), 0, legendHeight)
-		decision.Position = UDim2.new(0, 8, 1, -decisionHeight - 4)
-		decision.Size = UDim2.new(1, -16, 0, decisionHeight)
-		local mapTop = legendHeight + 20
-		viewport.Position = UDim2.fromOffset(0, mapTop)
-		viewport.Size = UDim2.new(1, 0, 1, -mapTop - decisionHeight - 12)
-	end
-	mapStage:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutCaptions)
-	legendLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(layoutCaptions)
-	for _, property in { "Text", "TextSize", "FontFace" } do
-		decision:GetPropertyChangedSignal(property):Connect(layoutCaptions)
-	end
-	for _, property in { "TextSize", "FontFace" } do
-		recenter:GetPropertyChangedSignal(property):Connect(layoutCaptions)
-	end
-	task.defer(layoutCaptions)
+	viewport.Position = UDim2.new(); viewport.Size = UDim2.fromScale(1, 1)
 	local selectedValue = gui:WaitForChild("PresentationState"):WaitForChild("SelectedTerritoryId") :: StringValue
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -410,31 +300,16 @@ function TerritoryMapController.Start()
 		return true
 	end
 	function TerritoryMapController.Recenter()
-		if gui:GetAttribute("RealmOverviewOpen") or gui:GetAttribute("VictoryOverlayOpen") then return end
+		if gui:GetAttribute("VictoryOverlayOpen") then return end
 		dragging = false; dragStart = nil
 		view.Reset()
 	end
 	-- To your ruler; the flat map, which has none, shows everything instead.
 	function TerritoryMapController.FindMe() if view.Follow then view.Follow() else TerritoryMapController.Recenter() end end
-	recenter.Activated:Connect(function() TerritoryMapController.Recenter() end)
-
-	local function colorLegend()
-		local me = rulerOf(tostring(player.UserId))
-		for _, ruler in hierarchyById do if tonumber(ruler.userId) == player.UserId then me = ruler end end
-		local item = realmSwatch.Parent :: Frame
-		item.Visible = me ~= nil
-		if me then
-			local rootId = if typeof(me.rootRulerId) == "string" and me.rootRulerId ~= "" then me.rootRulerId else me.rulerId
-			realmSwatch.BackgroundColor3 = ownerColor(rootId)
-		end
-		unclaimedSwatch.BackgroundColor3 = RealmColors.Unclaimed
-		borderStroke.Color = if me then borderColor(me.rulerId) else Theme.Colors.textSecondary
-	end
 
 	-- While you drag your ruler: the lands in reach. The others go dark.
 	local lit: { [string]: boolean }? = nil
 	local function colorize()
-		colorLegend()
 		local looks = {}
 		for _, t in mapDef.territories do
 			local ownerId = ownership[t.id]
@@ -476,21 +351,15 @@ function TerritoryMapController.Start()
 		view.BeginDrag(middle)
 		view.DragTo(middle + by)
 	end
-	local function updateDecision()
-		local ended = gui:GetAttribute("MatchEnded") == true
-		local now = workspace:GetServerTimeNow()
-		local context = selectedId and Resolver.Resolve(State, mapDef.territories, selectedId, player.UserId, ended, now, mapDef)
-		decision.Text = if context then Resolver.SelectionText(context) else (if ended then "Match ended · Select a province to see who held it." else "Select a province to see who rules it and what you can do.")
-		view.Refresh()
-	end
-	State.Changed.Event:Connect(function(_, kind) if kind == "State" then updateDecision() end end)
-	gui:GetAttributeChangedSignal("MatchEnded"):Connect(updateDecision)
-	local decisionElapsed = 0
+	local function redraw() view.Refresh() end
+	State.Changed.Event:Connect(function(_, kind) if kind == "State" then redraw() end end)
+	gui:GetAttributeChangedSignal("MatchEnded"):Connect(redraw)
+	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
-		decisionElapsed += dt
-		if decisionElapsed >= 1 then decisionElapsed = 0; updateDecision() end
+		elapsed += dt
+		if elapsed >= 1 then elapsed = 0; redraw() end
 	end)
-	TerritoryMapController.SelectionChanged.Event:Connect(updateDecision)
+	TerritoryMapController.SelectionChanged.Event:Connect(redraw)
 
 	local function applyTerritoryState(data: any)
 		ownership = {}
@@ -601,7 +470,7 @@ function TerritoryMapController.Start()
 			if current:IsA("GuiObject") and current:GetAttribute("BlocksMapInput") then return current end
 			if current:IsA("GuiObject") and current.Parent == gui then
 				local name = current.Name
-				if current:GetAttribute("BlocksMapInput") or name == "VictoryOverlay" or name == "RealmOverviewOverlay" or name == "VassalageOfferOverlay" or name == "DiplomacyOfferOverlay" or name == "TitlePanel" or name == "Main" or name == "AdminInspectPanel" or name == "EconomyPanel" or name == "MilitaryWorkflowPanel" or name == "CommunicationsPanel" or name == "StrategyNavigation" or name == "StrategyTopbar" then
+				if current:GetAttribute("BlocksMapInput") or name == "VictoryOverlay" or name == "TitlePanel" or name == "Main" or name == "AdminInspectPanel" or name == "EconomyPanel" or name == "MilitaryWorkflowPanel" or name == "CommunicationsPanel" then
 					return current
 				end
 			end
@@ -637,9 +506,6 @@ function TerritoryMapController.Start()
 
 	-- Press must start on the map surface (MapStage / MapView), not on higher panels.
 	-- Drag uses inset-corrected cursor position so GuiObject vs UIS coordinates cannot cancel pan.
-	gui:GetAttributeChangedSignal("RealmOverviewOpen"):Connect(function()
-		if gui:GetAttribute("RealmOverviewOpen") then table.clear(touches); mapPress = false; dragging = false; dragStart = nil end
-	end)
 	gui:GetAttributeChangedSignal("VictoryOverlayOpen"):Connect(function()
 		if gui:GetAttribute("VictoryOverlayOpen") then table.clear(touches); mapPress = false; dragging = false; dragStart = nil end
 	end)
@@ -661,7 +527,7 @@ function TerritoryMapController.Start()
 	end
 	local function beginTouch(input: InputObject)
 		if table.find(touches, input) or #touches >= 2 then return end
-		if gui:GetAttribute("RealmOverviewOpen") or pointerOnHigherGui(fingerAt(input)) then return end
+		if pointerOnHigherGui(fingerAt(input)) then return end
 		table.insert(touches, input)
 		if #touches == 1 then
 			touchMoved = false
@@ -716,7 +582,7 @@ function TerritoryMapController.Start()
 		if not turning and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 			return
 		end
-		if gui:GetAttribute("RealmOverviewOpen") or pointerOnHigherGui(pointerScreen()) then
+		if pointerOnHigherGui(pointerScreen()) then
 			return
 		end
 		if turning then turningFrom = pointerScreen().X; return end
@@ -748,7 +614,7 @@ function TerritoryMapController.Start()
 		elseif input.UserInputType == Enum.UserInputType.MouseWheel then
 			-- Active MapStage marks wheel as gameProcessed. That is the map surface, not a higher panel.
 			local pos = pointerScreen()
-			if gui:GetAttribute("RealmOverviewOpen") or not mouseOverMap(pos) or pointerOnHigherGui(pos) then
+			if not mouseOverMap(pos) or pointerOnHigherGui(pos) then
 				return
 			end
 			view.Zoom(if input.Position.Z > 0 then 1 else -1)
@@ -787,60 +653,8 @@ function TerritoryMapController.Start()
 	Theme.PresentationChanged.Event:Connect(function() view.Refresh() end)
 	view.Refresh()
 
-	-- The 3D land fills the screen behind every panel; the key and the province text get their own backing.
 	local stroke = mapStage:FindFirstChildWhichIsA("UIStroke")
 	mapStage:SetAttribute("SemanticColor", true)
-	local function backing(name: string): Frame
-		local frame = Instance.new("Frame")
-		frame.Name = name; frame.Active = false; frame.BorderSizePixel = 0; frame.ZIndex = 2; frame.Visible = false
-		frame.BackgroundColor3 = Theme.Colors.panel; frame.BackgroundTransparency = 0.25
-		frame:SetAttribute("SemanticColor", true)
-		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 8); corner.Parent = frame
-		frame.Parent = mapStage
-		return frame
-	end
-	local keyBacking, textBacking = backing("KeyBacking"), backing("TextBacking")
-	local function layoutBackings()
-		if Device.IsPhone() or Device.New(gui) then
-			for backed, item in { [keyBacking] = legend :: GuiObject, [textBacking] = decision :: GuiObject } do
-				backed.Position = item.Position - UDim2.fromOffset(8, 5)
-				backed.Size = item.Size + UDim2.fromOffset(16, 10)
-			end
-			return
-		end
-		keyBacking.Position = UDim2.new()
-		keyBacking.Size = UDim2.new(1, 0, 0, viewport.Position.Y.Offset - 4)
-		local height = mapStage.AbsoluteSize.Y - viewport.Position.Y.Offset - viewport.AbsoluteSize.Y - 4
-		textBacking.Position = UDim2.new(0, 0, 1, -height); textBacking.Size = UDim2.new(1, 0, 0, height)
-	end
-	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBackings)
-	for _, item in { legend :: GuiObject, decision :: GuiObject } do
-		for _, property in { "Position", "Size" } do item:GetPropertyChangedSignal(property):Connect(layoutBackings) end
-	end
-	-- In the waiting room the map is only a view: no key, no province text and no Recenter.
-	local function showKeys()
-		local shown = gui:GetAttribute("WaitingRoom") ~= true
-		local phone = Device.IsPhone()
-		local menu = gui:GetAttribute("MenuOpen") == true
-		local new = Device.New(gui)
-		legend.Visible = shown and not new and (not phone or menu)
-		-- What the land is stands on its card.
-		decision.Visible = shown and not new and (not phone or (selectedId ~= nil and not menu))
-		recenter.Visible = shown and not new
-		findMe.Visible = shown and not new and view.IsLand and (phone or Device.UsesTouch())
-		keyBacking.Visible = legend.Visible and (view.IsLand or phone); textBacking.Visible = decision.Visible and (view.IsLand or phone)
-	end
-	gui:GetAttributeChangedSignal("MenuOpen"):Connect(showKeys)
-	gui:GetAttributeChangedSignal("NewPlaces"):Connect(function() showKeys(); layoutCaptions(); layoutBackings() end)
-	TerritoryMapController.SelectionChanged.Event:Connect(showKeys)
-	findMe.Activated:Connect(function() TerritoryMapController.FindMe() end)
-	Device.Changed.Event:Connect(function()
-		showKeys()
-		layoutCaptions()
-		layoutBackings()
-	end)
-	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(showKeys)
-	showKeys()
 	local paused = false
 	local function hideBackdrops()
 		local art = player.PlayerGui:FindFirstChild("StrategyBackground")
@@ -854,8 +668,6 @@ function TerritoryMapController.Start()
 		mapStage.BackgroundTransparency = if view.IsLand then 1 else 0
 		viewport.BackgroundTransparency = if view.IsLand then 1 else 0
 		if stroke then stroke.Enabled = not view.IsLand end
-		showKeys()
-		layoutBackings()
 		hideBackdrops()
 		gui:SetAttribute("LandMap", view.IsLand)
 		if not paused then view.Show(true) end
@@ -918,7 +730,7 @@ function TerritoryMapController.Start()
 	MatchIntent.Send(territoryIntent, "Ready")
 	print("[Territory] controller started; Ready sent")
 	colorize()
-	updateDecision()
+	redraw()
 end
 
 return TerritoryMapController

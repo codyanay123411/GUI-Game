@@ -11,7 +11,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local StarterGui = game:GetService("StarterGui")
 
-local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
 local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("PrototypeGuiTheme"))
 
 local Councils = require(script.Parent.PoliticalCouncilController)
@@ -136,21 +135,12 @@ function PoliticalHierarchyController.Start()
 	lastVote.Visible = false
 	-- PeoplePage adds the rulers, above and below the council.
 	local News = require(script.Parent.MatchNews)
-	local Device = require(script.Parent.DeviceController)
-	local offerCardTemplate = gui:WaitForChild("Templates"):WaitForChild("OfferCard")
-	local offerOverlay = gui:WaitForChild("VassalageOfferOverlay") :: Frame
-	offerOverlay.Visible = false
-	local overlayExtra = offerOverlay:WaitForChild("ExtraList") :: Frame
-	local offerHeader = offerOverlay:WaitForChild("Header") :: TextLabel
 	local grantIntent = remotes:WaitForChild("GrantsClientEvent") :: RemoteEvent
 	local grantPush = remotes:WaitForChild("GrantsServerEvent") :: RemoteEvent
 	local voteIntent = remotes:WaitForChild("VotesClientEvent") :: RemoteEvent
 	local votePush = remotes:WaitForChild("VotesServerEvent") :: RemoteEvent
-	local landOffers: { any } = {}
 	local votes: { any } = {}
 	local voteResults: { any } = {}
-	-- When the vote on screen ends, if one is.
-	local voteEndsAt: number? = nil
 	local placeNames = Catalog.Names
 
 	local myRulerId: string? = nil
@@ -181,14 +171,6 @@ function PoliticalHierarchyController.Start()
 			end
 		end
 		return nil
-	end
-
-	local function clearFrameChildren(container: Instance)
-		for _, child in container:GetChildren() do
-			if child:IsA("Frame") then
-				child:Destroy()
-			end
-		end
 	end
 
 	local function renderRealm()
@@ -308,81 +290,16 @@ function PoliticalHierarchyController.Start()
 		for _, block in voteBlocks do
 			block.title.Text = string.format("Council vote · %ds left", math.max(0, math.ceil(block.endsAt - workspace:GetServerTimeNow())))
 		end
-		if voteEndsAt then offerHeader.Text = string.format("Council vote · %ds left", math.max(0, math.ceil(voteEndsAt - workspace:GetServerTimeNow()))) end
 	end
 	local function refresh()
 		renderRealm()
 		renderVotes()
-		local me = myRuler()
-
-		local layoutOrder = 0
-		clearFrameChildren(overlayExtra)
-		local incomingCount = 0
-		local meId = if me then me.rulerId else nil
-		local function addCard(request: any, remote: RemoteEvent, header: string, describe: (string, string) -> string, choices: { string }?)
-			if meId and request.toRulerId == meId then
-				layoutOrder += 1
-				incomingCount += 1
-				if incomingCount == 1 then offerHeader.Text = header end
-				local from = rulerById(request.fromRulerId)
-				local fromName = if from then (from.titleName .. " " .. from.displayName) else "Your liege"
-				local card = offerCardTemplate:Clone()
-				card.Name = "OfferCard_" .. tostring(layoutOrder)
-				card:SetAttribute("RequestId", request.requestId)
-				-- The overlay has room for one card; the next appears once this is answered.
-				card.Visible = incomingCount == 1
-				card.LayoutOrder = layoutOrder
-				card.Parent = overlayExtra
-				local label = card:WaitForChild("Label") :: TextLabel
-				label.Text = describe(fromName, if from then from.displayName else fromName)
-				local accept = card:FindFirstChild("AcceptButton", true) :: TextButton
-				local decline = card:FindFirstChild("DeclineButton", true) :: TextButton
-				if choices then accept.Text, decline.Text = choices[1], choices[2] end
-				accept.Visible = true
-				accept.Active = true
-				decline.Visible = true
-				decline.Active = true
-				PrototypeGuiTheme.applyPrimaryButton(accept, true)
-				accept.TextSize = 14
-				PrototypeGuiTheme.applyDangerButton(decline)
-				decline.TextSize = 14
-				accept.MouseButton1Click:Connect(function()
-					MatchIntent.Send(remote, if choices then choices[1] else "Accept", request.requestId)
-				end)
-				decline.MouseButton1Click:Connect(function()
-					MatchIntent.Send(remote, if choices then choices[2] else "Decline", request.requestId)
-				end)
-				if card.Visible then voteEndsAt = request.endsAt end
-			end
-		end
-		voteEndsAt = nil
-		for _, vote in if gui:GetAttribute("MatchEnded") == true then {} else votes do
-			-- The open Realm tab already shows it.
-			if vote.choice ~= "Open" or gui:GetAttribute("SelectedSystem") == "Realm" then continue end
-			addCard({ requestId = vote.voteId, fromRulerId = vote.rulerId, toRulerId = meId, endsAt = vote.endsAt }, voteIntent, "Council vote", function(_, name)
-				return voteTopic(vote.topic, vote.rulerId, name)
-			end, { "Yes", "No" })
-		end
-		for _, request in snapshot.requests do
-			addCard(request, clientIntent, "Vassalage offer", function(name) return name .. " wants to be your vassal." end)
-		end
-		for _, offer in if gui:GetAttribute("MatchEnded") == true then {} else landOffers do
-			addCard(offer, grantIntent, "Land offer", function(_, name)
-				return string.format("%s offers you %s.\n%s", name, placeNames[offer.territoryId] or "a province",
-					if offer.overLimit then "Over your limit: earns no gold."
-					else string.format("It earns %g gold per minute. You pay them half.", tonumber(offer.gold) or 0))
-			end)
-		end
 		showVoteTime()
-		-- The match screen shows them itself.
-		if incomingCount > 0 and not Device.New(gui) then Transitions.Show(offerOverlay :: any) else Transitions.Hide(offerOverlay :: any, true) end
 		print(
 			"[Hierarchy] render",
 			player.Name,
 			"rulers=",
-			#(snapshot.rulers or {}),
-			"incoming=",
-			incomingCount
+			#(snapshot.rulers or {})
 		)
 	end
 
@@ -418,12 +335,7 @@ function PoliticalHierarchyController.Start()
 	end)
 
 	MatchIntent.ConnectPush(grantPush, function(kind: any, payload: any)
-		if kind == "State" then
-			local ok, decoded = pcall(HttpService.JSONDecode, HttpService, payload)
-			if not ok or typeof(decoded) ~= "table" then return end
-			landOffers = decoded.requests or {}
-			refresh()
-		elseif kind == "Notice" and typeof(payload) == "string" then
+		if kind == "Notice" and typeof(payload) == "string" then
 			showNotice(payload)
 		end
 	end)
@@ -443,9 +355,8 @@ function PoliticalHierarchyController.Start()
 	task.spawn(function()
 		while task.wait(1) do showVoteTime() end
 	end)
-	MatchIntent.OnChanged(function() landOffers, votes, voteResults = {}, {}, {} end)
-	for _, attribute in { "MatchEnded", "NewPlaces" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
-	gui:GetAttributeChangedSignal("SelectedSystem"):Connect(function() if #votes > 0 then refresh() end end)
+	MatchIntent.OnChanged(function() votes, voteResults = {}, {} end)
+	gui:GetAttributeChangedSignal("MatchEnded"):Connect(refresh)
 
 	refresh()
 	MatchIntent.Send(grantIntent, "Ready")

@@ -202,22 +202,19 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 				view.badge.Position = UDim2.fromOffset(places[index], if row then row - view.size / 2 else view.at.Y)
 			end
 		end
-		local attention = gui:FindFirstChild("MapAttentionLayer")
 		for provinceId, group in groups do
 			local name = stage:FindFirstChild("ProvinceName_" .. provinceId) :: TextLabel?
 			if not name then continue end
 			local gap = 3 * density
 			local width = -gap
 			for _, view in group do width += view.size + gap end
-			-- Just above the province's name, or below it when an alert is already there.
+			-- Just above the province's name.
 			local center = name.Position.X.Offset - offset.X
 			local left = center - width / 2
-			local alert = attention and attention:FindFirstChild("Attention_" .. provinceId)
-			local below = alert ~= nil and alert:IsA("GuiObject") and alert.Visible
-			local edge = name.Position.Y.Offset - offset.Y + (if below then 1 else -1) * (nameHeight / 2 + 2)
+			local edge = name.Position.Y.Offset - offset.Y - nameHeight / 2 - 2
 			for _, view in group do
 				view.badge.Visible = true
-				view.badge.Position = UDim2.fromOffset(left + view.size / 2, edge + (if below then 1 else -1) * view.size / 2)
+				view.badge.Position = UDim2.fromOffset(left + view.size / 2, edge - view.size / 2)
 				left += view.size + gap
 			end
 		end

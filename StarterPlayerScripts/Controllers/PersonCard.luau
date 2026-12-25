@@ -203,7 +203,6 @@ function Person.Show(rulerId: string)
 end
 function Person.Hide() shown = nil; sure = nil; orders = false; card.Hide() end
 function Person.IsOpen(): boolean return shown ~= nil end
-function Person.Press(index: number) card.Press(index) end
 
 function Person.Start(screen: ScreenGui)
 	if started then return end

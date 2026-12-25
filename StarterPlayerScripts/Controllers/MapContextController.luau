@@ -13,6 +13,7 @@ local State = require(script.Parent.MapContextState)
 local Map = require(script.Parent.TerritoryMapController)
 local Card = require(script.Parent.ScreenCard)
 local Person = require(script.Parent.PersonCard)
+local ArmyStatus = require(script.Parent.ArmyStatus)
 local Strategy = require(script.Parent.StrategyPresentationController)
 local Military = require(script.Parent.MilitaryController)
 local Ride = require(script.Parent.RideHere)
@@ -113,10 +114,7 @@ function Controller.Start()
 	local plan: any = nil
 	local pendingToken = 0
 	local context: any = nil
-	local function priority(): boolean
-		return gui.VassalageOfferOverlay.Visible or gui.DiplomacyOfferOverlay.Visible
-			or gui:GetAttribute("RealmOverviewOpen") == true or gui:GetAttribute("VictoryOverlayOpen") == true
-	end
+	local function priority(): boolean return gui:GetAttribute("VictoryOverlayOpen") == true end
 	local function resolve(): any
 		return if selected then Resolver.Resolve(State, mapDef.territories, selected, player.UserId,
 			gui:GetAttribute("MatchEnded") == true, workspace:GetServerTimeNow(), mapDef) else nil
@@ -153,12 +151,11 @@ function Controller.Start()
 		local left, top, width, tall = Device.Drawer(gui)
 		shell.Position = UDim2.fromOffset(left, top)
 		shell.Size = UDim2.fromOffset(width, tall)
-		-- New screens close every page with the same x, beside a shorter heading.
-		local new = Device.New(gui)
-		if new then header.Position = UDim2.fromOffset(12, 4); header.Size = UDim2.new(1, -64, 0, 40) end
-		local start = if new then 46 else 56
+		-- Every page closes with the same x, beside its heading.
+		header.Position = UDim2.fromOffset(12, 4); header.Size = UDim2.new(1, -64, 0, 40)
+		local start = 46
 		facts.Position = UDim2.fromOffset(facts.Position.X.Offset, start)
-		local y = start + factsHeight() + (if new then 8 else 14)
+		local y = start + factsHeight() + 8
 		bar.Root.Position = UDim2.fromOffset(12, y)
 		bar.Root.Size = UDim2.new(1, -24, 0, 96)
 		lordBar.Root.Position, lordBar.Root.Size = bar.Root.Position, bar.Root.Size
@@ -191,8 +188,8 @@ function Controller.Start()
 		list.Size = UDim2.new(1, -24, 0, height)
 		close.Position = UDim2.fromOffset(12, list.Position.Y.Offset + height + 8)
 		close.Size = UDim2.new(1, -24, 0, 36)
-		close.Visible = not new
-		panel.CanvasSize = UDim2.fromOffset(0, if new then list.Position.Y.Offset + height + 4 else close.Position.Y.Offset + 52)
+		close.Visible = false
+		panel.CanvasSize = UDim2.fromOffset(0, list.Position.Y.Offset + height + 4)
 	end
 	-- Buttons are reused while the same panel refreshes, so a state update can't swallow a click.
 	local usedActions = 0
@@ -856,15 +853,7 @@ function Controller.Start()
 	gui:GetAttributeChangedSignal("SelectedSystem"):Connect(function()
 		if gui:GetAttribute("SelectedSystem") ~= "Map" then hide(); Person.Hide() end
 	end)
-	for _, name in { "VassalageOfferOverlay", "DiplomacyOfferOverlay" } do
-		gui[name]:GetPropertyChangedSignal("Visible"):Connect(function()
-			if priority() then
-				hide()
-				if gui:GetAttribute("SelectedSystem") == "Military" then Strategy.OpenSystem("Map") end
-			end
-		end)
-	end
-	for _, name in { "RealmOverviewOpen", "VictoryOverlayOpen", "MatchEnded" } do
+	for _, name in { "VictoryOverlayOpen", "MatchEnded" } do
 		gui:GetAttributeChangedSignal(name):Connect(function()
 			if priority() then
 				hide()
@@ -872,17 +861,14 @@ function Controller.Start()
 			elseif Transitions.IsOpen(shell) or card.IsOpen() then redraw() end
 		end)
 	end
-	UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode == Enum.KeyCode.Escape and not processed then
-			-- One step back: from a page to its land, from a card to the map.
-			if mode then showCard() elseif Person.IsOpen() then Person.Hide() elseif card.IsOpen() then Map.Select(nil) end
-		end
-	end)
-	-- The Map tab always returns to the plain map.
-	gui.StrategyNavigation.Map.Activated:Connect(hide)
+	-- From a card back to the map. Returns whether one was open.
+	function Controller.CloseCard(): boolean
+		if ArmyStatus.IsOpen() then ArmyStatus.Hide() elseif Person.IsOpen() then Person.Hide() elseif card.IsOpen() then Map.Select(nil) else return false end
+		return true
+	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	Device.Changed.Event:Connect(layout)
-	for _, attribute in { "NewPlaces", "PlaceTop", "PlaceRight" } do gui:GetAttributeChangedSignal(attribute):Connect(layout) end
+	for _, attribute in { "PlaceTop", "PlaceRight" } do gui:GetAttributeChangedSignal(attribute):Connect(layout) end
 	local laidOut = -1
 	facts:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local height = factsHeight()

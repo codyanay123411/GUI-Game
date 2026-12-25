@@ -89,8 +89,6 @@ local PRIMARY_PANELS = {
 	TitlePanel = true,
 	MapStage = true,
 	ResultToast = true,
-	VassalageOfferOverlay = true,
-	DiplomacyOfferOverlay = true,
 	AdminInspectPanel = true,
 	EconomyPanel = true,
 	MilitaryWorkflowPanel = true,
@@ -296,31 +294,6 @@ local function styleBody(label: TextLabel)
 	label.TextWrapped = true
 end
 
-local function styleOfferCard(card: Frame)
-	card.BackgroundColor3 = C.well
-	card.BackgroundTransparency = 0
-	card.BorderSizePixel = 0
-	ensureCorner(card, 6)
-	ensureStroke(card, 1, C.stroke)
-	ensurePad(card, 10)
-	local label = card:FindFirstChild("Label")
-	if label and label:IsA("TextLabel") then
-		styleBody(label)
-		label.TextColor3 = C.textPrimary
-		label.TextSize = 14
-	end
-	local accept = card:FindFirstChild("AcceptButton", true)
-	local decline = card:FindFirstChild("DeclineButton", true)
-	if accept and accept:IsA("TextButton") then
-		PrototypeGuiTheme.applyPrimaryButton(accept, true)
-		accept.TextSize = 14
-	end
-	if decline and decline:IsA("TextButton") then
-		PrototypeGuiTheme.applyDangerButton(decline)
-		decline.TextSize = 14
-	end
-end
-
 function PrototypeGuiTheme.ApplyScreen(gui: ScreenGui)
 	local main = gui:FindFirstChild("Main")
 	if main and main:IsA("GuiObject") then
@@ -459,61 +432,6 @@ function PrototypeGuiTheme.ApplyScreen(gui: ScreenGui)
 		ensureStroke(mapStage, 1, C.stroke)
 	end
 
-	local overlay = gui:FindFirstChild("VassalageOfferOverlay")
-	if overlay and overlay:IsA("GuiObject") then
-		overlay.BackgroundColor3 = C.overlay
-		overlay.BorderSizePixel = 0
-		ensureCorner(overlay, 8)
-		ensureStroke(overlay, 2, C.accentGold)
-		ensurePad(overlay, 12)
-		local header = overlay:FindFirstChild("Header")
-		if header and header:IsA("TextLabel") then
-			stylePanelTitle(header)
-			header.TextColor3 = C.accentGold
-			header.Text = "Vassalage offer"
-		end
-		local body = overlay:FindFirstChild("Body")
-		if body and body:IsA("TextLabel") then
-			styleBody(body)
-			body.TextColor3 = C.textPrimary
-		end
-		local accept = overlay:FindFirstChild("AcceptButton", true)
-		local decline = overlay:FindFirstChild("DeclineButton", true)
-		if accept and accept:IsA("TextButton") then
-			PrototypeGuiTheme.applyPrimaryButton(accept, true)
-			accept.TextSize = 15
-		end
-		if decline and decline:IsA("TextButton") then
-			PrototypeGuiTheme.applyDangerButton(decline)
-			decline.TextSize = 15
-		end
-	end
-
-	local dipOverlay = gui:FindFirstChild("DiplomacyOfferOverlay")
-	if dipOverlay and dipOverlay:IsA("GuiObject") then
-		dipOverlay.BackgroundColor3 = C.overlay
-		dipOverlay.BorderSizePixel = 0
-		ensureCorner(dipOverlay, 8)
-		ensureStroke(dipOverlay, 2, C.accentGold)
-		ensurePad(dipOverlay, 12)
-		local header = dipOverlay:FindFirstChild("Header")
-		if header and header:IsA("TextLabel") then
-			stylePanelTitle(header)
-			header.TextColor3 = C.accentGold
-			header.Text = "Diplomatic offer"
-		end
-		local accept = dipOverlay:FindFirstChild("AcceptButton", true)
-		local decline = dipOverlay:FindFirstChild("DeclineButton", true)
-		if accept and accept:IsA("TextButton") then
-			PrototypeGuiTheme.applyPrimaryButton(accept, true)
-			accept.TextSize = 15
-		end
-		if decline and decline:IsA("TextButton") then
-			PrototypeGuiTheme.applyDangerButton(decline)
-			decline.TextSize = 15
-		end
-	end
-
 	local toast = gui:FindFirstChild("ResultToast")
 	if toast and toast:IsA("GuiObject") then
 		toast.BackgroundColor3 = C.toast
@@ -561,19 +479,6 @@ function PrototypeGuiTheme.ApplyScreen(gui: ScreenGui)
 		end
 	end
 
-	local templates = gui:FindFirstChild("Templates")
-	if templates then
-		local offerCard = templates:FindFirstChild("OfferCard")
-		if offerCard and offerCard:IsA("Frame") then
-			styleOfferCard(offerCard)
-		end
-		local dipCard = templates:FindFirstChild("DiplomacyOfferCard")
-		if dipCard and dipCard:IsA("Frame") then
-			styleOfferCard(dipCard)
-		end
-
-	end
-
 	for _, inst in gui:GetDescendants() do
 		if inst:IsA("GuiObject") and not PRIMARY_PANELS[inst.Name] then
 			if inst.BorderSizePixel ~= 0 then
@@ -602,9 +507,6 @@ function PrototypeGuiTheme.ApplyScreen(gui: ScreenGui)
 			if header and header:IsA("TextLabel") then PrototypeGuiTheme.applyText(header, "Heading") end
 		end
 	end
-	local overview = gui:FindFirstChild("RealmOverviewOverlay")
-	local overviewPanel = overview and overview:FindFirstChild("Panel")
-	if overviewPanel and overviewPanel:IsA("GuiObject") then PrototypeGuiTheme.applyPanel(overviewPanel) end
 	local victory = gui:FindFirstChild("VictoryOverlay")
 	local victoryPanel = victory and victory:FindFirstChild("Panel")
 	if victoryPanel and victoryPanel:IsA("GuiObject") then

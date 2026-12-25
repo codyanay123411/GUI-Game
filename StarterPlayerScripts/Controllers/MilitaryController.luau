@@ -90,10 +90,7 @@ function MilitaryController.Start()
 	retiredCommitBox.Visible = false; retiredCommitBox.Active = false; retiredCommitBox.TextEditable = false
 	local bar: any
 	local lockButton = panel:WaitForChild("LockButton") :: TextButton
-	local mapStage = gui:WaitForChild("MapStage") :: Frame
-	local battleBanner = mapStage:WaitForChild("BattleBanner") :: TextLabel
 	local News = require(script.Parent.MatchNews)
-	local Device = require(script.Parent.DeviceController)
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("MilitaryClientEvent") :: RemoteEvent
@@ -406,7 +403,6 @@ function MilitaryController.Start()
 			commitBody.Text = ""
 			bar.Root.Visible = false
 			lockButton.Visible = false
-			battleBanner.Visible = false
 			PrototypeGuiTheme.applyPrimaryButton(lockButton, false)
 			lockButton.Active = false
 			return
@@ -438,7 +434,6 @@ function MilitaryController.Start()
 			lockButton.Visible = false
 			lockButton.Active = false
 			PrototypeGuiTheme.applyPrimaryButton(lockButton, false)
-			battleBanner.Visible = false
 			commitBody.Text = formatLastBattle(result)
 		end
 
@@ -448,7 +443,6 @@ function MilitaryController.Start()
 			lockButton.Visible = false
 			lockButton.Active = false
 			PrototypeGuiTheme.applyPrimaryButton(lockButton, false)
-			battleBanner.Visible = false
 			commitBody.Text = message
 		end
 
@@ -592,11 +586,6 @@ function MilitaryController.Start()
 		lockButton.Active = canLock or canRide
 		PrototypeGuiTheme.applyPrimaryButton(lockButton, lockButton.Active)
 
-		local showBattle = war.phase == "present"
-		battleBanner.Visible = showBattle and not shell.Visible and not Device.New(gui)
-		if showBattle then
-			battleBanner.Text = (war.targetDisplayName or "Battle") .. ": " .. (if war.visualResult and war.visualResult.winner == "Defender" then "attack beaten back" else "attackers won")
-		end
 	end
 
 	gui:GetAttributeChangedSignal("MatchEnded"):Connect(render)
@@ -732,7 +721,6 @@ function MilitaryController.Start()
 	end)
 
 	MatchIntent.OnChanged(function()
-		battleBanner.Visible = false
 		for _, edit in edits do edit.token = (edit.token or 0)+1;edit.flight = nil end
 		edits, lastBattleByTerritory, lastBattleTokenByTerritory, wars = {}, {}, {}, {}
 		recruitFlight = nil;recruitStatus = "";recruitSequence = 0;recruitPercent = 25

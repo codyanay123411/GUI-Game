@@ -10,19 +10,7 @@ local Scope = require(script.Parent.MapScope)
 local Places = require(script.Parent.ScreenPlaces)
 local Corner = {}
 
--- To move it, change only this. `side` is which corner of the map window it sits in (0 left or top, 1 right or bottom),
--- `gap` how far from that corner, `width` how wide. It gives way to the sent-army line by itself.
-type Spot = { side: Vector2, gap: Vector2, width: number }
-local SPOTS: { [string]: Spot } = {
-	Computer = { side = Vector2.new(1, 1), gap = Vector2.new(8, 8), width = 240 },
-	Phone = { side = Vector2.new(0, 0), gap = Vector2.new(4, 48), width = 150 },
-}
--- Never more than this share of the map window.
-local MOST = Vector2.new(0.32, 0.5)
-
 local shown: Frame? = nil
--- Top left on the new match screen, whatever the device.
-local topLeft = false
 -- Another box on the screen the map's marks and cards keep clear of: what waits for an answer. In screen pixels.
 Corner.Also = nil :: Rect?
 
@@ -39,9 +27,8 @@ function Corner.Avoid(at: Vector2, size: Vector2): Vector2
 	if not frame or not frame.Visible then return at end
 	local low, high = frame.AbsolutePosition - Vector2.one * 6, frame.AbsolutePosition + frame.AbsoluteSize + Vector2.one * 6
 	if at.X >= high.X or at.Y >= high.Y or at.X + size.X <= low.X or at.Y + size.Y <= low.Y then return at end
-	local side = if topLeft then Vector2.zero else SPOTS[if Device.IsPhone() then "Phone" else "Computer"].side
-	local across = Vector2.new(if side.X > 0.5 then low.X - size.X else high.X, at.Y)
-	local along = Vector2.new(at.X, if side.Y > 0.5 then low.Y - size.Y else high.Y)
+	-- It sits top left, so things move right of it or under it.
+	local across, along = Vector2.new(high.X, at.Y), Vector2.new(at.X, high.Y)
 	local window = (frame.Parent :: Frame):FindFirstChild("MapView") :: ViewportFrame
 	local top, bottom = window.AbsolutePosition.Y, window.AbsolutePosition.Y + window.AbsoluteSize.Y
 	if along.Y < top or along.Y + size.Y > bottom then return across end
@@ -108,43 +95,18 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 	function api.Outline(corners: { Vector2 }) seen = corners; draw() end
 	api.Colorize = paint
 
-	local army: GuiObject? = nil
 	local function layout()
-		local phone = Device.IsPhone()
-		local spot = SPOTS[if phone then "Phone" else "Computer"]
-		local area = window.AbsoluteSize
 		-- Off since the "touch the thing" GUI. The one switch that brings it back: the attribute CornerMap on Workspace.
-		frame.Visible = workspace:GetAttribute("CornerMap") == true and gui:GetAttribute("WaitingRoom") ~= true and gui:GetAttribute("InLobby") ~= true and not (phone and gui:GetAttribute("MenuOpen") == true)
-		local width = math.floor(math.min(spot.width * Theme.Presentation.UIScale, area.X * MOST.X, area.Y * MOST.Y * span.X / span.Y))
-		topLeft = Device.New(gui)
-		local places = if topLeft then Places.For(gui) else nil
-		if places then width = places.SmallMap.Width end
-		local size = Vector2.new(width, math.floor(width * span.Y / span.X))
-		local at = spot.side * (area - size) + spot.gap * (Vector2.one - spot.side * 2)
-		-- The Map / Walk switch goes above it in GUI step 6. Until then it has that place too.
-		if places then at = places.Switch.Min + gui.AbsolutePosition - window.AbsolutePosition
-		elseif army and army.Visible then
-			local low = army.AbsolutePosition - window.AbsolutePosition
-			if low.X + army.AbsoluteSize.X > at.X - 8 and low.X < at.X + size.X and low.Y < at.Y + size.Y and low.Y + army.AbsoluteSize.Y > at.Y then
-				at = Vector2.new(at.X, low.Y - size.Y - 8)
-			end
-		end
+		frame.Visible = workspace:GetAttribute("CornerMap") == true and gui:GetAttribute("WaitingRoom") ~= true and gui:GetAttribute("InLobby") ~= true
+		local place = Places.For(gui).SmallMap
+		local at = Vector2.new(place.Min.X, Places.For(gui).Switch.Min.Y) + gui.AbsolutePosition - window.AbsolutePosition
 		frame.Position = window.Position + UDim2.fromOffset(at.X, at.Y)
-		frame.Size = UDim2.fromOffset(size.X, size.Y)
-		-- How much of the map window's left side is taken, for notices on a phone.
-		gui:SetAttribute("CornerMapLeft", if frame.Visible and spot.side.X < 0.5 then at.X + size.X + 4 else 0)
+		frame.Size = UDim2.fromOffset(place.Width, math.floor(place.Width * span.Y / span.X))
 		draw()
 	end
-	local function watch(item: Instance)
-		if item.Name ~= "ArmyStatus" or not item:IsA("GuiObject") then return end
-		army = item
-		for _, property in { "Visible", "AbsoluteSize", "AbsolutePosition" } do scope.Connect(item:GetPropertyChangedSignal(property), layout) end
-	end
-	scope.Connect(stage.ChildAdded, watch)
-	for _, item in stage:GetChildren() do watch(item) end
 	scope.Connect(window:GetPropertyChangedSignal("AbsoluteSize"), layout)
 	scope.Connect(window:GetPropertyChangedSignal("Position"), layout)
-	for _, attribute in { "WaitingRoom", "InLobby", "MenuOpen", "NewPlaces" } do scope.Connect(gui:GetAttributeChangedSignal(attribute), layout) end
+	for _, attribute in { "WaitingRoom", "InLobby" } do scope.Connect(gui:GetAttributeChangedSignal(attribute), layout) end
 	scope.Connect(workspace:GetAttributeChangedSignal("CornerMap"), layout)
 	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(draw)
 	scope.Connect(Device.Changed.Event, layout)
@@ -158,7 +120,7 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 	end
 	frame.InputBegan:Connect(function(input)
 		if held or (input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch) then return end
-		if gui:GetAttribute("RealmOverviewOpen") or gui:GetAttribute("VictoryOverlayOpen") then return end
+		if gui:GetAttribute("VictoryOverlayOpen") then return end
 		held = input
 		press(input.Position)
 	end)

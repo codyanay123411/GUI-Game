@@ -87,7 +87,6 @@ function EconomyController.Start()
 	local landLine = Widgets.Progress(content, "RealmLand", 31)
 	local clockLine = Widgets.Line(content, "TimeLeft", 32)
 	local dropLine = Widgets.Line(content, "NextDrop", 33)
-	local bar = gui:WaitForChild("StrategyTopbar") :: Instance
 	local army: any = nil
 	local function renderRest()
 		if not panel.Visible then return end
@@ -104,12 +103,12 @@ function EconomyController.Start()
 			guardLine.Root.Visible = guards > 0; guardLine.Set("Castle guards", tostring(guards))
 			bonusNote.Visible = bonus ~= ""; bonusNote.Text = bonus
 		end
-		local held, needed = tonumber(bar:GetAttribute("DominationControlled")), tonumber(bar:GetAttribute("DominationRequired"))
+		local held, needed = tonumber(gui:GetAttribute("DominationControlled")), tonumber(gui:GetAttribute("DominationRequired"))
 		landLine.Root.Visible = needed ~= nil
 		if needed then
 			landLine.Set("Your realm's land", string.format("%s of %d", RulerWeight.Text(held or 0), needed), (held or 0) / math.max(1, needed), (held or 0) >= needed, "Land your vassals hold counts too.")
 		end
-		local clock = (tostring(bar:GetAttribute("MatchClock") or ""):gsub("^%s*·%s*", ""))
+		local clock = (tostring(gui:GetAttribute("MatchClock") or ""):gsub("^%s*·%s*", ""))
 		clockLine.Root.Visible = clock:find("left", 1, true) ~= nil and not over
 		clockLine.Set("Time left", (clock:gsub(" left$", "")))
 		local drop = gui:GetAttribute("NextLandDrop")
@@ -130,7 +129,7 @@ function EconomyController.Start()
 	end)
 	panel:GetPropertyChangedSignal("Visible"):Connect(renderRest)
 	gui:GetAttributeChangedSignal("NextLandDrop"):Connect(renderRest)
-	for _, attribute in { "DominationControlled", "DominationRequired", "MatchClock" } do bar:GetAttributeChangedSignal(attribute):Connect(renderRest) end
+	for _, attribute in { "DominationControlled", "DominationRequired", "MatchClock" } do gui:GetAttributeChangedSignal(attribute):Connect(renderRest) end
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("EconomyClientEvent") :: RemoteEvent

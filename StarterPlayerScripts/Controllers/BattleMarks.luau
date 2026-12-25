@@ -7,7 +7,6 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local View = require(ReplicatedStorage.Shared.Util.PlayerRelevantView)
 local Answers = require(script.Parent.MatchAnswers)
 local CornerMap = require(script.Parent.CornerMap)
-local Device = require(script.Parent.DeviceController)
 local Icons = require(script.Parent.ScreenIcons)
 local Look = require(script.Parent.ScreenLook)
 local Map = require(script.Parent.TerritoryMapController)
@@ -79,7 +78,7 @@ function Marks.Start()
 	end
 	local function refresh()
 		local shown: { [string]: boolean } = {}
-		local on = Device.New(gui) and gui:GetAttribute("MatchEnded") ~= true and gui:GetAttribute("VictoryOverlayOpen") ~= true and gui:GetAttribute("WaitingRoom") ~= true
+		local on = gui:GetAttribute("MatchEnded") ~= true and gui:GetAttribute("VictoryOverlayOpen") ~= true and gui:GetAttribute("WaitingRoom") ~= true
 		layer.Visible = on
 		local me: any = nil
 		for _, ruler in State.hierarchy.rulers or {} do if tonumber(ruler.userId) == player.UserId then me = ruler end end

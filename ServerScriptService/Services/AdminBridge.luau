@@ -71,7 +71,6 @@ function AdminBridge.HelpText(): string
 		";matchtime <minutes> — DEBUG jump to this many minutes into a match that has a time limit",
 		";flatmap [on|off] — show everyone in this server the old flat map, or the 3D one again",
 		";smallmap [on|off] — let weak devices in this server use the small copy of the 3D map, or give everyone the usual one",
-		";newscreens [on|off] — show everyone in this server the new match screen, or the old one again",
 		";fillmap [on|off] — DEBUG test rulers take all free land and keep the map full, so the next player to join picks a ruler to serve; off removes them",
 		";newserver [names] — make a new private server and go there, alone or with players you name (Name1,Name2); this match keeps running",
 		"All inspections are admin-only and remain available after match end. Mutations except restartmap are blocked after match end.",
@@ -558,12 +557,6 @@ function AdminBridge.Execute(actorUserId: number?, operation: string, a: any, b:
 		local allowed = if word == "" then workspace:GetAttribute("SmallMapCopy") == false else word == "on"
 		workspace:SetAttribute("SmallMapCopy", allowed)
 		return done(true, if allowed then "Weak devices here now use the small map copy." else "Everyone here now uses the usual 3D map.")
-	elseif op == "NewScreens" then
-		local word = if a == nil then "" else string.lower(tostring(a))
-		if word ~= "" and word ~= "on" and word ~= "off" then return done(false, "Use newscreens on or newscreens off.") end
-		local new = if word == "" then workspace:GetAttribute("NewScreens") ~= true else word == "on"
-		workspace:SetAttribute("NewScreens", new)
-		return done(true, if new then "Everyone here now sees the new screens." else "Everyone here now sees the old screens.")
 	elseif op == "FillMap" then
 		local word = if a == nil then "" else string.lower(tostring(a))
 		if word ~= "" and word ~= "on" and word ~= "off" then return done(false, "Use fillmap on or fillmap off.") end

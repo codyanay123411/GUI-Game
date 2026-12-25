@@ -9,7 +9,7 @@ local Places = require(script.Parent.ScreenPlaces)
 local C = Theme.Colors
 local Look = {}
 
-export type Choice = { text: string, gold: boolean?, off: boolean?, press: (() -> ())? }
+export type Choice = { text: string, gold: boolean?, off: boolean?, press: (() -> ())?, key: string? }
 -- Something to answer. `time` is what is left, already in words.
 export type Ask = { attack: boolean?, title: string, detail: string?, time: string, choices: { Choice }, next: string?, nextTime: string?, nextPress: (() -> ())? }
 export type Fact = { icon: string?, text: string, color: Color3? }
@@ -64,11 +64,14 @@ function Look.Paint(button: TextButton, gold: boolean?, off: boolean?)
 	Theme.applySecondaryButton(button, true)
 end
 -- `key` is shown on a computer only, small and faded after the word.
+local function withKey(words: string, key: string?): string
+	return if key then `{words}  <font size="{Theme.AppliedTextSize(11)}" transparency="0.35">{key}</font>` else words
+end
 function Look.Button(parent: Instance, words: string, gold: boolean?, press: (() -> ())?, key: string?): TextButton
 	local button = Instance.new("TextButton")
 	button.Name = (words:gsub("%W", ""))
 	button.RichText = true
-	button.Text = if key then `{words}  <font size="{Theme.AppliedTextSize(11)}" transparency="0.35">{key}</font>` else words
+	button.Text = withKey(words, key)
 	button:SetAttribute("BlocksMapInput", true)
 	Look.Paint(button, gold)
 	button.Parent = parent
@@ -87,6 +90,9 @@ function Look.Act(parent: Instance, name: string, press: () -> (), stacked: bool
 	local picture = Icons.Draw(button, "Info", C.ink)
 	local label = Look.Text(button, "Body", true)
 	label.Name = "Word"; label.RichText = true
+	local corner = Look.Text(button, "Body")
+	corner.Name = "Key"; corner.TextXAlignment = Enum.TextXAlignment.Left; corner.TextTransparency = 0.35; corner.Visible = false
+	corner.Position = UDim2.fromOffset(4, 1); corner.Size = UDim2.new(1, -8, 0, 13); corner.TextSize = 9
 	local shown: Act = { icon = "Info", text = "" }
 	local function arrange()
 		local size = button.AbsoluteSize
@@ -100,6 +106,8 @@ function Look.Act(parent: Instance, name: string, press: () -> (), stacked: bool
 		label.TextSize = base
 		label.Visible = words ~= ""
 		label.Text = if shown.key and not stacked and room - wide > scaled(24) then `{words}  <font size="{Theme.AppliedTextSize(10)}" transparency="0.35">{shown.key}</font>` else words
+		-- A tall button has its key in the corner.
+		corner.Visible = stacked == true and shown.key ~= nil; corner.Text = shown.key or ""; corner.TextColor3 = label.TextColor3
 		if stacked then
 			label.TextXAlignment = Enum.TextXAlignment.Center
 			picture.Position = UDim2.new(0.5, -mark // 2, 0, math.floor(size.Y * 0.09)); picture.Size = UDim2.fromOffset(mark, mark)
@@ -298,7 +306,7 @@ function Look.Ask(parent: Instance): (Frame, (ask: Ask, place: Rect, tall: numbe
 		for index, choice in ask.choices do
 			presses[index] = choice.press
 			if not buttons[index] then buttons[index] = Look.Button(panel, choice.text, choice.gold, function() local press = presses[index]; if press then press() end end) end
-			buttons[index].Text = choice.text
+			buttons[index].Text = withKey(choice.text, if flat then nil else choice.key)
 			Look.Paint(buttons[index], choice.gold, choice.off)
 		end
 		local pad, row = scaled(9), scaled(20)

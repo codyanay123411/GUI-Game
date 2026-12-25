@@ -126,8 +126,8 @@ Everything below this line is the agent's. A ticked box is built and pushed; "ch
 - [x] 5c. Small chat while walking
 - [x] 6a. Lobby and every pop-up in the same style
 - [x] 6b. Staff tools on a phone
-- [ ] 7a. Keys on a computer
-- [ ] 7b. Old GUI taken out
+- [x] 7a. Keys on a computer
+- [x] 7b. Old GUI taken out
 - [ ] T1. Smallest phone at the largest text, a normal phone, a computer
 - [ ] T2. A full match by touch only
 - [ ] T3. Several players: attacks, offers and votes at once
@@ -271,3 +271,9 @@ Added as they are made.
 - While you type a report or a warning on a phone, only the reason and Submit stay, above the keyboard.
 - A command run from Kohl's panel on a phone closes the panel, so its answer is not hidden behind it.
 - Moderation permissions change on the second press.
+
+**Computer keys, and the old GUI**
+- Tab opens People, C chat, R your page. F and G give the first and second answer to an alert. X or Esc closes what is open.
+- On a card, 1 to 9 press its buttons. V finds you, WASD moves the map, Q and E turn it, E presses the button in the war room.
+- Keys show only on a computer without a touch screen in use.
+- The old screens and the `;newscreens` command are gone, so there is one set to look after. Everything that lived only in Studio is in `ServerStorage.OldGuiBackup_20261225`; the scripts are in Git.

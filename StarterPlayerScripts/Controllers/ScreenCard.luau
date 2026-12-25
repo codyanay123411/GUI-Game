@@ -5,6 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Device = require(script.Parent.DeviceController)
 local Look = require(script.Parent.ScreenLook)
+local UserInputService = game:GetService("UserInputService")
+local NUMBERS = { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" }
 local Places = require(script.Parent.ScreenPlaces)
 local C = Theme.Colors
 local Card = {}
@@ -114,11 +116,11 @@ function Card.New(gui: ScreenGui, name: string)
 	end
 	function api.Hide() frame.Visible = false; spec = nil end
 	function api.IsOpen(): boolean return frame.Visible end
-	-- For the number keys.
-	function api.Press(index: number)
-		local action = if spec then spec.actions[index] else nil
-		if spec and action and not action.off then spec.press(action.id) end
-	end
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or not spec or not frame.Visible or UserInputService:GetFocusedTextBox() then return end
+		local action = spec.actions[table.find(NUMBERS, input.KeyCode.Name) or 0]
+		if action and not action.off then spec.press(action.id) end
+	end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	Device.Changed.Event:Connect(layout)
 	Theme.PresentationChanged.Event:Connect(layout)

@@ -118,7 +118,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	local active = false
 	local camera: any
 	camera = LandCamera.Start(land, viewport, rulerAt, function()
-		return active and gui.Enabled and not gui:GetAttribute("RealmOverviewOpen") and not gui:GetAttribute("VictoryOverlayOpen")
+		return active and gui.Enabled and not gui:GetAttribute("VictoryOverlayOpen")
 	end, function()
 		local level = camera.Level()
 		Sky.SetHeight(level)

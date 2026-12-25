@@ -16,7 +16,8 @@ local Device = require(script.Parent.DeviceController)
 local Look = require(script.Parent.ScreenLook)
 local Map = require(script.Parent.TerritoryMapController)
 local News = require(script.Parent.MatchNews)
-local Overview = require(script.Parent.RealmOverviewController)
+local Bindings = require(ReplicatedStorage.Shared.Config.PresentationBindings)
+local Context = require(script.Parent.MapContextController)
 local Places = require(script.Parent.ScreenPlaces)
 local RealmColors = require(ReplicatedStorage.Shared.Config.RealmColors)
 local Room = require(script.Parent.WarRoomController)
@@ -42,7 +43,6 @@ function Screen.Start()
 	local player = Players.LocalPlayer
 	local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
 	local gui = playerGui:WaitForChild("HierarchyPrototypeGui") :: any
-	local top = gui:WaitForChild("StrategyTopbar") :: Frame
 
 	local screen = Instance.new("ScreenGui")
 	screen.Name = "MatchScreen"; screen.ResetOnSpawn = false; screen.DisplayOrder = 21; screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -62,7 +62,7 @@ function Screen.Start()
 	-- What covers the map and closes with one press.
 	local function windows(): { GuiObject }
 		local list = {}
-		for _, name in { "RealmOverviewOverlay", "DevicePicker", "AdminInspectPanel" } do
+		for _, name in { "DevicePicker", "AdminInspectPanel" } do
 			local item = gui:FindFirstChild(name)
 			if item and item.Visible then table.insert(list, item) end
 		end
@@ -98,7 +98,7 @@ function Screen.Start()
 	end
 	local function closeWindows(): boolean
 		local open = windows()
-		for _, item in open do if item.Name == "RealmOverviewOverlay" then Overview.SetOpen(false) else item.Visible = false end end
+		for _, item in open do item.Visible = false end
 		return #open > 0
 	end
 	-- What was open when "Choose troops" took its place. It comes back afterwards, typed words and all.
@@ -152,7 +152,7 @@ function Screen.Start()
 	lineButton()
 	local people, setPeople = Look.Act(screen, "People", function() open("Realm") end, true, true)
 	local chat, setChat = Look.Act(screen, "Chat", function() open("Communications") end, true, true)
-	local crest, setCrest = Look.Act(screen, "Crest", function()
+	local function pressCrest()
 		-- The lobby has nothing under your crest but your settings.
 		if lobby() then
 			if not closeWindows() then Device.Open() end
@@ -160,7 +160,8 @@ function Screen.Start()
 			return
 		end
 		open("Titles")
-	end, true, true)
+	end
+	local crest, setCrest = Look.Act(screen, "Crest", pressCrest, true, true)
 	-- Your own badge, as it is on the map.
 	local badge = Instance.new("TextLabel")
 	badge.Name = "Badge"; badge.AnchorPoint = Vector2.new(0.5, 0); badge.Position = UDim2.fromScale(0.5, 0.14); badge.Size = UDim2.fromScale(0.46, 0.46)
@@ -225,7 +226,7 @@ function Screen.Start()
 	end)
 
 	-- Answer now.
-	type Card = { frame: Frame, set: (Look.Ask, Rect, number, boolean?) -> number, id: string?, since: number, first: (() -> ())? }
+	type Card = { frame: Frame, set: (Look.Ask, Rect, number, boolean?) -> number, id: string?, since: number, first: (() -> ())?, presses: { () -> () }? }
 	local cards: { Card } = {}
 	local function card(index: number): Card
 		local made = cards[index]
@@ -270,10 +271,10 @@ function Screen.Start()
 		local away = tonumber(gui:GetAttribute("MilitaryCommitted")) or 0
 		local list: { Look.Fact } = { { icon = "Gold", text = number("PersonalGold", "PersonalGoldIncome") },
 			{ icon = "Troops", text = tostring(gui:GetAttribute("MilitaryAvailable") or "—") .. (if away > 0 then " +" .. away else "") } }
-		local clock = (tostring(top:GetAttribute("MatchClock") or ""):gsub("^%s*·%s*", ""):gsub(" left$", ""))
+		local clock = (tostring(gui:GetAttribute("MatchClock") or ""):gsub("^%s*·%s*", ""):gsub(" left$", ""))
 		if over then clock = "Ended" end
 		if clock ~= "" then table.insert(list, { icon = "Clock", text = clock }) end
-		local held, needed = top:GetAttribute("DominationControlled"), top:GetAttribute("DominationRequired")
+		local held, needed = gui:GetAttribute("DominationControlled"), gui:GetAttribute("DominationRequired")
 		table.insert(list, { icon = "Flag", color = C.accentGold, text = (if held then RulerWeight.Text(held :: number) else "—") .. (if phone then "/" else " of ") .. tostring(needed or "—") .. (if phone then "" else " land") })
 		return list
 	end
@@ -313,9 +314,11 @@ function Screen.Start()
 		end
 		line(list, at.Line)
 		local page, mine = gui:GetAttribute("SelectedSystem"), me()
-		setPeople({ icon = "People", text = "People", gold = page == "Realm" or gui:GetAttribute("RoomPanel") == "People" })
-		setChat({ icon = "Chat", text = "Chat", gold = page == "Communications" })
-		setCrest({ icon = "None", text = "You", gold = page == "Titles" })
+		-- Keys are shown to whoever has a keyboard.
+		local computer = not phone and not Device.UsesTouch()
+		setPeople({ icon = "People", text = "People", gold = page == "Realm" or gui:GetAttribute("RoomPanel") == "People", key = if computer then "Tab" else nil })
+		setChat({ icon = "Chat", text = "Chat", gold = page == "Communications", key = if computer then Bindings.Chat.Name else nil })
+		setCrest({ icon = "None", text = "You", gold = page == "Titles", key = if computer then Bindings.You.Name else nil })
 		Places.Put(people, at.People); Places.Put(chat, at.Chat); Places.Put(crest, at.Crest)
 		unread.Visible = gui:GetAttribute("UnreadMessages") == true and page ~= "Communications"
 		-- Before a match it has the color your ruler wears in the war room.
@@ -349,12 +352,16 @@ function Screen.Start()
 		for index = 1, showing do
 			local item, slot = items[index], card(index)
 			if slot.id ~= item.id then slot.id = item.id; slot.since = os.clock() end
-			local choices = {}
-			for _, choice in item.choices do
-				table.insert(choices, { text = choice.text, gold = choice.gold, off = choice.off, press = function()
-					if os.clock() - slot.since > SETTLE and choice.press then choice.press() end
-				end })
+			local choices, presses = {}, {}
+			for order, choice in item.choices do
+				local function press()
+					if os.clock() - slot.since > SETTLE and choice.press and not choice.off then choice.press() end
+				end
+				presses[order] = press
+				table.insert(choices, { text = choice.text, gold = choice.gold, off = choice.off, press = press,
+					key = if not computer then nil elseif order == 1 then Bindings.Answer.Name elseif order == 2 then Bindings.Refuse.Name else nil })
 			end
+			slot.presses = presses
 			local ask: Look.Ask = { attack = item.attack, title = if folded then item.brief or item.title else item.title, detail = item.detail, time = timeLeft(item), choices = choices }
 			local behind = #items - showing
 			if index == showing and behind > 0 then
@@ -402,33 +409,11 @@ function Screen.Start()
 		end
 	end
 
-	local function follow()
-		local wanted = Device.NewScreens()
-		if wanted == live then return end
-		live = wanted
-		screen.Enabled = wanted
-		aside = nil
-		gui:SetAttribute("MapKey", nil)
-		if wanted then
-			gui:SetAttribute("MenuOpen", false)
-			News.Clear()
-			render()
-		else
-			CornerMap.Also = nil
-			lowerCommand(nil, 0)
-			table.clear(pending); table.clear(missed)
-		end
-		gui:SetAttribute("NewPlaces", wanted)
-		Device.Changed:Fire()
-		refresh()
-	end
-	workspace:GetAttributeChangedSignal("NewScreens"):Connect(follow)
 	for _, attribute in { "WaitingRoom", "InLobby", "RoomPanel" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
 	-- Nothing said in one place is news in the next.
 	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(function() table.clear(pending); table.clear(missed); aside = nil end)
 	for _, attribute in { "PersonalGold", "PersonalGoldIncome", "PersonalPrestige", "PrestigePerMinute", "MilitaryAvailable", "MilitaryCommitted", "MatchEnded",
-		"UnreadMessages", "RealmOverviewOpen", "MilitaryContextMode", "TitleReady" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
-	for _, attribute in { "DominationControlled", "DominationRequired", "MatchClock" } do top:GetAttributeChangedSignal(attribute):Connect(refresh) end
+		"UnreadMessages", "MilitaryContextMode", "TitleReady", "DominationControlled", "DominationRequired", "MatchClock" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
 	gui.ContextWorkflowPanel:GetAttributeChangedSignal("ContextOpen"):Connect(refresh)
 	gui.VictoryOverlay:GetPropertyChangedSignal("Visible"):Connect(refresh)
 	gui.DevicePicker:GetPropertyChangedSignal("Visible"):Connect(refresh)
@@ -441,12 +426,25 @@ function Screen.Start()
 		front = nil
 		refresh()
 	end)
+	-- One step back: a window, the big map, a page, then a card.
+	local function closeOne()
+		if gui.VictoryOverlay.Visible then gui.VictoryOverlay.Visible = false; return end
+		if not closeWindows() and not Room.CloseMap() and not Strategy.Back() then Context.CloseCard() end
+	end
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode == Enum.KeyCode.Escape and not processed and live and not closeWindows() and not Room.CloseMap() then Strategy.Back() end
+		if processed or UserInputService:GetFocusedTextBox() then return end
+		local key = input.KeyCode
+		if key == Bindings.Close or key == Enum.KeyCode.Escape then closeOne()
+		elseif key == Bindings.People and people.Visible then open("Realm")
+		elseif key == Bindings.Chat and chat.Visible then open("Communications")
+		elseif key == Bindings.You and crest.Visible then pressCrest()
+		elseif (key == Bindings.Answer or key == Bindings.Refuse) and cards[1] and cards[1].frame.Visible then
+			local press = (cards[1].presses or {})[if key == Bindings.Answer then 1 else 2]
+			if press then press() end
+		end
 	end)
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
-		if not live then return end
 		elapsed += dt
 		if elapsed < 0.25 then return end
 		-- A message's time runs only while it can be read.
@@ -461,7 +459,10 @@ function Screen.Start()
 		glow.Transparency = if Theme.Presentation.AnimationsEnabled then 0.35 + 0.35 * math.sin(os.clock() * 4) else 0.2
 		render()
 	end)
-	follow()
+	live = true
+	screen.Enabled = true
+	News.Clear()
+	render()
 end
 
 -- For tests: what is wrong on the screen right now, and the share of it that is covered.
