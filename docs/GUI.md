@@ -16,6 +16,7 @@ Every action is about **land, a person, or you**, so there is no menu. You touch
 - **You:** the crest. Title, Find me, Settings, Leave.
 - **An alert:** everything waiting for an answer goes through `MatchAnswers`, most urgent first, with a count. Nothing runs out without a Missed line.
 - **A short message** goes through `MatchNews`, never your own box.
+- **Fog.** A screen may only show what the server sent. Land, a person or defenders nobody told us about say "Unknown" or "Out of sight", never a guess and never a blank. Land rows have `hidden`, people have `unknown`.
 - Dragging is never the only way: tapping the land and pressing the button does the same.
 - The switch for the old corner map is the Workspace attribute `CornerMap`.
 

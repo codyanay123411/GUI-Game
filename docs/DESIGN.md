@@ -168,7 +168,7 @@ History: [beaten players spec](superpowers/specs/2026-12-16-beaten-players-desig
 
 **What lords tell you**
 - One short line to their direct liege when they finish or repair a building, or their army is full: at most one every 2 minutes per lord.
-- One line when a rival ruler comes to stand next to their province: "Varren (AI): Bryn (AI) is near Riverholt." At most one every 2 minutes per lord. Where rulers stand is public anyway.
+- One line when a rival ruler comes to stand next to their province: "Varren (AI): Bryn (AI) is near Riverholt." At most one every 2 minutes per lord. Only when the lord's realm can see them.
 
 **Loyalty**
 - Loyalty runs 0 to 100 and starts at 70. The liege sees a word and the main reason: **Loyal** (60+), **Uneasy** (30 to 59), **Disloyal** (under 30).
@@ -312,9 +312,48 @@ Vale's 32 provinces form 8 named regions of 4.
 
 History: [regions design](superpowers/specs/2026-12-16-regions-design.md), [ruling](log/DECISIONS.md#2026-12-16--regions-sit-beside-the-ranks), [old design: economy](archive/2026-12/GAME_DESIGN.md#economy--resources-v01)
 
+## Fog of war
+
+You see what is near your own. Everything else is bare land: the hills, trees and roads, slightly greyer, with nothing on it. Nobody's device is ever sent what it can't see. On in every match since 2026-12-25; `;fog off` turns it off for the whole server without ending the match.
+
+**How far you see**, as shares of a province's size, so it fits any map:
+
+| | Share of a province | On the Vale |
+| --- | --- | --- |
+| Your land, past its border, and out to sea | 0.58 | 60 |
+| Your ruler, and any army or ship of yours | 1.16 | 120 |
+| A province with a castle of level 3, 4 or 5, on top | +0.15, +0.19, +0.24 | +15, +20, +25 |
+
+**Who shares it.** One realm sees everything the realm sees, vassals without land included. Two allied rulers, and everyone below them, also see what the other's realm sees, but not what it gets from its other allies. A pact shares nothing.
+
+- A broken alliance keeps the shared view for its last minute. A betrayal ends it for both sides the moment the betrayer arrives. Beaten, or swearing to a ruler: you join their view at once.
+- Someone waiting for land sees bare land only.
+- When the winner is shown the fog lifts for everyone, and the replay shows everything.
+
+**On the map.** The edge is soft. Buildings, rulers and armies show whole or not at all, and fade in half a second. Borders and colors stop at the edge. Names in the fog are small and grey. The camera stays over what you can see, zooms out until all of it is on screen, and glides to the nearest place in view if yours goes dark.
+
+**What you are told**
+
+| About | You get |
+| --- | --- |
+| Land in the fog | Its name, its region, "Out of sight", and Attack only if you really can (by sea). Who holds it and what defends it: Unknown |
+| A player you can't see | Their name and "Unknown". You can message them and make offers |
+| An AI ruler you can't see | Nothing; they are not on the list |
+| Land counts of other realms | Only the land you see: "2 provinces in sight" |
+| An enemy army near your land | "An army is close to Ironlea", at most every 45 seconds for one army |
+| Ships coming for your land | "Ships are sailing for Ironlea." Who it is only when you see the ship |
+| Somebody else's trip | Only the part in view, never where to or when |
+| A battle | Its result, if you, your realm or an ally fought in it, or if you see the place |
+| The next ruler to win | Their name and islands, two minutes before. The one thing the fog never hides |
+| An island held | Public |
+
+**Watch in playtests:** there is no limit on allies, so a ruler with many of them sees most of the map.
+
+History: [fog design](superpowers/specs/2026-12-24-fog-of-war-design.md), [the edge](superpowers/specs/2026-12-25-fog-edge-test.md), [Request with every choice](superpowers/specs/2026-12-25-devices-models-and-fog.md#choices-made-for-cody), [ruling](log/DECISIONS.md#2026-12-25--one-gui-on-every-device-a-better-ship-and-capital-and-all-of-fog-of-war)
+
 ## Ruler travel and being there
 
-Every ruler is somewhere on the map, and their troops are with them, except an army they sent out. Everyone can see where every ruler and every sent army is. Nobody can see another ruler's troop count; an army shows only its size group (under 150, 150 to 399, 400 to 799, 800 or more), whether it was sent or its ruler is leading it. The group stays as it was when the army set out.
+Every ruler is somewhere on the map, and their troops are with them, except an army they sent out. You see the rulers and armies the [fog](#fog-of-war) lets you see. Nobody can see another ruler's troop count; an army shows only its size group (under 150, 150 to 399, 400 to 799, 800 or more), whether it was sent or its ruler is leading it. The group stays as it was when the army set out.
 
 A ruler riding to betray their liege, or to help an ally in a battle, shows their army too, though they pick their troops only on arrival. The group is that of all the troops they have ready when they set out. [Ruling](log/DECISIONS.md#2026-12-24--army-fixes-and-a-new-plan-for-the-missing-land).
 
@@ -673,7 +712,7 @@ There is one way to win: your realm holds enough of the map. On Vale that is 23 
 - AI rulers can't win.
 - Allies don't share a win. Only one realm wins.
 
-**What players see.** The line at the top shows the time left and the land needed. Press it for the next drop. Two minutes before each drop everyone is told the new number, or, if a realm already has enough for it: "Vee wins in 2 minutes unless someone takes their land!"
+**What players see.** The line at the top shows the time left and the land needed. Press it for the next drop. Two minutes before each drop everyone is told the new number, or, if a realm already has enough for it: "Vee wins in 2 minutes unless someone takes their land! Their land is in Westreach." (on a map with one island, the region)
 
 **The end.** The match ends once. Attacks, building, recruiting and deals all stop. For three seconds the winner's name stands over the final map: Victory for the winning ruler, Realm Victory for their vassals and Defeat for everyone else. Then everyone is back in the war room.
 
@@ -785,7 +824,7 @@ Words only; nothing else about them changed.
 - When you take one of their provinces in battle, you are told: "Bryn (AI) wants Northvale back."
 - When they claim empty land next to yours: "Perrin (AI) claimed Ironlea, next to your land."
 - Each AI ruler says at most one such line every 5 minutes.
-- When an AI ruler loses their last province, everyone is told: "Kestrel (AI)'s realm has fallen to Vee."
+- When an AI ruler loses their last province, everyone who can see it is told: "Kestrel (AI)'s realm has fallen to Vee."
 
 History: [AI rulers on the map design](superpowers/specs/2026-12-16-ai-rulers-on-the-map-design.md), [AI deals design (turned down)](superpowers/specs/2026-12-16-ai-deals-design.md), [Be there to act design](superpowers/specs/2026-12-16-be-there-to-act-design.md), [Lobby design](superpowers/specs/2026-12-16-lobby-design.md), [AI rulers start on the map](log/DECISIONS.md#2026-12-16--ai-rulers-start-on-the-map), [AI stays where it is](log/DECISIONS.md#2026-12-16--ai-stays-where-it-is-players-are-the-game), [AI Simulation](archive/2026-12/GAME_DESIGN.md#ai-simulation)
 
@@ -796,7 +835,7 @@ All chats are behind the Chat button. Roblox filters all text, and Roblox's own 
 | Chat | Who can read it |
 | --- | --- |
 | **Waiting room** | Everyone in the match, before it starts |
-| **Diplomatic** | Public. Rulers of realms up to 2 realms away from the sender |
+| **Diplomatic** | Public, fog or not; the speaker's title and color show only if you can see them. Rulers of realms up to 2 realms away from the sender |
 | **Council** | A ruler and their direct vassals. You can be in your liege's council and have your own |
 | **Allies** | The two rulers of one alliance. Each alliance has its own chat |
 | **Direct** | Two rulers whose own provinces share a border |
@@ -906,6 +945,7 @@ Design: [sound design](superpowers/specs/2026-12-20-sound-design.md). Sounds cho
 | `;matchtime <minutes>` | Jumps a timed match's clock |
 | `;newserver [names]` | Opens a new match with you as host and brings the named players. Only friends can find it |
 | `;flatmap on/off` | Switches everyone in the server between the flat map and the 3D map |
+| `;fog on/off` | Fog of war for the whole server. On unless switched off; the match goes on |
 | `;smallmap on/off` | Lets weak devices use the small copy of the map, or not. On unless switched off |
 
 **Servers list.** Rows say Lobby or Match, and waiting, playing or ended. Join works on every row.

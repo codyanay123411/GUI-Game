@@ -35,3 +35,26 @@ Every coast against every coast, old way and new way compared. Not one route cha
 | Test map (462 pairs, 172 routes) | 6.85 seconds | 1.14 |
 
 Not measured: a phone, and a map of 96 provinces.
+
+## In the finished game
+
+Real pictures from a match in Studio, with fog on.
+
+![Close and zoomed out, computer and phone](images/2026-12-25-fog-game.jpg)
+![A ruler sailing out](images/2026-12-25-fog-ship.jpg)
+![Cards, dragging and the flat map](images/2026-12-25-fog-screens.jpg)
+
+**Speed, before and after.** The Vale in Studio on Cody's PC with four AI rulers. Thousandths of a second for each frame, less is better.
+
+| | Before | With fog |
+| --- | --- | --- |
+| The match is ready after pressing Play | 5.49 s | 5.50 s |
+| Our map work, zoomed out | 0.20 | 0.27 |
+| Our map work, close | 0.34 | 0.30 |
+| Our map work, close, map moving | 9.12 | 9.21 |
+| Drawing (processor), close | 5.37 | 5.95 |
+| Drawing (graphics card), close | 1.23 | 2.48 |
+| Weak-phone map, zoomed out: our work and drawing | 0.20 and 5.76 | 0.17 and 5.33 |
+| Weak-phone map, close: our work and drawing | 0.30 and 5.27 | 0.24 and 4.91 |
+
+The two close pictures were not in the same window size or over the same buildings, so the drawing numbers can only be compared roughly. While a ruler sailed and the camera followed, our work was 6.6 on average. The server needs about a quarter of a thousandth of a second to work out who sees what, 3.2 at worst, five times a second.

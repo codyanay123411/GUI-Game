@@ -136,7 +136,8 @@ Every module in `ServerScriptService/Services`. The match and lobby modules are 
 | `LandGrantService` | Land offers to player vassals and who gave each province | `Offer`, `Accept`, `Decline`, `Cancel`, `GetGiver` |
 | `LandlessJoinService` | The choice a player makes when they join with no free land: the list, the 30-second pick, waiting for land. Remotes `JoinServerEvent`, `JoinClientEvent` | `Choose`, `Shown`, `GetForPlayer`, `DebugFill` (tester, via `AdminBridge`) |
 | `LandPurchaseService` | A ruler buying a vassal's province, by council vote when rule is shared; and taking back an AI lord's province for the same price | `Buy`, `TakeBack`, `GetPrice` |
-| `RulerTravelService` | Every ruler's position and trip. Public; no troop numbers | `MustGo`, `Go`, `March`, `IsPresent`, `GetPosition`, `EnterBattle`, `Sail`, `EndBattle`, `LeaveBattle` |
+| `SightService` | Fog of war. Every state message about others passes through it: it works out what each player sees and sends only that. `FILTERS` has one function for each kind of state. A new message about another ruler or their land must go through here | `Publish`, `Knows`, `KnowsLand`, `Sees`, `SeesFigure`, `SeesShip`, `Follows`, `SetOn`, `IsOn` |
+| `RulerTravelService` | Every ruler's position and trip. Sent only through `SightService`; no troop numbers | `MustGo`, `Go`, `March`, `IsPresent`, `GetPosition`, `EnterBattle`, `Sail`, `EndBattle`, `LeaveBattle` |
 
 **War**
 
@@ -223,6 +224,8 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapDrawDistance` | Tests how far this device really draws, with small balls inside `CampaignMap` |
 | `MapSmallLand` | Builds the small copy's ground from flat plates |
 | `CornerMap` | The small map, off unless Workspace has the attribute `CornerMap` |
+| `MapFog` | Where this player can see, from what the server sent: `At`, `Share`, `FigureShare`, `Nearest`, `Box`. Everything that draws over the map asks this. It hides nothing by itself |
+| `MapFogGround` | Repaints only the ground that changed, a few squares a frame (2 ms at most) |
 | `MapScope` | Everything drawn or listening for one map, so a new map can clear it all away |
 | `MapSheet` | A whole map drawn flat in one picture, any shape: the corner map, the war room's wall, and that map filling the screen |
 | `RoomView` | The inside of any room: fade, camera, light, thumbstick |
@@ -371,13 +374,13 @@ All in `ReplicatedStorage.Remotes`. A pair is `<Name>ClientEvent` (client reques
 
 ## The 3D campaign map
 
-Presentation only, built on each client from map data; the server sends nothing extra.
+Presentation only, built on each client from map data. Where the player can see comes from `MapFog`; what is out of view was never sent.
 
 | Step | Module | Notes |
 | --- | --- | --- |
 | Shape | `MapLandShape` | Heights, coast, province cells, scenery and building spots, ship lanes. Deterministic, so every client agrees. 2 studs per map unit, far from the world origin. `ToWorld`/`ToMap`, `ProvinceAt`, `ModelTurn` |
 | Tracks | `MapTracks` | A bent track for every leg `TravelPath` allows. The server times trips on straight lines; a rider is the same share of the way along the track |
-| Ground | `MapLand` | Terrain, sea, scenery from `MapScenery`. Terrain material slots 23–61 are province colors (so at most 39 provinces), 62 sand, 63 tracks |
+| Ground | `MapLand` | Terrain, sea, scenery from `MapScenery`. Terrain material slots 23–58 are province colors (so at most 36 provinces), 59–61 bare land in the fog, 62 sand, 63 tracks |
 | View | `MapViewLand` / `MapViewFlat` | Same functions, so nothing else asks which is showing |
 | Camera | `MapLandCamera` | Aims at the middle of the map window even when a panel covers part of the screen |
 | Marks | `MapLandMarks` | Borders, selection, battles (from actor-scoped Military results only) |

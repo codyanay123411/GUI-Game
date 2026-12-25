@@ -106,16 +106,16 @@ Ticked when done, checked and pushed.
 - [x] 2.4 Pictures of both next to the current ones, phone and computer (no upload)
 
 **Part 3: fog**
-- [ ] 3.1 Speed and loading measured before
+- [x] 3.1 Speed and loading measured before
 - [x] 3.2 Edge test: more than one way, both maps, pictures and speed
-- [ ] 3.3 Bigger maps plan, steps 1 and 2
-- [ ] 3.4 The server's view for each player, and only that is sent
-- [ ] 3.5 `;fog on` and `;fog off`
-- [ ] 3.6 The map: ground, borders, buildings, rulers, armies, names, fading
-- [ ] 3.7 The camera's limits
-- [ ] 3.8 Screens and messages: the design's table, with the changes above
-- [ ] 3.9 Allies, vassals, betrayal, sea, warnings, the end of the match
-- [ ] 3.10 Cheating test with several players, every case in the message
+- [x] 3.3 Bigger maps plan, steps 1 and 2
+- [x] 3.4 The server's view for each player, and only that is sent
+- [x] 3.5 `;fog on` and `;fog off`
+- [x] 3.6 The map: ground, borders, buildings, rulers, armies, names, fading
+- [x] 3.7 The camera's limits
+- [x] 3.8 Screens and messages: the design's table, with the changes above
+- [x] 3.9 Allies, vassals, betrayal, sea, warnings, the end of the match
+- [x] 3.10 Cheating test with several players, every case in the message
 - [ ] 3.11 A full match at normal speed with AI rulers
 - [ ] 3.12 Speed and loading measured after
 - [ ] 3.13 Everything from before still works
@@ -144,3 +144,16 @@ Filled in as they come up.
 **Part 3**
 
 - The fog's edge: scattered squares on the strong map, a smooth fade on the weak-phone map. [The test, with pictures](2026-12-25-fog-edge-test.md).
+- Beaches and roads keep their colour in the fog. Only grass, forest and rock ground turn greyer, because Roblox has no colours left for more.
+- Things are sent a little before they show: a strip of 20 map units at the edge, so they can fade in. A cheater could see that strip and nothing past it.
+- Of a stranger's trip you get the piece of road they are on and a moment ahead, or about 3.5 seconds of sea. A stranger's ship is drawn on a straight line for that piece, so it can cut a cape a little.
+- "An army is close" comes at most every 45 seconds for one army and one realm.
+- Land in the fog shows an Attack button only when the server says yes. While you drag your ruler, land you could reach by sea lights up from the map alone, and the attack page says "You can't attack here." if a deal forbids it. It never says who.
+- Attacking land in the fog starts the slider at half your army, because nobody can say what is needed.
+- A stranger you can see shows "2 provinces in sight", never their real count, and never who they rule over elsewhere.
+- Your own ships don't know who defends land in the fog until they see it.
+- Which people belong to a group chat was readable on every device before. Now everyone is a member of every group chat and the server decides who hears each message. Direct chats still show who shares a border with whom; Roblox needs those members to be right.
+- Testers with the observer window still see everything in its logs. There is no separate "staff see all"; that is `;fog off`.
+- Zooming keeps its feel but stops when all you can see is on screen. Only then may the middle of the screen be between two places.
+- A map can have at most 36 provinces with this ground, 3 fewer than before. The Vale has 32. A bigger map needs steps 3 to 5 of the bigger maps plan anyway.
+- The flat map cuts a half-seen province straight, and its colour stops there. Its zoom is as before.

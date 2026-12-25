@@ -17,8 +17,9 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 5. **The war room, the GUI and the win screen.** All built, waiting for Cody's bulk test with friends. [Room](superpowers/specs/2026-12-24-war-room-design.md), [win screen](superpowers/specs/2026-12-24-win-screen-design.md).
    - **The ruler character** is approved, uploaded and in the waiting room. [Pictures](superpowers/specs/2026-12-24-ruler-character.md).
    - **The touch-the-thing GUI.** Built in full on 2026-12-25 and on for everyone; the old one is gone. [Cody's words, the table and the choices](superpowers/specs/2026-12-25-touch-the-thing-gui.md). It replaced the phone-first design.
-   - **Room for maps of 100 provinces.** Steps 1 and 2 are approved and done with the fog edge test. Steps 3 to 5 wait until Cody wants a big map. [Plan](superpowers/specs/2026-12-24-bigger-maps-plan.md).
-   - **Fog of war**, next, once Cody has tried the GUI and the win screen and says go. Approved. It starts with the edge test, shown to Cody before anything else. [Design](superpowers/specs/2026-12-24-fog-of-war-design.md).
+   - **Room for maps of 100 provinces.** Steps 1 and 2 are done: ship routes are 4 to 6 times faster, and only the changed part of the ground is repainted. Steps 3 to 5 wait until Cody wants a big map. [Plan](superpowers/specs/2026-12-24-bigger-maps-plan.md).
+   - **Fog of war.** Built on 2026-12-25 and on in every match, waiting for Cody's test. [Rule](DESIGN.md#fog-of-war), [design](superpowers/specs/2026-12-24-fog-of-war-design.md).
+   - **A new Capital and ship.** Models finished; not uploaded and not in the game until Cody says yes to the upload. [Pictures](superpowers/specs/2026-12-25-new-capital-and-ship.md).
 6. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.
 7. **Beta testers**, once the phone layout holds up on a real phone.
 
@@ -27,7 +28,7 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 Asked for by Cody, waiting for his go-ahead or a design.
 
 - **Admin server list, the rest.** Each match's settings (length, AI rulers, player limit, who can join, joining late) behind a button on its row, and a more polished look. Lobby and match labels and a working Join are done.
-- **Captured rulers, succession and the dungeon.** Parts 2 to 4 of the [design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), not approved. Before Part 3, show Cody when a captor would choose ransom over execution.
+- **Capture, ransom, the dungeon and succession.** First after fog and the new models, and they still need Cody's yes. Parts 2 to 4 of the [design](superpowers/specs/2026-12-24-armies-capture-succession-design.md). Before Part 3, show Cody when a captor would choose ransom over execution.
 - **Sound: music and effects.** Built 2026-12-20 from the testers' votes; the interface sounds wait for an upload, and the mix waits for Cody's ear: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 - **3D map, next steps.** Each needs its own design and approval. Roads and paths must stay clear of mountains on every map, present and future.
 
