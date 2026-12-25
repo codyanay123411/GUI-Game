@@ -10,6 +10,7 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 
 1. **Report reasons after the author leaves.** Built and passed in Studio on 2026-12-20. Real censoring is checked first thing after publishing.
 2. **Joining with no free land.** Built and passed in Studio on 2026-12-20, with the liege rule and vassal defence. [Rule](DESIGN.md#joining-late-with-no-free-land). Waiting for Cody's test.
+3. **Marching armies, Part 1.** Approved 2026-12-24. Step 1, sending an army without your ruler, is built and passed in Studio; waiting for Cody's test. Step 2 (soldiers marching in columns with banners) and step 3 (+10% for leading, vassals riding along) come after it. [Design](superpowers/specs/2026-12-24-armies-capture-succession-design.md).
 4. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.
 5. **Beta testers**, once the phone layout holds up on a real phone.
 
@@ -18,7 +19,8 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 Asked for by Cody, waiting for his go-ahead or a design.
 
 - **Admin server list, the rest.** Each match's settings (length, AI rulers, player limit, who can join, joining late) behind a button on its row, and a more polished look. Lobby and match labels and a working Join are done.
-- **Marching armies, captured rulers, succession and the dungeon.** [Designed together](superpowers/specs/2026-12-24-armies-capture-succession-design.md) on 2026-12-24, waiting for Cody's answers. Approved and built one part at a time.
+- **Captured rulers, succession and the dungeon.** Parts 2 to 4 of the [design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), not approved. Before Part 3, show Cody when a captor would choose ransom over execution.
+- **The win screen.** A replay, ranks and key moments. [Proposed](superpowers/specs/2026-12-24-win-screen-design.md) on 2026-12-24, with 3 choices for Cody.
 - **More interface polish**, one screen at a time.
 - **Sound: music and effects.** Built 2026-12-20 from the testers' votes; the interface sounds wait for an upload, and the mix waits for Cody's ear: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 - **3D map, next steps.** Each needs its own design and approval. Roads and paths must stay clear of mountains on every map, present and future.
@@ -27,6 +29,7 @@ Asked for by Cody, waiting for his go-ahead or a design.
 
 Cody's ideas, written down so they are not lost. None is approved to build.
 
+- **A walk-around lobby with Casual, Ranked, Tournaments and Campaign.** A medieval place players hang out in, with an Elo rating to climb and something to play alone. [Cody's full brief](superpowers/specs/2026-12-24-walk-around-lobby-brief.md). **Remind him when marching armies, capture and succession, and the win screen are finished; propose the design once he says go.**
 - **Visiting a province.** A Visit button takes the ruler into the province in 3D, with more detailed buildings for each level, made for walking around in. On a phone the map shrinks to the top left and Roblox's walking controls turn on; they are off everywhere else.
 - **Hosted events.** A ruler invites others to their Capital or a castle, and builds the event from multiple-choice questions, about three categories of four. A Capital costs more to host at than a castle, because of guards and the risk of assassination. A council meeting is one example.
 - **Falling behind.** If the match keeps running while some players sit in a meeting or fight a battle in 3D, everyone else gets ahead. Any design for visiting, events or 3D battles must answer this first.

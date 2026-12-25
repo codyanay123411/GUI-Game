@@ -124,6 +124,7 @@ function MilitaryController.Start()
 	local total = 0
 	local available = 0
 	local committed = 0
+	local marching = 0
 	local wars = {}
 	local hasState = false
 	local noticeToken = 0
@@ -404,6 +405,7 @@ function MilitaryController.Start()
 	render = function()
 		gui:SetAttribute("MilitaryAvailable", if hasState then available else nil)
 		gui:SetAttribute("MilitaryCommitted", if hasState then committed else nil)
+		gui:SetAttribute("MilitaryMarching", if hasState then marching else nil)
 		local recruiting = gui:GetAttribute("MilitaryContextMode") == "Recruit"
 		(panel.Header :: TextLabel).Text = (if recruiting then "Recruit" else "Battle") .. (if selectedValue.Value == "" then "" else " · " .. (territoryNames[selectedValue.Value] or selectedValue.Value))
 		for _, item in { recruitBar.Root, recruitButton, costLabel } do item.Visible = recruiting end
@@ -423,7 +425,8 @@ function MilitaryController.Start()
 		for _, active in wars do if active.phase == "present" then presenting = true end end
 		gui:SetAttribute("MilitaryPresenting", presenting)
 		local summary = { string.format("Army: %d of %d", total, cap),
-			"Ready: " .. available .. (if committed > 0 then (if presenting then " · Finishing battle: " else " · In battle: ") .. committed else "") }
+			"Ready: " .. available .. (if marching > 0 then " · On the march: " .. marching else "")
+				.. (if committed > marching then (if presenting then " · Finishing battle: " else " · In battle: ") .. committed - marching else "") }
 		if castleSupport > 0 then table.insert(summary, "Guarding a Castle: " .. castleSupport) end
 		if total > cap then table.insert(summary, "Over your limit, so you can't recruit.") end
 		-- A shared battle uses the bonuses of the ruler leading that side, so personal ones would mislead here.
@@ -567,7 +570,7 @@ function MilitaryController.Start()
 					.. (if (tonumber(war.ownGarrison) or 0) > 0 then string.format(" (%d local)", war.ownGarrison) else ""))
 			end
 			if typeof(war.presentationEndsAt) == "number" then
-				table.insert(lines, "Survivors are free in " .. formatCountdown(war.presentationEndsAt))
+				table.insert(lines, (if war.sent then "Survivors march home in " else "Survivors are free in ") .. formatCountdown(war.presentationEndsAt))
 			end
 		end
 		if war.result then
@@ -720,6 +723,7 @@ function MilitaryController.Start()
 		total = tonumber(state.total) or 0
 		available = tonumber(state.available) or 0
 		committed = tonumber(state.committed) or 0
+		marching = tonumber(state.marching) or 0
 		wars = state.wars or {}
 		hasState = true
 		syncCommitInputToSession()
@@ -740,7 +744,7 @@ function MilitaryController.Start()
 		recruitFlight = nil;recruitStatus = "";recruitSequence = 0;recruitPercent = 25
 		spendableGold = nil;hasState = false;boundSessionWarId = nil;fieldStatus = ""
 		cap = 500;castleSupport = 0;recruitmentProvinces = {}
-		total, available, committed = 0, 0, 0;render()
+		total, available, committed, marching = 0, 0, 0, 0;render()
 	end)
 	PrototypeGuiTheme.ApplyScreen(gui)
 	MatchIntent.Send(intent, "Ready")

@@ -314,11 +314,12 @@ History: [regions design](superpowers/specs/2026-12-16-regions-design.md), [ruli
 
 ## Ruler travel and being there
 
-Every ruler is somewhere on the map, and their whole army is with them. Everyone can see where every ruler is. Nobody can see another ruler's troop count.
+Every ruler is somewhere on the map, and their troops are with them, except an army they sent out. Everyone can see where every ruler and every sent army is. Nobody can see another ruler's troop count; a sent army shows only its size group.
 
 **Travel**
 
 - You can go to any province in your realm, and to the land of an ally or the ally's vassals.
+- An army is slower than a ruler riding alone: 15 map units a second. That holds whether you lead it to an attack or send it.
 - You ride from province to province at 25 map units a second: about 3 to 6 seconds to a neighbour, and at most about 22 seconds across an island.
 - You may cross any land on the way, but can only stop where you are allowed to stand.
 - Between islands you sail (see Sea crossings). The longest trip on the map takes about 40 seconds.
@@ -329,7 +330,7 @@ Every ruler is somewhere on the map, and their whole army is with them. Everyone
 
 **You must be there to fight**
 
-- A ruler must be in a province to send troops to a battle there.
+- A ruler must be in a province to defend it or to help an ally there. An attack can be led in person or sent without the ruler (see Sent armies).
 - A ruler leads one battle at a time. An attacker stays until the battle ends. A defender stays once they have sent troops; one who is there but has sent nobody can still leave.
 
 **You must be there to act**
@@ -355,7 +356,7 @@ History: [ruler travel design](superpowers/specs/2026-12-15-ruler-travel-design.
 - If you can reach the target by land, you must attack by land.
 - You don't pick a port. The game uses the coast with the quickest total trip, counting your ride to it.
 - You choose your troops before leaving. They are locked in when the ships launch. If fewer are free by then, the ships take what is there.
-- The ruler sails with the fleet. While at sea you can't turn back, defend or do anything else.
+- The ruler sails with the fleet, or sends it and stays behind. A fleet at sea can't turn back. A ruler on board can't defend or do anything else.
 - Sailing speed is 25 map units a second. A crossing takes at least 5 and at most 35 seconds.
 - The defender is told when the ships launch. Their time to respond starts when the ships land.
 - The attack is called off, and every troop comes back, if before landing: the target changes hands, you lose the port, you lose the right to attack, or a peace deal now covers the target.
@@ -376,34 +377,45 @@ There is no war between whole realms. Every attack is for one province and ends 
 
 **How an attack goes**
 
-1. You choose the target. Your ruler rides there. Nothing is declared, paid or reserved yet, so turning away is free.
+1. You choose the target and your troops, then lead them or send them. The number is locked in for the march. Turning away, or calling a sent army back, frees them again.
 2. On arrival every check is repeated. If one fails, you stop in your nearest land and are told why.
 3. The battle begins at once. The defender can't refuse and is told immediately.
-4. Both sides choose troops (see Battles and armies).
+4. The defender chooses troops (see Battles and armies). The attacker's are already chosen.
+
+**Sent armies**
+
+- You can have one sent army out, plus yourself. It needs at least 50 troops.
+- It starts from where your ruler stands, or from your best port for a sea attack. You are free to do anything else.
+- It can only go to land you can attack, never to your own.
+- **Call back** works on the road, not at sea.
+- After the battle, won or lost, the survivors march to wherever your ruler is. They can't be used until they arrive. If you win, you get the province but stay where you are.
+- If the attack is no longer allowed when it arrives, it turns back.
+- Others see its size group: I under 150 troops, II 150 to 399, III 400 to 799, IV 800 or more. Only you see the number.
+- AI rulers still lead their own attacks, with everything they have, at the same marching speed.
 
 **If the attacker wins**
 
 - The province goes to the ruler who attacked, not to their liege or vassals.
-- The attacker is now standing in it.
+- An attacker who led is now standing in it.
 - Each working building in it has a chance to be damaged (see Buildings).
 - No gold is taken from the loser. The winner gets the province's income from then on.
 - Taking a player's Capital, or winning the battle for their last province, beats that player. They become the winner's vassal and keep playing; see the rules for beaten players. A last province stays theirs, undamaged.
 
 **If the defender wins**
 
-- Nothing changes hands. The attacker is back where they set out from.
+- Nothing changes hands. An attacker who led is back where they set out from.
 
 **Called off**
 
 - If the province changes hands during the battle, or a ruler in it leaves the match, the attack is called off and every troop sent comes back unharmed.
 
-History: [ruler travel design](superpowers/specs/2026-12-15-ruler-travel-design.md), [alliances design](superpowers/specs/2026-12-16-alliances-design.md), [beaten players design](superpowers/specs/2026-12-16-beaten-players-design.md), [beaten players ruling](log/DECISIONS.md#2026-12-16--beaten-players-keep-their-land-and-serve-the-winner), [alliances ruling](log/DECISIONS.md#2026-12-16--alliances-matter), [unclaimed conquest ruling](log/DECISIONS.md#2026-10-10--authorized-unclaimed-conquest-and-domination-v0x), [old design: warfare](archive/2026-12/GAME_DESIGN.md#warfare--conquest-v01), [old design: military](archive/2026-12/GAME_DESIGN.md#military--armies-v01-implemented--director-verified--director-accepted)
+History: [marching armies design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), [marching armies approved](log/DECISIONS.md#2026-12-24--marching-armies-part-1-approved-win-screen-asked-for), [ruler travel design](superpowers/specs/2026-12-15-ruler-travel-design.md), [alliances design](superpowers/specs/2026-12-16-alliances-design.md), [beaten players design](superpowers/specs/2026-12-16-beaten-players-design.md), [beaten players ruling](log/DECISIONS.md#2026-12-16--beaten-players-keep-their-land-and-serve-the-winner), [alliances ruling](log/DECISIONS.md#2026-12-16--alliances-matter), [unclaimed conquest ruling](log/DECISIONS.md#2026-10-10--authorized-unclaimed-conquest-and-domination-v0x), [old design: warfare](archive/2026-12/GAME_DESIGN.md#warfare--conquest-v01), [old design: military](archive/2026-12/GAME_DESIGN.md#military--armies-v01-implemented--director-verified--director-accepted)
 
 ## Battles and armies
 
 **Troops**
 
-- Each ruler has one army. One troop is one soldier; losses are permanent.
+- Each ruler has one pool of troops and can send part of it out as an army. One troop is one soldier; losses are permanent.
 - Players and AI rulers start with **350 troops**.
 - A liege can't use a vassal's troops.
 
@@ -421,9 +433,9 @@ History: [ruler travel design](superpowers/specs/2026-12-15-ruler-travel-design.
 
 **Choosing troops**
 
-- Each side chooses how many free troops to send. The slider stops at 10, 25, 35, 50, 75 and 100%.
+- Each side chooses how many free troops to send. The slider stops at 10, 25, 35, 50, 75 and 100%. An attacker chooses before setting out; only a betrayal still chooses on arrival.
 - Troops sent to a battle, or guarding a castle in it, can't be used anywhere else until it ends.
-- The attacker must send at least 1 troop, or the attack is cancelled.
+- An attacker who leads must bring at least 1 troop.
 - When a vassal's province is attacked, the vassal and the ruler at the top of their realm can each send troops if they are there. Either one is enough. They fight as one force and share losses by troops sent.
 - One ally can also join each side; see the alliance rules.
 - AI lords are always home and send every troop they have.
@@ -440,7 +452,7 @@ History: [ruler travel design](superpowers/specs/2026-12-15-ruler-travel-design.
 | --- | --- |
 | Everyone is ready | The battle is decided at once. Against unclaimed land that is as soon as the attacker is ready. |
 | 40 seconds | Amounts already chosen are locked in. A defender who is still away sends nobody. |
-| 55 seconds | An attacker who never chose is cancelled. A defender who never chose sends nobody. |
+| 55 seconds | A defender who never chose sends nobody. A betrayer who never chose is cancelled. |
 | Decided | The result is fixed. It is shown after 5 seconds, and the summary stays for 20 seconds. |
 
 Owned land always gets the 40 seconds for its defenders to arrive, unless every one of them is ready sooner.

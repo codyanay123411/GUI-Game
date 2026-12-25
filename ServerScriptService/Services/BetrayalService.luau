@@ -31,7 +31,8 @@ local function preflight(actor: string, target: string): (boolean, any)
 	local total = Military.GetTotalTroops(actor)
 	local penalty = math.floor(total * Config.BetrayalTransferFraction)
 	local state = Military.GetInspect(actor)
-	if not state or state.committed ~= 0 or state.available < penalty then return false, "Betrayal cannot transfer reserved or held troops." end
+	if state and state.committed ~= 0 then return false, "Bring all your troops back first." end
+	if not state or state.available < penalty then return false, "Betrayal cannot transfer reserved or held troops." end
 	return true, { actor = actor, target = target, liegeId = liegeId, penalty = penalty, total = total, available = state.available,
 		liegeTotal = Military.GetTotalTroops(liegeId), ownAuthority = own, liegeAuthority = liege,
 		actorDomain = Domain.Signature(rows, actor), liegeDomain = Domain.Signature(rows, liegeId),

@@ -75,6 +75,7 @@ function Service.Evaluate(): any
 		if MatchState.End(final) then
 			require(script.Parent.MilitaryService).FreezeMatch()
 			require(script.Parent.WarfareService).FreezeMatch()
+			require(script.Parent.ArmyService).FreezeMatch()
 			print("[Victory] Domination", final.winnerRootId, final.controlled, final.total)
 		end
 	end

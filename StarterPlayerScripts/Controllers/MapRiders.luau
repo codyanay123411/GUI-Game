@@ -185,12 +185,12 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 	local function stands(growth: number): { [string]: Stand }
 		local out: { [string]: Stand } = {}
 		local groups: { [string]: { attackers: { string }, others: { string } } } = {}
-		for _, row in State.travel.rulers or {} do
+		for _, row in State.figures do
 			if row.trip or not centers[row.provinceId] then continue end
 			local group = groups[row.provinceId]
 			if not group then group = { attackers = {}, others = {} }; groups[row.provinceId] = group end
 			-- The server marks only those attacking; anyone else there is holding it.
-			table.insert(if row.fighting then group.attackers else group.others, row.rulerId)
+			table.insert(if row.fighting then group.attackers else group.others, row.id)
 		end
 		for provinceId, group in groups do
 			local camp, center = land.camps[provinceId], centers[provinceId]
@@ -227,22 +227,23 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 		local standing = stands(growth)
 		local alive: { [string]: boolean } = {}
 		table.clear(parts); table.clear(frames)
-		for _, row in State.travel.rulers or {} do
-			local ruler = rulers[row.rulerId]
-			if not ruler or not (row.trip or standing[row.rulerId]) then continue end
-			alive[row.rulerId] = true
-			local rider = riders[row.rulerId]
-			local isLord = ruler.isLord == true
+		for _, row in State.figures do
+			local ruler, id = rulers[row.rulerId], row.id
+			if not ruler or not (row.trip or standing[id]) then continue end
+			alive[id] = true
+			local rider = riders[id]
+			-- A sent army is led by a plain captain, dressed like a lord, so the ruler stands out.
+			local isLord = ruler.isLord == true or row.army == true
 			if not rider or rider.isLord ~= isLord then
 				if rider then rider.rider.folder:Destroy(); if rider.ship then rider.ship.folder:Destroy() end end
-				rider = { isLord = isLord, rider = figure("Rider_" .. row.rulerId, PIECES, isLord), ship = nil, sailing = false, fresh = true, moving = false,
-					baseX = 0, baseY = 0, onX = 0, onY = 0, leg = "", track = nil, charge = nil, offX = 0, offY = 0, x = 0, y = 0, yaw = 0, gait = 0, phase = 0, seed = #row.rulerId * 1.7 + row.rulerId:byte(-1), head = Vector3.zero }
-				riders[row.rulerId] = rider
+				rider = { isLord = isLord, rider = figure("Rider_" .. id, PIECES, isLord), ship = nil, sailing = false, fresh = true, moving = false,
+					baseX = 0, baseY = 0, onX = 0, onY = 0, leg = "", track = nil, charge = nil, offX = 0, offY = 0, x = 0, y = 0, yaw = 0, gait = 0, phase = 0, seed = #id * 1.7 + id:byte(-1), head = Vector3.zero }
+				riders[id] = rider
 			end
 
 			-- The trip itself is never smoothed. Only the few steps beside the province's name are.
 			local baseX, baseY, wantX, wantY, sailing = 0, 0, 0, 0, false
-			local stand = standing[row.rulerId]
+			local stand = standing[id]
 			if row.trip then
 				local elapsed, index = at - row.trip.startedAt, 0
 				baseX, baseY, index = TravelPath.At(row.trip.points, elapsed)
@@ -332,7 +333,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			rider.phase = (rider.phase + dt * 2 * math.pi * math.min(2.6, speed * Shape.StudsPerUnit / (5.2 * scale))) % (200 * math.pi)
 
 			local shown = if sailing then rider.ship else rider.rider
-			if sailing and not shown then shown = figure("Ship_" .. row.rulerId, SHIP, false); rider.ship = shown end
+			if sailing and not shown then shown = figure("Ship_" .. id, SHIP, false); rider.ship = shown end
 			local other = if sailing then rider.rider else rider.ship
 			if other and other.folder.Parent then other.folder.Parent = nil end
 			local current = shown :: Figure

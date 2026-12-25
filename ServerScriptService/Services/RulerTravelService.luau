@@ -19,8 +19,9 @@ local Service = {}
 
 -- What a ruler set out to do. It repeats every check on arrival and may refuse.
 type OnArrive = () -> (boolean, string)
--- What the ruler hears before the reason, when that is refused.
-type Plan = { act: OnArrive, refused: string }
+-- What the ruler hears before the reason, when that is refused. `marching` rides at an army's speed.
+-- `dropped` is told when the ruler turns away before acting.
+type Plan = { act: OnArrive, refused: string, marching: boolean?, dropped: (() -> ())? }
 -- A voyage carries an attack's warId and ends when MilitaryService lands it.
 type Trip = { destinationId: string, startedAt: number, arrivesAt: number, stops: { Path.Stop }, plan: Plan?, warId: string? }
 -- Standing in a province, on a trip, or attacking: their own attack, or an ally's they joined. Until an attack is won, provinceId is where it began.
@@ -33,6 +34,8 @@ local positions: { [string]: Position } = {}
 local lastRequest: { [Player]: number } = {}
 local lastPlan: { [Player]: number } = {}
 local graph: Path.Graph
+-- The same map at an army's speed, made the first time one marches.
+local armyGraph: Path.Graph? = nil
 local push: RemoteEvent
 
 local function placeName(territoryId: string): string
@@ -55,6 +58,22 @@ local function notice(rulerId: string, message: string)
 	if player then Match.Send(push, player, "Notice", message) end
 end
 
+local function graphFor(marching: boolean?): Path.Graph
+	-- Sea routes are still loading only in a server's first seconds.
+	while Path.AddNextSea(graph, Territory.GetMapDefinition(), MilitaryConfig) do end
+	if not marching then return graph end
+	local made = armyGraph or Path.AtSpeed(graph, TravelConfig.ArmyMapUnitsPerSecond)
+	armyGraph = made
+	return made
+end
+
+-- The trip ends without its plan: whatever was set aside for it is free again.
+local function drop(position: Position)
+	local plan = if position.trip then position.trip.plan else nil
+	if position.trip then position.trip.plan = nil end
+	if plan and plan.dropped then plan.dropped() end
+end
+
 function Service.GetSnapshot(): any
 	local rows = {}
 	for rulerId, position in positions do
@@ -68,7 +87,7 @@ function Service.GetSnapshot(): any
 		table.insert(rows, row)
 	end
 	table.sort(rows, function(a, b) return a.rulerId < b.rulerId end)
-	return { rulers = rows }
+	return { rulers = rows, armies = require(script.Parent.ArmyService).GetRows() }
 end
 
 function Service.PublishMatch()
@@ -141,6 +160,7 @@ local function settle(): boolean
 		elseif position.battle or (position.trip and position.trip.warId) then
 			continue
 		elseif #allowed == 0 then
+			drop(position)
 			positions[id] = nil; changed = true
 		elseif not position.trip and not table.find(allowed, position.provinceId) and (ruler.isAI or not mayStop(ruler, position.provinceId)) then
 			local lost = position.provinceId
@@ -202,7 +222,8 @@ function Service.MustGo(rulerId: string, territoryId: string): boolean
 end
 
 -- Where a new trip would begin, or why the ruler can't leave.
-local function setOut(rulerId: string): (Path.Point?, any, string)
+local function setOut(rulerId: string, marching: boolean?): (Path.Point?, any, string)
+	local graph = graphFor(marching)
 	local position = positions[rulerId]
 	if not position then return nil, nil, "You have no land to travel from." end
 	local trip = position.trip
@@ -216,10 +237,8 @@ local function setOut(rulerId: string): (Path.Point?, any, string)
 	return origin, starts, ""
 end
 
-local function find(origin: Path.Point, starts: any, territoryId: string): { Path.Stop }?
-	-- Sea routes are still loading only in a server's first seconds.
-	while Path.AddNextSea(graph, Territory.GetMapDefinition(), MilitaryConfig) do end
-	return Path.Find(graph, origin, starts, territoryId)
+local function find(origin: Path.Point, starts: any, territoryId: string, marching: boolean?): { Path.Stop }?
+	return Path.Find(graphFor(marching), origin, starts, territoryId)
 end
 
 -- Travels, then acts. Already there means acting now. A new trip replaces the old one and its plans.
@@ -227,20 +246,23 @@ local function travelTo(rulerId: string, territoryId: string, plan: Plan?): (boo
 	local position = positions[rulerId]
 	if not position then return false, "You have no land to travel from." end
 	local trip = position.trip
-	if trip and trip.destinationId == territoryId and not trip.warId then
+	local marching = plan ~= nil and plan.marching == true
+	if trip and trip.destinationId == territoryId and not trip.warId and (trip.plan ~= nil and trip.plan.marching == true) == marching then
 		-- A second click on the same place keeps the trip going.
+		drop(position)
 		trip.plan = plan
 		return true, "On the way."
 	end
 	if not trip and not plan and not position.battle and position.provinceId == territoryId then return true, "You're already there." end
-	local origin, starts, reason = setOut(rulerId)
+	local origin, starts, reason = setOut(rulerId, marching)
 	if not origin then return false, reason end
 	if not trip and plan and position.provinceId == territoryId then return plan.act() end
-	local stops = find(origin, starts, territoryId)
+	local stops = find(origin, starts, territoryId, marching)
 	if not stops then return false, "There's no way there." end
 	local seconds = stops[#stops].seconds
 	local now = workspace:GetServerTimeNow()
 	local nextTrip: Trip = { destinationId = territoryId, startedAt = now, arrivesAt = now + seconds, stops = stops, plan = plan }
+	drop(position)
 	position.trip = nextTrip
 	task.delay(seconds, arrive, rulerId, nextTrip)
 	Service.PublishMatch()
@@ -268,29 +290,55 @@ function Service.Go(rulerId: string, territoryId: any): (boolean, string)
 end
 
 -- For attacks only: may end outside the realm, because the caller's action decides what happens there.
-function Service.March(rulerId: string, territoryId: string, onArrive: OnArrive): (boolean, string)
+-- With `dropped` the ruler leads an army, so they ride at its speed.
+function Service.March(rulerId: string, territoryId: string, onArrive: OnArrive, dropped: (() -> ())?): (boolean, string)
 	if Match.IsEnded() then return false, "Match ended." end
-	return travelTo(rulerId, territoryId, { act = onArrive, refused = "Attack called off. " })
+	return travelTo(rulerId, territoryId, { act = onArrive, refused = "Attack called off. ", marching = dropped ~= nil, dropped = dropped })
 end
 
-function Service.SecondsTo(rulerId: string, territoryId: string): number?
+-- For ArmyService: an army leaves from where its ruler is, or from where it already is, at an army's speed.
+function Service.ArmyRoute(rulerId: string, territoryId: string): ({ Path.Stop }?, string)
+	local origin, starts, reason = setOut(rulerId, true)
+	local position = positions[rulerId]
+	if not origin then return nil, if position and position.trip then "You can't send an army from a ship." else reason end
+	return find(origin, starts, territoryId, true), "There's no way there."
+end
+function Service.ArmyRouteFrom(fromId: string, territoryId: string): { Path.Stop }?
+	local origin, starts = Path.Standing(graphFor(true), fromId)
+	return find(origin, starts, territoryId, true)
+end
+function Service.ArmyRouteTurning(stops: { Path.Stop }, elapsed: number, territoryId: string): { Path.Stop }?
+	local origin, starts = Path.Turning(graphFor(true), stops, elapsed)
+	return if #starts > 0 then find(origin, starts, territoryId, true) else nil
+end
+
+-- Where an army looks for its ruler: where they stand, or where a plain ride is taking them.
+-- A ruler in an attack is looked for where they set out from until they win it.
+function Service.HomeOf(rulerId: string): string?
+	local position = positions[rulerId]
+	if not position then return nil end
+	local trip = position.trip
+	return if trip and not trip.plan and not trip.warId then trip.destinationId else position.provinceId
+end
+
+function Service.SecondsTo(rulerId: string, territoryId: string, marching: boolean?): number?
 	local position = positions[rulerId]
 	if position and not position.trip and not position.battle and position.provinceId == territoryId then return 0 end
-	local origin, starts = setOut(rulerId)
-	local stops = if origin then find(origin, starts, territoryId) else nil
+	local origin, starts = setOut(rulerId, marching)
+	local stops = if origin then find(origin, starts, territoryId, marching) else nil
 	return if stops then stops[#stops].seconds else nil
 end
 
 -- The personal coast that reaches the target soonest, counting the ride to it.
-function Service.BestPort(rulerId: string, targetId: string): (string?, number, number)
+function Service.BestPort(rulerId: string, targetId: string, marching: boolean?): (string?, number, number)
 	local best, bestRide, bestSail = nil, 0, 0
-	local origin, starts = setOut(rulerId)
+	local origin, starts = setOut(rulerId, marching)
 	if not origin then return nil, 0, 0 end
 	local ids = table.clone(Territory.GetOwnedTerritoryIds(rulerId))
 	table.sort(ids)
 	for _, id in ids do
 		local route = Routes.Find(Territory.GetMapDefinition(), id, targetId)
-		local stops = if route then find(origin, starts, id) else nil
+		local stops = if route then find(origin, starts, id, marching) else nil
 		if not route or not stops then continue end
 		local ride, sail = stops[#stops].seconds, Routes.TravelSeconds(route, MilitaryConfig)
 		if not best or ride + sail < bestRide + bestSail then best, bestRide, bestSail = id, ride, sail end
@@ -301,6 +349,7 @@ end
 function Service.EnterBattle(rulerId: string, warId: string, territoryId: string)
 	local position = positions[rulerId]
 	if not position then return end
+	drop(position)
 	position.trip = nil
 	position.battle = { warId = warId, territoryId = territoryId }
 	Service.PublishMatch()
@@ -310,6 +359,7 @@ end
 function Service.Sail(rulerId: string, warId: string, territoryId: string, travel: any)
 	local position = positions[rulerId]
 	if not position then return end
+	drop(position)
 	position.trip = { destinationId = territoryId, startedAt = travel.launchedAt, arrivesAt = travel.arrivesAt, warId = warId, stops = {
 		{ x = travel.from.x, y = travel.from.y, seconds = 0, sea = false, turns = {} },
 		{ x = travel.to.x, y = travel.to.y, seconds = travel.arrivesAt - travel.launchedAt, sea = true, turns = {} },
@@ -348,6 +398,7 @@ end
 function Service.Place(rulerId: string, territoryId: string): boolean
 	local ruler = findRuler(rulerId)
 	if not ruler or ruler.isLord or Service.IsFighting(rulerId) or not graph.centers[territoryId] or not mayStop(ruler, territoryId) then return false end
+	if positions[rulerId] then drop(positions[rulerId]) end
 	positions[rulerId] = { provinceId = territoryId }
 	Service.PublishMatch()
 	return true
@@ -361,6 +412,7 @@ function Service.DebugPlace(rulerId: string, territoryId: any): (boolean, string
 	if ruler.isLord then return false, "AI lords stay home." end
 	if Service.IsFighting(rulerId) then return false, "They're in a battle." end
 	if typeof(territoryId) ~= "string" or not graph.centers[territoryId] or not mayStop(ruler, territoryId) then return false, "That province isn't in their realm or an ally's." end
+	drop(position)
 	position.provinceId = territoryId
 	position.trip = nil
 	Service.PublishMatch()
@@ -384,8 +436,11 @@ local function sendPlan(player: Player, targetId: any)
 	if not rulerId or typeof(targetId) ~= "string" or not graph.centers[targetId] then return end
 	local origin, _, reason = setOut(rulerId)
 	local portId, portSeconds, sailSeconds = Service.BestPort(rulerId, targetId)
+	local armyPortId, armyPortSeconds, armySailSeconds = Service.BestPort(rulerId, targetId, true)
 	Match.Send(push, player, "Plan", HttpService:JSONEncode({ targetId = targetId, blocked = if origin then nil else reason,
-		seconds = Service.SecondsTo(rulerId, targetId), portId = portId, portSeconds = portSeconds, sailSeconds = sailSeconds }))
+		seconds = Service.SecondsTo(rulerId, targetId), marchSeconds = Service.SecondsTo(rulerId, targetId, true),
+		portId = portId, portSeconds = portSeconds, sailSeconds = sailSeconds,
+		armySeconds = if armyPortId then armyPortSeconds + armySailSeconds else nil }))
 end
 
 function Service.ResetMatch()
@@ -417,9 +472,14 @@ function Service.Start()
 			return
 		end
 		if action == "Plan" then sendPlan(player, territoryId); return end
-		if action ~= "Go" or Service.TooSoon(player) then return end
+		if (action ~= "Go" and action ~= "Recall") or Service.TooSoon(player) then return end
 		local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
 		if not rulerId then return end
+		if action == "Recall" then
+			local _, answer = require(script.Parent.ArmyService).Recall(rulerId)
+			Match.Send(push, player, "Notice", answer)
+			return
+		end
 		local ok, message = Service.Go(rulerId, territoryId)
 		if not ok then Match.Send(push, player, "Notice", message) end
 	end)

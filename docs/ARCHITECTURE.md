@@ -16,7 +16,7 @@ How the code is built today. Rules of the game are in [DESIGN.md](DESIGN.md), ho
 
 - The server decides; the client shows the result and sends untrusted requests. A service owns its own data; other services call its functions and never write its tables.
 - Bootstraps only `require` and `Start`. No gameplay, GUI or framework code goes in them. No external dependencies.
-- Server start order matters: `ServerRole.Resolve` → `ServerMoves` → Hierarchy → Territory → Title → Diplomacy → Warfare → Region → Economy → Building → Military → Lord → LandGrant → Travel → Council → Permissions → CouncilVote → LandPurchase → Communications → Victory → AIRuler → Moderation → Admin → StaffServer → GameSettings → `LobbyService` (lobby) or `MatchDoorService` (match). `VictoryService.Start` starts `MatchSetupService` and `MatchReplayService`.
+- Server start order matters: `ServerRole.Resolve` → `ServerMoves` → Hierarchy → Territory → Title → Diplomacy → Warfare → Region → Economy → Building → Military → Lord → LandGrant → Travel → Army → Council → Permissions → CouncilVote → LandPurchase → Communications → Victory → AIRuler → Moderation → Admin → StaffServer → GameSettings → `LobbyService` (lobby) or `MatchDoorService` (match). `VictoryService.Start` starts `MatchSetupService` and `MatchReplayService`.
 - `Start` runs once per server. A new match never reruns it; each service clears its own state in `ResetMatch` and resends in `PublishMatch`.
 - Style: `--!strict`, tabs, double quotes, early validation returns, PascalCase modules, camelCase locals.
 
@@ -137,6 +137,7 @@ Every module in `ServerScriptService/Services`. The match and lobby modules are 
 | Module | Owns | Others may call |
 | --- | --- | --- |
 | `WarfareService` | War lifecycle: declaration checks, one war per province, cooldowns, naval launch, applying the outcome (land transfer, `Subjugate`) | `CheckDeclaration`, `Attack`, `LaunchNaval`, `ApplyMilitaryOutcome`, `IsContested`, `FreezeMatch`; signal `Captured` |
+| `ArmyService` | Each ruler's one sent army: marching out, at sea, fighting, coming home. Rows for everyone hold a size group; only the owner is sent the number | `Send`, `Recall`, `GetRows`, `GetOwn`, `EnterBattle`, `Sail`, `Returned`, `FreezeMatch` |
 | `MilitaryService` | Troop pools, commitments, engagements, battle resolution, casualties, helpers. Never sets an owner or declares a war | `Recruit`, `SetCommit`, `LockCommit`, `GetTotalTroops`, `ExpectedDefense` (hidden numbers; server only), `AdmitLord`, `FreezeMatch` |
 
 **Economy**
@@ -207,7 +208,8 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapGeography` | Flat map only: decorative coast and water art |
 | `MapBattleEffects` | Flat map only: ships and battle fronts |
 | `MapBuildingMarkers` | Building icons when zoomed out or on the flat map. `TerritoryMapController` calls its redraw directly whenever the view moves, so names over icons are placed in the same frame |
-| `MapRulerCrests` | Every ruler's crest and trip time; clicks pass through |
+| `MapRulerCrests` | Every ruler's crest and trip time, and each sent army's square badge; clicks pass through |
+| `ArmyStatus` | Your sent army in one line at the bottom of the map, with Call back |
 | `MapContextState` | Read-only mirrors of server snapshots for the map screens |
 | `MapContextController` | Province selection and its workflows: attack review, build, recruit, appoint, give or buy land |
 | `ContextRadialController` | The province menu card beside the selected province |

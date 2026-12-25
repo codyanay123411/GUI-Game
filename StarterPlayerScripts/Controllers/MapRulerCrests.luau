@@ -6,12 +6,20 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local TravelConfig = require(ReplicatedStorage.Shared.Config.TravelConfig)
 local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
 local State = require(script.Parent.MapContextState)
 local Crests = {}
 
 local REFRESH_SECONDS = 0.5
 local STEP = "CampaignMapCrests"
+-- How big a sent army is, as far as anyone else may know.
+local SIZE_MARKS, SIZE_NAMES = { "I", "II", "III", "IV" }, { "small", "medium", "large", "huge" }
+
+local function armyName(owner: string, size: number): string
+	local from, to = TravelConfig.ArmySizes[size - 1], TravelConfig.ArmySizes[size]
+	return string.format("%s army: %s (%s)", owner, SIZE_NAMES[size], if not from then "under " .. to elseif to then string.format("%d to %d", from, to - 1) else from .. " or more")
+end
 
 -- `riderHead` is the point above a ruler's 3D figure and whether it is moving, or nothing without one.
 function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) -> Vector2?, follow: (() -> ()) -> (), colorOf: (string) -> Color3, riderHead: (string) -> (Vector2?, boolean))
@@ -37,20 +45,20 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 	local views: { [string]: any } = {}
 	local dirty, elapsed, traveling = true, 0, false
 
-	local function viewFor(rulerId: string): any
-		if views[rulerId] then return views[rulerId] end
+	local function viewFor(id: string, army: boolean): any
+		if views[id] then return views[id] end
 		local badge = Instance.new("TextLabel")
-		badge.Name = "Crest_" .. rulerId; badge.Active = false; badge.BorderSizePixel = 0; badge.ZIndex = 3
-		-- The ruler's own color and a round shape are meaningful here, so the theme leaves them alone.
+		badge.Name = "Crest_" .. id; badge.Active = false; badge.BorderSizePixel = 0; badge.ZIndex = 3
+		-- The ruler's own color and the shape (round for a ruler, square for an army) are meaningful here, so the theme leaves them alone.
 		badge:SetAttribute("SemanticColor", true)
 		badge.AnchorPoint = Vector2.new(0.5, 0.5)
 		badge.Font = Enum.Font.GothamBold; badge.TextColor3 = Color3.new(1, 1, 1)
 		badge.TextStrokeColor3 = Color3.new(0, 0, 0); badge.TextStrokeTransparency = 0.35
-		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0.5, 0); corner.Parent = badge
+		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(if army then 0.15 else 0.5, 0); corner.Parent = badge
 		local stroke = Instance.new("UIStroke"); stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; stroke.Parent = badge
 		badge.Parent = layer
-		views[rulerId] = { badge = badge, stroke = stroke, name = "" }
-		return views[rulerId]
+		views[id] = { badge = badge, stroke = stroke, name = "" }
+		return views[id]
 	end
 
 	local function render()
@@ -67,23 +75,24 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 		local shown: { [string]: boolean } = {}
 		traveling = false
 		countdown.Visible = false
-		for _, row in State.travel.rulers or {} do
+		for _, row in State.figures do
 			local ruler = rulers[row.rulerId]
 			if not ruler then continue end
-			shown[row.rulerId] = true
-			local view = viewFor(row.rulerId)
+			shown[row.id] = true
+			local army = row.army == true
+			local view = viewFor(row.id, army)
 			local mine = tonumber(ruler.userId) == Players.LocalPlayer.UserId
-			local size = math.round((if mine then 22 elseif ruler.isLord then 15 else 18) * density)
-			view.size = size; view.mine = mine; view.name = ruler.displayName .. (if mine then " (you)" else "")
+			local size = math.round((if army then 17 elseif mine then 22 elseif ruler.isLord then 15 else 18) * density)
+			view.size = size; view.mine = mine; view.name = if army then armyName(if mine then "Your" else ruler.displayName .. "'s", row.size) else ruler.displayName .. (if mine then " (you)" else "")
 			local badge = view.badge
-			badge.Text = string.upper(string.sub(ruler.displayName, 1, (utf8.offset(ruler.displayName, 2) or 2) - 1))
+			badge.Text = if army then SIZE_MARKS[row.size] else string.upper(string.sub(ruler.displayName, 1, (utf8.offset(ruler.displayName, 2) or 2) - 1))
 			badge.TextSize = math.round(size * 0.6)
 			badge.Size = UDim2.fromOffset(size, size)
 			badge.BackgroundColor3 = colorOf(row.rulerId)
 			badge.ZIndex = if mine then 4 else 3
 			view.stroke.Thickness = if mine then 2 else 1
 			view.stroke.Color = if mine then Theme.Colors.accentGold else Theme.Colors.textPrimary
-			local head, moving = riderHead(row.rulerId)
+			local head, moving = riderHead(row.id)
 			if head then
 				head -= offset + Vector2.new(0, size / 2 + 2)
 				if moving then traveling = true end
@@ -96,7 +105,7 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 				badge.Visible = point ~= nil
 				if point then
 					badge.Position = UDim2.fromOffset(point.X, point.Y)
-					if mine then
+					if mine and not army then
 						countdown.Text = string.format(" %ds ", math.max(0, math.ceil(row.trip.arrivesAt - now)))
 						countdown.Size = UDim2.fromOffset(0, countdown.TextSize + 2)
 						-- Beside the crest when a rider is under it.
@@ -111,7 +120,7 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 				table.insert(crowds[row.provinceId], view)
 			else
 				groups[row.provinceId] = groups[row.provinceId] or {}
-				table.insert(groups[row.provinceId], if mine then 1 else #groups[row.provinceId] + 1, view)
+				table.insert(groups[row.provinceId], if mine and not army then 1 else #groups[row.provinceId] + 1, view)
 			end
 		end
 		for rulerId, view in views do

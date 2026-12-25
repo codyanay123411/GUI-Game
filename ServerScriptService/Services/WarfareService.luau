@@ -48,6 +48,8 @@ type War = {
 	travel: any?,
 	entry: any?,
 	originTerritoryId: string?,
+	-- An army sent without its ruler: ArmyService has the road, not RulerTravelService.
+	sent: boolean?,
 }
 
 local started = false
@@ -57,6 +59,10 @@ local clientIntent: RemoteEvent
 local serverPush: RemoteEvent
 local debugSnapshot: StringValue?
 local TERRITORY_COOLDOWN_SECONDS = 10
+
+local function armyModule(): any
+	return require(script.Parent.ArmyService)
+end
 
 local function militaryModule()
 	return require(ServerScriptService.Services.MilitaryService)
@@ -407,10 +413,11 @@ function WarfareService.CheckDeclaration(attackerRootId: string, targetTerritory
 	return true, { defenderId = defenderRoot, neutral = neutral, route = route }
 end
 
-local function createWar(attackerRootId: string, targetTerritoryId: string, betrayalLiege: string?, navalDeparture: string?, navalAmount: number?): (boolean, string)
+-- `amount` was chosen before setting out. Without one the attacker still picks when the battle begins (betrayal).
+local function createWar(attackerRootId: string, targetTerritoryId: string, betrayalLiege: string?, navalDeparture: string?, amount: number?, sent: boolean?): (boolean, string)
 	local valid, details = WarfareService.CheckDeclaration(attackerRootId, targetTerritoryId, betrayalLiege, navalDeparture)
 	if not valid then return false, details end
-	if Travel.IsFighting(attackerRootId) then return false, "You're already in a battle." end
+	if not sent and Travel.IsFighting(attackerRootId) then return false, "You're already in a battle." end
 	local defenderRoot, neutral = details.defenderId, details.neutral
 	local entry = nil
 	local origin = navalDeparture
@@ -450,17 +457,20 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 		targetKind = if neutral then "Unclaimed" else "Player",
 		targetRevision = Territory.GetOwnershipRevision(targetTerritoryId),
 		neutralDefenders = if neutral then neutral.current else nil,
-		travel = travel, entry = entry, originTerritoryId = origin,
+		travel = travel, entry = entry, originTerritoryId = origin, sent = sent,
 		actorDomain = Domain.Signature(Hierarchy.GetSnapshot().rulers, attackerRootId),
 		defenderDomain = if defenderRoot ~= "" then Domain.Signature(Hierarchy.GetSnapshot().rulers, defenderRoot) else "",
 	}
 	warsById[warId] = created
 	militaryModule().OnWarCreated(created)
-	if navalAmount then
-		local launched, errorMessage = militaryModule().LaunchTransport(attackerRootId, warId, navalAmount)
+	if amount then
+		local launched, errorMessage = militaryModule().LockAttack(attackerRootId, warId, amount)
 		if not launched then militaryModule().UnwindPreResolution(warId);warsById[warId] = nil;return false, errorMessage end
 	end
-	if travel then Travel.Sail(attackerRootId, warId, targetTerritoryId, travel) else Travel.EnterBattle(attackerRootId, warId, targetTerritoryId) end
+	if sent then
+		if travel then armyModule().Sail(attackerRootId, warId, travel) else armyModule().EnterBattle(attackerRootId, warId, targetTerritoryId) end
+	elseif travel then Travel.Sail(attackerRootId, warId, targetTerritoryId, travel)
+	else Travel.EnterBattle(attackerRootId, warId, targetTerritoryId) end
 	pushState()
 	local place = placeName(targetTerritoryId)
 	noticeRulerId(attackerRootId, if travel then "Your ships are on their way to " .. place .. "." else "The battle for " .. place .. " has begun!")
@@ -489,34 +499,62 @@ function WarfareService.DeclareWar(attackerRootId: string, targetTerritoryId: st
 	return createWar(attackerRootId, targetTerritoryId, betrayalLiege, nil, nil)
 end
 
--- Ride there first. Everything is checked now, and again on arrival.
-function WarfareService.Attack(attackerId: string, targetTerritoryId: string): (boolean, string)
+-- March there first, with the ruler leading or not. Everything is checked now, and again on arrival.
+-- The troops are set aside until then. No number means everyone who is ready.
+function WarfareService.Attack(attackerId: string, targetTerritoryId: string, wanted: number?, sent: boolean?): (boolean, string)
 	local valid, reason = WarfareService.CheckDeclaration(attackerId, targetTerritoryId)
 	if not valid then return false, reason end
-	return Travel.March(attackerId, targetTerritoryId, function()
-		return WarfareService.DeclareWar(attackerId, targetTerritoryId)
-	end)
+	local Military = militaryModule()
+	if sent then
+		local amount = wanted or 0
+		return armyModule().Send(attackerId, targetTerritoryId, targetTerritoryId, amount, function()
+			return createWar(attackerId, targetTerritoryId, nil, nil, amount, true)
+		end)
+	end
+	local ready = Military.ReadyToMarch(attackerId)
+	local amount = wanted or ready
+	if ready <= 0 then return false, "You have no troops ready." end
+	if amount ~= amount or amount % 1 ~= 0 or amount <= 0 or amount > ready then return false, "You don't have that many troops ready." end
+	local arrived = false
+	local function release() Military.ReleaseMarch(attackerId, false) end
+	local ok, message = Travel.March(attackerId, targetTerritoryId, function()
+		arrived = true
+		release()
+		return createWar(attackerId, targetTerritoryId, nil, nil, amount)
+	end, release)
+	-- After setting out, because that lets go of what an earlier attack had set aside.
+	if ok and not arrived then Military.HoldMarch(attackerId, amount, false) end
+	return ok, message
 end
 
 local navalReceipts: { [string]: any } = {}
-function WarfareService.LaunchNaval(actor: string, target: string, amount: any, requestId: any): (boolean, string)
+function WarfareService.LaunchNaval(actor: string, target: string, amount: any, requestId: any, sent: boolean?): (boolean, string)
 	if MatchState.IsEnded() then return false, "Match ended." end
 	if typeof(requestId) ~= "string" or #requestId < 1 or #requestId > 80 then return false, "Invalid transport request." end
 	local receipts = navalReceipts[actor] or {}
 	navalReceipts[actor] = receipts
 	local previous = receipts[requestId]
 	if previous and previous.requestId == requestId then
-		if previous.target ~= target or previous.amount ~= amount then return false, "Transport request changed." end
+		if previous.target ~= target or previous.amount ~= amount or previous.sent ~= sent then return false, "Transport request changed." end
 		return true, previous.warId or ""
 	end
 	local pool = militaryModule().GetInspect(actor)
 	if not pool or typeof(amount) ~= "number" or amount ~= amount or amount == math.huge or amount % 1 ~= 0 or amount <= 0 or amount > pool.available then return false, "Need positive whole available troops for launch." end
 	if not Routes.Closest(Territory.GetMapDefinition(), Territory.GetOwnedTerritoryIds(actor), target) then return false, "No personally owned coast with a clear water route." end
-	local departure = Travel.BestPort(actor, target)
+	local departure = Travel.BestPort(actor, target, sent)
 	if not departure then return false, "You can't leave right now." end
 	local valid, reason = WarfareService.CheckDeclaration(actor, target, nil, departure)
 	if not valid then return false, reason end
-	local receipt: any = { requestId = requestId, departure = departure, target = target, amount = amount, warId = nil }
+	local receipt: any = { requestId = requestId, departure = departure, target = target, amount = amount, sent = sent, warId = nil }
+	if sent then
+		local ok, result = armyModule().Send(actor, departure, target, amount, function()
+			local launched, warId = createWar(actor, target, nil, departure, amount, true)
+			if launched then receipt.warId = warId end
+			return launched, warId
+		end)
+		if ok then receipts[requestId] = receipt end
+		return ok, if ok then "" else result
+	end
 	-- Ride to the port, then launch. Fewer troops may be ready by then, so take what is there.
 	local ok, result = Travel.March(actor, departure, function()
 		local current = militaryModule().GetInspect(actor)
@@ -546,7 +584,11 @@ end
 
 function WarfareService.TransportArrived(warId: string)
 	local war = warsById[warId]
-	if war then war.travel = nil;Travel.EnterBattle(war.attackerRootId, warId, war.targetTerritoryId);pushState() end
+	if not war then return end
+	war.travel = nil
+	if war.sent then armyModule().EnterBattle(war.attackerRootId, warId, war.targetTerritoryId)
+	else Travel.EnterBattle(war.attackerRootId, warId, war.targetTerritoryId) end
+	pushState()
 end
 
 function WarfareService.CancelWar(warId: string, reason: string)
@@ -821,10 +863,11 @@ local function onClientIntent(player: Player, action: any, a: any, b: any, c: an
 		return
 	end
 	if action == "LaunchNaval" then
-		if typeof(a) ~= "string" or typeof(b) ~= "number" or typeof(c) ~= "string" or #c > 80 then noticePlayer(player, "Invalid naval launch request.");return end
+		if typeof(a) ~= "string" or typeof(b) ~= "number" or typeof(c) ~= "string" or #c > 80 or (d ~= nil and typeof(d) ~= "boolean") then noticePlayer(player, "Invalid naval launch request.");return end
 		local ok, result = false, "Wait a moment and try again."
-		if not Travel.TooSoon(player) then ok, result = WarfareService.LaunchNaval(fromId, a, b, c) end
-		MatchState.Send(serverPush, player, "NavalResult", HttpService:JSONEncode({ requestId = c, accepted = ok, warId = if ok then result else nil, active = ok and warsById[result] ~= nil, message = if ok then (if warsById[result] then "Your ships have sailed." else "You're riding to your ships.") else result }))
+		if not Travel.TooSoon(player) then ok, result = WarfareService.LaunchNaval(fromId, a, b, c, d == true) end
+		if ok and d == true then noticePlayer(player, "Your army is marching to its ships.") end
+		MatchState.Send(serverPush, player, "NavalResult", HttpService:JSONEncode({ requestId = c, accepted = ok, warId = if ok then result else nil, active = ok and warsById[result] ~= nil, message = if ok then (if warsById[result] then "Your ships have sailed." elseif d == true then "Your army is marching to its ships." else "You're riding to your ships.") else result }))
 		return
 	end
 	if action == "PrepareBetrayal" or action == "Betray" then
@@ -840,13 +883,14 @@ local function onClientIntent(player: Player, action: any, a: any, b: any, c: an
 		return
 	end
 	if action == "DeclareWar" then
-		if typeof(a) ~= "string" then
+		if typeof(a) ~= "string" or typeof(b) ~= "number" or (c ~= nil and typeof(c) ~= "boolean") then
 			noticePlayer(player, "Cannot declare war: invalid target.")
 			return
 		end
 		if Travel.TooSoon(player) then noticePlayer(player, "Wait a moment and try again."); return end
-		local ok, result = WarfareService.Attack(fromId, a)
-		if not ok then
+		local ok, result = WarfareService.Attack(fromId, a, b, c == true)
+		-- A sent army leaves its ruler behind, so say that it left.
+		if not ok or c == true then
 			noticePlayer(player, result)
 		end
 		return

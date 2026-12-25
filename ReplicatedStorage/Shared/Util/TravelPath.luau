@@ -84,6 +84,26 @@ function Path.AddNextSea(graph: Graph, map: any, navalConfig: any): boolean
 	return true
 end
 
+-- The same roads and crossings at another riding speed. Every sea route must be in place first.
+function Path.AtSpeed(graph: Graph, landSpeed: number): Graph
+	assert(#graph.pending == 0, "Sea routes are still loading")
+	assert(landSpeed > 0 and landSpeed < math.huge, "Invalid land speed")
+	local copy: Graph = { speed = landSpeed, centers = graph.centers, links = {}, pending = {} }
+	for from, links in graph.links do
+		copy.links[from] = {}
+		for _, item in links do
+			local stops = {}
+			for _, stop in item.stops do
+				local changed = table.clone(stop)
+				if not stop.sea then changed.seconds *= graph.speed / landSpeed end
+				table.insert(stops, changed)
+			end
+			link(copy, from, item.to, stops)
+		end
+	end
+	return copy
+end
+
 function Path.Standing(graph: Graph, id: string): (Point, { Start })
 	return graph.centers[id], { { id = id, stops = {} } }
 end

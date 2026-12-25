@@ -22,6 +22,7 @@ local CommitmentPolicy = require(ReplicatedStorage.Shared.Util.CommitmentPolicy)
 local CommitmentBar = require(script.Parent.CommitmentBar)
 local FarmPolicy = require(ReplicatedStorage.Shared.Util.FarmPolicy)
 local BuildingConfig = require(ReplicatedStorage.Shared.Config.BuildingConfig)
+local TravelConfig = require(ReplicatedStorage.Shared.Config.TravelConfig)
 local BuildingPolicy = require(ReplicatedStorage.Shared.Util.BuildingPolicy)
 local LordPolicy = require(ReplicatedStorage.Shared.Util.LordPolicy)
 local LandPurchasePolicy = require(ReplicatedStorage.Shared.Util.LandPurchasePolicy)
@@ -130,7 +131,7 @@ function Controller.Start()
 	end
 	-- Follows your own ruler, so a confirmed attack lasts exactly as long as the ride to it.
 	local function trackRide()
-		if not pending or pending.naval then return end
+		if not pending or pending.naval or pending.sent then return end
 		local trip = nil
 		for _, ruler in State.hierarchy.rulers or {} do
 			if tonumber(ruler.userId) ~= player.UserId then continue end
@@ -157,10 +158,27 @@ function Controller.Start()
 		lordBar.Root.Position, lordBar.Root.Size = bar.Root.Position, bar.Root.Size
 		list.Position = UDim2.fromOffset(12, y + (if bar.Root.Visible or lordBar.Root.Visible then 106 else 0))
 		local height = 0
+		-- On a phone, leading and sending sit side by side so both are on screen without scrolling.
+		local paired = Device.IsPhone() and (mode == "War" or mode == "Naval")
+		local half = math.floor((width - 24 - 6) / 2)
+		local rowTop, rowTall, second = 0, 0, false
 		for _, child in list:GetChildren() do
 			if child:IsA("TextButton") then
-				local rowHeight = if mode == "Build" or mode == "Grant" or mode == "Buy" then math.max(38, TextService:GetTextSize(child.ContentText, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, width - 56), 100000)).Y + 18) else 38
-				child.Position = UDim2.fromOffset(0, height); child.Size = UDim2.new(1, 0, 0, rowHeight)
+				local beside = paired and child.RichText
+				local room = if beside then half - 20 else width - 56
+				local rowHeight = if child.RichText or mode == "Build" or mode == "Grant" or mode == "Buy" then math.max(38, TextService:GetTextSize(child.ContentText, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, room), 100000)).Y + (if beside then 14 else 18)) else 38
+				if beside and second then
+					rowTall = math.max(rowTall, rowHeight)
+					child.Position = UDim2.fromOffset(half + 6, rowTop)
+					for _, card in list:GetChildren() do
+						if card:IsA("TextButton") and card.RichText then card.Size = UDim2.fromOffset(half, rowTall) end
+					end
+					height = rowTop + rowTall + 6
+					continue
+				end
+				rowTop, rowTall, second = height, rowHeight, beside
+				child.Position = UDim2.fromOffset(0, height)
+				child.Size = if beside then UDim2.fromOffset(half, rowHeight) else UDim2.new(1, 0, 0, rowHeight)
 				height += rowHeight + 6
 			end
 		end
@@ -377,6 +395,11 @@ function Controller.Start()
 		local function rideTime()
 			if trip and (tonumber(trip.seconds) or 0) > 0 then table.insert(lines, { "Ride there", math.ceil(trip.seconds) .. "s" }) end
 		end
+		-- Leading and sending, side by side: how many, whether you go too, and how long it takes.
+		local sendable = CommitmentPolicy.Amount(context.available, selectedPercent)
+		local sendReason = if State.military.army then "You already have an army out" elseif sendable < TravelConfig.SmallestSentArmy then string.format("Send at least %d", TravelConfig.SmallestSentArmy) else nil
+		local unit = if Device.IsPhone() then "" else " troops"
+		local function takes(seconds: any): string return if (tonumber(seconds) or 0) > 0 then " · " .. math.ceil(seconds) .. "s" else "" end
 		local function note(text: string)
 			table.insert(lines, ""); table.insert(lines, text)
 		end
@@ -570,28 +593,41 @@ function Controller.Start()
 			end
 		elseif mode == "War" then
 			attackFacts()
-			rideTime()
+			local leading = CommitmentPolicy.Amount(context.available + (tonumber(State.military.leading) or 0), selectedPercent)
 			note(if context.warReason then Resolver.PlainReason(context.warReason)
 				elseif blocked then blocked
 				elseif busy() then "Starting…"
-				elseif preview == 0 then tooFew
+				elseif leading == 0 then tooFew
 				elseif likelyLoss then likelyLoss
 				elseif pending and pending.territoryId == selected then "You're on your way. Confirm again to change troops."
-				else "The battle starts when you arrive.")
-			action(string.format("Attack with %d troops", preview), function()
+				else "The battle starts when they arrive.")
+			action(string.format("Lead %d%s", leading, unit), function()
 				local latest = resolve()
-				local n = if latest then CommitmentPolicy.Amount(latest.available, selectedPercent) else 0
-				if not latest or not latest.canDeclare or busy() then redraw(); return end
+				local n = if latest then CommitmentPolicy.Amount(latest.available + (tonumber(State.military.leading) or 0), selectedPercent) else 0
+				if not latest or not latest.canDeclare or busy() or n <= 0 then redraw(); return end
 				pendingToken += 1
 				local token = pendingToken
 				pending = { territoryId = selected, amount = n, percent = selectedPercent }
-				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "DeclareWar", selected)
+				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "DeclareWar", selected, n)
 				trackRide()
 				if attacking() then redraw() end
 				task.delay(8, function()
 					if busy() and token == pendingToken then pending = nil; if mode then redraw() end end
 				end)
-			end, context.canDeclare and not blocked and not busy())
+			end, context.canDeclare and leading > 0 and not blocked and not busy(), false, "You ride with them" .. takes(trip and trip.marchSeconds))
+			action(string.format("Send %d%s", sendable, unit), function()
+				local latest = resolve()
+				local n = if latest then CommitmentPolicy.Amount(latest.available, selectedPercent) else 0
+				if not latest or not latest.canDeclare or busy() or State.military.army or n < TravelConfig.SmallestSentArmy then redraw(); return end
+				pendingToken += 1
+				local token = pendingToken
+				pending = { territoryId = selected, sent = true }
+				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "DeclareWar", selected, n, true)
+				redraw()
+				task.delay(8, function()
+					if busy() and token == pendingToken then pending = nil; if mode then redraw() end end
+				end)
+			end, context.canDeclare and sendReason == nil and not blocked and not busy(), false, sendReason or "You stay here" .. takes(trip and trip.marchSeconds))
 		elseif mode == "Naval" then
 			local choice = context.navalDepartures[1]
 			attackFacts()
@@ -608,14 +644,18 @@ function Controller.Start()
 				elseif preview == 0 then tooFew
 				elseif likelyLoss then likelyLoss
 				else "Troops are locked in once they sail." .. (if holder then " The enemy can respond when they land." else ""))
-			action(string.format("Set sail with %d troops", preview), function()
+			-- Both send the same request; only `sent` differs.
+			local function sail(sent: boolean)
 				local latest = resolve();if busy() or not latest or not latest.canNaval then redraw();return end
 				local amount = CommitmentPolicy.Amount(latest.available,selectedPercent)
 				if amount <= 0 then navalFeedback = tooFew;redraw();return end
 				local token = HttpService:GenerateGUID(false)
 				pending = { naval = true, requestId = token, territoryId = selected, amount = amount }
-				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "LaunchNaval",selected,amount,token);redraw()
-			end, context.canNaval and choice ~= nil and preview > 0 and not blocked and not busy())
+				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "LaunchNaval",selected,amount,token,sent);redraw()
+			end
+			local ready = context.canNaval and choice ~= nil and not blocked and not busy()
+			action(string.format("Sail with %d%s", preview, unit), function() sail(false) end, ready and preview > 0, false, "You go with them" .. takes(trip and trip.portId and trip.portSeconds + trip.sailSeconds))
+			action(string.format("Send %d%s", preview, unit), function() sail(true) end, ready and sendReason == nil, false, sendReason or "You stay here" .. takes(trip and trip.armySeconds))
 		elseif mode == "Betrayal" then
 			local liege = context.me and context.rulers[context.me.liegeId]
 			local liegeName = if liege then liege.displayName else "your liege"
@@ -880,17 +920,21 @@ function Controller.Start()
 	Theme.PresentationChanged.Event:Connect(layout)
 	State.Changed.Event:Connect(function(system, kind, data)
 		if system == "travel" and kind == "State" then trackRide() end
-		if pending and not pending.naval and system == "military" and kind == "State" then
+		if pending and pending.sent and system == "military" and kind == "State" then
+			if data.army and data.army.targetId == pending.territoryId then pending = nil; if mode == "War" then hide() end end
+		elseif pending and not pending.naval and system == "military" and kind == "State" then
 			for _, war in data.wars or {} do
 				-- Your own attack only: an ally may have reached the same province first.
-				if war.targetTerritoryId == pending.territoryId and war.role == "Attacker" and not war.helping and war.phase == "commit" and not war.locked then
+				-- A betrayal picks its troops now; any other attack locked them in before setting out.
+				if war.targetTerritoryId == pending.territoryId and war.role == "Attacker" and not war.helping and not war.sent
+					and (if pending.betrayal then war.phase == "commit" and not war.locked else war.phase == "commit" or war.phase == "present") then
 					-- Your army can shrink during the ride; never ask for more than you have.
 					local initial = math.min(pending.amount, tonumber(data.available) or 0)
 					local percent = pending.percent
 					local targetId = pending.territoryId
-					local rode = pending.riding
+					local rode, chooses = pending.riding, pending.betrayal
 					pending = nil
-					Military.PrepareCommit(war.warId, initial, percent)
+					if chooses then Military.PrepareCommit(war.warId, initial, percent) end
 					-- Open the battle, unless you started doing something else on the way.
 					if not rode or (gui:GetAttribute("SelectedSystem") == "Map" and not mode and not Transitions.IsOpen(gui.ContextRadialPanel)) then
 						Map.Select(targetId, "silent")

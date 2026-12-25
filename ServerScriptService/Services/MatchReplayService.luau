@@ -50,6 +50,7 @@ local function restart(gather: boolean): boolean
 		reset("LordService")
 		reset("AIRulerService")
 		reset("LandGrantService")
+		reset("ArmyService")
 		reset("RulerTravelService")
 		reset("LandlessJoinService")
 	end)
@@ -121,6 +122,7 @@ local function closeAndRestart(gather: boolean): boolean
 			threshold = current.threshold, controlPercent = 0, members = {}, endedAt = workspace:GetServerTimeNow(), durationSeconds = 0 })
 		require(script.Parent.MilitaryService).FreezeMatch()
 		require(script.Parent.WarfareService).FreezeMatch()
+		require(script.Parent.ArmyService).FreezeMatch()
 	end
 	return restart(gather)
 end

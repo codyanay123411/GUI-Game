@@ -379,9 +379,11 @@ function Controller.Start()
 			if ended then "Income stopped" elseif prestige == nil then "Loading…" else "+" .. Widgets.Number(prestigeRate) .. " per minute",
 			if ended or prestige == nil then "" else "+" .. Widgets.Number(prestigeRate) .. "/min")
 		local committed = tonumber(gui:GetAttribute("MilitaryCommitted")) or 0
+		local marching = tonumber(gui:GetAttribute("MilitaryMarching")) or 0
 		top.Troops.Text = stat("Troops", tostring(gui:GetAttribute("MilitaryAvailable") or "—"),
-			if committed == 0 then "All ready" else tostring(committed) .. (if gui:GetAttribute("MilitaryPresenting") then " finishing battle" else " more in battle"),
-			if committed == 0 then "" else "+" .. tostring(committed) .. " in battle")
+			if committed == 0 then "All ready" elseif marching == committed then marching .. " on the march"
+				elseif marching > 0 then committed .. " more away" else tostring(committed) .. (if gui:GetAttribute("MilitaryPresenting") then " finishing battle" else " more in battle"),
+			if committed == 0 then "" else "+" .. tostring(committed) .. (if marching > 0 then " away" else " in battle"))
 		local rulerName, rulerTitle = gui:GetAttribute("RulerName"), gui:GetAttribute("RulerTitle")
 		top.Ruler.Text = if ended and not rulerName then "Spectator  ·  Match ended"
 			else (rulerTitle or "Ruler") .. "  ·  " .. (rulerName or "Connecting")
@@ -418,6 +420,7 @@ function Controller.Start()
 	gui.ChildAdded:Connect(function() task.defer(layout) end)
 	gui:GetAttributeChangedSignal("MilitaryAvailable"):Connect(summaries)
 	gui:GetAttributeChangedSignal("MilitaryCommitted"):Connect(summaries)
+	gui:GetAttributeChangedSignal("MilitaryMarching"):Connect(summaries)
 	gui:GetAttributeChangedSignal("MilitaryPresenting"):Connect(summaries)
 	gui:GetAttributeChangedSignal("PersonalPrestige"):Connect(summaries)
 	gui:GetAttributeChangedSignal("PrestigePerMinute"):Connect(summaries)

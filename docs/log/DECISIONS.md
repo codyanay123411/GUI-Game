@@ -1,5 +1,26 @@
 # Decisions
 
+## 2026-12-24 — Push to GitHub before reporting
+
+The Director, after sent armies and the win screen proposal were reported to him but not pushed:
+
+- "From now on, push finished work and proposals to GitHub before you report them to me, so they can be reviewed." This replaces waiting for him to discuss it, report good results or move on.
+- "I'm not approving or answering anything until it is" on GitHub.
+- "This is not a yes to publish to Roblox."
+- "Don't commit the Territories clip or screenshots, or anything with other players' names."
+
+## 2026-12-24 — Marching armies Part 1 approved; win screen asked for
+
+The Director:
+
+- "Yes to all recommended for Part 1: 1A, 1B, 1C and 1D." The bonus counts only where capture is possible; one sent army plus yourself; armies march at 15 map units a second; riding vassals bring no troops.
+- "Yes to your answers for clashes 3, 4 and 5. For 5, armies can attack without their ruler. Defending still needs the ruler there." This replaces the "be there to fight" ruling of 2026-12-15 for attacks only.
+- "For step 2 later: armies should march in columns along the road with banners [...] not in a clump. Show me the soldier model before uploading anything."
+- "Parts 2, 3 and 4 are not approved yet. Before Part 3, look at execution again: it costs a captor with no AI lords almost nothing, and with no council they get all the land. Show me when a captor would choose ransom instead."
+- Build step 1 only.
+- A new win screen with a replay, ranks and key moments: propose, don't build. "The whole replay can be watched, and nobody is sent away before it ends."
+- The walk-around lobby idea goes on the roadmap under Later. Remind him when marching armies, capture and succession, and the win screen are finished.
+
 ## 2026-12-24 — Marching armies, capture and succession: the Director's rules for the design
 
 Design only: "Design only, don't build yet." He approves and builds the parts one at a time. The full rules and the open choices are in the [design](../superpowers/specs/2026-12-24-armies-capture-succession-design.md). His rules:

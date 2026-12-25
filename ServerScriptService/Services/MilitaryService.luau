@@ -79,6 +79,8 @@ type Engagement = {
 	nextTransportCheck: number?,
 	targetKind: string,
 	targetRevision: number,
+	-- The attacker sent this army and isn't with it. Its survivors have to walk home.
+	sent: boolean?,
 }
 
 local started = false
@@ -195,6 +197,11 @@ local function getReserved(warId: string, rulerId: string): number
 		return 0
 	end
 	return row[rulerId] or 0
+end
+
+-- Troops on the road, before any battle has them: one army led by the ruler and one sent without them.
+local function marchKey(rulerId: string, sent: boolean): string
+	return (if sent then "army:" else "march:") .. rulerId
 end
 
 local function supportTotal(rulerId: string): number
@@ -368,6 +375,7 @@ local function playerPayload(rulerId: string)
 				targetDisplayName = territoryName(eng.targetTerritoryId),
 				role = role,
 				present = present,
+				sent = eng.sent == true and rulerId == eng.attackerRootId,
 				rideSeconds = if present or mine.locked then nil else Travel.SecondsTo(rulerId, eng.targetTerritoryId),
 				allies = alliesFor(eng, rulerId),
 				helping = if helped then helped.displayName else nil,
@@ -406,6 +414,10 @@ local function playerPayload(rulerId: string)
 		total = total,
 		available = availableOf(rulerId),
 		committed = committed,
+		-- On the road, so not in a battle yet or no longer.
+		leading = getReserved(marchKey(rulerId, false), rulerId),
+		marching = getReserved(marchKey(rulerId, false), rulerId) + getReserved(marchKey(rulerId, true), rulerId),
+		army = require(script.Parent.ArmyService).GetOwn(rulerId),
 		combatBonuses = VassalCombat.Bonuses(rulerId, Hierarchy.GetSnapshot().rulers),
 		cap = Buildings.GetArmyCap(rulerId),
 		castleSupport = supportTotal(rulerId),
@@ -428,6 +440,11 @@ local function inspectPayload(rulerId: string)
 				mechanicallyResolved = eng.mechanicallyResolved,
 			})
 		end
+	end
+	for _, sent in { false, true } do
+		local key = marchKey(rulerId, sent)
+		local amount = getReserved(key, rulerId)
+		if amount > 0 then table.insert(wars, { warId = key, reserved = amount, role = "Marching", intended = amount, locked = true, mechanicallyResolved = false }) end
 	end
 	return {
 		rulerId = rulerId,
@@ -541,10 +558,12 @@ local function applyCasualties(eng: Engagement, battle: MilitaryCombat.BattleRes
 end
 
 local function returnSurvivors(eng: Engagement)
+	local walking = if eng.sent then getReserved(eng.warId, eng.attackerRootId) else 0
 	setReserved(eng.warId, eng.attackerRootId, 0)
 	setReserved(eng.warId, eng.defenderRootId, 0)
 	reserved[eng.warId] = nil
 	supports[eng.warId] = nil
+	if eng.sent then require(script.Parent.ArmyService).Returned(eng.attackerRootId, eng.warId, walking) end
 end
 
 local function pushBattleResult(rulerId: string, payload: any)
@@ -835,12 +854,34 @@ function MilitaryService.FreezeMatch()
 	pushAllPlayers()
 end
 
--- Sending troops ties a ruler to that battle until it ends. Attackers are tied from the start.
+-- Sending troops ties a ruler to that battle until it ends. Attackers are tied from the start, unless they sent an army.
 function MilitaryService.IsFighting(rulerId: string): boolean
 	for _, eng in engagements do
-		if not eng.concluded and (eng.attackerRootId == rulerId or getReserved(eng.warId, rulerId) > 0) then return true end
+		if eng.concluded or (eng.sent and eng.attackerRootId == rulerId) then continue end
+		if eng.attackerRootId == rulerId or getReserved(eng.warId, rulerId) > 0 then return true end
 	end
 	return false
+end
+
+-- Sets troops aside for the road. Holding again replaces the earlier number. False when they don't have that many.
+function MilitaryService.HoldMarch(rulerId: string, amount: number, sent: boolean): boolean
+	local key = marchKey(rulerId, sent)
+	if totalByRuler[rulerId] == nil or amount ~= amount or amount % 1 ~= 0 or amount <= 0 or amount > availableOf(rulerId) + getReserved(key, rulerId) then return false end
+	setReserved(key, rulerId, amount)
+	pushAllPlayers()
+	return true
+end
+
+function MilitaryService.ReleaseMarch(rulerId: string, sent: boolean)
+	local key = marchKey(rulerId, sent)
+	if getReserved(key, rulerId) == 0 then return end
+	setReserved(key, rulerId, 0)
+	pushAllPlayers()
+end
+
+-- What this ruler could take on a march right now, counting an earlier choice they are about to replace.
+function MilitaryService.ReadyToMarch(rulerId: string): number
+	return availableOf(rulerId) + getReserved(marchKey(rulerId, false), rulerId)
 end
 
 function MilitaryService.IsMechanicallyResolved(warId: string): boolean
@@ -881,7 +922,7 @@ function MilitaryService.OnWarCreated(war: any)
 		defenderRootId = war.defenderRootId,
 		targetTerritoryId = war.targetTerritoryId,
 		startedAt = now(),
-		travel = war.travel, entry = war.entry,
+		travel = war.travel, entry = war.entry, sent = war.sent,
 		attacker = { intended = nil, interacted = false, locked = false, lockedAmount = nil },
 		defender = if war.targetKind == "Unclaimed"
 			then { intended = war.neutralDefenders, interacted = true, locked = true, lockedAmount = war.neutralDefenders }
@@ -901,11 +942,11 @@ function MilitaryService.OnWarCreated(war: any)
 	pushAllPlayers()
 end
 
-function MilitaryService.LaunchTransport(rulerId: string, warId: string, amount: number): (boolean, string)
+-- The number was chosen before setting out, by land or sea, so the attacker is ready from the start.
+function MilitaryService.LockAttack(rulerId: string, warId: string, amount: number): (boolean, string)
 	local eng = engagements[warId]
-	if not eng or not eng.travel or eng.attackerRootId ~= rulerId then return false, "No transport engagement." end
-	-- Same ledger/validation as ordinary commits; only this server launch path may
-	-- reserve before arrival, and it never calls tryLock (militia could resolve early).
+	if not eng or eng.attackerRootId ~= rulerId then return false, "No engagement." end
+	-- Same ledger/validation as ordinary commits. It never calls tryLock: a militia battle is decided on the next tick.
 	if MatchState.IsEnded() or typeof(amount) ~= "number" or amount ~= amount or amount % 1 ~= 0 or amount <= 0 or amount > availableOf(rulerId) then return false, "Invalid transport commitment." end
 	setReserved(warId, rulerId, amount)
 	eng.attacker.intended = amount;eng.attacker.interacted = true

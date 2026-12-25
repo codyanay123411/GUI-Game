@@ -343,7 +343,7 @@ function Resolver.SelectionText(context: any): string
 		elseif context.helping then context.helping
 		elseif context.war then "Your realm is fighting here. The province only changes hands when the battle ends."
 		elseif context.canBetray then "You can betray your liege here. You'll see the cost first."
-		elseif context.canNaval and not context.canDeclare then "You can attack by sea. You sail with your troops."
+		elseif context.canNaval and not context.canDeclare then "You can attack by sea."
 		elseif context.canDeclare then nil
 		elseif mine then (if context.presence then nil else "Go here to build or recruit.")
 		elseif ownRealm then nil
