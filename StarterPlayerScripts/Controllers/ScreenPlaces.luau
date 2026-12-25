@@ -8,6 +8,7 @@ local Device = require(script.Parent.DeviceController)
 local Places = {}
 
 export type Places = {
+	-- `phone`: a small screen, with room for one thing at a time.
 	phone: boolean, scale: number, gap: number,
 	-- How tall a button is. Never under 40 for fingers.
 	button: number,
@@ -28,15 +29,16 @@ function Places.Measure(words: string, size: number, bold: boolean?): number
 end
 
 function Places.For(gui: ScreenGui): Places
-	local size, scale, phone = gui.AbsoluteSize, Theme.Presentation.UIScale, Device.IsPhone()
+	local size, scale, phone = gui.AbsoluteSize, Theme.Presentation.UIScale, Device.IsSmall()
+	local touch = Device.UsesTouch()
 	local gap = if phone then 4 else 8
-	local button = math.ceil((if phone or Device.UsesTouch() then 40 else 34) * math.max(1, scale))
+	local button = math.ceil((if touch then 40 else 34) * math.max(1, scale))
 	-- Beside Roblox's own buttons when there is room, otherwise on a row under them.
 	local left, barY = Device.Bar(gui)
-	local tile = math.ceil((if phone or Device.UsesTouch() then 46 else 44) * math.max(1, scale))
+	local tile = math.ceil((if touch then 46 else 44) * math.max(1, scale))
 	local wideTile = math.max(tile, Places.Measure("People", 11, true) + 10)
 		-- Room for the key in the corner.
-		+ (if phone or Device.UsesTouch() then 0 else 16)
+		+ (if touch then 0 else 16)
 	local top = if barY < 0 then math.max(math.floor(barY + 15 - tile / 2), barY + 1) else gap
 	local under = math.max(top + tile, 0) + gap
 	local right = size.X - gap

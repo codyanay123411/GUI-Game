@@ -40,7 +40,7 @@ local function request(action, payload, callback)
 end
 local function height() return UI.Theme.FontSize() + UI.Theme.PaddingDouble().Offset end
 -- The small square buttons.
-local function square() return if Device.IsPhone() then height() else height()-4 end
+local function square() return if Device.UsesTouch() then height() else height()-4 end
 local function raw(value) return if typeof(value) == "table" then value._instance else value end
 local function clear(parent)
 	for _, child in parent:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
@@ -305,9 +305,9 @@ local function newForm(title,kind,person)
 	form.caption=text(view.content,if permissions.verification then "SYNTHETIC — mock storage/filtering" else "No automatic warning, ban or punishment.",true)
 	form.status=text(view.content,"",true)
 	local reason=input(view.content,"Reason · 10–500 characters");reason._input.Name="ModerationReason";form.reason=reason._input
-	-- On a phone the keyboard takes the lower half: the reason and Submit stand in one row, and while you type
+	-- The on-screen keyboard takes the lower half: the reason and Submit stand in one row, and while you type
 	-- everything above them steps aside.
-	local phone=Device.IsPhone()
+	local phone=Device.UsesTouch()
 	local line: any = nil
 	if phone then
 		line=UI.new "Frame"{Parent=view.content,Name="ReasonRow",BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height())end}
@@ -374,7 +374,7 @@ showReport=function()
 	if report then report.native._instance:Destroy()end
 	local form=newForm("Report a player","Report",nil);report=form
 	form.native._instance.Name="StrategyReportWindow"
-	local holder=UI.new "Frame"{Parent=form.content,LayoutOrder=-1,BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height()*(if Device.IsPhone()then 4.6 else 8))end}
+	local holder=UI.new "Frame"{Parent=form.content,LayoutOrder=-1,BackgroundTransparency=1,Size=function()return UDim2.new(1,0,0,height()*(if Device.IsSmall()then 4.6 else 8))end}
 	local list=listPanel(holder,"Search a name or UserId")
 	local scope, searched, allStatus = "Server",nil,"Includes players who left."
 	local selectedLabel=text(form.content,"Pick a player to report.",true);selectedLabel.LayoutOrder=-1

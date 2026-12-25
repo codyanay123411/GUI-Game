@@ -50,7 +50,7 @@ function Check.Run(gui: ScreenGui): ({ string }, number)
 				table.insert(problems, `{item.Name}: {part.Name} sticks out`)
 			end
 			if (part:IsA("TextLabel") or part:IsA("TextButton")) and part.Text ~= "" and not part.TextFits then table.insert(problems, `{item.Name}: "{part.ContentText}" is cut off`) end
-			if part:IsA("GuiButton") and (Device.IsPhone() or Device.UsesTouch()) and (inside.Height < 39.5 or inside.Width < 39.5) then
+			if part:IsA("GuiButton") and Device.UsesTouch() and (inside.Height < 39.5 or inside.Width < 39.5) then
 				table.insert(problems, `{item.Name}: {part.Name} is too small to press`)
 			end
 			-- Neighbours inside the same card must not touch each other either.

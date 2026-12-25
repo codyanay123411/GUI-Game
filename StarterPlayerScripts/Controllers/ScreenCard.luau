@@ -97,7 +97,7 @@ function Card.New(gui: ScreenGui, name: string)
 	function api.Show(wanted: Spec)
 		spec = wanted
 		local keep: { [string]: boolean } = {}
-		local keys = not Device.IsPhone() and not Device.UsesTouch()
+		local keys = not Device.UsesTouch()
 		for index, action in wanted.actions do
 			keep[action.id] = true
 			local made = buttons[action.id]

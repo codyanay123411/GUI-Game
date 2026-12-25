@@ -92,7 +92,7 @@ function Look.Act(parent: Instance, name: string, press: () -> (), stacked: bool
 	label.Name = "Word"; label.RichText = true
 	local corner = Look.Text(button, "Body")
 	corner.Name = "Key"; corner.TextXAlignment = Enum.TextXAlignment.Left; corner.TextTransparency = 0.35; corner.Visible = false
-	corner.Position = UDim2.fromOffset(4, 1); corner.Size = UDim2.new(1, -8, 0, 13); corner.TextSize = 9
+	corner.Position = UDim2.fromOffset(4, 1); corner.Size = UDim2.fromOffset(0, 13); corner.AutomaticSize = Enum.AutomaticSize.X; corner.TextSize = 9
 	local shown: Act = { icon = "Info", text = "" }
 	local function arrange()
 		local size = button.AbsoluteSize

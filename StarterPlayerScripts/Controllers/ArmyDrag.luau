@@ -129,7 +129,7 @@ function Drag.Start()
 			local mine = if id then badge(id) else nil
 			if not mine then return false end
 			local center = middle(mine)
-			local reach = if Device.UsesTouch() or Device.IsPhone() then GRAB else GRAB - 8
+			local reach = if Device.UsesTouch() then GRAB else GRAB - 8
 			local below = at.Y - center.Y
 			if math.abs(at.X - center.X) > reach or below < -reach or below > reach + FIGURE then return false end
 			lands = reachable()
@@ -176,7 +176,7 @@ function Drag.Start()
 			local away = (middle(item) - at).Magnitude
 			if away < nearest then best, nearest = row, away end
 		end
-		if not best or nearest > (if Device.UsesTouch() or Device.IsPhone() then TOUCH_BADGE else MOUSE_BADGE) then return false end
+		if not best or nearest > (if Device.UsesTouch() then TOUCH_BADGE else MOUSE_BADGE) then return false end
 		Map.Select(nil)
 		-- After the map has heard that no land is picked, which closes every card.
 		task.defer(function() if best.rulerId == mine then ArmyStatus.Show() else Person.Show(best.rulerId) end end)

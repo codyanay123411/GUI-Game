@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-25 — One GUI on every device, a better ship and Capital, and all of fog of war
+
+The Director, after reviewing commit 4048793. [The whole message, a checklist, and every choice made for him](../superpowers/specs/2026-12-25-devices-models-and-fog.md).
+
+- **Devices:** the phone is the baseline, a tablet gets what the phone gets with more room, and the computer starts from the same design and keeps what makes sense for a mouse, keyboard and big screen. This replaces the rule below it from the same day. Tablets get the phone's staff tools. Battle sounds stay as they are.
+- **Ship and Capital:** fix the ship now with the current model; make new models of both and show pictures. "This is not a yes to upload them."
+- **Fog of war:** all of it, from the approved design, with steps 1 and 2 of the bigger maps plan. "This one time, do every stage without stopping, including the fog edge test."
+- **After fog and the new models:** capture, ransom, the dungeon and succession, "which still need my yes."
+- "This is not a yes to publish, upload, change balance numbers beyond the approved fog design, change AGENTS.md, touch saved data, or edit Kohl's own code."
+
 ## 2026-12-25 — The computer works like the phone, and a first win on a real phone
 
 The Director, after playing the published game.

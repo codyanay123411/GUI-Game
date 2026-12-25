@@ -19,16 +19,37 @@ Every action is about **land, a person, or you**, so there is no menu. You touch
 - Dragging is never the only way: tapping the land and pressing the button does the same.
 - The switch for the old corner map is the Workspace attribute `CornerMap`.
 
-**Typing on a phone:** the typing box and any attack stay above the keyboard, on every screen. Use `Device.KeyboardTop()`. In Studio the Workspace attribute `TestKeyboard` (pixels) pretends one is open.
+**Typing with an on-screen keyboard** (phone, tablet or touch computer): the typing box and any attack stay above the keyboard, on every screen. Use `Device.KeyboardTop()`. In Studio the Workspace attribute `TestKeyboard` (pixels) pretends one is open.
 
 ## One game on every device
 
-**The computer works like the phone, just with more room and keys. If something is only done for the phone, it needs a real reason.** [Ruling](log/DECISIONS.md#2026-12-25--the-computer-works-like-the-phone-and-a-first-win-on-a-real-phone).
+**The phone is the starting point.** Design every screen for a phone first.
 
-Real reasons: a small screen, a finger instead of a mouse, a keyboard that covers the screen, a weak device or a small speaker. Before writing `Device.IsPhone()`, name the reason; without one, do it everywhere.
+- **Tablet:** what the phone has, with more room.
+- **Computer:** the same design, then what makes sense for a mouse, a keyboard and a big screen.
+
+**Go by what the player is really using, not only the device card.** Ask one of these, never "is this a phone": `Device.UsesTouch()` (fingers right now), `Device.IsSmall()` (room for one thing at a time), `Device.KeyboardTop()` (an on-screen keyboard is up). A tablet with a mouse and keys counts as a computer while they are used. Only the sound still asks `IsPhone()`. [Ruling](log/DECISIONS.md#2026-12-25--one-gui-on-every-device-a-better-ship-and-capital-and-all-of-fog-of-war).
+
+**The only differences, and why:**
+
+| What | Fingers or a small screen | Mouse and keys, or a big screen | Why |
+| --- | --- | --- | --- |
+| Keys, and the key shown on a button | None | Tab, C, R, F, G, V, 1 to 9 | There is a keyboard |
+| Button height | At least 40 | 34 | A finger is wider than a mouse |
+| The small x in Members | Hidden; type `;unrole` | Shown | Easy to hit by accident with a finger |
+| Kohl's buttons, report buttons | 40 tall | As Kohl made them | Same |
+| Grabbing your ruler, touching a badge | Wider area | Tighter | Same |
+| An attack while a page is open | One line on a small screen | A card beside the page | A small screen has no room beside a page |
+| Line and card widths, short words ("1/23") | Small screen | "1 of 23 land" | Room |
+| Replay | Tabs on a small screen | Side by side | Room |
+| Room buttons while a page is open | Hidden on a small screen | Stay | Room |
+| Typing with an on-screen keyboard | Only the line you type and any attack stay when little room is left | The same if a touch computer has one | The keyboard covers half the screen |
+| Detailed soldiers | Only the nearest | More | Speed |
+| The weak-phone map | When the device draws too short, or a touch device can't tell | When the device draws too short | Speed |
+| Your battles heard from far away | Only near ones | All yours | A small speaker; the Director kept this as it is |
 
 - **The admin command bar** takes the whole top row, so on every device the line, People, Chat, You and the news line hide while it is open, and are back the moment it closes. An attack or offer then takes the top row in one line, and the bar and its suggestions move down under it.
-- **The admin panel** fills a phone, so ours hides there too. On a computer it is a window with room around it: ours stays, under the panel, never over it. An attack or offer takes the top row in one line. A news line the panel covers waits until it can be read.
+- **The admin panel** fills a small screen, so ours hides there too. On a tablet or computer it is a window with room around it: ours stays, under the panel, never over it. An attack or offer takes the top row in one line. A news line the panel covers waits until it can be read.
 - **The answer to an admin command** closes the panel first, on every device.
 
 ## The look
@@ -121,11 +142,11 @@ Other shared pieces:
 
 `ScreenPlaces` places what is always on screen, the card and the alerts. `DeviceController` decides the layout. **A page takes its place from `DeviceController.Drawer(gui)`**; don't compute your own.
 
-The player picks Phone, Tablet or Computer on a card shown once; Settings under the crest reopens it. The choice only changes layout. Mouse, keyboard and fingers always work: use `Device.IsPhone()` for layout and `Device.UsesTouch()` for what the player is holding now.
+The player picks Phone, Tablet or Computer on a card shown once; Settings under the crest reopens it. The card is a hint: a small screen or real fingers count whatever was picked. Mouse, keyboard and fingers always work.
 
 - The line is at the top left, beside Roblox's button; People, Chat and the crest are at the top right, on the map, in rooms and while walking. They never sit under the thumbstick or a thumb.
 - The news line is under the line. A page opens on the right, under the three buttons. A card is at the bottom middle.
-- **Phone:** alerts are one line across the top while anything is open; "+2" opens the rest. **Computer:** alerts are cards at the top right, and one line while the command bar or admin panel is open.
+- **Small screen:** alerts are one line across the top while anything is open; "+2" opens the rest. **Tablet and computer:** alerts are cards at the top right, and one line while the command bar or admin panel is open.
 - **Rooms:** one line and at most two buttons at the foot. A button for a thing appears when you stand next to it.
 - **Lobby:** one page on the left, the map beside it; only the crest is at the top.
 - `MoveNotice` covers the whole screen during a server move and shows OK only if the move failed.
@@ -169,7 +190,7 @@ Defined in `ReplicatedStorage/Shared/Config/GameSettingsConfig.luau`. They are s
 - The map answers first to a badge under the finger, then to land. Dragging from your own badge drags your ruler; anywhere else it moves the map.
 - One x, always in the same corner, closes whatever is open; so do X and Esc.
 - **Keys** (computer only, shown small on the button): Tab People, C Chat, R You, F and G answer an alert, 1 to 9 press a card's buttons, V finds you, E the button in a room, WASD, Q and E move the map. Typing in a box suppresses them. Roblox's own player list is hidden.
-- Touch: tap to select, drag to move, pinch to zoom, twist to turn the 3D map. Touch has no hover, so nothing may be reachable only by hovering. Targets are 40 px high on phones and whenever touch is in use.
+- Touch: tap to select, drag to move, pinch to zoom, twist to turn the 3D map. Touch has no hover, so nothing may be reachable only by hovering. Targets are 40 px high whenever touch is in use.
 - 3D camera keys go through `InputContext` and `InputAction` objects in `MapLandCamera`; add bindings there instead of reading keys directly.
 - A transition never delays a request to the server. The server decides every action; buttons only ask.
 - Ordinary UI shows only what the player may know. No client remotes for admin changes.
@@ -194,7 +215,7 @@ Every sound goes through `ReplicatedStorage/Shared/Util/GameSounds.luau`; what e
 1. Inspected the live interface first, and reused the theme helpers and widgets.
 2. Checked it in Play beside existing screens, at a wide window (about 1460) and a narrow one (about 960).
 3. Checked at 1.1 text, 1.1 UI scale and 0.8 opacity; four fonts if text changed.
-4. Checked on the phone simulator with Phone picked (iPhone 7 is the smallest used), smallest phone at the largest text first.
+4. Checked on the simulator: the smallest phone (iPhone 7) at the largest text first, then a tablet (iPad).
 5. Reopened it, and checked generated rows, empty, disabled and error states.
 6. No clipped text; every control reachable; nothing over the map swallows or leaks clicks.
 7. Text is short: one fact per line, gold only for the main thing that works now.

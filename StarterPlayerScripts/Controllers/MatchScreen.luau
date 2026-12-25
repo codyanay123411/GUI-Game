@@ -35,6 +35,8 @@ local BRISK = 3
 -- A press this soon after a card changed was meant for the card before it.
 local SETTLE = 0.4
 local LOOK = 6
+-- A bigger screen keeps everything while this much is left above the on-screen keyboard.
+local ROOM_ABOVE_KEYS = 330
 -- Over Kohl's own windows (999999999), under the loading screen.
 local OVER_ADMIN = 1000000000
 
@@ -294,8 +296,9 @@ function Screen.Start()
 		local function s(value: number): number return math.ceil(value * scale) end
 		local covers = windows()
 		local paged = panelOpen() or #covers > 0
-		-- With a phone's keyboard up, only the attack or offer and the line being typed stay.
-		local typing = phone and Device.KeyboardTop() < math.huge
+		-- With an on-screen keyboard up and little room left above it, only the attack or offer and the line being typed stay.
+		local keyboard = Device.KeyboardTop()
+		local typing = keyboard < (if phone then math.huge else math.ceil(ROOM_ABOVE_KEYS * scale))
 		-- The match's result, picking a ruler to serve and moving between servers take the whole screen.
 		local picker, moving = gui:FindFirstChild("RulerPicker"), gui:FindFirstChild("MoveNotice")
 		local result = gui.VictoryOverlay.Visible or gui:GetAttribute("ResultOpen") == true or (picker ~= nil and picker.Visible) or (moving ~= nil and moving.Visible)
@@ -326,7 +329,7 @@ function Screen.Start()
 		line(list, at.Line)
 		local page, mine = gui:GetAttribute("SelectedSystem"), me()
 		-- Keys are shown to whoever has a keyboard.
-		local computer = not phone and not Device.UsesTouch()
+		local computer = not Device.UsesTouch()
 		setPeople({ icon = "People", text = "People", gold = page == "Realm" or gui:GetAttribute("RoomPanel") == "People", key = if computer then "Tab" else nil })
 		setChat({ icon = "Chat", text = "Chat", gold = page == "Communications", key = if computer then Bindings.Chat.Name else nil })
 		setCrest({ icon = "None", text = "You", gold = page == "Titles", key = if computer then Bindings.You.Name else nil })
@@ -347,7 +350,7 @@ function Screen.Start()
 		for _, item in items do
 			if item.attack and not attacks[item.id] then attacks[item.id] = true; front = nil end
 		end
-		local folded = small or (phone and (paged or typing))
+		local folded = small or typing or (phone and paged)
 		-- With something open there is one line only. Another may be looked at for a moment; then an attack has it back.
 		local kept = not (folded and items[1] and items[1].attack and os.clock() - frontAt > LOOK)
 		for index, item in items do if kept and item.id == front then table.remove(items, index); table.insert(items, 1, item); break end end
@@ -390,7 +393,7 @@ function Screen.Start()
 
 		-- 3. Where a panel may go: beside the cards on a computer, under the one line on a phone.
 		gui:SetAttribute("PlaceLeft", at.Page.Min.X)
-		gui:SetAttribute("PlaceTop", if phone and (folded or typing) then taken else at.Page.Min.Y)
+		gui:SetAttribute("PlaceTop", if typing or (phone and folded) then taken else at.Page.Min.Y)
 		gui:SetAttribute("PlaceRight", at.Page.Max.X)
 
 		-- 4. News, clear of the panel and the folded line. It waits while there is no room for it.

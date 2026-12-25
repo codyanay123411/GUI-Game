@@ -21,25 +21,25 @@ return function(_K)
 	local appearanceExport = require(ReplicatedStorage.Shared.Util.KohlAppearanceExport)
 	appearanceExport.Mount(_K)
 
-	-- Kohl's buttons are 28 points tall. On a phone they become 40, the smallest a finger hits well.
+	-- Kohl's buttons are 28 points tall. For fingers, on a phone or a tablet, they become 40, the smallest a finger hits well.
 	local controllers = game:GetService("Players").LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("Controllers")
 	local Device = require(controllers:WaitForChild("DeviceController")) :: any
 	local function fingers()
-		local phone = Device.IsPhone()
+		local phone = Device.UsesTouch()
 		_K.UI.Theme.FontSize(if phone then 18 else theme.FontSize)
 		_K.UI.Theme.Padding(if phone then UDim.new(0, 11) else theme.Padding)
 	end
 	fingers()
 	Device.Changed.Event:Connect(fingers)
 
-	-- On a phone the small x that takes a rank away is easy to hit by accident and asks nothing, so it is hidden there.
+	-- For fingers the small x that takes a rank away is easy to hit by accident and asks nothing, so it is hidden there.
 	-- Staff type ;unrole instead. Only the button is hidden: who may remove ranks is still Kohl's own check.
 	local function hideRankRemoval(page: Instance)
 		if page:GetAttribute("StrategyHiddenRankRemoval") then return end
 		page:SetAttribute("StrategyHiddenRankRemoval", true)
 		local allowed: { [GuiObject]: boolean } = {}
 		local function show(button: GuiObject)
-			local visible = allowed[button] and not Device.IsPhone()
+			local visible = allowed[button] and not Device.UsesTouch()
 			if button.Visible ~= visible then button.Visible = visible end
 		end
 		local function watch(item: Instance)
@@ -51,7 +51,7 @@ return function(_K)
 			show(item)
 			item:GetPropertyChangedSignal("Visible"):Connect(function()
 				-- Kohl turned it on or off. Turned off by us, it stays allowed.
-				if item.Visible then allowed[item] = true elseif not Device.IsPhone() then allowed[item] = false end
+				if item.Visible then allowed[item] = true elseif not Device.UsesTouch() then allowed[item] = false end
 				show(item)
 			end)
 			item.Destroying:Connect(function() allowed[item] = nil end)

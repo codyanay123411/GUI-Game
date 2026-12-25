@@ -92,12 +92,12 @@ Remind me to press Ctrl+S.
 Ticked when done, checked and pushed.
 
 **Part 1: one GUI on every device**
-- [ ] 1.1 Device rule in GUI.md replaced
-- [ ] 1.2 The device follows what the player really uses
-- [ ] 1.3 Tablets get the phone's staff tools
-- [ ] 1.4 Typing and attacks stay above any on-screen keyboard
-- [ ] 1.5 Every device check in the code reviewed; the differences that stay are in one table
-- [ ] 1.6 Side-by-side pictures: smallest phone, normal phone, tablet, computer
+- [x] 1.1 Device rule in GUI.md replaced
+- [x] 1.2 The device follows what the player really uses
+- [x] 1.3 Tablets get the phone's staff tools
+- [x] 1.4 Typing and attacks stay above any on-screen keyboard
+- [x] 1.5 Every device check in the code reviewed; the differences that stay are in one table
+- [x] 1.6 Side-by-side pictures: smallest phone, normal phone, tablet, computer
 
 **Part 2: ship and Capital**
 - [ ] 2.1 The real cause of the sinking ship found and fixed with the current model
@@ -127,3 +127,9 @@ Ticked when done, checked and pushed.
 ## Choices made for Cody
 
 Filled in as they come up.
+
+**Part 1**
+
+- "Small screen" means under 520 points high, or Phone picked. A touch computer or a small window counts too.
+- A tablet keeps its attack card beside an open page, like the computer. It only folds to one line when an on-screen keyboard leaves little room.
+- Sound is the one thing that still asks for the device card, because it stays as it is.

@@ -53,8 +53,8 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	Stage.Fit(land.maxX - land.minX, land.maxY - land.minY)
 	scope.Add(Stage.Clear)
 	while not asked do task.wait() end
-	-- A phone that can't tell gets the small copy, which always works.
-	local far: number = farthest or reach or (if Device.IsPhone() then Distance.Shortest else math.huge)
+	-- A phone or tablet that can't tell gets the small copy, which always works.
+	local far: number = farthest or reach or (if Device.IsPhone() or Device.UsesTouch() then Distance.Shortest else math.huge)
 	farthest = far
 	local smallMeadows: { Color3 } = {}
 	local indexOf, meadow, centers = {}, {}, {}

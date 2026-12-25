@@ -161,8 +161,8 @@ function Controller.Start()
 		lordBar.Root.Position, lordBar.Root.Size = bar.Root.Position, bar.Root.Size
 		list.Position = UDim2.fromOffset(12, y + (if bar.Root.Visible or lordBar.Root.Visible then 106 else 0))
 		local height = 0
-		-- On a phone, leading and sending sit side by side so both are on screen without scrolling.
-		local paired = Device.IsPhone() and (mode == "War" or mode == "Naval")
+		-- On a small screen, leading and sending sit side by side so both are on screen without scrolling.
+		local paired = Device.IsSmall() and (mode == "War" or mode == "Naval")
 		local half = math.floor((width - 24 - 6) / 2)
 		local rowTop, rowTall, second = 0, 0, false
 		for _, child in list:GetChildren() do
@@ -459,7 +459,7 @@ function Controller.Start()
 		local sendable = CommitmentPolicy.Amount(context.available, selectedPercent)
 		local sendBlocked = trip and trip.sendBlocked
 		local sendReason = if State.military.army then "You already have an army out" elseif sendBlocked then sendBlocked elseif sendable < TravelConfig.SmallestSentArmy then string.format("Send at least %d", TravelConfig.SmallestSentArmy) else nil
-		local unit = if Device.IsPhone() then "" else " troops"
+		local unit = if Device.IsSmall() then "" else " troops"
 		local function takes(seconds: any): string return if (tonumber(seconds) or 0) > 0 then " · " .. math.ceil(seconds) .. "s" else "" end
 		local function note(text: string?)
 			if not text then return end

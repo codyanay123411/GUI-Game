@@ -70,7 +70,7 @@ function Page.Start()
 		content.Visible = not before
 		row.Position = UDim2.fromOffset(0, math.max(40, 36 * Theme.Presentation.UIScale) - 2)
 		local ended = gui:GetAttribute("MatchEnded") == true
-		buttons.FindMe.set({ icon = "Find", text = "Find me", off = mine == nil, key = if Device.IsPhone() or Device.UsesTouch() then nil else "V" })
+		buttons.FindMe.set({ icon = "Find", text = "Find me", off = mine == nil, key = if Device.UsesTouch() then nil else "V" })
 		buttons.Settings.set({ icon = "Settings", text = "Settings" })
 		buttons.FinalMap.set({ icon = "Map", text = "Final map" })
 		buttons.Result.set({ icon = "Crown", text = "Result" })

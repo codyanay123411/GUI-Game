@@ -1,6 +1,6 @@
 --!strict
--- Which screen layout this player uses, and the card that asks. It only changes the layout:
--- fingers, mouse and keyboard all work on every layout, at any time.
+-- What this player is really using. Every device has the same screens; only two things may change them:
+-- UsesTouch (fingers now, or a mouse and keys) and IsSmall (how much room there is). The card is a hint, not the answer.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,8 +33,16 @@ end
 
 local choice = remembered() or guess()
 
+-- Only the sound asks this.
 function Device.IsPhone(): boolean return choice == "Phone" end
--- What the player is using right now, whatever the layout.
+-- A screen this low has room for one thing at a time, whatever was picked on the card.
+local SMALL = 520
+function Device.IsSmall(): boolean
+	local camera = workspace.CurrentCamera
+	local size = if camera then camera.ViewportSize else Vector2.new(SMALL, SMALL)
+	return choice == "Phone" or (size.Y > 1 and math.min(size.X, size.Y) < SMALL)
+end
+-- Fingers or a mouse, right now. A tablet with a mouse and keys counts as a computer while they are used.
 function Device.UsesTouch(): boolean return UserInputService.PreferredInput == Enum.PreferredInput.Touch end
 
 function Device.Set(wanted: string)
@@ -67,13 +75,13 @@ function Device.Drawer(gui: ScreenGui): (number, number, number, number)
 	local size, density = gui.AbsoluteSize, Theme.Presentation.UIScale
 	-- MatchScreen sets where a panel may go: PlaceLeft, PlaceTop and PlaceRight. Before it has, a panel starts under the top row.
 	local top, right = gui:GetAttribute("PlaceTop") or 60, gui:GetAttribute("PlaceRight") or size.X - 8
-	local width = if Device.IsPhone() then math.clamp(size.X * 0.4 * density, 240, 350) else math.clamp(size.X * 0.34 * density, 260, 400)
-	return right - width, top, width, math.max(60, size.Y - top - (if Device.IsPhone() then 4 else 8))
+	local width = if Device.IsSmall() then math.clamp(size.X * 0.4 * density, 240, 350) else math.clamp(size.X * 0.34 * density, 260, 400)
+	return right - width, top, width, math.max(60, size.Y - top - (if Device.IsSmall() then 4 else 8))
 end
 
--- The top of the phone's own keyboard while it covers part of the screen.
+-- The top of the on-screen keyboard while it covers part of the screen, on a phone, a tablet or a touch computer.
 function Device.KeyboardTop(): number
-	-- In Studio there is no phone keyboard: the attribute TestKeyboard on Workspace says how much of the screen one would cover.
+	-- In Studio there is no on-screen keyboard: the attribute TestKeyboard on Workspace says how much of the screen one would cover.
 	local pretend = if RunService:IsStudio() then workspace:GetAttribute("TestKeyboard") else nil
 	local camera = workspace.CurrentCamera
 	if typeof(pretend) == "number" and camera and UserInputService:GetFocusedTextBox() then return camera.ViewportSize.Y - pretend - GuiService:GetGuiInset().Y end
@@ -234,6 +242,14 @@ function Device.Start()
 	UserInputService:GetPropertyChangedSignal("OnScreenKeyboardVisible"):Connect(refresh)
 	UserInputService:GetPropertyChangedSignal("OnScreenKeyboardPosition"):Connect(refresh)
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(refresh)
+	local small = Device.IsSmall()
+	local function resized()
+		if Device.IsSmall() == small then return end
+		small = Device.IsSmall()
+		refresh()
+	end
+	local camera = workspace.CurrentCamera
+	if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(resized) end
 	if RunService:IsStudio() then
 		UserInputService.TextBoxFocused:Connect(refresh)
 		UserInputService.TextBoxFocusReleased:Connect(refresh)

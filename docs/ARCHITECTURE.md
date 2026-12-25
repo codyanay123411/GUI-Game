@@ -198,7 +198,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 
 | Module | Shows / handles |
 | --- | --- |
-| `DeviceController` | Layout choice (Phone, Tablet, Computer) and its card; `IsPhone`, `UsesTouch`, `Bar`, `Drawer`, `KeyboardTop` |
+| `DeviceController` | What the player is really using: `UsesTouch`, `IsSmall`, `KeyboardTop`, `Bar`, `Drawer`; and the card (Phone, Tablet, Computer), a hint. `IsPhone` is for sound only |
 | `StrategyPresentationController` | Which page is open (`OpenSystem`) and its place |
 | `GameSettingsController` | Applies font, density, opacity and sound settings to all game GUI |
 | `ScreenPlaces` | The fixed place of everything on screen, from its size |
@@ -423,7 +423,7 @@ Cody's rule (2026-12-24): everything must work on any map. Code asks `MapCatalog
 - Map camera keys use the Input Action System: `MapLandCamera` creates an `InputContext` with `InputAction`s `Move`, `Turn` and `FollowRuler`, and disables the context while a screen covers the map or a text box has focus.
 - Pointer and touch on the map belong to `TerritoryMapController`: one finger selects or drags, two fingers go to the view's `Pinch`, wheel zooms, right-drag turns.
 - `PresentationBindings` holds the project's other keys (People, Chat, You, answers). New keys go there, not into a controller. Player remapping is not built.
-- `DeviceController.IsPhone()` is about layout only. `UsesTouch()` (Roblox `PreferredInput`) is about tips and button size. Never limit input by either: fingers, mouse and keyboard work on every layout.
+- `DeviceController.IsSmall()` is about room, `UsesTouch()` (Roblox `PreferredInput`) about button size, keys and tips. Never limit input by either: fingers, mouse and keyboard work on every layout.
 - Roblox's touch walking controls are off (`GuiService.TouchControlsEnabled = false`). The device choice travels with teleport settings and is forgotten on leaving the game. Consoles are not offered.
 
 ## GUI rules
