@@ -1,10 +1,12 @@
 # Marching armies, captured rulers and succession
 
-Status: **Part 1 approved by Cody on 2026-12-24 with every recommended choice (1A to 1D), and clashes 3, 4 and 5 answered as suggested. Step 1, sent armies, is built and agent-tested; steps 2 and 3 are not built. Parts 2, 3 and 4 are not approved.** The parts are designed together and approved and built one at a time.
+Status: **Part 1 approved by Cody on 2026-12-24 with every recommended choice (1A to 1D), and clashes 3, 4 and 5 answered as suggested. Step 1, sent armies, is built and agent-tested; Cody did a first playtest and has not approved it. Step 2's [look](2026-12-24-army-look.md) is waiting for his approval; step 3 is not built. Parts 2, 3 and 4 are not approved.** The parts are designed together and approved and built one at a time.
 
 Cody's additions: armies in step 2 march in **columns along the road with banners**, not in a clump; he sees the soldier model before anything is uploaded; and before Part 3, look at execution again and show him when a captor would choose ransom instead, because execution costs a captor with no AI lords almost nothing.
 
-How step 1 differs from the text below: a sent army needs at least 50 troops (Cody kept this), can be sent while its ruler is in a battle but not from a ship, and is drawn with today's rider and a square badge (I to IV) until step 2. A betrayal still rides at the old speed and picks its troops on arrival.
+**Choice 1C was replaced by Cody on 2026-12-24:** a led army moves at the ruler's speed (25 map units a second), a sent army at half that (12.5), going out and coming home. Sailing is unchanged.
+
+How step 1 differs from the text below: a sent army needs at least 50 troops (Cody kept this), can be sent while its ruler is in a battle but not from a ship, and is drawn with today's rider and a square badge (I to IV) until step 2. A betrayal still rides at the ruler's speed and picks its troops on arrival.
 
 How to read this: **Your rule** is what Cody asked for. **Suggested** is a number or detail the agent picked; change any of them. **Choice** needs Cody's answer, and the recommended option is marked. The choices are collected [near the end](#your-choices).
 
@@ -96,7 +98,7 @@ Battle rolls vary only by about 10%, so +10% is big. In an even fight against a 
   - **One sent army, plus yourself (recommended).** Two things to watch at most.
   - Two sent armies, plus yourself. More to manage, and undefended land falls faster.
   - One in total, led or sent. Simplest, but sending an army ties you up.
-- **1C. How fast?** Rulers riding alone stay at today's speed.
+- **1C. How fast?** *(Replaced on 2026-12-24: led 25, sent 12.5.)* Rulers riding alone stay at today's speed.
   - **Slower, 15 map units a second (recommended):** 5 to 12 seconds to a neighbour, long enough to see. In the simulation it changed land held at 10 minutes by 0.1 province or less.
   - Today's 25: 3 to 7 seconds, easy to miss.
 - **1D. Do riding vassals bring troops?**
@@ -425,7 +427,7 @@ With an heir: "**You are now Ash II.** Your realm was shared out: you keep 2 of 
 | --- | --- | --- |
 | 1A | Where +10% counts | Only where capture is possible |
 | 1B | How many armies | One sent, plus yourself |
-| 1C | Marching speed | 15, slower than riding |
+| 1C | Marching speed | 15, slower than riding. Replaced: led 25, sent 12.5 |
 | 1D | Riding vassals bring troops | No |
 | 2A | Capital falls without its ruler there | Vassalize only |
 | 2B | Whose rank sets prisoner gold | The prisoner's |

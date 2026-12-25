@@ -1,16 +1,21 @@
 # The win screen: replay, ranks and key moments
 
-Status: **the three choices were answered by Cody on 2026-12-24. Not to be built yet: he says when.** The reference is a clip of another game's ending. It only shows which systems he wants and how they work; the look is our own game's.
+Status: **updated 2026-12-24 for the [war room](2026-12-24-war-room-design.md), waiting for Cody's approval. Not to be built yet.** His three earlier answers are kept.
+The reference is a clip of another game's ending. It only shows which systems he wants and how they work; the look is our own game's.
 
 Anything not in Cody's answers below is the agent's suggestion and easy to change.
 
 ## The idea in one minute
 
-When a match ends, a small map replays the whole thing in about half a minute: land changes colour, rulers ride, armies march. Beside it is how everyone did, and below that the moments that mattered. You can pause, drag the bar, or press a moment to jump to it. Nobody is sent away before the replay ends.
+When a match ends, everyone goes back to the war room, and the whole match replays on the map on the wall in about half a minute: land changes colour, rulers ride, armies march. Boards beside it show how everyone did and the moments that mattered. **Look closer** opens it all on your own screen, where you can pause, drag the bar, or press a moment to jump to it. Nobody is sent away before the replay ends.
 
-## The picture
+## The pictures
 
-The names and numbers are made up. The map is the real Vale, and the ending follows the real rules of a 30-minute match: Vee's realm holds 18 provinces, and wins at 22:00 when the land needed drops from 20 to 16.
+**In the room**
+
+![The war room after a match](images/2026-12-24-war-room-after.jpg)
+
+**Look closer.** This is the screen Cody saw before, unchanged except that a **Back to the room** button joins the others. The names and numbers are made up. The map is the real Vale, and the ending follows the real rules of a 30-minute match: Vee's realm holds 18 provinces, and wins at 22:00 when the land needed drops from 20 to 16.
 
 **Computer**
 
@@ -24,12 +29,18 @@ On a phone the ranks and the key moments share one space, with a button for each
 
 ## How it fits with today
 
-| Today | With the new screen |
-| --- | --- |
-| Result card: Victory, Realm Victory or Defeat | The same three words, as the heading |
-| Inspect final map | Stays. Hides the screen; the menu's Match result brings it back, as now |
-| Play again (a vote) | Stays, with the count on the button. See answer 1 |
-| Lobby | Stays. You can leave whenever you like |
+| Part | In the room | In Look closer |
+| --- | --- | --- |
+| Victory, Realm Victory or Defeat | Over the final map for 3 seconds, then at the top of the screen | Heading |
+| Ranking | Left board: place, name, land | Full list |
+| Stats (troops, defeated, raised, lost) | Not on the board; too small to read | Full list. On a phone, tap a row |
+| Key moments | Right board. Each lights up as the replay reaches it | List. Press one to jump to it |
+| Replay | On the wall, once, the same for everyone | Your own: pause, 2x, drag, Replay |
+| Play again (a vote) | Button with the count | Same button |
+| Lobby | Button, at any time | Same button |
+| Inspect final map | Button. Shows the real 3D map; **Back to the room** returns | Same button |
+
+**When enough people vote Play again** nobody moves. The boards go back to the settings and who is here, and the wall shows the plain map.
 
 There is no countdown. In the clip the replay needed about 30 seconds, but players were sent off after 10.
 
@@ -39,11 +50,21 @@ There is no countdown. In the clip the replay needed about 30 seconds, but playe
 2. **Ranking is by realm**, with vassals listed right under their ruler.
 3. **Everyone's numbers are shown:** troops, raised, defeated and lost. Gold, private chats, council votes and refused offers stay private, and so do plans that never happened.
 
+## What no longer fits
+
+Three things changed because of the room. The clashes that need an answer are [in the room design](2026-12-24-war-room-design.md#where-this-clashes-with-your-rules).
+
+- **"Everyone controls their own replay"** is now true only in Look closer. The wall is shared.
+- **"50 seconds at most"** (answer 1) needs a starting point, because the replay now begins about 8 seconds after the match ends.
+- **"Inspect final map hides the screen; the menu's Match result brings it back"** becomes a button to and from the room.
+
+Answers 2 and 3 fit as they are.
+
 ## The replay
 
 - **Length:** 30 seconds for a 30-minute match, 40 for an hour, 50 for anything longer. The clip runs at about the same pace.
 - **Speed:** steady, so the bar always matches the match clock. A 2x button, pause and a draggable bar.
-- **It plays once**, then rests on the final map. A Replay button starts it again. Everyone controls their own.
+- **It plays once on the wall**, for everyone at the same moment, then rests on the final map. In Look closer everyone controls their own, with a Replay button.
 - **What moves:** land in its realm's colour, each ruler's round badge, and each sent army's square badge with its size mark (I to IV).
 - **What doesn't:** buildings, troop numbers and chat.
 - **The map** is the flat one the game already has, so it costs a phone little.
@@ -72,7 +93,7 @@ When several rulers fight on one side, each gets a share of Defeated by the troo
 | Joined late | Ranked like anyone, "joined at 12:30" |
 | Left | Listed last, dimmed, "left at 18:20", with the numbers they had then |
 | Left and came back | One row. Troops and land are the new ruler's; the other three add up |
-| Joined after the end | Sees the same screen and the replay |
+| Came back after the end | Appears in the room, with the same boards and replay. New players are still not let in |
 
 The list scrolls. Your own row is lit and always in view when the screen opens.
 
@@ -99,7 +120,7 @@ Only things everyone could already see during the match are used. A private deal
 
 - A ride or march is 9 bytes. A province changing hands is 8.
 - Nothing runs every frame. The server only writes when something happens, a few times a second at the very busiest.
-- Nothing is sent during the match. At the end it goes to each player in small pieces over 2 to 3 seconds, behind the result heading.
+- Nothing is sent during the match. At the end it goes to each player in small pieces over 2 to 3 seconds, while the winner is shown and everyone arrives in the room.
 - It lives in the server's memory and goes when the next match starts. Nothing is saved to Roblox.
 
 **Estimated size, 16 players and 6 AI rulers**
@@ -118,11 +139,11 @@ For scale, 40 KB is less than half of one of the pictures above.
 
 ## Build steps
 
-Each is shown to Cody before the next.
+Each is shown to Cody before the next. The [war room's steps](2026-12-24-war-room-design.md#build-steps) say how the two fit together.
 
 1. **Recorder only.** No screen. Record matches in Studio, then report the real size and cost with 22 rulers.
-2. **Ranks and numbers** on the new screen, with today's buttons.
-3. **The replay map**, bar, pause and 2x.
+2. **Ranks and numbers** in Look closer and on the left board, with today's buttons.
+3. **The replay map** on the wall and in Look closer, with the bar, pause and 2x.
 4. **Key moments**, and jumping to them.
 5. **Phone layout**, largest text, and a real phone.
 6. **The Play again rule** in answer 1.

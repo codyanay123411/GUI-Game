@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-24 — Army speeds, the soldier models and the war room
+
+The Director, after "a first playtest":
+
+- "Change army speeds. This replaces choice 1C. If the ruler leads the army, it moves at the normal ruler speed (25). If the army is sent without its ruler, it moves at half that speed (12.5), going out and coming home. Sailing speed stays the same."
+- Army models: start now in Blender, one group per size, "in columns along the road with banners, in the ruler's color. If the ruler leads, he rides at the front." "Upload nothing and put nothing in the game until I approve the look."
+- A 3D waiting room with a war table on the wall, where the match also ends and replays: "PROPOSE, don't build." It changes the win screen design; "Keep my earlier answers, and list anything that no longer fits."
+- "Sent armies are still not approved."
+
 ## 2026-12-24 — Sending during a battle, AGENTS.md and the win screen
 
 The Director:

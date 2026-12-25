@@ -10,7 +10,7 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 
 1. **Report reasons after the author leaves.** Built and passed in Studio on 2026-12-20. Real censoring is checked first thing after publishing.
 2. **Joining with no free land.** Built and passed in Studio on 2026-12-20, with the liege rule and vassal defence. [Rule](DESIGN.md#joining-late-with-no-free-land). Waiting for Cody's test.
-3. **Marching armies, Part 1.** Approved 2026-12-24. Step 1, sending an army without your ruler, is built and passed in Studio; waiting for Cody's test. Step 2 (soldiers marching in columns with banners) and step 3 (+10% for leading, vassals riding along) come after it. [Design](superpowers/specs/2026-12-24-armies-capture-succession-design.md).
+3. **Marching armies, Part 1.** Approved 2026-12-24. Step 1, sending an army without your ruler, is built and passed in Studio; Cody did a first playtest and has not approved it. Step 2 (soldiers marching in columns with banners) has a [look to approve](superpowers/specs/2026-12-24-army-look.md); it and step 3 (+10% for leading, vassals riding along) come after it. [Design](superpowers/specs/2026-12-24-armies-capture-succession-design.md).
 4. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.
 5. **Beta testers**, once the phone layout holds up on a real phone.
 
@@ -20,7 +20,8 @@ Asked for by Cody, waiting for his go-ahead or a design.
 
 - **Admin server list, the rest.** Each match's settings (length, AI rulers, player limit, who can join, joining late) behind a button on its row, and a more polished look. Lobby and match labels and a working Join are done.
 - **Captured rulers, succession and the dungeon.** Parts 2 to 4 of the [design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), not approved. Before Part 3, show Cody when a captor would choose ransom over execution.
-- **The win screen.** A replay, ranks and key moments. [Proposed](superpowers/specs/2026-12-24-win-screen-design.md) on 2026-12-24. Cody answered its 3 choices; not to be built until he says.
+- **The win screen.** A replay, ranks and key moments. [Proposed](superpowers/specs/2026-12-24-win-screen-design.md) on 2026-12-24. Cody answered its 3 choices; not to be built until he says. Now updated for the war room.
+- **The war room.** A 3D waiting room with the map on the wall, where a match also ends and replays. [Proposed](superpowers/specs/2026-12-24-war-room-design.md) on 2026-12-24 with 4 questions. Not approved.
 - **More interface polish**, one screen at a time.
 - **Sound: music and effects.** Built 2026-12-20 from the testers' votes; the interface sounds wait for an upload, and the mix waits for Cody's ear: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 - **3D map, next steps.** Each needs its own design and approval. Roads and paths must stay clear of mountains on every map, present and future.

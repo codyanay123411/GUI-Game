@@ -25,6 +25,7 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Date | What the record says | Record |
 | --- | --- | --- | --- |
+| The game with sent armies, at the old army speed | 2026-12-24 | "I did a first playtest. [...] Sent armies are still not approved." He asked for new speeds. No scenario, player count or device named; ARMY-01 stays open. | [Decisions](DECISIONS.md#2026-12-24--army-speeds-the-soldier-models-and-the-war-room) |
 | The published game with the December 20 work | 2026-12-24 | "I've saved and published and tested lots of things, so it's all good to go." No feature, player count or device named; the open checks stay open. | [Log](2026-12.md#2026-12-24-saved-published-and-tested-by-cody) |
 | 3D map, first preview (before step 1 was built) | 2026-12-16 | The Director "liked the first preview". The built steps are in the next table. | [Decisions](DECISIONS.md#2026-12-16--bannerlord-is-the-goal-for-the-3d-map) |
 | AI lords break away (lord loyalty, step 2) | 2026-12-16 | "I tested stuff. works good." No scenario, player count or device named; backlog scenarios stay open. | [Progress](../archive/2026-12/PROGRESS.md#lords-break-away-step-2--2026-12-16) |

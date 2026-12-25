@@ -1,0 +1,106 @@
+# The war room: a 3D waiting room
+
+Status: **proposed 2026-12-24, waiting for Cody. Nothing is built or uploaded.** It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
+
+**Cody's words:** a small medieval 3D room as my Roblox character, with the other players. A big war table map on the wall shows the game's map and all its territories. When the match ends, everyone goes back to that room, and the whole match replays on the war table.
+
+Everything else here is the agent's suggestion. The names are made up, the map is the real Vale, and the figures are stand-ins for real Roblox characters.
+
+## Before the match
+
+![The war room before a match](images/2026-12-24-war-room-before.jpg)
+
+You arrive standing in front of the map. The boards on each side show the settings and who is here. Walking around is only for fun: **every button is on screen, so nobody has to walk anywhere to play.**
+
+## After the match
+
+![The war room after a match](images/2026-12-24-war-room-after.jpg)
+
+The final map says who won for 3 seconds. The screen fades, and everyone is standing in the room. The replay plays on the wall for the whole room at the same moment, so you can talk about it.
+
+## What happens in the room
+
+| Today | In the room |
+| --- | --- |
+| Settings (host) | **Settings** opens today's panel. The left board shows the result to everyone |
+| Start (host) | A gold **Start** button for the host, always on screen |
+| Ready and the 45-second countdown | The same place, for matches opened by Play. The countdown shows beside the match name |
+| Who is here, and removing someone | The right board, and the same list in Settings. The host removes people from the list |
+| Invite | The same button. A friend who accepts appears in the room |
+| Chat | Same chat, same filter, same button. What you write also shows above your head for a few seconds |
+| Lobby | Same button |
+
+**Good manners.** Players walk through each other, so nobody can block the map or trap anyone. No jumping on the table, no tools, no voice. Admin commands for characters stay off.
+
+**If the host presses Start** while you are walking or reading, the screen fades to the 3D campaign map, as now.
+
+## On a phone
+
+![Before the match on a phone](images/2026-12-24-war-room-before-phone.jpg)
+
+![After the match on a phone](images/2026-12-24-war-room-after-phone.jpg)
+
+The wall is for the mood. The names on it are too small to read on a phone, so **Map** (or tapping the wall) fills the screen:
+
+![The map opened on a phone](images/2026-12-24-war-room-map-phone.jpg)
+
+After a match the same tap is **Look closer**, which opens the win screen Cody already saw. Roblox's thumbstick shows only in this room.
+
+## People who come and go
+
+| Who | What happens |
+| --- | --- |
+| Arrives before the start | Appears in the room |
+| Joins after the start | Goes straight to the map, as now. No room |
+| Comes back after the end | Appears in the room. The replay is wherever the others are, and they can start their own from the beginning |
+| New player, after the end | Still not let in, as now |
+| Leaves during the replay | Nothing changes for the others |
+| Is on another screen when the match ends | It closes. They are moved with everyone else |
+
+## How long it takes
+
+- **Before the match: about the same as now, or sooner.** The room is small: about 5,000 triangles in this drawing, less than one full province. It can open while the big map is still being prepared behind it.
+- **After the match: no loading.** The room is on the same server and is already there. It is a half-second fade.
+- **Players' characters** are already loaded today, standing unseen behind the map. The room only shows them.
+- **Not measured:** all of this is from reading the code and the drawing. Studio needs about 13 seconds to be ready today; the published game has not been measured. Build step 1 measures it before anything else is made.
+
+## Used again later
+
+The room is a kit: wall, floor, beam, window, torch, banner, table, framed map, board, door.
+
+| Place | Same pieces | New pieces |
+| --- | --- | --- |
+| War room | All of them | |
+| Walk-around lobby | Several rooms joined by doors; boards become leaderboards and live games | Signs, a tournament board |
+| Dungeon | Walls, floor, torches, door, darker light | Bars, straw, chains |
+| Visiting a castle | All of them | Furniture for each level |
+
+The code is shared too. "Put these players in this room, let them walk, show their words above their heads, take them out again" is written once, with no rule about waiting or winning inside it.
+
+## Where this clashes with your rules
+
+Nothing was dropped. Each needs your answer; the suggestion comes first.
+
+| # | The clash | Suggested | Other choice |
+| --- | --- | --- | --- |
+| 1 | **Your own replay, or one together?** The win screen says everyone controls their own replay. A wall everyone watches can only show one. | **Both.** The wall plays once for everyone. Look closer gives you your own, with pause, 2x and jumping | Only your own: each player's wall differs, so "look at that!" makes no sense |
+| 2 | **The 50-second limit on Play again.** The longest replay is 50 seconds, but it now starts about 8 seconds after the match ends (3 for the winner, a fade, and time to arrive). | **Count from the start of the replay.** At most about 58 seconds after the match ends | Keep 50 from the end, and shorten the longest replay to 42 seconds |
+| 3 | **The order of work.** You said the walk-around lobby waits until armies, capture and the win screen are done. This room is its first piece. | **Build the room with the win screen**, after marching armies. The rest of the lobby still waits for your reminder | Win screen first as a flat screen, room later. Some work is done twice |
+| 4 | **"War table on the wall."** A table lies flat, but a flat map can't be read from standing height. | **The map hangs on the wall**, with a real table under it, as drawn | A flat table you look down on |
+
+Play again used to mean "back to the waiting room". Now you are already in it, so the boards simply change and nobody moves.
+
+## Build steps
+
+Each is shown to you before the next. Each works on its own.
+
+1. **An empty test room** made of plain blocks, in Studio only: stand in it, walk, leave for the match, come back. Measure loading and phone speed with 16 characters.
+2. **The waiting room moves in:** buttons, settings, chat above heads, Ready, the map on the wall. Today's waiting screen stays as a fallback.
+3. **The real room**, made in Blender. You see it before the upload, which **needs its own yes**.
+4. **After the match:** the winner, the fade and the boards with ranks, on top of win screen steps 1 and 2.
+5. **The replay on the wall**, with Look closer. This is win screen steps 3 and 4.
+6. **Phone, largest text and a real phone.**
+
+## Not in this design
+
+Emotes, sitting, seeing your own realm's banner in the room, voice chat, watching other matches, and anything you can win or lose in the room.
