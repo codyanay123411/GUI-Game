@@ -238,9 +238,10 @@ function TerritoryMapController.Start()
 		for _, follow in followers do follow() end
 	end
 	function TerritoryMapController.Project(territoryId: string): Vector2?
-		local label = provinceLabels[territoryId]
-		if not label then return nil end
-		return mapStage.AbsolutePosition + Vector2.new(label.Position.X.Offset, label.Position.Y.Offset)
+		-- Where it is now; a label off the screen keeps an old place.
+		local definition = byId[territoryId]
+		local point = if definition then TerritoryMapController.ProjectMapPoint(MapGeometry.Centroid(definition.polygon)) else nil
+		return if point then mapStage.AbsolutePosition + point else nil
 	end
 	-- How far out the view is and what it looks at, for the ambience.
 	function TerritoryMapController.Look(): (number?, number?, number?)

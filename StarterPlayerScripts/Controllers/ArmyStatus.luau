@@ -8,6 +8,7 @@ local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 local Card = require(script.Parent.ScreenCard)
 local Map = require(script.Parent.TerritoryMapController)
 local State = require(script.Parent.MapContextState)
+local Strategy = require(script.Parent.StrategyPresentationController)
 local Status = {}
 function Status.Show() end
 function Status.Hide() end
@@ -49,10 +50,11 @@ function Status.Start()
 			})
 		end
 	end
-	function Status.Show() open = true; render() end
+	function Status.Show() Strategy.OpenSystem("Map"); open = true; render() end
 	function Status.Hide() open = false; card.Hide() end
 	function Status.IsOpen(): boolean return open end
 	Map.SelectionChanged.Event:Connect(function(id) if id then Status.Hide() end end)
+	gui:GetAttributeChangedSignal("SelectedSystem"):Connect(function() if gui:GetAttribute("SelectedSystem") ~= "Map" then Status.Hide() end end)
 	function Status.Recall()
 		if asked then return end
 		asked = true

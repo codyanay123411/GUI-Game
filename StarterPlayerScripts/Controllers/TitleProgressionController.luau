@@ -62,7 +62,7 @@ function TitleProgressionController.Start()
 	local provinces = Widgets.Progress(content, "Provinces", 4)
 	local prestige = Widgets.Progress(content, "Prestige", 5)
 	establish.AnchorPoint = Vector2.zero
-	establish.Size = UDim2.new(1, 0, 0, 36)
+	establish.Size = UDim2.new(1, 0, 0, 44)
 	establish.LayoutOrder = 6
 	establish.Parent = content
 	local hint = Widgets.Note(content, "Hint", 7)
@@ -120,6 +120,9 @@ function TitleProgressionController.Start()
 		local can = row.eligible == true and not ended
 		establish.Text = row.establishLabel
 		establish.Active = can
+		establish.Visible = not ended
+		-- When it can be claimed, it is the first thing on the page: the glowing crest leads here.
+		establish.LayoutOrder = if can then -1 else 6
 		PrototypeGuiTheme.applyPrimaryButton(establish, can)
 		hint.Text = if ended then "The match is over." elseif can then "You're ready! This doesn't use up prestige." else "Titles don't use up prestige."
 	end

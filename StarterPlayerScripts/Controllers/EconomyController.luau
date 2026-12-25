@@ -15,6 +15,10 @@ local RunService = game:GetService("RunService")
 
 local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("PrototypeGuiTheme"))
 
+local ArmyStatus = require(script.Parent.ArmyStatus)
+local Look = require(script.Parent.ScreenLook)
+local Map = require(script.Parent.TerritoryMapController)
+local State = require(script.Parent.MapContextState)
 local Widgets = require(script.Parent.PanelWidgets)
 
 local player = Players.LocalPlayer
@@ -79,9 +83,22 @@ function EconomyController.Start()
 	armyTitle.Text = "Army"
 	local readyLine = Widgets.Line(content, "Ready", 21)
 	local awayLine = Widgets.Line(content, "Marching", 22)
-	local battleLine = Widgets.Line(content, "Fighting", 23)
-	local guardLine = Widgets.Line(content, "Guards", 24)
-	local bonusNote = Widgets.Note(content, "Bonuses", 25)
+	-- The army you sent: its card says where it is and calls it back.
+	local armyRow = Instance.new("Frame")
+	armyRow.Name = "YourArmy"; armyRow.BackgroundTransparency = 1; armyRow.LayoutOrder = 23; armyRow.ZIndex = 21
+	armyRow.Size = UDim2.new(1, 0, 0, 44); armyRow.Visible = false; armyRow.Parent = content
+	local armyButton, setArmyButton = Look.Act(armyRow, "Show", function()
+		local sent = State.military.army
+		if not sent then return end
+		Map.Select(nil)
+		task.defer(function() ArmyStatus.Show(); if sent.provinceId then Map.Focus(sent.provinceId) end end)
+	end)
+	armyButton.Size = UDim2.fromScale(1, 1); armyButton.ZIndex = 21
+	for _, item in armyButton:GetDescendants() do if item:IsA("GuiObject") then item.ZIndex = 22 end end
+	setArmyButton({ icon = "Flag", text = "The army you sent" })
+	local battleLine = Widgets.Line(content, "Fighting", 24)
+	local guardLine = Widgets.Line(content, "Guards", 25)
+	local bonusNote = Widgets.Note(content, "Bonuses", 26)
 	local winTitle = Widgets.Section(content, "Winning", 30)
 	winTitle.Text = "Winning"
 	local landLine = Widgets.Progress(content, "RealmLand", 31)
@@ -92,6 +109,7 @@ function EconomyController.Start()
 		if not panel.Visible then return end
 		local over = gui:GetAttribute("MatchEnded") == true
 		for _, item in { armyTitle, readyLine.Root } do item.Visible = army ~= nil end
+		armyRow.Visible = State.military.army ~= nil and not over
 		awayLine.Root.Visible, battleLine.Root.Visible, guardLine.Root.Visible, bonusNote.Visible = false, false, false, false
 		if army then
 			local marching, committed = tonumber(army.marching) or 0, tonumber(army.committed) or 0

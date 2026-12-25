@@ -169,7 +169,7 @@ function Controller.Start()
 			if child:IsA("TextButton") then
 				local beside = paired and child.RichText
 				local room = if beside then half - 20 else width - 56
-				local rowHeight = if child.RichText or mode == "Build" or mode == "Grant" or mode == "Buy" then math.max(38, TextService:GetTextSize(child.ContentText, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, room), 100000)).Y + (if beside then 14 else 18)) else 38
+				local rowHeight = if child.RichText or mode == "Build" or mode == "Grant" or mode == "Buy" then math.max(40, TextService:GetTextSize(child.ContentText, Theme.AppliedTextSize(14), child.Font, Vector2.new(math.max(1, room), 100000)).Y + (if beside then 14 else 18)) else 40
 				if beside and second then
 					rowTall = math.max(rowTall, rowHeight)
 					child.Position = UDim2.fromOffset(half + 6, rowTop)
@@ -186,10 +186,15 @@ function Controller.Start()
 			end
 		end
 		list.Size = UDim2.new(1, -24, 0, height)
-		close.Position = UDim2.fromOffset(12, list.Position.Y.Offset + height + 8)
-		close.Size = UDim2.new(1, -24, 0, 36)
 		close.Visible = false
-		panel.CanvasSize = UDim2.fromOffset(0, list.Position.Y.Offset + height + 4)
+		local ends = list.Position.Y.Offset + height + 4
+		panel.CanvasSize = UDim2.fromOffset(0, ends)
+		-- Giving or buying land has much to read. When it doesn't fit, the choice and its button come first.
+		if ends > tall and (mode == "Lord" or mode == "Grant" or mode == "Buy") then
+			local moved = factsHeight() + 8
+			for _, item in { bar.Root, lordBar.Root, list } do item.Position -= UDim2.fromOffset(0, moved) end
+			facts.Position = UDim2.fromOffset(facts.Position.X.Offset, ends - moved + 4)
+		end
 	end
 	-- Buttons are reused while the same panel refreshes, so a state update can't swallow a click.
 	local usedActions = 0

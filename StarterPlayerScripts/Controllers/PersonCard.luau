@@ -90,8 +90,9 @@ local function facts(context: any): ({ string }, any, any)
 			if r and (r.rootRulerId or r.rulerId) == (holder.rootRulerId or holder.rulerId) then realm += 1; thirds += RulerWeight.Thirds(r) end
 		end
 		local line = own .. (if own == 1 then " province" else " provinces")
-		if realm ~= own then line ..= " · realm " .. realm end
-		if thirds < realm * 3 then line ..= " (counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. ")" end
+		-- A vassal's land counts for the ruler at the top, so only that ruler has a realm.
+		if realm ~= own and holder.liegeId == nil then line ..= " · realm " .. realm end
+		if thirds < realm * 3 and holder.liegeId == nil then line ..= " (counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. ")" end
 		local liege = context.rulers[holder.liegeId]
 		if liege then line ..= " · serves " .. liege.displayName end
 		table.insert(notes, line)
