@@ -469,8 +469,8 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 	end
 	if sent then
 		if travel then armyModule().Sail(attackerRootId, warId, travel) else armyModule().EnterBattle(attackerRootId, warId, targetTerritoryId) end
-	elseif travel then Travel.Sail(attackerRootId, warId, targetTerritoryId, travel)
-	else Travel.EnterBattle(attackerRootId, warId, targetTerritoryId) end
+	elseif travel then Travel.Sail(attackerRootId, warId, targetTerritoryId, travel, amount)
+	else Travel.EnterBattle(attackerRootId, warId, targetTerritoryId, amount) end
 	pushState()
 	local place = placeName(targetTerritoryId)
 	noticeRulerId(attackerRootId, if travel then "Your ships are on their way to " .. place .. "." else "The battle for " .. place .. " has begun!")
@@ -521,7 +521,7 @@ function WarfareService.Attack(attackerId: string, targetTerritoryId: string, wa
 		arrived = true
 		release()
 		return createWar(attackerId, targetTerritoryId, nil, nil, amount)
-	end, release)
+	end, release, amount)
 	-- After setting out, because that lets go of what an earlier attack had set aside.
 	if ok and not arrived then Military.HoldMarch(attackerId, amount, false) end
 	return ok, message
@@ -563,7 +563,7 @@ function WarfareService.LaunchNaval(actor: string, target: string, amount: any, 
 		local launched, warId = createWar(actor, target, nil, departure, sending)
 		if launched then receipt.warId = warId end
 		return launched, warId
-	end)
+	end, nil, amount)
 	if ok then receipts[requestId] = receipt end
 	return ok, if ok then receipt.warId or "" else result
 end

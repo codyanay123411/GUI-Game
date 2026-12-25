@@ -1,6 +1,6 @@
 # The war room: a 3D waiting room
 
-Status: **proposed 2026-12-24, waiting for Cody. Nothing is built or uploaded.** It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
+Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Nothing is built or uploaded.** It starts after he has seen the armies in the game. It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
 
 **Cody's words:** a small medieval 3D room as my Roblox character, with the other players. A big war table map on the wall shows the game's map and all its territories. When the match ends, everyone goes back to that room, and the whole match replays on the war table.
 
@@ -77,9 +77,20 @@ The room is a kit: wall, floor, beam, window, torch, banner, table, framed map, 
 
 The code is shared too. "Put these players in this room, let them walk, show their words above their heads, take them out again" is written once, with no rule about waiting or winning inside it.
 
+## Cody's answers
+
+2026-12-24. All four suggestions below were chosen.
+
+1. Replay: "both. One on the wall for everyone, plus Look closer for your own with pause and 2x."
+2. Play again: "count the 50 seconds from when the replay starts."
+3. "It's one room for the whole match. It's the waiting room before the match, and the same room everyone comes back to at the end. Build it as the waiting room first, then add the rankings, key moments and replay to that same room."
+4. "The map hangs on the wall with a real table under it."
+
+"Begin with the plain test room and measure loading and phone speed. Show me each step before the next. Uploading the room's models still needs its own yes."
+
 ## Where this clashes with your rules
 
-Nothing was dropped. Each needs your answer; the suggestion comes first.
+Answered above. Kept as the record of what was asked.
 
 | # | The clash | Suggested | Other choice |
 | --- | --- | --- | --- |

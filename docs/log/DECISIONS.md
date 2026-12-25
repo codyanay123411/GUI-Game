@@ -1,5 +1,24 @@
 # Decisions
 
+## 2026-12-24 — Armies approved; the war room and win screen approved
+
+The Director:
+
+- Sent armies: "The features are fine", and "as an overall approval, yes, they're fine. It's approved." The only thing to improve later is how the GUI looks.
+- "The new speeds feel right: 25 led, 12.5 sent."
+- The army look is "approved as it is: 5, 14, 21 and 36 soldiers, one banner per regiment. Don't change it."
+- "Yes, everyone can see a led army behind its ruler, with its rough size. Never the exact number."
+- "Yes, upload the army kit to Roblox: the 17 models in one file, once. This yes covers only that file."
+- "Build the armies into the game now. Then measure 38 armies on the simulated phone and show me how it runs."
+- War room and win screen: "Both designs are approved with these answers":
+  - "Replay: both. One on the wall for everyone, plus Look closer for your own with pause and 2x."
+  - "Play again: count the 50 seconds from when the replay starts."
+  - "The map hangs on the wall with a real table under it."
+  - "It's one room for the whole match. It's the waiting room before the match, and the same room everyone comes back to at the end. Build it as the waiting room first, then add the rankings, key moments and replay to that same room."
+- "Start the room after the armies are in the game and I've seen them. Begin with the plain test room and measure loading and phone speed. Show me each step before the next. Uploading the room's models still needs its own yes."
+- Interface polish goes on the roadmap for later, "Don't start it now."
+- "The rest of the walk-around lobby still waits. Nothing here is a yes to publish."
+
 ## 2026-12-24 — Army speeds, the soldier models and the war room
 
 The Director, after "a first playtest":

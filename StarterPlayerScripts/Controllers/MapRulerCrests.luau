@@ -16,9 +16,9 @@ local STEP = "CampaignMapCrests"
 -- How big a sent army is, as far as anyone else may know.
 local SIZE_MARKS, SIZE_NAMES = { "I", "II", "III", "IV" }, { "small", "medium", "large", "huge" }
 
-local function armyName(owner: string, size: number): string
+local function sizeName(size: number): string
 	local from, to = TravelConfig.ArmySizes[size - 1], TravelConfig.ArmySizes[size]
-	return string.format("%s army: %s (%s)", owner, SIZE_NAMES[size], if not from then "under " .. to elseif to then string.format("%d to %d", from, to - 1) else from .. " or more")
+	return string.format("%s (%s)", SIZE_NAMES[size], if not from then "under " .. to elseif to then string.format("%d to %d", from, to - 1) else from .. " or more")
 end
 
 -- `riderHead` is the point above a ruler's 3D figure and whether it is moving, or nothing without one.
@@ -57,7 +57,21 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 		local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(if army then 0.15 else 0.5, 0); corner.Parent = badge
 		local stroke = Instance.new("UIStroke"); stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; stroke.Parent = badge
 		badge.Parent = layer
-		views[id] = { badge = badge, stroke = stroke, name = "" }
+		-- The size of an army its ruler is leading, like a sent army's own badge, above the crest.
+		local mark: TextLabel? = nil
+		if not army then
+			local made = Instance.new("TextLabel")
+			made.Name = "ArmySize"; made.Active = false; made.BorderSizePixel = 0; made.Visible = false
+			made:SetAttribute("SemanticColor", true)
+			made.AnchorPoint = Vector2.new(0.5, 1); made.Position = UDim2.new(0.5, 0, 0, -2)
+			made.Font = Enum.Font.GothamBold; made.TextColor3 = Color3.new(1, 1, 1)
+			made.TextStrokeColor3 = Color3.new(0, 0, 0); made.TextStrokeTransparency = 0.35
+			local edge = Instance.new("UICorner"); edge.CornerRadius = UDim.new(0.15, 0); edge.Parent = made
+			local line = Instance.new("UIStroke"); line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; line.Color = Theme.Colors.textPrimary; line.Parent = made
+			made.Parent = badge
+			mark = made
+		end
+		views[id] = { badge = badge, stroke = stroke, name = "", mark = mark }
 		return views[id]
 	end
 
@@ -83,13 +97,23 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 			local view = viewFor(row.id, army)
 			local mine = tonumber(ruler.userId) == Players.LocalPlayer.UserId
 			local size = math.round((if army then 17 elseif mine then 22 elseif ruler.isLord then 15 else 18) * density)
-			view.size = size; view.mine = mine; view.name = if army then armyName(if mine then "Your" else ruler.displayName .. "'s", row.size) else ruler.displayName .. (if mine then " (you)" else "")
+			view.size = size; view.mine = mine; view.name = if army then string.format("%s army: %s", if mine then "Your" else ruler.displayName .. "'s", sizeName(row.size))
+				else ruler.displayName .. (if mine then " (you)" else "") .. (if row.leads then " leads an army: " .. sizeName(row.leads) else "")
 			local badge = view.badge
 			badge.Text = if army then SIZE_MARKS[row.size] else string.upper(string.sub(ruler.displayName, 1, (utf8.offset(ruler.displayName, 2) or 2) - 1))
 			badge.TextSize = math.round(size * 0.6)
 			badge.Size = UDim2.fromOffset(size, size)
 			badge.BackgroundColor3 = colorOf(row.rulerId)
 			badge.ZIndex = if mine then 4 else 3
+			if view.mark then
+				view.mark.Visible = row.leads ~= nil
+				if row.leads then
+					local side = math.round(size * 0.8)
+					view.mark.Text = SIZE_MARKS[row.leads]; view.mark.TextSize = math.round(side * 0.65)
+					view.mark.Size = UDim2.fromOffset(side, side)
+					view.mark.BackgroundColor3 = badge.BackgroundColor3; view.mark.ZIndex = badge.ZIndex
+				end
+			end
 			view.stroke.Thickness = if mine then 2 else 1
 			view.stroke.Color = if mine then Theme.Colors.accentGold else Theme.Colors.textPrimary
 			local head, moving = riderHead(row.id)

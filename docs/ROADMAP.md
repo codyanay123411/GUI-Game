@@ -10,9 +10,11 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 
 1. **Report reasons after the author leaves.** Built and passed in Studio on 2026-12-20. Real censoring is checked first thing after publishing.
 2. **Joining with no free land.** Built and passed in Studio on 2026-12-20, with the liege rule and vassal defence. [Rule](DESIGN.md#joining-late-with-no-free-land). Waiting for Cody's test.
-3. **Marching armies, Part 1.** Approved 2026-12-24. Step 1, sending an army without your ruler, is built and passed in Studio; Cody did a first playtest and has not approved it. Step 2 (soldiers marching in columns with banners) has a [look to approve](superpowers/specs/2026-12-24-army-look.md); it and step 3 (+10% for leading, vassals riding along) come after it. [Design](superpowers/specs/2026-12-24-armies-capture-succession-design.md).
-4. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.
-5. **Beta testers**, once the phone layout holds up on a real phone.
+3. **Marching armies, Part 1.** Step 1, sent armies, and the speeds are accepted. Step 2, soldiers marching in columns with banners, is built and passed in Studio on 2026-12-24; Cody looks at it next. Step 3 (+10% for leading, vassals riding along) comes after. [Design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), [look](superpowers/specs/2026-12-24-army-look.md).
+4. **The map disappears on weak phones.** At the lowest graphics setting, land vanishes when you zoom out. Found on 2026-12-24, not fixed. It should be fixed before the live phone test.
+5. **The war room, then the win screen in the same room.** Both approved on 2026-12-24. Starts once Cody has seen the armies in the game, with a plain test room to measure loading and phone speed. Each step is shown to him before the next; uploading the room's models needs its own yes. [Room](superpowers/specs/2026-12-24-war-room-design.md), [win screen](superpowers/specs/2026-12-24-win-screen-design.md).
+6. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.
+7. **Beta testers**, once the phone layout holds up on a real phone.
 
 ## Next
 
@@ -20,9 +22,10 @@ Asked for by Cody, waiting for his go-ahead or a design.
 
 - **Admin server list, the rest.** Each match's settings (length, AI rulers, player limit, who can join, joining late) behind a button on its row, and a more polished look. Lobby and match labels and a working Join are done.
 - **Captured rulers, succession and the dungeon.** Parts 2 to 4 of the [design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), not approved. Before Part 3, show Cody when a captor would choose ransom over execution.
-- **The win screen.** A replay, ranks and key moments. [Proposed](superpowers/specs/2026-12-24-win-screen-design.md) on 2026-12-24. Cody answered its 3 choices; not to be built until he says. Now updated for the war room.
-- **The war room.** A 3D waiting room with the map on the wall, where a match also ends and replays. [Proposed](superpowers/specs/2026-12-24-war-room-design.md) on 2026-12-24 with 4 questions. Not approved.
-- **More interface polish**, one screen at a time.
+- **Interface polish, from Cody's playtests.** Saved for later on 2026-12-24; not to be started until he says go. Other screens follow, one at a time.
+  - "The army screens and buttons should feel more in line with the rest of the GUI."
+  - "The pop-up notifications in the center of the screen aren't consistent. Some have different styles and different colors. I want them to feel like one set."
+  - His order: "When I say go, start by finding every center-screen pop-up in the game and showing me them side by side with what's different. Then propose one style. Don't change any until I approve it."
 - **Sound: music and effects.** Built 2026-12-20 from the testers' votes; the interface sounds wait for an upload, and the mix waits for Cody's ear: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 - **3D map, next steps.** Each needs its own design and approval. Roads and paths must stay clear of mountains on every map, present and future.
 

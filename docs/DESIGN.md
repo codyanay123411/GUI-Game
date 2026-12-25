@@ -314,7 +314,7 @@ History: [regions design](superpowers/specs/2026-12-16-regions-design.md), [ruli
 
 ## Ruler travel and being there
 
-Every ruler is somewhere on the map, and their troops are with them, except an army they sent out. Everyone can see where every ruler and every sent army is. Nobody can see another ruler's troop count; a sent army shows only its size group.
+Every ruler is somewhere on the map, and their troops are with them, except an army they sent out. Everyone can see where every ruler and every sent army is. Nobody can see another ruler's troop count; an army shows only its size group (under 150, 150 to 399, 400 to 799, 800 or more), whether it was sent or its ruler is leading it. The group stays as it was when the army set out.
 
 **Travel**
 

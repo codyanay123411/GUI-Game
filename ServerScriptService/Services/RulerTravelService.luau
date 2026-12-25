@@ -1,5 +1,5 @@
 --!strict
--- Where every ruler is, and the trips they are on. Positions are public; troops never appear here.
+-- Where every ruler is, and the trips they are on. Positions are public. Of troops only an army's size group is, never a number.
 -- Territory and Hierarchy own the land and the realm. WarfareService owns attacks and MilitaryService
 -- owns battles; they ask here who is present, and tell us when a battle takes or frees a ruler.
 local HttpService = game:GetService("HttpService")
@@ -20,12 +20,12 @@ local Service = {}
 -- What a ruler set out to do. It repeats every check on arrival and may refuse.
 type OnArrive = () -> (boolean, string)
 -- What the ruler hears before the reason, when that is refused.
--- `dropped` is told when the ruler turns away before acting.
-type Plan = { act: OnArrive, refused: string, dropped: (() -> ())? }
+-- `dropped` is told when the ruler turns away before acting. `leads` is the size group of the army they take along.
+type Plan = { act: OnArrive, refused: string, dropped: (() -> ())?, leads: number? }
 -- A voyage carries an attack's warId and ends when MilitaryService lands it.
-type Trip = { destinationId: string, startedAt: number, arrivesAt: number, stops: { Path.Stop }, plan: Plan?, warId: string? }
+type Trip = { destinationId: string, startedAt: number, arrivesAt: number, stops: { Path.Stop }, plan: Plan?, warId: string?, leads: number? }
 -- Standing in a province, on a trip, or attacking: their own attack, or an ally's they joined. Until an attack is won, provinceId is where it began.
-type Position = { provinceId: string, trip: Trip?, battle: { warId: string, territoryId: string }? }
+type Position = { provinceId: string, trip: Trip?, battle: { warId: string, territoryId: string, leads: number? }? }
 
 local REQUEST_SECONDS = 0.25
 local PLAN_SECONDS = 0.1
@@ -74,15 +74,24 @@ local function drop(position: Position)
 	if plan and plan.dropped then plan.dropped() end
 end
 
+-- Which size group an army is in: all that other players may know of it.
+function Service.SizeOf(amount: number): number
+	local size = 1
+	for _, atLeast in TravelConfig.ArmySizes do if amount >= atLeast then size += 1 end end
+	return size
+end
+
 function Service.GetSnapshot(): any
 	local rows = {}
 	for rulerId, position in positions do
-		local row: any = { rulerId = rulerId, provinceId = if position.battle then position.battle.territoryId else position.provinceId, fighting = position.battle ~= nil }
+		local row: any = { rulerId = rulerId, provinceId = if position.battle then position.battle.territoryId else position.provinceId, fighting = position.battle ~= nil,
+			leads = if position.battle then position.battle.leads else nil }
 		local trip = position.trip
 		if trip then
 			local points = {}
 			for _, stop in trip.stops do table.insert(points, { x = stop.x, y = stop.y, seconds = stop.seconds, sea = stop.sea }) end
 			row.trip = { destinationId = trip.destinationId, startedAt = trip.startedAt, arrivesAt = trip.arrivesAt, points = points }
+			row.leads = if trip.plan then trip.plan.leads else trip.leads
 		end
 		table.insert(rows, row)
 	end
@@ -251,6 +260,7 @@ local function travelTo(rulerId: string, territoryId: string, plan: Plan?): (boo
 		-- A second click on the same place keeps the trip going.
 		drop(position)
 		trip.plan = plan
+		Service.PublishMatch()
 		return true, "On the way."
 	end
 	if not trip and not plan and not position.battle and position.provinceId == territoryId then return true, "You're already there." end
@@ -290,9 +300,10 @@ function Service.Go(rulerId: string, territoryId: any): (boolean, string)
 end
 
 -- For attacks only: may end outside the realm, because the caller's action decides what happens there.
-function Service.March(rulerId: string, territoryId: string, onArrive: OnArrive, dropped: (() -> ())?): (boolean, string)
+-- `amount` is the army the ruler leads, when it is already chosen.
+function Service.March(rulerId: string, territoryId: string, onArrive: OnArrive, dropped: (() -> ())?, amount: number?): (boolean, string)
 	if Match.IsEnded() then return false, "Match ended." end
-	return travelTo(rulerId, territoryId, { act = onArrive, refused = "Attack called off. ", dropped = dropped })
+	return travelTo(rulerId, territoryId, { act = onArrive, refused = "Attack called off. ", dropped = dropped, leads = if amount then Service.SizeOf(amount) else nil })
 end
 
 -- For ArmyService: an army leaves from where its ruler is, or from where it already is, at a sent army's speed.
@@ -344,21 +355,23 @@ function Service.BestPort(rulerId: string, targetId: string, sending: boolean?):
 	return best, bestRide, bestSail
 end
 
-function Service.EnterBattle(rulerId: string, warId: string, territoryId: string)
+-- Without an `amount`, an army that came by sea keeps the size it sailed with.
+function Service.EnterBattle(rulerId: string, warId: string, territoryId: string, amount: number?)
 	local position = positions[rulerId]
 	if not position then return end
 	drop(position)
+	local leads = if amount then Service.SizeOf(amount) elseif position.trip and position.trip.warId == warId then position.trip.leads else nil
 	position.trip = nil
-	position.battle = { warId = warId, territoryId = territoryId }
+	position.battle = { warId = warId, territoryId = territoryId, leads = leads }
 	Service.PublishMatch()
 end
 
 -- The ruler is on the warship. MilitaryService lands it, so this trip has no arrival of its own.
-function Service.Sail(rulerId: string, warId: string, territoryId: string, travel: any)
+function Service.Sail(rulerId: string, warId: string, territoryId: string, travel: any, amount: number?)
 	local position = positions[rulerId]
 	if not position then return end
 	drop(position)
-	position.trip = { destinationId = territoryId, startedAt = travel.launchedAt, arrivesAt = travel.arrivesAt, warId = warId, stops = {
+	position.trip = { destinationId = territoryId, startedAt = travel.launchedAt, arrivesAt = travel.arrivesAt, warId = warId, leads = if amount then Service.SizeOf(amount) else nil, stops = {
 		{ x = travel.from.x, y = travel.from.y, seconds = 0, sea = false, turns = {} },
 		{ x = travel.to.x, y = travel.to.y, seconds = travel.arrivesAt - travel.launchedAt, sea = true, turns = {} },
 	} }

@@ -37,6 +37,7 @@ Git holds the Luau sources and the docs. The place file holds the rest:
 | GUI instances | `StarterGui.HierarchyPrototypeGui` (the one game ScreenGui: `MapStage`, panels, `ResultToast`, offer overlays, `VictoryOverlay`, `PresentationState`) and `StrategyBackground`. Controllers also create content at runtime |
 | `ReplicatedStorage.MapScenery` | 9 MeshParts, asset 128974190890850 ("Map Scenery Kit") |
 | `ReplicatedStorage.MapRiders` | 14 MeshParts, asset 114157989438918 ("Map Rider Kit") |
+| `ReplicatedStorage.MapArmies` | 17 MeshParts, asset 99005386191024 ("Map Army Kit") |
 | `ReplicatedStorage.MapSettlements` | 37 MeshParts, asset 122233322223169 ("Map Settlement Kit") |
 | The nine original remote pairs | See [Remotes](#remotes-and-message-flow) |
 | Place settings | TextChatService setup (default channels off), voice, `Config.AutoUpdate=false` on Kohl's Admin, the test attribute `StudioLobby` |
@@ -203,12 +204,13 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapLandCamera` | Move, turn, zoom, follow and pinch over the land |
 | `MapLandMarks` | Borders, selection, region outline, battle lines on the land |
 | `MapRiders` | Each ruler as a rider or ship on the land |
+| `MapArmies` | The soldiers of sent and led armies; `MapRiders` tells it where the front is |
 | `MapSettlements` | Farms, towns, castles and Capitals on the land |
 | `MapSky` | Light, haze and sea look |
 | `MapGeography` | Flat map only: decorative coast and water art |
 | `MapBattleEffects` | Flat map only: ships and battle fronts |
 | `MapBuildingMarkers` | Building icons when zoomed out or on the flat map. `TerritoryMapController` calls its redraw directly whenever the view moves, so names over icons are placed in the same frame |
-| `MapRulerCrests` | Every ruler's crest and trip time, and each sent army's square badge; clicks pass through |
+| `MapRulerCrests` | Every ruler's crest and trip time, the size of an army they lead, and each sent army's square badge; clicks pass through |
 | `ArmyStatus` | Your sent army in one line at the bottom of the map, with Call back |
 | `MapContextState` | Read-only mirrors of server snapshots for the map screens |
 | `MapContextController` | Province selection and its workflows: attack review, build, recruit, appoint, give or buy land |
@@ -349,13 +351,14 @@ Presentation only, built on each client from map data; the server sends nothing 
 | Camera | `MapLandCamera` | Aims at the middle of the map window even when a panel covers part of the screen |
 | Marks | `MapLandMarks` | Borders, selection, battles (from actor-scoped Military results only) |
 | Riders | `MapRiders` | From public travel state and `TravelPath.At`; holds each piece's joint. Updates just before the camera |
+| Armies | `MapArmies` | Companies follow the trail their front has walked. A full version close up (on a phone, the 4 nearest armies at most) and a simple one farther out. Far armies move every 2nd or 3rd frame, in turns; your own never waits |
 | Buildings | `MapSettlements` + `SettlementLooks` | From public building state. Hidden when `MapBuildingMarkers` shows icons |
 | Crests | `MapRulerCrests` | Updates just after the camera; asks the view's `RiderHead` where to float |
 | Sky | `MapSky` | Light, haze, water; future weather and time of day belong here |
 
 - **Kits** are made in Blender by script (source outside this repository), uploaded as assets owned by the group, and inserted into `ReplicatedStorage` by hand. IDs are in [What lives only in Studio](#what-lives-only-in-studio); the code finds the folders by name.
 - Roblox's importer turns models half a circle. Place any model that has a front with `MapLandShape.ModelTurn`.
-- **Fallback:** a match opens on the flat map while the land is built (work is spread over frames). If `MapScenery` is missing or the build fails, the flat map stays. Without `MapRiders` rulers show as crests only; without `MapSettlements` buildings show as icons only. The workspace attribute `FlatMap` (admin command `flatmap`) switches every client.
+- **Fallback:** a match opens on the flat map while the land is built (work is spread over frames). If `MapScenery` is missing or the build fails, the flat map stays. Without `MapRiders` rulers show as crests only; without `MapArmies` a sent army shows as one rider and a led army as its ruler alone; without `MapSettlements` buildings show as icons only. The workspace attribute `FlatMap` (admin command `flatmap`) switches every client.
 - The camera turns, so nothing may assume north is up. A new map gets land, tracks and lanes from its own data; nothing names a province.
 
 ## Input and devices

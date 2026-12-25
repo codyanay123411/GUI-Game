@@ -4,7 +4,9 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 
 | ID | What to check | Done so far | Status |
 | --- | --- | --- | --- |
-| ARMY-01 | Sent armies in a real match: send, watch the march, the battle, coming home, Call back, a sea attack, and sending while you lead, help or defend; do the new speeds feel right (led 25, sent 12.5); is the square badge clear | Passed in Studio alone and with 3 players. Cody did a first playtest on 2026-12-24, at the old speed, and has not approved it | Needs your test |
+| ARMY-02 | Soldiers in the game, on a computer: do they look right marching, turning, landing from a ship and in a battle; is the size mark above a leading ruler's crest clear | Studio alone, and 3 Studio clients | Needs your test |
+| ARMY-03 | Soldiers on a real phone, once published: smooth when many armies are close together, zoomed in and out; legs up close; warm phone or fast battery drain after a match | Simulated cheap Android and iPhone 13, which use the PC's speed | Needs your test |
+| MAP-LOW-01 | On weak phones, or with graphics turned down to 1, land disappears when zoomed out | Seen in Studio on a simulated Galaxy A06, with and without armies. Not fixed | Needs a fix, then your test on a cheap phone |
 | [STAFF-01][lobby] | Staff join from the Servers tab: lobby, waiting, running, invite-only and closed servers | Studio, move recorded not made | Needs your test |
 | [STAFF-01-FULL][lobby] | Staff join into a server at 60 players | Studio only | Put off |
 | [NEWSERVER-PROD][farm] | `;newserver`: new reserved server, alone and with a second account, old match keeps running | None | Can't be tested here: needs the published game |

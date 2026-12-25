@@ -8,6 +8,8 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Date | What the record says | Record |
 | --- | --- | --- | --- |
+| Sent armies (marching armies, Part 1 step 1) | 2026-12-24 | "The features are fine", and "as an overall approval, yes, they're fine. It's approved." He wants the army screens and buttons to look better later. No scenario, player count or device named. | [Decisions](DECISIONS.md#2026-12-24--armies-approved-the-war-room-and-win-screen-approved) |
+| Army speeds | 2026-12-24 | "The new speeds feel right: 25 led, 12.5 sent." | [Decisions](DECISIONS.md#2026-12-24--armies-approved-the-war-room-and-win-screen-approved) |
 | Beaten players serve the winner, steps 1–2 | 2026-12-16 | Accepted "after a quick test with debug commands that covered the major parts ('looks good… I like it')". Test called rushed; BEATEN-MP-01 stays open. | [Step 2](../archive/2026-12/PROGRESS.md#beaten-players-step-2-the-screens--2026-12-16), [step 1](../archive/2026-12/PROGRESS.md#beaten-players-serve-the-winner-step-1--2026-12-16) |
 | AI rulers on the map, steps 1–2 (start on the map, fight back) | 2026-12-16 | "accepted 2026-12-16 ('I ran test's looks good')". Coverage not listed; AIRULER-MP-01 stays open. | [Step 2](../archive/2026-12/PROGRESS.md#ai-rulers-fight-back-step-2--2026-12-16), [step 1](../archive/2026-12/PROGRESS.md#ai-rulers-on-the-map-step-1--2026-12-16) |
 | Military / Armies V0.1 (ordinary scope) | 2026-08-24 | "IMPLEMENTED — DIRECTOR-VERIFIED — DIRECTOR-ACCEPTED", 18 Director passes. Eight MIL-MP race cases deferred, not passed. | [Progress](../archive/2026-12/PROGRESS.md#military--armies-v01--director-accepted-2026-08-24) |
@@ -37,7 +39,7 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Built | Tested by the agent how | Record |
 | --- | --- | --- | --- |
-| Sent armies (marching armies, Part 1 step 1) | 2026-12-24 | Solo; 3 Studio clients; a simulated phone; sending during a battle added and tested the same ways. Not tried or accepted by the Director: "Sent armies are still not approved." | [Log](2026-12.md#2026-12-24-send-an-army-during-a-battle) |
+| Soldiers marching in columns with banners, and the size of a led army shown to everyone (Part 1 step 2) | 2026-12-24 | Solo; 3 Studio clients; two simulated phones. The look was approved from pictures; the Director has not seen it in the game | [Log](2026-12.md#2026-12-24-soldiers-march-in-the-game) |
 | Staff can join any server | 2026-12-17 | Solo; 3 Studio clients. A real move between servers: not possible in Studio | [Progress](../archive/2026-12/PROGRESS.md#staff-can-join-any-server--2026-12-17) |
 | Phone layout and touch | 2026-12-16 | Solo, simulated phones. Real phones: not possible | [Progress](../archive/2026-12/PROGRESS.md#phone-layout-and-touch--2026-12-16) |
 | Lobby, steps 1–3 (waiting room and timed ending, the lobby, Play and invites) | 2026-12-16 | Solo; 3, 6 and 4 Studio clients. A whole round trip between servers: not yet seen | [3](../archive/2026-12/PROGRESS.md#lobby-third-step-play-and-invites--2026-12-16), [2](../archive/2026-12/PROGRESS.md#lobby-second-step-the-lobby-itself--2026-12-16), [1](../archive/2026-12/PROGRESS.md#lobby-first-step-waiting-room-settings-and-the-timed-ending--2026-12-16) |

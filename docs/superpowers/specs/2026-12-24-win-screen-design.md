@@ -1,6 +1,6 @@
 # The win screen: replay, ranks and key moments
 
-Status: **updated 2026-12-24 for the [war room](2026-12-24-war-room-design.md), waiting for Cody's approval. Not to be built yet.** His three earlier answers are kept.
+Status: **updated 2026-12-24 for the [war room](2026-12-24-war-room-design.md), and approved by Cody the same day.** It is built in the war room, after the waiting room works. His three earlier answers are kept, and the 50 seconds in the first one count from when the replay starts.
 The reference is a clip of another game's ending. It only shows which systems he wants and how they work; the look is our own game's.
 
 Anything not in Cody's answers below is the agent's suggestion and easy to change.
@@ -52,7 +52,7 @@ There is no countdown. In the clip the replay needed about 30 seconds, but playe
 
 ## What no longer fits
 
-Three things changed because of the room. The clashes that need an answer are [in the room design](2026-12-24-war-room-design.md#where-this-clashes-with-your-rules).
+Three things changed because of the room. Cody has answered the clashes [in the room design](2026-12-24-war-room-design.md#where-this-clashes-with-your-rules).
 
 - **"Everyone controls their own replay"** is now true only in Look closer. The wall is shared.
 - **"50 seconds at most"** (answer 1) needs a starting point, because the replay now begins about 8 seconds after the match ends.

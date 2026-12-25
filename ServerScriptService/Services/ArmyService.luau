@@ -48,17 +48,11 @@ local function publish()
 	military().PublishMatch()
 end
 
-local function sizeOf(amount: number): number
-	local size = 1
-	for _, atLeast in TravelConfig.ArmySizes do if amount >= atLeast then size += 1 end end
-	return size
-end
-
 -- Public: part of every player's travel news.
 function Service.GetRows(): { any }
 	local rows = {}
 	for rulerId, army in armies do
-		local row: any = { rulerId = rulerId, size = sizeOf(army.amount), provinceId = army.provinceId, fighting = army.phase == "Battle", home = army.phase == "Home" }
+		local row: any = { rulerId = rulerId, size = Travel.SizeOf(army.amount), provinceId = army.provinceId, fighting = army.phase == "Battle", home = army.phase == "Home" }
 		local trip = army.trip
 		if trip then
 			local points = {}

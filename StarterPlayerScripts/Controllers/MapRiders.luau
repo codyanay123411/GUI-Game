@@ -1,6 +1,7 @@
 --!strict
 -- Every ruler as a rider on the 3D land, or a ship while at sea. The server owns each trip; this only draws it.
 -- The kit's pieces come from Blender. A missing kit leaves the crests on their own.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Geometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
@@ -9,6 +10,7 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Tracks = require(ReplicatedStorage.Shared.Util.MapTracks)
 local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
 local State = require(script.Parent.MapContextState)
+local Armies = require(script.Parent.MapArmies)
 local Riders = {}
 
 local STEP = "CampaignMapRiders"
@@ -58,6 +60,8 @@ type Rider = {
 	-- The leg being ridden, and a charge into battle or home that the server makes at once.
 	leg: string, track: Tracks.Track?, charge: { track: Tracks.Track, fromX: number, fromY: number, share: number }?,
 	yaw: number, gait: number, phase: number, seed: number, head: Vector3,
+	-- Whether soldiers follow, the time since this figure last moved, and its place in line when figures take turns.
+	marching: boolean, waited: number, turn: number,
 }
 
 -- `seen` says whether a world point is near the map window.
@@ -82,6 +86,8 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 
 	local layer = Instance.new("Folder")
 	layer.Name = "Riders"
+	-- Soldiers behind a leading ruler, or on their own. Without their kit a sent army is a single rider.
+	local columns = Armies.Start(land, layer, seen)
 	local centers = {}
 	for _, province in map.territories do
 		local x, y = Geometry.Centroid(province.polygon)
@@ -215,7 +221,9 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 	end
 
 	local active = false
+	local turns, frame = 0, 0
 	local function step(dt: number)
+		frame += 1
 		local height = level()
 		local hidden = height >= HIDE_LEVEL
 		layer.Parent = if hidden then nil else folder
@@ -226,6 +234,8 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 		for _, ruler in State.hierarchy.rulers or {} do rulers[ruler.rulerId] = ruler end
 		local standing = stands(growth)
 		local alive: { [string]: boolean } = {}
+		local marching: { [string]: boolean } = {}
+		if columns then columns.Choose(height, dt) end
 		table.clear(parts); table.clear(frames)
 		for _, row in State.figures do
 			local ruler, id = rulers[row.rulerId], row.id
@@ -236,10 +246,20 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			local isLord = ruler.isLord == true or row.army == true
 			if not rider or rider.isLord ~= isLord then
 				if rider then rider.rider.folder:Destroy(); if rider.ship then rider.ship.folder:Destroy() end end
-				rider = { isLord = isLord, rider = figure("Rider_" .. id, PIECES, isLord), ship = nil, sailing = false, fresh = true, moving = false,
+				rider = { isLord = isLord, rider = figure("Rider_" .. id, PIECES, isLord), ship = nil, sailing = false, fresh = true, moving = false, marching = false, waited = 0, turn = turns,
 					baseX = 0, baseY = 0, onX = 0, onY = 0, leg = "", track = nil, charge = nil, offX = 0, offY = 0, x = 0, y = 0, yaw = 0, gait = 0, phase = 0, seed = #id * 1.7 + id:byte(-1), head = Vector3.zero }
 				riders[id] = rider
+				turns += 1
 			end
+			rider.waited += dt
+			local every = if columns and not rider.fresh and tonumber(ruler.userId) ~= Players.LocalPlayer.UserId then columns.Turns(id, height) else 1
+			if every > 1 and (frame + rider.turn) % every ~= 0 then
+				if rider.marching then marching[id] = true end
+				continue
+			end
+			-- From here on, the time since this figure last moved.
+			local dt = rider.waited
+			rider.waited = 0; rider.marching = false
 
 			-- The trip itself is never smoothed. Only the few steps beside the province's name are.
 			local baseX, baseY, wantX, wantY, sailing = 0, 0, 0, 0, false
@@ -320,6 +340,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 				local turn = (wanted - rider.yaw + math.pi) % (2 * math.pi) - math.pi
 				rider.yaw += turn * (if rider.fresh or not animated or rider.sailing ~= sailing then 1 else 1 - math.exp(-dt * (if speed < 2 then 5 else 10)))
 			end
+			local appeared = rider.fresh or rider.sailing ~= sailing
 			rider.sailing = sailing
 			rider.fresh = false
 
@@ -331,6 +352,19 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			-- Legs follow the real speed, so hooves never slide.
 			rider.gait = if animated then rider.gait + (math.clamp(speed / 14, 0, 1) - rider.gait) * (1 - math.exp(-dt * 9)) else 0
 			rider.phase = (rider.phase + dt * 2 * math.pi * math.min(2.6, speed * Shape.StudsPerUnit / (5.2 * scale))) % (200 * math.pi)
+
+			local size = if row.army then row.size else row.leads
+			if columns and size and not sailing then
+				marching[id] = true; rider.marching = true
+				local columnScale = RIDER_SCALE * growth
+				columns.March(id, size, { x = x, y = y, yaw = rider.yaw, scale = columnScale, led = not row.army, fresh = appeared, speed = speed, gait = rider.gait,
+					color = colorOf(row.rulerId), trip = row.trip, elapsed = if row.trip then at - row.trip.startedAt else 0, at = at, dt = dt, animated = animated, hidden = hidden }, parts, frames)
+				if row.army then
+					rider.head = ground + Vector3.new(0, Armies.Top * columnScale, 0)
+					for _, own in { rider.rider, rider.ship } do if own.folder.Parent then own.folder.Parent = nil end end
+					continue
+				end
+			end
 
 			local shown = if sailing then rider.ship else rider.rider
 			if sailing and not shown then shown = figure("Ship_" .. id, SHIP, false); rider.ship = shown end
@@ -366,6 +400,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			if rider.ship then rider.ship.folder:Destroy() end
 			riders[id] = nil
 		end
+		if columns then columns.Sweep(marching) end
 		if #parts > 0 then workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged) end
 	end
 
