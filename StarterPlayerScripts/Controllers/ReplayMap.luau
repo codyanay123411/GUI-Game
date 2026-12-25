@@ -61,8 +61,12 @@ function ReplayMap.Hang(holder: GuiObject, people: { { name: string, color: numb
 	return function(film)
 		if film.lands ~= painted then painted = film.lands; colors(film) end
 		local size = math.clamp(math.floor(frame.AbsoluteSize.X * 0.042), 12, 44)
-		-- Badges on the same spot stand side by side.
-		local crowd: { [string]: number } = {}
+		-- Badges that would cover each other stand side by side.
+		local taken: { Vector2 } = {}
+		local function free(pixel: Vector2): boolean
+			for _, other in taken do if math.abs(other.X - pixel.X) < size * 0.95 and math.abs(other.Y - pixel.Y) < size * 0.95 then return false end end
+			return true
+		end
 		local function show(list: { [number]: Recording.Token }, made: { [number]: Badge }, square: boolean)
 			for who, item in made do
 				if not list[who] then item.frame.Visible = false; if item.line then item.line.Visible = false end end
@@ -86,10 +90,13 @@ function ReplayMap.Hang(holder: GuiObject, people: { { name: string, color: numb
 					at = centers[token.land]
 				end
 				if not at then item.frame.Visible = false; continue end
-				local place = math.round(at.X / 12) .. "," .. math.round(at.Y / 12)
-				local nth = crowd[place] or 0
-				crowd[place] = nth + 1
-				local across = if nth == 0 then 0 else (if nth % 2 == 1 then 1 else -1) * math.ceil(nth / 2) * size
+				local pixel = Vector2.new((at.X - shape.left) / shape.wide * frame.AbsoluteSize.X, (at.Y - shape.top) / shape.tall * frame.AbsoluteSize.Y)
+				local across = 0
+				for step = 1, 8 do
+					if free(pixel + Vector2.new(across, 0)) then break end
+					across = (if step % 2 == 1 then 1 else -1) * math.ceil(step / 2) * size
+				end
+				table.insert(taken, pixel + Vector2.new(across, 0))
 				local where = spot(at)
 				item.frame.Position = where + UDim2.fromOffset(across, 0); item.frame.Size = UDim2.fromOffset(size, size)
 				item.frame.BackgroundColor3 = color(film, who); item.frame.Visible = true

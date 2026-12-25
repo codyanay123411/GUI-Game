@@ -51,13 +51,13 @@ function Result.Clock(seconds: number): string
 	return string.format("%d:%02d", whole // 60, whole % 60)
 end
 function Result.Heading(): string
-	if not state then return "" end
+	if not state or not Result.Ended then return "" end
 	if state.winnerUserId == player.UserId then return "Victory" end
 	for _, ruler in state.members or {} do if ruler.userId == player.UserId then return "Realm Victory" end end
 	return "Defeat"
 end
 function Result.About(short: boolean?): string
-	if not state then return "" end
+	if not state or not Result.Ended then return "" end
 	local held = string.format("%s of %d", RulerWeight.Text(state.controlled), state.total)
 	return state.realmName .. " · " .. held .. (if short then "" else " provinces")
 end

@@ -307,7 +307,10 @@ local function keyMoments(now: Match, final: any, startRequired: number): { any 
 	elseif take and finish - take.at < 1.5 and (now.root[take.rulerId] or take.rulerId) == final.winnerRootId then text = take.text .. " and won"
 	else text = string.format("%s's realm held %s. They won", name, RulerWeight.Text(final.controlled)) end
 	moment(now, WIN, 0, text)
-	if now.battle then table.insert(now.moments, now.battle) end
+	-- The battle that beat someone is told once.
+	local battle = now.battle
+	for _, item in now.moments do if battle and item.order == TAKEN and math.abs(item.at - battle.at) < 10 then battle = nil end end
+	if battle then table.insert(now.moments, battle) end
 	local list = now.moments
 	table.sort(list, function(a, b)
 		if a.order ~= b.order then return a.order < b.order end

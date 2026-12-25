@@ -160,7 +160,7 @@ function Controller.Start()
 			button.LayoutOrder = index
 			button.ZIndex = 183
 			button.RichText = true
-			button.Text = string.format("%s  %s · %d %s · %d %s", ChatIdentity.Tint("■ " .. row.name, ChatIdentity.RulerColor(row.color)), row.rank,
+			button.Text = string.format("%s  %s · %d %s · %d %s", ChatIdentity.Tint("■", ChatIdentity.RulerColor(row.color)) .. " " .. ChatIdentity.Safe(row.name), row.rank,
 				row.provinces, if row.provinces == 1 then "province" else "provinces", row.vassals, if row.vassals == 1 then "vassal" else "vassals")
 			button.Parent = list
 			button.Activated:Connect(function()
