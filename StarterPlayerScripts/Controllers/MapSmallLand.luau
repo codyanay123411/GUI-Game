@@ -125,10 +125,10 @@ function Small.Build(land: Shape.Land, meadows: { Color3 }, scenery: Folder, fol
 	end
 
 	local middle = corner + Vector3.new(columns * CELL / 2, 0, rows * CELL / 2)
-	local SEA_TILE = SEA_TILE_DRAWN / Stage.Scale
+	local SEA_TILE, SEA_TALL = SEA_TILE_DRAWN / Stage.Scale, 4
 	for x = -SEA_TILES, SEA_TILES do
 		for z = -SEA_TILES, SEA_TILES do
-			block("Sea", Color3.fromRGB(24, 74, 96), Enum.Material.Fabric, Vector3.new(SEA_TILE, 4, SEA_TILE), CFrame.new(middle + Vector3.new(x * SEA_TILE, -0.5, z * SEA_TILE)))
+			block("Sea", Color3.fromRGB(24, 74, 96), Enum.Material.Fabric, Vector3.new(SEA_TILE, SEA_TALL, SEA_TILE), CFrame.new(middle + Vector3.new(x * SEA_TILE, Stage.SmallSea - SEA_TALL / 2, z * SEA_TILE)))
 		end
 	end
 	for number, item in scenery:GetChildren() do

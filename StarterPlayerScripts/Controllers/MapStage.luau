@@ -9,8 +9,13 @@ local Stage = {}
 local SCALE, WIDE, DEEP = 0.11, 930, 780
 -- High above the real map, so neither is ever in the other's view.
 local REAL_MIDDLE, SMALL_MIDDLE = Vector3.new(6000, 0, 0), Vector3.new(6000, 9000, 0)
+-- Where the drawn water's surface is, in real studs from the map's zero. Roblox draws its water a little under the edge it
+-- was filled to; the small copy's sea is plates that stand higher, to cover the steps along the shore.
+local REAL_SEA = -0.25
+Stage.SmallSea = 1.5
 Stage.IsSmall = false
 Stage.Scale = SCALE
+function Stage.Sea(): number return if Stage.IsSmall then Stage.SmallSea else REAL_SEA end
 -- For a map this many units wide and deep.
 function Stage.Fit(wide: number, deep: number) Stage.Scale = SCALE * math.min(1, WIDE / wide, DEEP / deep) end
 

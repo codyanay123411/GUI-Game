@@ -24,6 +24,8 @@ local STAND_GAP, FACE_GAP, FILE_GAP = 3.4, 2.6, 2.6
 -- Longer jumps than this many provinces, such as a lost attack across the sea, are not ridden.
 local LONGEST_CHARGE = 1.64
 local RIDER_TOP, SHIP_TOP = 3.65, 4.6
+-- The water is almost flat, so a ship only rocks a little on it, in studs and radians. Its model floats with zero at the waterline.
+local SHIP_BOB, SHIP_ROLL, SHIP_PITCH = 0.09, 0.035, 0.012
 
 -- Where each piece hangs on the horse, and its middle measured from that joint, in meters.
 type Piece = { mesh: string, joint: Vector3, middle: Vector3, tinted: boolean?, lordless: boolean?, part: string }
@@ -358,7 +360,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			local share = if isLord then LORD_SHARE else 1
 			local scale = (if sailing then SHIP_SCALE else RIDER_SCALE) * share
 			local ground = Shape.ToWorld(land, x, y)
-			if sailing then ground = Vector3.new(ground.X, Shape.Origin.Y + (if animated then math.sin(at * 1.6 + rider.seed) * 0.3 else 0), ground.Z) end
+			if sailing then ground = Vector3.new(ground.X, Shape.Origin.Y + Stage.Sea() + (if animated then math.sin(at * 1.6 + rider.seed) * SHIP_BOB else 0), ground.Z) end
 			rider.head = ground + Vector3.new(0, (if sailing then SHIP_TOP else RIDER_TOP) * scale, 0)
 			-- Legs follow the real speed, so hooves never slide.
 			rider.gait = if animated then rider.gait + (math.clamp(speed / 14, 0, 1) - rider.gait) * (1 - math.exp(-dt * 9)) else 0
@@ -391,10 +393,11 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			if not current.folder.Parent then current.folder.Parent = layer end
 			local facing = CFrame.new(ground) * CFrame.Angles(0, rider.yaw, 0)
 			if sailing then
-				local roll = if animated then math.sin(at * 1.1 + rider.seed) * 0.05 else 0
+				local roll = if animated then math.sin(at * 1.1 + rider.seed) * SHIP_ROLL else 0
+				local pitch = if animated then math.sin(at * 1.6 + rider.seed + 1) * SHIP_PITCH else 0
 				for _, entry in current.items do
 					table.insert(parts, entry.part)
-					table.insert(frames, facing * CFrame.Angles(0, 0, roll) * CFrame.new(entry.piece.middle * scale))
+					table.insert(frames, facing * CFrame.Angles(pitch, 0, roll) * CFrame.new(entry.piece.middle * scale))
 				end
 			else
 				-- Lean with the hill under the hooves.

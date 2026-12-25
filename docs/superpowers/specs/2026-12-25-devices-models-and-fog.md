@@ -100,7 +100,7 @@ Ticked when done, checked and pushed.
 - [x] 1.6 Side-by-side pictures: smallest phone, normal phone, tablet, computer
 
 **Part 2: ship and Capital**
-- [ ] 2.1 The real cause of the sinking ship found and fixed with the current model
+- [x] 2.1 The real cause of the sinking ship found and fixed with the current model
 - [ ] 2.2 New Capital: 5 levels, damaged, ruined
 - [ ] 2.3 New ship
 - [ ] 2.4 Pictures of both next to the current ones, phone and computer (no upload)
