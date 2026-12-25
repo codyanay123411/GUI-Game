@@ -97,7 +97,10 @@ function Controller.Start()
 		layout()
 		if name == "Military" then Transitions.Show(gui.MilitaryWorkflowPanel, true) end
 	end
-	Controller.OpenSystem = gotoPanel
+	Controller.OpenSystem = function(name: string)
+		if name ~= "Map" then gui:SetAttribute("RoomPanel", nil) end
+		gotoPanel(name)
+	end
 	-- Closes what is open beside the map. Returns whether anything was.
 	function Controller.Back(): boolean
 		if selected ~= "Map" then
@@ -106,6 +109,7 @@ function Controller.Start()
 			if battle then Map.Select(gui.PresentationState.SelectedTerritoryId.Value) end
 			return true
 		end
+		if gui:GetAttribute("RoomPanel") then gui:SetAttribute("RoomPanel", nil); return true end
 		if gui.ContextWorkflowPanel:GetAttribute("ContextOpen") ~= true then return false end
 		-- Back to the province's card, like the panel's own Close.
 		Map.Select(gui.PresentationState.SelectedTerritoryId.Value)
@@ -114,8 +118,8 @@ function Controller.Start()
 	-- Before a match there is only the waiting room and its chat.
 	local function waitingRoom()
 		local waiting = gui:GetAttribute("WaitingRoom") == true
-		-- In the war room the chat opens from the room's own bar.
-		local chat = not gui:GetAttribute("InRoom") or gui:GetAttribute("RoomPanel") == "Chat"
+		-- In the war room the chat opens from its button.
+		local chat = not gui:GetAttribute("InRoom")
 		gotoPanel(if waiting and chat and not gui:GetAttribute("InLobby") then "Communications" else "Map")
 	end
 	local function layer(item: Instance, z: number)
@@ -136,7 +140,7 @@ function Controller.Start()
 		local menuOpen = gui:GetAttribute("MenuOpen") == true
 		local rail = (if w < 760 then 80 else 100) * density
 		local drawerX, drawerY, drawer, drawerTall = Device.Drawer(gui)
-		local open = selected ~= "Map" or gui.ContextWorkflowPanel:GetAttribute("ContextOpen") == true
+		local open = selected ~= "Map" or gui.ContextWorkflowPanel:GetAttribute("ContextOpen") == true or gui:GetAttribute("RoomPanel") ~= nil
 		local left = if new then 0 elseif phone then 4 else rail + 20
 		local mapWidth = if new then (if open then drawerX - 6 else w)
 			elseif phone then math.max(180, (if open then drawerX - 6 else w))
@@ -208,18 +212,17 @@ function Controller.Start()
 		end
 		if new then position(map,0,0,mapWidth,h) end
 		-- Before a match there is no top bar, so a short screen gives its room to the panels.
-		local short = waiting and h < 500
+		local short = waiting and h < 500 and not new
 		local above = if short then 12 else drawerY
 		local tall = if short then h-24 else drawerTall
-		local roomBar = gui:GetAttribute("RoomBar")
-		if gui:GetAttribute("InRoom") and roomBar then above = roomBar + 8; tall = h - above - 8 end
 		local room = gui:FindFirstChild("WaitingRoom")
 		if room and room:IsA("GuiObject") then
 			-- Waiting room, then the map, then the chat. A small screen keeps the panel and drops the map.
 			local space = w-drawer-36
 			local roomWidth = if gui:GetAttribute("InRoom") then math.min(w-24, 440*density)
 				elseif space < 520 then space else math.clamp(space*0.5, 300*density, 440*density)
-			position(room,12,above,roomWidth,tall)
+			-- In the war room it is a page like any other.
+			if gui:GetAttribute("InRoom") and new then position(room,drawerX,above,drawer,tall); layer(room,20) else position(room,12,above,roomWidth,tall) end
 			if gui:GetAttribute("WaitingRoom") then position(map,roomWidth+24,above,math.max(180,space-roomWidth-12),tall) end
 		end
 		local lobby = gui:FindFirstChild("LobbyPanel")
@@ -497,8 +500,8 @@ function Controller.Start()
 	UserInputService.WindowFocusReleased:Connect(function() tabHeld = false; Overview.SetOpen(false) end)
 	UserInputService.TextBoxFocused:Connect(function() if tabHeld then tabHeld = false; Overview.SetOpen(false) end end)
 	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(waitingRoom)
-	for _, attribute in { "InLobby", "InRoom", "RoomPanel" } do gui:GetAttributeChangedSignal(attribute):Connect(waitingRoom) end
-	gui:GetAttributeChangedSignal("RoomBar"):Connect(function() layout() end)
+	gui:GetAttributeChangedSignal("RoomPanel"):Connect(function() layout() end)
+	for _, attribute in { "InLobby", "InRoom" } do gui:GetAttributeChangedSignal(attribute):Connect(waitingRoom) end
 	summaries()
 	waitingRoom()
 end

@@ -121,9 +121,9 @@ Everything below this line is the agent's. A ticked box is built and pushed; "ch
 - [x] 4b. People list
 - [x] 4c. Chat
 - [x] 4d. Crest page, and gold
-- [ ] 5a. War room without its bar; the same crest, People and Chat
-- [ ] 5b. One button for what you are next to; names only near you
-- [ ] 5c. Small chat while walking
+- [x] 5a. War room without its bar; the same crest, People and Chat
+- [x] 5b. One button for what you are next to; names only near you
+- [x] 5c. Small chat while walking
 - [ ] 6a. Lobby and every pop-up in the same style
 - [ ] 6b. Staff tools on a phone
 - [ ] 7a. Keys on a computer
@@ -237,7 +237,7 @@ Added as they are made.
 - The word under your crest is "You".
 - Pressing the line opens one page with your gold, army and what it takes to win. It starts at the number you pressed.
 - The small map is off. The switch is the attribute `CornerMap` on Workspace.
-- The new screens stay behind the `NewScreens` switch until all of them exist. Then everyone gets them.
+- Everyone gets the new screens from stage 5 on.
 
 **Land, dragging and battles**
 - Buttons are parchment on wood. Gold marks the main thing to do.
@@ -255,3 +255,11 @@ Added as they are made.
 - What a vassal may do is on that vassal's card; what your liege lets you do is on your crest's page.
 - The chat's Help is a "?". "Neighbors" stands beside it.
 - Text size has three steps: small, normal and large. It is kept between the lobby and matches, but not between visits, because saving it would touch players' saved data.
+
+**War room and walking**
+- One line above Start says whose match it is, how many are here and what it waits for. It takes the old bar's place.
+- You can stand next to three things: the map, the match board and the board of who is here. E presses the button on a computer.
+- Match settings, Settings, Invite and Lobby are under your crest, so the host never has to walk to the board.
+- On a phone an open page hides Start until you close it, so a thumb can't start the match by mistake.
+- The last three things said stay small at the top left for 20 seconds. Press them to open the whole chat.
+- There is no Map/Walk switch yet, because the war room is the only place to walk and you can't leave it for the map before a match.

@@ -18,6 +18,8 @@ local Map = require(script.Parent.TerritoryMapController)
 local News = require(script.Parent.MatchNews)
 local Overview = require(script.Parent.RealmOverviewController)
 local Places = require(script.Parent.ScreenPlaces)
+local RealmColors = require(ReplicatedStorage.Shared.Config.RealmColors)
+local Room = require(script.Parent.WarRoomController)
 local Settings = require(script.Parent.GameSettingsController)
 local State = require(script.Parent.MapContextState)
 local Strategy = require(script.Parent.StrategyPresentationController)
@@ -90,7 +92,7 @@ function Screen.Start()
 		end
 	end
 	local function panelOpen(): boolean
-		return (gui:GetAttribute("SelectedSystem") or "Map") ~= "Map" or gui.ContextWorkflowPanel:GetAttribute("ContextOpen") == true
+		return (gui:GetAttribute("SelectedSystem") or "Map") ~= "Map" or gui.ContextWorkflowPanel:GetAttribute("ContextOpen") == true or gui:GetAttribute("RoomPanel") ~= nil
 	end
 	local function closeWindows(): boolean
 		local open = windows()
@@ -111,8 +113,19 @@ function Screen.Start()
 
 	-- The line, and the three buttons beside it. Pressing one again closes what it opened.
 	local lineFrame, line = Look.Line(screen)
+	-- Before a match the same three buttons stand in the war room; in the lobby only your crest.
+	local function before(): boolean return gui:GetAttribute("WaitingRoom") == true end
+	local function lobby(): boolean return gui:GetAttribute("InLobby") == true or ReplicatedStorage:GetAttribute("InLobby") == true end
 	local function open(system: string)
 		closeWindows()
+		Room.CloseMap()
+		if system == "Realm" and before() then
+			local shown = gui:GetAttribute("RoomPanel") == "People"
+			Strategy.OpenSystem("Map")
+			gui:SetAttribute("RoomPanel", if shown then nil else "People")
+			refresh()
+			return
+		end
 		Strategy.OpenSystem(if gui:GetAttribute("SelectedSystem") == system then "Map" else system)
 		refresh()
 	end
@@ -273,7 +286,9 @@ function Screen.Start()
 		local calm = not typing and not result and not small
 
 		-- 1. What always shows.
-		lineFrame.Visible = calm; people.Visible = calm; chat.Visible = calm; crest.Visible = calm
+		local waiting, inLobby = before(), lobby()
+		lineFrame.Visible = calm and not waiting and not inLobby
+		people.Visible = calm and not inLobby; chat.Visible = calm and not inLobby; crest.Visible = calm
 		local list = facts(phone)
 		for index, fact in list do factIcons[index] = fact.icon or "" end
 		-- The line keeps its own labels, so a different number of facts starts it afresh.
@@ -282,22 +297,27 @@ function Screen.Start()
 			lineFrame:Destroy()
 			lineFrame, line = Look.Line(screen)
 			lineButton()
-			lineFrame.Visible = calm
+			lineFrame.Visible = calm and not waiting and not inLobby
 		end
 		line(list, at.Line)
 		local page, mine = gui:GetAttribute("SelectedSystem"), me()
-		setPeople({ icon = "People", text = "People", gold = page == "Realm" })
+		setPeople({ icon = "People", text = "People", gold = page == "Realm" or gui:GetAttribute("RoomPanel") == "People" })
 		setChat({ icon = "Chat", text = "Chat", gold = page == "Communications" })
 		setCrest({ icon = "None", text = "You", gold = page == "Titles" })
 		Places.Put(people, at.People); Places.Put(chat, at.Chat); Places.Put(crest, at.Crest)
 		unread.Visible = gui:GetAttribute("UnreadMessages") == true and page ~= "Communications"
-		badge.BackgroundColor3 = if mine then Map.ColorOf(mine.rulerId) else C.slate
-		badge.Text = if mine then mine.displayName:sub(1, (utf8.offset(mine.displayName, 2) or 2) - 1):upper() else ""
+		-- Before a match it has the color your ruler wears in the war room.
+		local dressed = if player.Character then tonumber(player.Character:GetAttribute("RoomColor")) else nil
+		if waiting or inLobby then mine = nil end
+		badge.BackgroundColor3 = if mine then Map.ColorOf(mine.rulerId) elseif waiting and dressed then RealmColors.ByIndex(dressed) else C.slate
+		local called = if mine then mine.displayName else player.DisplayName
+		badge.Text = called:sub(1, (utf8.offset(called, 2) or 2) - 1):upper()
 		worn.Visible = mine ~= nil and (tonumber(mine.titleRank) or 0) >= RankRules.King
 		glow.Enabled = gui:GetAttribute("TitleReady") == true and not paged
 
 		-- 2. Answer now. On a phone one card, folded to one line above anything open.
-		local items, gone = Answers.Look()
+		local items, gone = {} :: { Answers.Item }, {} :: { string }
+		if not waiting and not inLobby then items, gone = Answers.Look() end
 		for _, words in gone do table.insert(missed, words) end
 		while #missed > 20 do table.remove(missed, 1) end
 		for _, item in items do
@@ -324,10 +344,10 @@ function Screen.Start()
 				end })
 			end
 			local ask: Look.Ask = { attack = item.attack, title = if folded then item.brief or item.title else item.title, detail = item.detail, time = timeLeft(item), choices = choices }
-			local waiting = #items - showing
-			if index == showing and waiting > 0 then
+			local behind = #items - showing
+			if index == showing and behind > 0 then
 				local following = items[showing + 1]
-				ask.next = if folded then "+" .. waiting else "+" .. waiting .. ": " .. following.title
+				ask.next = if folded then "+" .. behind else "+" .. behind .. ": " .. following.title
 				ask.nextTime = if folded then nil else timeLeft(following)
 				ask.nextPress = function() if os.clock() - slot.since > SETTLE then front = following.id; frontAt = os.clock(); refresh() end end
 			end
@@ -371,7 +391,7 @@ function Screen.Start()
 	end
 
 	local function follow()
-		local wanted = Device.NewScreens() and gui:GetAttribute("WaitingRoom") ~= true and gui:GetAttribute("InLobby") ~= true and ReplicatedStorage:GetAttribute("InLobby") ~= true
+		local wanted = Device.NewScreens()
 		if wanted == live then return end
 		live = wanted
 		screen.Enabled = wanted
@@ -391,7 +411,9 @@ function Screen.Start()
 		refresh()
 	end
 	workspace:GetAttributeChangedSignal("NewScreens"):Connect(follow)
-	for _, attribute in { "WaitingRoom", "InLobby" } do gui:GetAttributeChangedSignal(attribute):Connect(follow) end
+	for _, attribute in { "WaitingRoom", "InLobby", "RoomPanel" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
+	-- Nothing said in one place is news in the next.
+	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(function() table.clear(pending); table.clear(missed); aside = nil end)
 	for _, attribute in { "PersonalGold", "PersonalGoldIncome", "PersonalPrestige", "PrestigePerMinute", "MilitaryAvailable", "MilitaryCommitted", "MatchEnded",
 		"UnreadMessages", "RealmOverviewOpen", "MilitaryContextMode", "TitleReady" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
 	for _, attribute in { "DominationControlled", "DominationRequired", "MatchClock" } do top:GetAttributeChangedSignal(attribute):Connect(refresh) end
@@ -408,7 +430,7 @@ function Screen.Start()
 		refresh()
 	end)
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode == Enum.KeyCode.Escape and not processed and live and not closeWindows() then Strategy.Back() end
+		if input.KeyCode == Enum.KeyCode.Escape and not processed and live and not closeWindows() and not Room.CloseMap() then Strategy.Back() end
 	end)
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)

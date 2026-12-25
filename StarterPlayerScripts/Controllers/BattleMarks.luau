@@ -49,7 +49,7 @@ function Marks.Start()
 		local at = Places.For(gui)
 		local tall = math.ceil(math.max(30, 28 * scale))
 		local low = stage.AbsolutePosition
-		local top, bottom = gui.AbsolutePosition.Y + at.Answer.Min.Y + tall / 2, gui.AbsolutePosition.Y + gui.AbsoluteSize.Y - tall / 2 - 6
+		local top, bottom = gui.AbsolutePosition.Y + at.News.Max.Y + 4 + tall / 2, gui.AbsolutePosition.Y + gui.AbsoluteSize.Y - tall / 2 - 6
 		for _, name in { "LandCard", "PersonCard", "ArmyCard" } do
 			local open = gui:FindFirstChild(name)
 			if open and open.Visible then bottom = math.min(bottom, open.AbsolutePosition.Y - tall / 2 - 6) end

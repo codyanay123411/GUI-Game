@@ -39,7 +39,7 @@ function Device.UsesTouch(): boolean return UserInputService.PreferredInput == E
 
 -- The one switch between the old and the new match screen: the attribute NewScreens on Workspace, or ;newscreens in a
 -- match. Old unless it is true.
-function Device.NewScreens(): boolean return workspace:GetAttribute("NewScreens") == true end
+function Device.NewScreens(): boolean return workspace:GetAttribute("NewScreens") ~= false end
 -- Whether the new match screen is up right now. MatchScreen sets this, with where a panel may go: PlaceLeft, PlaceTop, PlaceRight.
 function Device.New(gui: ScreenGui): boolean return gui:GetAttribute("NewPlaces") == true end
 

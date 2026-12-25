@@ -1,57 +1,80 @@
 --!strict
--- This player's side of the war room before a match: the map on the wall, the two boards beside it, and the bar on top.
+-- This player's side of the war room before a match: the map on the wall and the two boards beside it. At the bottom of the
+-- screen: one line about the match, the thing you stand next to, and Start. Your crest, People and Chat are MatchScreen's.
 -- What it shows and sends all goes through WaitingRoomController; RoomView does the walking in and out.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local MapCatalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 local Config = require(ReplicatedStorage.Shared.Config.MatchSettingsConfig)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Identity = require(ReplicatedStorage.Shared.Util.ChatIdentity)
 local Device = require(script.Parent.DeviceController)
 local Figures = require(script.Parent.RoomFigures)
 local Board = require(script.Parent.RoomBoard)
 local MapSheet = require(script.Parent.MapSheet)
-local Moderation = require(script.Parent.ModerationController)
+local Look = require(script.Parent.ScreenLook)
+local Places = require(script.Parent.ScreenPlaces)
+local Strategy = require(script.Parent.StrategyPresentationController)
 local Waiting = require(script.Parent.WaitingRoomController)
 local Controller = {}
+-- How near you stand to something before its button shows, in studs.
+local NEXT_TO = 13
+-- The last things said, small, while you walk.
+local TALK_LINES, TALK_SECONDS = 3, 20
+function Controller.CloseMap(): boolean return false end
 
 function Controller.Start()
 	require(script.Parent.RoomView).Start()
 	Figures.Start()
 	local player = Players.LocalPlayer
 	local gui = player:WaitForChild("PlayerGui"):WaitForChild("HierarchyPrototypeGui") :: ScreenGui
+	local talk: { { who: string, words: string, at: number } } = {}
+	local renderTalk: () -> ()
 	require(script.Parent.CommunicationsController).Said.Event:Connect(function(userId, words, kind)
-		if kind == "waiting" then Figures.Say(userId, words) end
+		if kind ~= "waiting" then return end
+		Figures.Say(userId, words)
+		local setup = Waiting.Setup
+		local who = "Someone"
+		for _, guest in if setup then setup.people else {} do if guest.userId == userId then who = guest.name end end
+		table.insert(talk, { who = who, words = words, at = os.clock() })
+		while #talk > TALK_LINES do table.remove(talk, 1) end
+		renderTalk()
 	end)
 
-	-- The bar.
-	local bar = Instance.new("Frame")
-	bar.Name = "RoomBar"; bar.Active = true; bar.Visible = false; bar.ZIndex = 24
-	Theme.applyPanel(bar)
-	local title = Instance.new("TextLabel")
-	title.Name = "Title"; title.BackgroundTransparency = 1; title.ZIndex = 25; title.TextXAlignment = Enum.TextXAlignment.Left
-	title.TextTruncate = Enum.TextTruncate.AtEnd
-	Theme.applyText(title, "Heading"); title.Parent = bar
-	local line = Instance.new("TextLabel")
-	line.Name = "Line"; line.BackgroundTransparency = 1; line.ZIndex = 25; line.TextXAlignment = Enum.TextXAlignment.Left
-	line.TextTruncate = Enum.TextTruncate.AtEnd
-	Theme.applyText(line, "Caption"); line.Parent = bar
-	local buttons: { [string]: TextButton } = {}
-	local function button(name: string, press: () -> ())
-		local made = Instance.new("TextButton")
-		made.Name = name; made.Text = name; made.ZIndex = 25
-		if name == "Start" then Theme.applyPrimaryButton(made, true) else Theme.applySecondaryButton(made, true) end
-		made.Activated:Connect(press)
-		made.Parent = bar
-		buttons[name] = made
-	end
-	-- The map filling the screen.
+	-- The foot of the screen, clear of the joystick and the jump button.
+	local foot = Instance.new("Frame")
+	foot.Name = "RoomFoot"; foot.BackgroundTransparency = 1; foot.Active = false; foot.Visible = false; foot.ZIndex = 24
+	foot.Parent = gui
+	local status = Look.Panel(foot, "RoomStatus")
+	local statusWords = Look.Text(status, "Body", true)
+	statusWords.Name = "Words"; statusWords.TextXAlignment = Enum.TextXAlignment.Center; statusWords.Size = UDim2.fromScale(1, 1)
+	local nextTo: string? = nil
+	local useNext: () -> ()
+	local near, setNear = Look.Act(foot, "NextTo", function() useNext() end)
+	local start, setStart = Look.Act(foot, "Start", function() Waiting.Press() end)
+	-- What was just said. Pressing it opens the whole chat.
+	local small = Look.Panel(gui, "RoomTalk")
+	small.Visible = false; small.ZIndex = 24
+	local smallWords = Look.Text(small, "Body")
+	smallWords.Name = "Words"; smallWords.RichText = true; smallWords.TextWrapped = true; smallWords.TextTruncate = Enum.TextTruncate.AtEnd
+	smallWords.TextColor3 = Theme.Colors.textPrimary; smallWords.TextYAlignment = Enum.TextYAlignment.Top
+	smallWords.Position = UDim2.fromOffset(8, 4); smallWords.Size = UDim2.new(1, -16, 1, -8)
+	small.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			gui:SetAttribute("RoomPanel", nil)
+			Strategy.OpenSystem("Communications")
+		end
+	end)
 	local big = Instance.new("Frame")
 	big.Name = "RoomMap"; big.Active = true; big.Visible = false; big.ZIndex = 26; big.BorderSizePixel = 0
 	big.BackgroundColor3 = Color3.fromRGB(66, 104, 116); big:SetAttribute("SemanticColor", true)
 	big.Parent = gui
-	local close = Instance.new("TextButton")
-	close.Name = "Close"; close.Text = "Close"; close.ZIndex = 40; close.AnchorPoint = Vector2.new(1, 0); close.Position = UDim2.new(1, -10, 0, 10)
-	Theme.applySecondaryButton(close, true); close.Parent = big
+	local closeMap: () -> ()
+	local close, setClose = Look.Act(big, "Close", function() closeMap() end)
+	setClose({ icon = "Close", text = "" })
+	close.ZIndex = 40
+	for _, item in close:GetDescendants() do if item:IsA("GuiObject") then item.ZIndex = 41 end end
 
 	local bigSheet: ScrollingFrame? = nil
 	-- As large as the screen, or larger with scrolling where the names would be too small to read.
@@ -80,76 +103,91 @@ function Controller.Start()
 			bigSheet = holder
 		end
 		big.Visible = on
+		gui:SetAttribute("RoomMapOpen", on)
 		if on then fitMap() end
+	end
+	closeMap = function() showMap(false) end
+	function Controller.CloseMap(): boolean
+		local was = big.Visible
+		showMap(false)
+		return was
 	end
 	local function panel(name: string?)
 		showMap(false)
-		gui:SetAttribute("RoomPanel", if gui:GetAttribute("RoomPanel") == name then nil else name)
+		Strategy.OpenSystem("Map")
+		gui:SetAttribute("RoomPanel", name)
 	end
-	button("Map", function() panel(nil); showMap(true) end)
-	button("Settings", function() panel("Settings") end)
-	button("Chat", function() panel("Chat") end)
-	button("Invite", function() Waiting.Invite() end)
-	button("Lobby", function() Waiting.Leave() end)
-	button("Admin", function() panel(nil); Moderation.OpenPanel() end)
-	button("Start", function() Waiting.Press() end)
-	close.Activated:Connect(function() showMap(false) end)
-	bar.Parent = gui
-
-	local function layout()
-		local scale, phone = Theme.Presentation.UIScale, Device.IsPhone()
-		local wide = gui.AbsoluteSize.X
-		local tall = if phone then 44 else 64
-		bar.Position = UDim2.fromOffset(if phone then 4 else 8, 4); bar.Size = UDim2.fromOffset(wide - (if phone then 8 else 16), tall)
-		local x = bar.Size.X.Offset - 8
-		local each, gap = math.ceil((if phone then 70 else 92) * scale), if phone then 5 else 8
-		-- The match's name keeps some room, whatever the text size.
-		local staff = Moderation.IsStaff()
-		buttons.Admin.Visible = staff
-		each = math.min(each, if staff and not phone then (x - 130) / 7 - gap else (x - 130) / 6 - gap)
-		for _, name in { "Start", "Lobby", "Invite", "Admin", "Chat", "Settings", "Map" } do
-			local item = buttons[name]
-			if not item.Visible then continue end
-			-- Seven buttons fit a phone only when each is as wide as its word.
-			local width = if staff and phone then math.min(each, math.max(40, math.ceil(item.TextBounds.X) + 14)) else each
-			x -= width
-			item.Position = UDim2.fromOffset(x, 6); item.Size = UDim2.fromOffset(width, tall - 12)
-			x -= gap
+	useNext = function()
+		if nextTo == "Map" then panel(nil); showMap(true)
+		elseif nextTo == "BoardLeft" then panel("Settings")
+		elseif nextTo == "BoardRight" then panel("People") end
+	end
+	renderTalk = function()
+		local now = os.clock()
+		while talk[1] and now - talk[1].at > TALK_SECONDS do table.remove(talk, 1) end
+		local open = gui:GetAttribute("RoomPanel") ~= nil or (gui:GetAttribute("SelectedSystem") or "Map") ~= "Map" or big.Visible
+		small.Visible = foot.Visible and #talk > 0 and not open
+		if not small.Visible then return end
+		local lines = {}
+		for _, item in talk do
+			table.insert(lines, string.format('<font color="#%s"><b>%s</b></font> %s', Theme.Colors.accentGold:ToHex(), Identity.Safe(item.who), Identity.Safe(item.words)))
 		end
-		title.Position = UDim2.fromOffset(12, if phone then 4 else 10); title.Size = UDim2.fromOffset(math.max(20, x - 14), if phone then 18 else 24)
-		line.Position = UDim2.fromOffset(12, if phone then 22 else 34); line.Size = UDim2.fromOffset(math.max(20, x - 14), 18)
-		close.Size = UDim2.fromOffset(math.ceil(84 * scale), math.ceil(40 * scale))
-		gui:SetAttribute("RoomBar", 4 + tall)
-		big.Position = UDim2.fromOffset(8, 12 + tall); big.Size = UDim2.new(1, -16, 1, -(20 + tall))
+		smallWords.Text = table.concat(lines, "\n")
+		local at = Places.For(gui)
+		local wide = math.floor(math.min(270 * at.scale, gui.AbsoluteSize.X * 0.4))
+		smallWords.TextSize = 13
+		local plain = {}
+		for _, item in talk do table.insert(plain, item.who .. " " .. item.words) end
+		local tall = game:GetService("TextService"):GetTextSize(table.concat(plain, "\n"), Theme.AppliedTextSize(13), Enum.Font.GothamMedium, Vector2.new(wide - 18, 1000)).Y
+		Places.Put(small, Rect.new(at.News.Min.X, at.News.Max.Y + at.gap, at.News.Min.X + wide, at.News.Max.Y + at.gap + math.min(tall + 10, gui.AbsoluteSize.Y * 0.3)))
+	end
+
+	local hasStart = false
+	local function layout()
+		local at = Places.For(gui)
+		local place, tall, gap = at.Here, at.button + 2, at.gap
+		local words = math.ceil(24 * at.scale)
+		-- An open page takes the foot's place where both don't fit.
+		local paged = gui:GetAttribute("RoomPanel") ~= nil or (gui:GetAttribute("SelectedSystem") or "Map") ~= "Map"
+		foot.Visible = Waiting.Setup ~= nil and gui:GetAttribute("InRoom") == true and not big.Visible and not (paged and (at.phone or place.Max.X > (Device.Drawer(gui))))
+		foot.Position = UDim2.fromOffset(place.Min.X, place.Max.Y - tall - words - gap - 2)
+		foot.Size = UDim2.fromOffset(place.Width, tall + words + gap)
+		local wide = math.min(place.Width, Places.Measure(statusWords.Text, 14, true) + math.ceil(24 * at.scale))
+		statusWords.TextSize = 14
+		status.Position = UDim2.fromOffset((place.Width - wide) // 2, 0); status.Size = UDim2.fromOffset(wide, words)
+		local list: { TextButton } = {}
+		if nextTo then table.insert(list, near) end
+		if hasStart then table.insert(list, start) end
+		near.Visible, start.Visible = nextTo ~= nil, hasStart
+		local each = math.min((place.Width - gap * math.max(0, #list - 1)) / math.max(1, #list), 210 * at.scale)
+		local from = (place.Width - each * #list - gap * math.max(0, #list - 1)) / 2
+		for index, item in list do item.Position = UDim2.fromOffset(from + (index - 1) * (each + gap), words + gap); item.Size = UDim2.fromOffset(each, tall) end
+		local side = math.max(40, math.ceil(36 * at.scale))
+		close.Position = UDim2.new(1, -side - 4, 0, 4); close.Size = UDim2.fromOffset(side, side)
+		big.Position = UDim2.fromOffset(at.Page.Min.X, at.Page.Min.Y); big.Size = UDim2.fromOffset(at.Page.Width, at.Page.Height)
 		if big.Visible then fitMap() end
+		renderTalk()
 	end
 
 	type Show = (string, string, { Board.Line }) -> ()
 	local settings: Show?, here: Show? = nil, nil
 	local function render()
 		local setup = Waiting.Setup
-		bar.Visible = setup ~= nil and gui:GetAttribute("InRoom") == true
-		if not setup then showMap(false); return end
+		if not setup then showMap(false); foot.Visible = false; renderTalk(); return end
 		local host: string? = nil
 		local names: { Board.Line } = {}
 		for _, guest in setup.people do
 			if guest.userId == setup.hostId then host = guest.name end
 			table.insert(names, { left = guest.name, right = if guest.userId == setup.hostId then "Host" elseif not guest.here then "Joining" elseif guest.ready then "Ready" else "" })
 		end
-		title.Text = if host then host .. "'s match" else "Open match"
-		local count = string.format("%d of %d here", #setup.people, setup.settings.players)
-		local wait = if host then (if setup.hostId == player.UserId then "you start it" else "waiting for the host")
-			elseif #setup.people < 2 then "waiting for others"
-			elseif setup.startsAt then string.format("starts in %d", math.max(0, math.ceil(setup.startsAt - workspace:GetServerTimeNow()))) else ""
-		line.Text = count .. (if wait ~= "" then " · " .. wait else "")
+		local wait = if host then (if setup.hostId == player.UserId then "You start it" else "Waiting for the host")
+			elseif #setup.people < 2 then "Waiting for others"
+			elseif setup.startsAt then string.format("Starts in %d", math.max(0, math.ceil(setup.startsAt - workspace:GetServerTimeNow()))) else ""
+		statusWords.Text = (if host then host .. "'s match" else "Open match") .. string.format(" · %d of %d", #setup.people, setup.settings.players) .. (if wait ~= "" then " · " .. wait else "")
 		local label, active = Waiting.StartButton()
-		local start = buttons.Start
 		-- Only who can start or be ready sees the button.
-		start.Visible = active or Waiting.Starting
-		start.Text = if label == "Start match" then "Start" else label
-		if label == "Not ready" then Theme.applySecondaryButton(start, active) else Theme.applyPrimaryButton(start, active) end
-		start.Active = active
-		buttons.Invite.Text, buttons.Invite.Visible = Waiting.InviteButton()
+		hasStart = active or Waiting.Starting
+		setStart({ icon = if label == "Not ready" then "Close" else "Yes", text = label, gold = label ~= "Not ready", off = not active })
 		layout()
 		if settings then
 			local lines = {}
@@ -159,6 +197,36 @@ function Controller.Start()
 		if here then here("Here now", string.format("%d of %d", #setup.people, setup.settings.players), names) end
 	end
 
+	local NAMES = { Map = { "Map", "See the map" }, BoardLeft = { "Settings", "Match settings" }, BoardRight = { "People", "Who is here" } }
+	-- The one thing you stand next to. E presses it on a computer.
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			local found: string?, best = nil, NEXT_TO
+			local room, character = workspace:FindFirstChild("WarRoom"), player.Character
+			local root = character and character.PrimaryPart
+			if foot.Visible and room and root then
+				for name in NAMES do
+					local part = room:FindFirstChild(name)
+					if not part or not part:IsA("BasePart") then continue end
+					local here = part.CFrame:PointToObjectSpace(root.Position)
+					local half = part.Size / 2
+					local away = (here - Vector3.new(math.clamp(here.X, -half.X, half.X), here.Y, math.clamp(here.Z, -half.Z, half.Z))).Magnitude
+					if away < best then best = away; found = name end
+				end
+			end
+			if found ~= nextTo then
+				nextTo = found
+				if found then setNear({ icon = NAMES[found][1], text = NAMES[found][2], key = if Device.UsesTouch() then nil else "E" }) end
+				layout()
+			end
+			if talk[1] then renderTalk() end
+		end
+	end)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or not foot.Visible then return end
+		if input.KeyCode == Enum.KeyCode.E and nextTo then useNext() end
+	end)
 	-- The walls. The room is on every screen before anyone walks in.
 	task.spawn(function()
 		local room = workspace:WaitForChild("WarRoom", 60)
@@ -185,7 +253,7 @@ function Controller.Start()
 		-- Tapping the map on the wall is the same as the Map button.
 		local click = Instance.new("ClickDetector")
 		click.MaxActivationDistance = 100; click.Parent = wall
-		click.MouseClick:Connect(function() if bar.Visible then gui:SetAttribute("RoomPanel", nil); showMap(true) end end)
+		click.MouseClick:Connect(function() if foot.Visible then panel(nil); showMap(true) end end)
 		render()
 	end)
 	gui:GetAttributeChangedSignal("InRoom"):Connect(function()
@@ -194,7 +262,7 @@ function Controller.Start()
 		render()
 	end)
 	Waiting.Changed.Event:Connect(render)
-	Moderation.StaffChanged(render)
+	for _, attribute in { "RoomPanel", "SelectedSystem", "RoomMapOpen" } do gui:GetAttributeChangedSignal(attribute):Connect(function() layout() end) end
 	Device.Changed.Event:Connect(render)
 	Theme.PresentationChanged.Event:Connect(function() task.defer(render) end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)
@@ -203,7 +271,7 @@ function Controller.Start()
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			if bar.Visible and Waiting.Setup and Waiting.Setup.startsAt then render() end
+			if foot.Visible and Waiting.Setup and Waiting.Setup.startsAt then render() end
 		end
 	end)
 end

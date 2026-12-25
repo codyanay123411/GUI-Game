@@ -112,10 +112,10 @@ function Controller.Start()
 		leave.Size = UDim2.fromOffset(math.ceil(76 * scale), math.ceil(28 * scale))
 		invite.Position = UDim2.new(1, -leave.Size.X.Offset - 8, 0, -4)
 		invite.Size = leave.Size
-		-- The war room's bar already has these three.
+		-- In the war room these three are at the foot of the screen and under your crest.
 		local room = gui:GetAttribute("InRoom") == true
 		begin.Visible = not room; leave.Visible = not room; invite.Visible = canInvite and not room
-		content.Size = UDim2.new(1, 0, 1, if room then -30 else -30 - control - 12)
+		content.Size = UDim2.new(1, 0, 1, if room then -34 else -30 - control - 12)
 	end
 
 	-- Roblox's own window, where the player picks friends. The server sends what it needs.
@@ -163,8 +163,11 @@ function Controller.Start()
 	render = function()
 		local waiting = setup ~= nil and setup.waiting == true
 		local open = waiting and ReplicatedStorage:GetAttribute("InLobby") ~= true
-		-- In the war room the panel opens from the room's own bar.
-		panel.Visible = open and (gui:GetAttribute("InRoom") ~= true or gui:GetAttribute("RoomPanel") == "Settings")
+		-- In the war room the panel opens from a board, the crest or People.
+		panel.Visible = open and (gui:GetAttribute("InRoom") ~= true or gui:GetAttribute("RoomPanel") ~= nil)
+		-- In the war room the settings and the people are two pages.
+		local page = if gui:GetAttribute("InRoom") then gui:GetAttribute("RoomPanel") else nil
+		title.Text = if page == "Settings" then "Match settings" elseif page == "People" then "People" else "Waiting room"
 		gui:SetAttribute("WaitingRoom", waiting)
 		Controller.Setup = if open then setup else nil
 		Controller.Starting = starting
@@ -188,8 +191,12 @@ function Controller.Start()
 		canInvite = hosting or setup.settings.join == "anyone"
 		role.Text = if setup.hostless then countdown() elseif hosting then "You're the host. Pick the settings, then start." else host .. " picks the settings and starts the match."
 		notice.Text = setup.notice or ""
-		notice.Visible = setup.notice ~= nil and hosting
+		role.Visible = page ~= "People"
+		notice.Visible = setup.notice ~= nil and hosting and page ~= "People"
+		ending.Visible = page ~= "People"
+		count.Visible = page ~= "Settings"; list.Visible = page ~= "Settings"
 		for _, item in rows do
+			item.holder.Visible = page ~= "People"
 			local value = setup.settings[item.row.key]
 			offer(item, setup.settings.map)
 			local pick = hosting and item.choices ~= nil
