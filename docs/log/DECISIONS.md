@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-25 — Upload the new Capital and ship; a safety net for fog; private chat
+
+The Director, after reviewing commit 40855e0. [The whole message and what was done](../superpowers/specs/2026-12-25-models-fog-safety-chat.md).
+
+- "Upload MapCapitalKit.glb and MapShipKit.glb, once each. That yes is only for these two files. If Studio refuses, stop and tell me what to share. Don't try another way around it." **Not used yet:** Studio refused.
+- **Fog:** one player's error never stops the others, a failure never shows more, `;fog off` always works.
+- **Private chat:** "a third player must never see or be able to send in a council or alliance chat that isn't theirs."
+- "Change nothing else. This is not a yes to publish."
+
 ## 2026-12-25 — One GUI on every device, a better ship and Capital, and all of fog of war
 
 The Director, after reviewing commit 4048793. [The whole message, a checklist, and every choice made for him](../superpowers/specs/2026-12-25-devices-models-and-fog.md).

@@ -55,6 +55,8 @@ Anything that touches the map is tried on the Vale **and** here: press Play, ope
 
 After any change to what players are told, run the fog check: 2 or 3 Studio players, record every message each device gets, and compare it with a second calculation of what that player may know, written apart from `SightService`. Cases: the start, an army on the road, joining late, leaving and coming back, a new liege, an alliance starting and ending, betrayal, being beaten, no land, and the end of the match.
 
+Also break it on purpose from the test's own script, for one player and for everyone: the others go on, nobody is told more, and `;fog off` still works.
+
 ## Heavy tests
 
 On 2026-12-24 Studio closed by itself while the agent was testing. Since then:

@@ -314,7 +314,7 @@ History: [regions design](superpowers/specs/2026-12-16-regions-design.md), [ruli
 
 ## Fog of war
 
-You see what is near your own. Everything else is bare land: the hills, trees and roads, slightly greyer, with nothing on it. Nobody's device is ever sent what it can't see. On in every match since 2026-12-25; `;fog off` turns it off for the whole server without ending the match.
+You see what is near your own. Everything else is bare land: the hills, trees and roads, slightly greyer, with nothing on it. Nobody's device is ever sent what it can't see. On in every match since 2026-12-25; `;fog off` turns it off for the whole server without ending the match. If the fog ever fails, a player hears nothing new until it works again; they are never shown more.
 
 **How far you see**, as shares of a province's size, so it fits any map:
 

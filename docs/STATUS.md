@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-25, after fog of war.
+Rewritten at the end of every task. Last rewritten 2026-12-25, after the fog's safety net.
 
 ## Where the game is
 
@@ -11,9 +11,10 @@ A playable match from start to finish on one map (Vale, 32 provinces, 3 islands)
 **Newest, all from 2026-12-25, in Studio and on GitHub, not published:**
 
 - **Fog of war, on in every match.** You see your land, a bit past its border, and around your ruler, armies and ships. Your realm and allies share what they see. The rest is bare land. Devices are never sent what they can't see. `;fog off` turns it off for the whole server. [The rule](DESIGN.md#fog-of-war), [pictures and speed](superpowers/specs/2026-12-25-fog-edge-test.md#in-the-finished-game).
+- **A safety net for the fog.** An error for one player or everyone never stops the updates and never shows more, and `;fog off` still works. [What was done](superpowers/specs/2026-12-25-models-fog-safety-chat.md).
 - **One GUI on every device.** It follows what you are really using. Tablets have the phone's staff tools, and typing and attacks stay above any on-screen keyboard.
 - **The ship floats**, on both maps.
-- **A new Capital and ship, as pictures only.** They need your yes to be uploaded. [Pictures](superpowers/specs/2026-12-25-new-capital-and-ship.md).
+- **A new Capital and ship, as pictures only.** You said yes to the upload; Studio needs the two files shared first. [Pictures](superpowers/specs/2026-12-25-new-capital-and-ship.md).
 - **The command bar on a computer** hides our line, buttons and news while it is open. **A safe recorder:** if it fails, only the replay is lost.
 - **The touch-the-thing GUI**, no menu. [Pictures and choices](superpowers/specs/2026-12-25-touch-the-thing-gui.md). **The win screen in the war room.** [Design](superpowers/specs/2026-12-24-win-screen-design.md). **Staff tools on a phone**; type `;unrole` to take a rank away there.
 
@@ -30,7 +31,8 @@ A playable match from start to finish on one map (Vale, 32 provinces, 3 islands)
 ## Waiting on Cody
 
 1. **Press Ctrl+S** in Studio. Publishing is his to do. Then try the fog (FOG-01), and the command bar on a computer (CMD-01).
-   - **A yes or no:** upload the new Capital and the new ship to Roblox?
+   - **Share two files with Studio** (MCP, MCP Permissions, Local file access): `MapCapitalKit.glb` and `MapShipKit.glb`. Then the agent uploads each once and puts them in the game.
+   - **Private chat with three real accounts** (CHAT-PRIV-01), before playing with strangers.
 2. **Try the new GUI and the win screen** with friends: TOUCH-01, TOUCH-02 and WIN-01 in [OPEN_CHECKS](OPEN_CHECKS.md). In the same test: the ruler and the waiting room (RULER-01, ROOM-01), the weak-phone map (MAP-LOW-01) and many armies close together (ARMY-03), the last two on a real phone.
 3. **The live checks**, any not done yet: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone. On 2026-12-24 Cody said he had "tested lots of things" on the published game, without naming them, so these stay open until he says which passed.
 4. **Drag the map** on the published game, on a computer and a phone: names should stay steady, and badges and alerts should keep up (MAP-NAMES-01).
@@ -47,7 +49,7 @@ What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.m
 ## Next planned work
 
 1. Fix what Cody's test finds.
-2. The new Capital and ship in the game, once he says yes to the upload.
+2. The new Capital and ship in the game, once the two files are shared.
 3. Capture, ransom, the dungeon and succession: next after that, and they still need his yes.
 4. Beta testers.
 
@@ -68,7 +70,7 @@ New AI features are paused. Visiting provinces, hosted events, skins and a curre
 - The weak-phone map has small steps along the shore, and thin dark lines between ground pieces close up.
 - Close up at high graphics, the grass hides the soldiers' legs.
 - Big maps loaded too slowly: about 42 seconds for 96 provinces, mostly ship routes. Those are now found 4 to 6 times faster on the two small maps; 96 provinces was not measured again.
-- With fog, `;fog off` typed in the command bar and the admin panel by hand were not tried; the function behind them was. The weak-phone map's loading time was not measured again.
+- The admin panel lists `;fog` but can't run it by clicking; type it in the command bar. The weak-phone map's loading time was not measured again.
 - In Studio the game needs about 13 seconds to be ready, close to the loading screen's 20-second limit. Real load times are not measured.
 - The take-back notice to other players has only been seen by one Studio player.
 - The small interface sounds are silent until their file is uploaded. Nobody has heard the mix.
