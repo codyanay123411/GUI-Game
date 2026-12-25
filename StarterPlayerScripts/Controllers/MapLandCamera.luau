@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Stage = require(script.Parent.MapStage)
 local Camera = {}
 
 local STEP = "CampaignMapCamera"
@@ -49,21 +50,31 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 	followKey.KeyCode = Enum.KeyCode.V
 	keys.Parent = ReplicatedStorage
 
-	local function screen(): Vector2
+	-- How screen points spread out in front of the camera: `left` and `top` belong to the first pixel, `per` is one pixel more.
+	-- Asked from Roblox, because on a phone with a notch the picture is wider and taller than the size it reports.
+	type Lens = { size: Vector2, left: number, top: number, per: number }
+	local lens: Lens = { size = Vector2.one, left = -SLOPE, top = SLOPE, per = 2 * SLOPE }
+	local function look(): Lens
 		local camera = workspace.CurrentCamera
-		return if camera then camera.ViewportSize else Vector2.one
+		if not camera or camera.ViewportSize == lens.size or camera.ViewportSize.X < 2 then return lens end
+		local size = camera.ViewportSize
+		local first = camera.CFrame:VectorToObjectSpace(camera:ViewportPointToRay(0, 0).Direction)
+		local last = camera.CFrame:VectorToObjectSpace(camera:ViewportPointToRay(size.X, 0).Direction)
+		local zoom = SLOPE / math.tan(math.rad(camera.FieldOfView / 2))
+		local left, right = -first.X / first.Z * zoom, -last.X / last.Z * zoom
+		lens = { size = size, left = left, top = -first.Y / first.Z * zoom, per = (right - left) / size.X }
+		return lens
 	end
 	-- A screen point as a direction in front of the camera.
 	local function direction(point: Vector2): Vector3
-		local size = screen()
-		local full = point + GuiService:GetGuiInset()
-		return Vector3.new((full.X / size.X * 2 - 1) * SLOPE * size.X / size.Y, (1 - full.Y / size.Y * 2) * SLOPE, -1)
+		local through, full = look(), point + GuiService:GetGuiInset()
+		return Vector3.new(through.left + full.X * through.per, through.top - full.Y * through.per, -1)
 	end
 	local function middle(): Vector2 return window.AbsolutePosition + window.AbsoluteSize / 2 end
 	local function farthest(): number
-		local size, area = screen(), window.AbsoluteSize
-		local studs = Shape.StudsPerUnit * 1.1 / (2 * SLOPE)
-		return math.max(NEAREST * 2, (land.maxY - land.minY) * studs * size.Y / math.max(1, area.Y), (land.maxX - land.minX) * studs * size.Y / math.max(1, area.X))
+		local area = window.AbsoluteSize
+		local studs = Shape.StudsPerUnit * 1.1 / look().per
+		return math.max(NEAREST * 2, (land.maxY - land.minY) * studs / math.max(1, area.Y), (land.maxX - land.minX) * studs / math.max(1, area.X))
 	end
 	local function distance(level: number): number return NEAREST * (farthest() / NEAREST) ^ level end
 	local function facing(place: Place): CFrame
@@ -124,8 +135,8 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 		dirty = false
 		if camera.CameraType ~= Enum.CameraType.Scriptable then camera.CameraType = Enum.CameraType.Scriptable end
 		camera.FieldOfView = FIELD_OF_VIEW
-		camera.CFrame = eye(now)
-		camera.Focus = CFrame.new(Shape.Origin.X + now.x * Shape.StudsPerUnit, LEVEL, Shape.Origin.Z + now.y * Shape.StudsPerUnit)
+		camera.CFrame = Stage.At(eye(now))
+		camera.Focus = Stage.At(CFrame.new(Shape.Origin.X + now.x * Shape.StudsPerUnit, LEVEL, Shape.Origin.Z + now.y * Shape.StudsPerUnit))
 		if changed then moved() end
 	end
 
@@ -137,17 +148,45 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 
 	function api.Level(): number return now.level end
 	function api.Eye(): CFrame return eye(now) end
+	-- The map point the view turns around, and how far it is from the camera.
+	function api.Middle(): (number, number, number) return now.x, now.y, distance(now.level) end
+	-- The map points under the window's corners, in order around it. The sky counts as very far land.
+	function api.Corners(): { Vector2 }
+		local from, corners = eye(now), {}
+		for _, corner in { Vector2.zero, Vector2.xAxis, Vector2.one, Vector2.yAxis } do
+			local ray = from:VectorToWorldSpace(direction(window.AbsolutePosition + window.AbsoluteSize * corner))
+			local x, y = Shape.ToMap(from.Position + ray * ((LEVEL - from.Y) / math.min(ray.Y, -0.05)))
+			table.insert(corners, Vector2.new(x, y))
+		end
+		return corners
+	end
+	-- How far away the farthest land on the screen is.
+	function api.FarLand(): number
+		local from, through = eye(now), look()
+		-- Past the reported size on both sides, for a phone's notch.
+		local wide = math.abs(through.left) * (if through.per * through.size.Y < SLOPE * 1.98 then 1.2 else 1)
+		local most = 0
+		for _, x in { -1, 0, 1 } do
+			for _, y in { -1, 1 } do
+				local ray = from:VectorToWorldSpace(Vector3.new(x * wide, y * SLOPE, -1))
+				local hit = from.Position + ray * math.min(20000, if ray.Y < -0.001 then (LEVEL - from.Y) / ray.Y else 20000)
+				local mapX, mapY = Shape.ToMap(hit)
+				local land = Shape.Origin + Vector3.new(math.clamp(mapX, land.minX, land.maxX) * Shape.StudsPerUnit, LEVEL, math.clamp(mapY, land.minY, land.maxY) * Shape.StudsPerUnit)
+				most = math.max(most, (land - from.Position).Magnitude)
+			end
+		end
+		return most
+	end
 	-- Where a world point is on the screen, and whether it is in front of the camera.
 	function api.Project(position: Vector3): (Vector2, boolean, number)
-		local size = screen()
+		local through = look()
 		local at = eye(now):PointToObjectSpace(position)
 		local depth = -at.Z
 		if depth < 1 then
 			local away = Vector2.new(at.X, -at.Y)
 			return middle() + (if away.Magnitude > 0.01 then away.Unit else Vector2.yAxis) * 10000, false, 1
 		end
-		local half = size.Y / 2 / SLOPE
-		return Vector2.new(size.X / 2 + at.X / depth * half, size.Y / 2 - at.Y / depth * half) - GuiService:GetGuiInset(), true, half / depth
+		return Vector2.new(at.X / depth - through.left, through.top - at.Y / depth) / through.per - GuiService:GetGuiInset(), true, 1 / (through.per * depth)
 	end
 	function api.BeginDrag(point: Vector2)
 		following = false

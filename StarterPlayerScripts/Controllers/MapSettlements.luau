@@ -7,6 +7,7 @@ local Looks = require(ReplicatedStorage.Shared.Config.SettlementLooks)
 local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Land = require(script.Parent.MapLand)
+local Stage = require(script.Parent.MapStage)
 local State = require(script.Parent.MapContextState)
 local Settlements = {}
 
@@ -45,6 +46,8 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 	local holders: { [string]: Color3 } = {}
 	local rising: { [MeshPart]: { goal: CFrame, depth: number, at: number } } = {}
 	local sails: { [MeshPart]: CFrame } = {}
+	-- Where every piece really stands once it has risen, and its real size.
+	local places: { [MeshPart]: { goal: CFrame, size: Vector3, scale: number } } = {}
 	local active, level, known = false, 1, false
 
 	function api.Stand(): boolean
@@ -66,8 +69,8 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 		local floors = {}
 		for name, part in if building then building.parts else {} do
 			if name:sub(1, 6) == "Banner" or name:sub(-5) == "sails" then continue end
-			local rise = rising[part]
-			table.insert(floors, { at = if rise then rise.goal else part.CFrame, x = part.Size.X / 2 + YARD_EDGE, z = part.Size.Z / 2 + YARD_EDGE })
+			local place = places[part]
+			table.insert(floors, { at = place.goal, x = place.size.X / 2 + YARD_EDGE, z = place.size.Z / 2 + YARD_EDGE })
 		end
 		local middle = Shape.ToWorld(land, spot.x, spot.y)
 		Land.SetYard(land, spot, function(x, z)
@@ -84,25 +87,31 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 		local building = buildings[key]
 		if not building then return end
 		yard(land.spots[building.folder:GetAttribute("Territory") :: string][building.folder:GetAttribute("Kind") :: string], nil, false)
-		for _, part in building.parts do rising[part] = nil; sails[part] = nil end
+		for _, part in building.parts do rising[part] = nil; sails[part] = nil; places[part] = nil end
 		building.folder:Destroy()
 		buildings[key] = nil
 	end
 
+	local function sizeSmoke(smoke: ParticleEmitter, scale: number, tall: number)
+		local drawn = scale * (if Stage.IsSmall then Stage.Scale else 1)
+		;(smoke.Parent :: Attachment).Position = Vector3.new(0, tall * drawn / scale * 0.25, 0)
+		smoke.Size = NumberSequence.new(3.5 * drawn, 12 * drawn)
+		smoke.Speed = NumberRange.new(6 * drawn, 8 * drawn)
+		smoke.Acceleration = Vector3.new(0.9, 0.5, 0) * drawn / scale
+	end
 	local function smokeOn(part: MeshPart, scale: number): ParticleEmitter
 		local at = Instance.new("Attachment")
-		at.Position = Vector3.new(0, part.Size.Y * 0.25, 0)
 		at.Parent = part
 		local smoke = Instance.new("ParticleEmitter")
 		smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
 		smoke.Color = ColorSequence.new(Color3.fromRGB(58, 54, 52), Color3.fromRGB(120, 116, 114))
 		smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.2), NumberSequenceKeypoint.new(0.55, 0.5), NumberSequenceKeypoint.new(1, 1) })
-		smoke.Size = NumberSequence.new(3.5 * scale, 12 * scale)
-		smoke.Lifetime = NumberRange.new(3.5, 5); smoke.Rate = 7; smoke.Speed = NumberRange.new(6 * scale, 8 * scale)
-		smoke.SpreadAngle = Vector2.new(9, 9); smoke.Acceleration = Vector3.new(0.9, 0.5, 0); smoke.RotSpeed = NumberRange.new(-20, 20)
+		smoke.Lifetime = NumberRange.new(3.5, 5); smoke.Rate = 7
+		smoke.SpreadAngle = Vector2.new(9, 9); smoke.RotSpeed = NumberRange.new(-20, 20)
 		smoke.LightInfluence = 1
 		smoke.Enabled = Theme.Presentation.AnimationsEnabled
 		smoke.Parent = at
+		sizeSmoke(smoke, scale, places[part].size.Y)
 		return smoke
 	end
 
@@ -132,12 +141,14 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 				-- A fence gets longer, not taller.
 				local stretch = (if mesh == "Palisade" then Vector3.new(size, 1, 1) else Vector3.one * size) * spot.scale
 				local new = meshes[mesh]:Clone()
-				new.Size = meshes[mesh].Size * stretch
+				local size = meshes[mesh].Size * stretch
+				new.Size = Stage.Size(size)
 				local goal = root * CFrame.new(Looks.Middles[mesh] * stretch) * Shape.ModelTurn
-				new.CFrame = goal
+				places[new] = { goal = goal, size = size, scale = spot.scale }
+				new.CFrame = Stage.At(goal)
 				if grew then
-					rising[new] = { goal = goal, depth = new.Size.Y + 1, at = os.clock() }
-					new.CFrame = goal - Vector3.new(0, new.Size.Y + 1, 0)
+					rising[new] = { goal = goal, depth = size.Y + 1, at = os.clock() }
+					new.CFrame = Stage.At(goal - Vector3.new(0, size.Y + 1, 0))
 				end
 				if mesh == "WindmillSails" then sails[new] = goal end
 				new.Parent = folder
@@ -170,7 +181,7 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 			end
 		end
 		if old then
-			for _, part in old.parts do rising[part] = nil; sails[part] = nil; part:Destroy() end
+			for _, part in old.parts do rising[part] = nil; sails[part] = nil; places[part] = nil; part:Destroy() end
 		end
 		buildings[key] = made
 		yard(spot, made, kind == "Castle")
@@ -229,8 +240,15 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 				table.insert(parts, part); table.insert(frames, hub * CFrame.Angles(0, 0, -now * SAIL_SPEED % (2 * math.pi)))
 			end
 		end
-		if #parts > 0 then workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged) end
+		if #parts > 0 then Stage.Move(parts, frames) end
 	end
+	Stage.OnSwitch(function()
+		for part, place in places do
+			part.Size = Stage.Size(place.size); part.CFrame = Stage.At(place.goal)
+			local smoke = part:FindFirstChildWhichIsA("ParticleEmitter", true)
+			if smoke then sizeSmoke(smoke, place.scale, place.size.Y) end
+		end
+	end)
 	local function show()
 		local on = api.Stand()
 		api.Layer.Parent = if on then folder else nil
@@ -238,7 +256,7 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 			moving = RunService.PreRender:Connect(step)
 		elseif not on and moving then
 			moving:Disconnect(); moving = nil
-			for part, rise in rising do part.CFrame = rise.goal end
+			for part, rise in rising do part.CFrame = Stage.At(rise.goal) end
 			table.clear(rising)
 		end
 	end

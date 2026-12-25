@@ -11,6 +11,7 @@ local Tracks = require(ReplicatedStorage.Shared.Util.MapTracks)
 local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
 local State = require(script.Parent.MapContextState)
 local Armies = require(script.Parent.MapArmies)
+local Stage = require(script.Parent.MapStage)
 local Riders = {}
 
 local STEP = "CampaignMapRiders"
@@ -112,7 +113,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 	local function dress(item: Figure, scale: number, color: Color3)
 		if item.scale ~= scale then
 			item.scale = scale
-			for _, entry in item.items do entry.part.Size = entry.size * scale end
+			for _, entry in item.items do entry.part.Size = Stage.Size(entry.size * scale) end
 		end
 		if item.color ~= color then
 			item.color = color
@@ -224,6 +225,15 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 
 	local active = false
 	local turns, frame = 0, 0
+	-- After a switch every figure moves at once, whoever's turn it is.
+	local switched = false
+	Stage.OnSwitch(function()
+		switched = true
+		for _, rider in riders do
+			rider.rider.scale = 0
+			if rider.ship then rider.ship.scale = 0 end
+		end
+	end)
 	local function step(dt: number)
 		frame += 1
 		local height = level()
@@ -254,7 +264,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			end
 			rider.waited += dt
 			local every = if columns and not rider.fresh and tonumber(ruler.userId) ~= Players.LocalPlayer.UserId then columns.Turns(id, height) else 1
-			if every > 1 and (frame + rider.turn) % every ~= 0 then
+			if every > 1 and not switched and (frame + rider.turn) % every ~= 0 then
 				if rider.marching then marching[id] = true end
 				continue
 			end
@@ -402,7 +412,8 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			riders[id] = nil
 		end
 		if columns then columns.Sweep(marching) end
-		if #parts > 0 then workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged) end
+		switched = false
+		if #parts > 0 then Stage.Move(parts, frames) end
 	end
 
 	-- The top of a ruler's figure, and whether it is moving. Nothing while only crests show.

@@ -121,6 +121,7 @@ local function shouldReplaceAddon(existing: ModuleScript, sourceName: string): b
 			or not moduleSourceContains(existing, "matchtime")
 			or not moduleSourceContains(existing, "flatmap")
 			or not moduleSourceContains(existing, "fillmap")
+			or not moduleSourceContains(existing, "smallmap")
 	end
 	if sourceName == "AdminKohlThemeClient" then
 		return not moduleSourceContains(existing, "_strategyHiddenDashboardTabs")

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Geometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
+local Stage = require(script.Parent.MapStage)
 local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local State = require(script.Parent.MapContextState)
@@ -49,10 +50,18 @@ function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui,
 		end
 		return out
 	end
+	-- Where every strip really is, for when the map switches between full size and the small copy.
+	local laid: { [Part]: { size: Vector3, place: CFrame } } = {}
+	local function set(part: Part)
+		part.Size = Stage.Size(laid[part].size)
+		part.CFrame = Stage.At(laid[part].place)
+	end
+	Stage.OnSwitch(function() for part in laid do set(part) end end)
 	local function lay(part: Part, strip: Strip, width: number, lift: number, tall: number)
 		local along = strip.to - strip.from
-		part.Size = Vector3.new(width, tall, along.Magnitude + width * 0.6)
-		part.CFrame = CFrame.lookAt((strip.from + strip.to) / 2 + Vector3.new(0, lift, 0), strip.to + Vector3.new(0, lift, 0))
+		laid[part] = { size = Vector3.new(width, tall, along.Magnitude + width * 0.6),
+			place = CFrame.lookAt((strip.from + strip.to) / 2 + Vector3.new(0, lift, 0), strip.to + Vector3.new(0, lift, 0)) }
+		set(part)
 	end
 	local function around(polygon: { Point }, inset: number): { Strip }
 		local out = {}
@@ -78,7 +87,7 @@ function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui,
 			lay(part, strip, 2.4, 0.5, 1.2)
 			local across: string? = nil
 			for _, side in { -4, 4 } do
-				local id = Shape.ProvinceAt(land, Shape.ToMap((part.CFrame * CFrame.new(side * Shape.StudsPerUnit, 0, 0)).Position))
+				local id = Shape.ProvinceAt(land, Shape.ToMap((laid[part].place * CFrame.new(side * Shape.StudsPerUnit, 0, 0)).Position))
 				if id and id ~= province.id then across = id end
 			end
 			table.insert(borders[province.id], { part = part, across = across })
@@ -172,7 +181,9 @@ function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui,
 
 	local function clear(marching: { [string]: boolean })
 		for id, front in fronts do
-			if not marching[id] then front.folder:Destroy(); fronts[id] = nil; showBattle(front.provinceId, nil, 0) end
+			if marching[id] then continue end
+			for _, item in front.folder:GetChildren() do laid[item :: Part] = nil end
+			front.folder:Destroy(); fronts[id] = nil; showBattle(front.provinceId, nil, 0)
 		end
 	end
 	local active = false

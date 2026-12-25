@@ -8,6 +8,7 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Date | What the record says | Record |
 | --- | --- | --- | --- |
+| Soldiers marching in columns, with the new size and no dark ground (Part 1 step 2) | 2026-12-24 | "ARMIES: approved. In my words: 'the armies are good, yeah.'" No scenario, player count or device named; ARMY-03 (a real phone) stays open. | [Decisions](DECISIONS.md#2026-12-24--armies-accepted-the-weak-phone-map-the-corner-map-and-two-proposals) |
 | Sent armies (marching armies, Part 1 step 1) | 2026-12-24 | "The features are fine", and "as an overall approval, yes, they're fine. It's approved." He wants the army screens and buttons to look better later. No scenario, player count or device named. | [Decisions](DECISIONS.md#2026-12-24--armies-approved-the-war-room-and-win-screen-approved) |
 | Army speeds | 2026-12-24 | "The new speeds feel right: 25 led, 12.5 sent." | [Decisions](DECISIONS.md#2026-12-24--armies-approved-the-war-room-and-win-screen-approved) |
 | Beaten players serve the winner, steps 1–2 | 2026-12-16 | Accepted "after a quick test with debug commands that covered the major parts ('looks good… I like it')". Test called rushed; BEATEN-MP-01 stays open. | [Step 2](../archive/2026-12/PROGRESS.md#beaten-players-step-2-the-screens--2026-12-16), [step 1](../archive/2026-12/PROGRESS.md#beaten-players-serve-the-winner-step-1--2026-12-16) |
@@ -39,7 +40,7 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Built | Tested by the agent how | Record |
 | --- | --- | --- | --- |
-| Soldiers marching in columns with banners, and the size of a led army shown to everyone (Part 1 step 2) | 2026-12-24 | Solo; 3 Studio clients; two simulated phones. The look was approved from pictures; the Director has not seen it in the game | [Log](2026-12.md#2026-12-24-soldiers-march-in-the-game) |
+| The map on weak phones, and the corner map | 2026-12-24 | Solo, simulated phones and computer. A real phone: not possible | [Log](2026-12.md#2026-12-24-the-map-on-weak-phones-the-corner-map-and-the-test-room) |
 | Staff can join any server | 2026-12-17 | Solo; 3 Studio clients. A real move between servers: not possible in Studio | [Progress](../archive/2026-12/PROGRESS.md#staff-can-join-any-server--2026-12-17) |
 | Phone layout and touch | 2026-12-16 | Solo, simulated phones. Real phones: not possible | [Progress](../archive/2026-12/PROGRESS.md#phone-layout-and-touch--2026-12-16) |
 | Lobby, steps 1–3 (waiting room and timed ending, the lobby, Play and invites) | 2026-12-16 | Solo; 3, 6 and 4 Studio clients. A whole round trip between servers: not yet seen | [3](../archive/2026-12/PROGRESS.md#lobby-third-step-play-and-invites--2026-12-16), [2](../archive/2026-12/PROGRESS.md#lobby-second-step-the-lobby-itself--2026-12-16), [1](../archive/2026-12/PROGRESS.md#lobby-first-step-waiting-room-settings-and-the-timed-ending--2026-12-16) |

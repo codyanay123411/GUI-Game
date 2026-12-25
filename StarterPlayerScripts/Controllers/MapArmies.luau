@@ -7,6 +7,7 @@ local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
 local Tracks = require(ReplicatedStorage.Shared.Util.MapTracks)
 local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
 local Device = require(script.Parent.DeviceController)
+local Stage = require(script.Parent.MapStage)
 local Armies = {}
 
 -- For each size group: how many companies, and how many soldiers side by side.
@@ -69,6 +70,14 @@ function Armies.Start(land: Shape.Land, layer: Folder, seen: (Vector3) -> boolea
 	local armies: { [string]: Army } = {}
 	local sinceChoice = CHOOSE_SECONDS
 	local zoomedOut = false
+	Stage.OnSwitch(function()
+		for _, army in armies do
+			for _, company in army.companies do
+				if company.full then company.full.scale = 0 end
+				if company.simple then company.simple.scale = 0 end
+			end
+		end
+	end)
 
 	local function build(abreast: number, full: boolean): Block
 		local folder = Instance.new("Folder")
@@ -270,7 +279,7 @@ function Armies.Start(land: Shape.Land, layer: Folder, seen: (Vector3) -> boolea
 			end
 			if not army.seen then
 				army.seen = true
-				army.away = (camera.CFrame.Position - ground).Magnitude
+				army.away = (Stage.Real(camera.CFrame.Position) - ground).Magnitude
 			end
 			local block = if army.full then full else simple
 			if not block then
@@ -282,7 +291,7 @@ function Armies.Start(land: Shape.Land, layer: Folder, seen: (Vector3) -> boolea
 			if other and other.folder.Parent then other.folder.Parent = nil end
 			if shown.scale ~= scale then
 				shown.scale = scale
-				for _, piece in shown.pieces do piece.part.Size = piece.size * scale end
+				for _, piece in shown.pieces do piece.part.Size = Stage.Size(piece.size * scale) end
 			end
 			if shown.color ~= march.color then
 				shown.color = march.color

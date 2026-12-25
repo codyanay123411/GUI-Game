@@ -13,6 +13,7 @@ local Map = require(script.Parent.TerritoryMapController)
 local Strategy = require(script.Parent.StrategyPresentationController)
 local Communications = require(script.Parent.CommunicationsController)
 local Device = require(script.Parent.DeviceController)
+local CornerMap = require(script.Parent.CornerMap)
 local Controller = {}
 local started = false
 
@@ -110,7 +111,8 @@ function Controller.Start()
 				-- Map.Project is the middle of the province's name; sit just above it so the name stays readable.
 				local top = clamped.Y - 15 * density
 				if not offscreen then top = math.max(bounds.AbsolutePosition.Y, position.Y - Theme.AppliedTextSize(12) / 2 - 2 - 30 * density) end
-				button.Position = UDim2.fromOffset(clamped.X - 17 * density, top)
+				local at = CornerMap.Avoid(Vector2.new(clamped.X - 17 * density, top), Vector2.new(34, 30) * density)
+				button.Position = UDim2.fromOffset(at.X, at.Y)
 			end
 			button.Size = UDim2.fromOffset(34 * density, 30 * density)
 		end

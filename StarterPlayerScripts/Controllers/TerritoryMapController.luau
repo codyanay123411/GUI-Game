@@ -20,6 +20,7 @@ local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
 local State = require(script.Parent.MapContextState)
 local Device = require(script.Parent.DeviceController)
+local CornerMap = require(script.Parent.CornerMap)
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
@@ -336,15 +337,21 @@ function TerritoryMapController.Start()
 
 	-- Everything on top of the map follows the view from here, in order: names, building icons, then the rest.
 	local placeBuildings: (() -> ())? = nil
+	local cornerMap: any = nil
 	local function moved()
 		if not view then return end
 		layoutNames()
 		-- Building icons lift names clear of them, in this same frame so a name never shows in two places.
 		if placeBuildings then placeBuildings() end
+		if cornerMap then cornerMap.Outline(view.Corners()) end
 		for _, follow in followers do follow() end
 	end
 	view = require(script.Parent.MapViewFlat).Start(viewport, mapDef, gui, battleColors, moved)
 	view.Show(true)
+	cornerMap = CornerMap.Start(mapStage, viewport, gui, mapDef, function(x, y)
+		dragging = false; dragStart = nil
+		view.Focus(x, y)
+	end)
 	function TerritoryMapController.Project(territoryId: string): Vector2?
 		local label = provinceLabels[territoryId]
 		if not label then return nil end
@@ -425,6 +432,7 @@ function TerritoryMapController.Start()
 			looks[t.id] = { fill = fill, rim = rim, held = held, holder = ownerId, realm = realm }
 			provinceLabels[t.id].TextColor3 = nameColor
 		end
+		cornerMap.Colorize(looks)
 		view.Colorize(looks, selectedId, SELECT_COLOR, if selectedId then MapRegions.ForProvince(mapDef, selectedId) else nil, REGION_COLOR)
 		view.Refresh()
 		if selectedValue and selectedValue:IsA("StringValue") then
@@ -777,6 +785,7 @@ function TerritoryMapController.Start()
 		if fill and fill:IsA("GuiObject") then fill.Visible = not view.IsLand end
 	end
 	gui.ChildAdded:Connect(function(item) if item.Name == "StrategyBackground" then hideBackdrops() end end)
+	local paused = false
 	local function choose()
 		-- Server-owned admin switch; every player sees the same map.
 		local wanted = if land and workspace:GetAttribute("FlatMap") ~= true then land else flat
@@ -792,8 +801,15 @@ function TerritoryMapController.Start()
 		layoutBackings()
 		hideBackdrops()
 		gui:SetAttribute("LandMap", view.IsLand)
-		view.Show(true)
+		if not paused then view.Show(true) end
 		colorize()
+	end
+	-- Puts the map away while the player stands in a room, and brings it back as it was.
+	function TerritoryMapController.SetPaused(on: boolean)
+		if paused == on then return end
+		paused = on
+		view.Show(not on)
+		if not on then colorize() end
 	end
 	local building = false
 	local function prepare()

@@ -126,6 +126,10 @@ function View.Start(viewport: ViewportFrame, mapDef: any, gui: ScreenGui, colors
 		local size = viewport.AbsoluteSize
 		return Vector2.new((0.5 + (x - lookX) / (2 * halfX)) * size.X, (0.5 + (y - lookZ) / (2 * halfZ)) * size.Y), true
 	end
+	function view.Corners(): { Vector2 }
+		local halfX, halfZ = halves()
+		return { Vector2.new(lookX - halfX, lookZ - halfZ), Vector2.new(lookX + halfX, lookZ - halfZ), Vector2.new(lookX + halfX, lookZ + halfZ), Vector2.new(lookX - halfX, lookZ + halfZ) }
+	end
 	function view.Scale(_x: number, _y: number): number
 		local halfX = halves()
 		return viewport.AbsoluteSize.X / (2 * halfX)

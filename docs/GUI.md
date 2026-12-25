@@ -25,7 +25,7 @@ Slate panels, warm text, gold actions, red for destructive actions, thin borders
 - Use `Resolver.ShortRelation` and `Resolver.PlainReason` for relation and refusal wording. AI rulers' names end in "(AI)" on every screen.
 - Notices clear themselves after about six seconds.
 
-**Purposeful exceptions to the theme** (keep them; add new ones to this list): realm and ruler colours on the map and crests, the near-white region outline, gold selection, red hostile/error states, province name plates on the 3D map (`panel` at 0.3 transparency), modal scrims, round badges, and native Roblox and Kohl chrome.
+**Purposeful exceptions to the theme** (keep them; add new ones to this list): realm and ruler colours on the map and crests, the near-white region outline, gold selection, red hostile/error states, province name plates on the 3D map (`panel` at 0.3 transparency), modal scrims, round badges, the corner map (realm colours, sea and a white outline), and native Roblox and Kohl chrome.
 
 ## Theme tokens and helpers
 
@@ -112,6 +112,7 @@ The player picks Phone, Tablet or Computer on a card shown once; the Device butt
 - Navigation rail on the left: 100 px × UI Scale (80 below 760 px wide), buttons 42 px × UI Scale.
 - Side panel on the right: 34% of the width × UI Scale, at most 400 px, from y = 76 down. The map takes what is left and reserves the panel's space.
 - Players list: below 720 px each row becomes a short card.
+- Corner map: bottom right of the map, 240 px. A box placed over the map asks `CornerMap.Avoid` for a free place.
 - Map key and province caption sit with the map; the caption adds only what the province menu doesn't show.
 
 **Phone:**
@@ -119,6 +120,7 @@ The player picks Phone, Tablet or Computer on a card shown once; the Device butt
 - One 30 px line of numbers at the top (`DeviceController.Bar`), beside Roblox's own buttons when there is room, otherwise on its own row.
 - Side panels: 40% of the width × UI Scale, clamped to 240–350 px, nearly full height.
 - Map buttons are 40 px high. Menu opens the navigation as a two-column grid.
+- Corner map: under Menu, 150 px; hidden while Menu is open.
 - The map key shows only while Menu is open. Province text is a thin strip at the bottom, shown only after a selection.
 - Notices sit under the map buttons; two offers stand side by side.
 - `Device.KeyboardTop()` gives the top of the on-screen keyboard; keep the typing box above it.

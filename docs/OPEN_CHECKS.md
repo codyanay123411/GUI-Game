@@ -4,9 +4,11 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 
 | ID | What to check | Done so far | Status |
 | --- | --- | --- | --- |
-| ARMY-02 | The army fixes, on a computer: is the size right beside castles and towns at every zoom, is the ground clean, are armies still easy to find; do a betrayal and a ride to help an ally show the army | Studio alone, and 3 Studio clients | Needs your test |
 | ARMY-03 | Soldiers on a real phone, once published: smooth when many armies are close together, zoomed in and out; legs up close; warm phone or fast battery drain after a match | Simulated cheap Android and iPhone 13, which use the PC's speed | Needs your test |
-| MAP-LOW-01 | On weak phones, or with graphics turned down to 1, land disappears when zoomed out | Cause found. A zoom limit fixes it in Studio at the lowest setting, but feels cramped and is not in the game | Needs your choice, then your test on a cheap phone |
+| MAP-LOW-01 | The map on a real cheap phone, published: no land missing at any zoom, smooth, tapping picks the right land; `;smallmap off` and `on` | Built. Simulated Galaxy A06 at the lowest graphics, a middling phone and iPhone 13, alone | Needs your test |
+| CORNER-01 | The corner map: right place on computer and phone, pressing and dragging it, the outline, nothing hidden behind it | Studio alone, simulated phones | Needs your test |
+| ROOM-01 | The plain test room: walk, leave for the match, come back; the size and the feel | Studio alone, with stand-ins | Needs your test |
+| ROOM-02 | The test room on a real phone with 16 different characters | None | Can't be tested here: the room is not in the published game yet |
 | [STAFF-01][lobby] | Staff join from the Servers tab: lobby, waiting, running, invite-only and closed servers | Studio, move recorded not made | Needs your test |
 | [STAFF-01-FULL][lobby] | Staff join into a server at 60 players | Studio only | Put off |
 | [NEWSERVER-PROD][farm] | `;newserver`: new reserved server, alone and with a second account, old match keeps running | None | Can't be tested here: needs the published game |

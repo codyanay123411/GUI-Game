@@ -267,9 +267,10 @@ function Controller.Start()
 		toast.AnchorPoint = Vector2.new(0.5,0)
 		-- Over the map's key, left of Recenter, clear of panel titles and buttons. Long notices grow down.
 		-- On a phone they sit under the map's buttons.
-		local room = if phone then mapWidth-16 else mapWidth-98
+		local corner = if phone then (gui:GetAttribute("CornerMapLeft") or 0) :: number else 0
+		local room = if phone then mapWidth-16-corner else mapWidth-98
 		local toastWidth = math.min(if phone then 400 else 520,room)
-		toast.Position = UDim2.fromOffset(if phone then mapWidth/2 else left+8+room/2,if phone then below+46 else 76)
+		toast.Position = UDim2.fromOffset(if phone then corner+(mapWidth-corner)/2 else left+8+room/2,if phone then below+46 else 76)
 		toast.Size = UDim2.fromOffset(toastWidth,math.max(44,TextService:GetTextSize(toast.Label.Text,toast.Label.TextSize,toast.Label.Font,Vector2.new(math.max(1,toastWidth-28),100000)).Y+16))
 		layer(toast,140)
 		local inspect = gui:FindFirstChild("AdminInspectPanel")
@@ -280,7 +281,7 @@ function Controller.Start()
 			layer(inspect,160)
 		end
 	end
-	gui:GetAttributeChangedSignal("LandMap"):Connect(function() layout() end)
+	for _, attribute in { "LandMap", "CornerMapLeft" } do gui:GetAttributeChangedSignal(attribute):Connect(function() layout() end) end
 	local device = nav.Players:Clone()
 	device.Name = "Device"
 	device.Text = "Device"

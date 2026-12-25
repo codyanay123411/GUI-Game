@@ -201,6 +201,11 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapViewLand` | The 3D view: builds land and wires camera, marks, riders, settlements, sky |
 | `MapViewFlat` | The old flat ViewportFrame view, same functions |
 | `MapLand` | Writes terrain, sea and scenery; province color slots; `SetYard`, `Paint` |
+| `MapStage` | Which map is drawn: the real land or the small copy. Turns places on one into places on the other |
+| `MapDrawDistance` | Tests how far this device really draws, with small balls inside `CampaignMap` |
+| `MapSmallLand` | Builds the small copy's ground from flat plates |
+| `CornerMap` | The map in the corner. Its place is the `SPOTS` table; `Avoid` moves other boxes off it |
+| `RoomView`, `WarRoomTestView` | The inside of a room: fade, camera, thumbstick; and the test room's button |
 | `MapLandCamera` | Move, turn, zoom, follow and pinch over the land |
 | `MapLandMarks` | Borders, selection, region outline, battle lines on the land |
 | `MapRiders` | Each ruler as a rider or ship on the land |
@@ -359,6 +364,8 @@ Presentation only, built on each client from map data; the server sends nothing 
 - **Kits** are made in Blender by script (source outside this repository), uploaded as assets owned by the group, and inserted into `ReplicatedStorage` by hand. IDs are in [What lives only in Studio](#what-lives-only-in-studio); the code finds the folders by name.
 - Roblox's importer turns models half a circle. Place any model that has a front with `MapLandShape.ModelTurn`.
 - **Fallback:** a match opens on the flat map while the land is built (work is spread over frames). If `MapScenery` is missing or the build fails, the flat map stays. Without `MapRiders` rulers show as crests only; without `MapArmies` a sent army shows as one rider and a led army as its ruler alone; without `MapSettlements` buildings show as icons only. The workspace attribute `FlatMap` (admin command `flatmap`) switches every client.
+- **Weak devices:** Roblox draws only about 500 studs at graphics level 1. When far land would be missing, `MapViewLand` points the camera at a copy a ninth of the size, close by. The workspace attribute `SmallMapCopy` set to false (admin command `smallmap off`) turns it off; without the attribute it is on. New things drawn on the map must go through `MapStage`, or they won't show on the copy.
+- **Rooms:** `RoomService` (server) builds a room far from the map and puts players in and out; it knows nothing about waiting or winning. `WarRoomTest` uses it, in Studio only, when the workspace attribute `WarRoomTest` is true; `WarRoomTestBots` adds up to 15 stand-ins.
 - The camera turns, so nothing may assume north is up. A new map gets land, tracks and lanes from its own data; nothing names a province.
 
 ## Input and devices

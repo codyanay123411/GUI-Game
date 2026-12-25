@@ -1,6 +1,23 @@
 # A zoom limit and a map in the corner
 
-Status: **waiting for Cody.** The limit was built and tried in Studio, felt cramped, and was taken out again to show him first. The corner map is a drawing only. Neither is in the game.
+Status: **answered by Cody on 2026-12-24: no zoom limit and no half-size map.** Weak devices use the small copy instead, and the corner map is built. [Ruling](../../log/DECISIONS.md#2026-12-24--armies-accepted-the-weak-phone-map-the-corner-map-and-two-proposals). Everything under "The limit" and "Ways to go" is history.
+
+## In the game now
+
+**A weak phone at the lowest graphics.** Real pictures from Studio, on a simulated Galaxy A06.
+
+![Close, normal and far out](images/2026-12-24-weak-phone-map.jpg)
+
+**The switch,** off and on, on the same phone:
+
+![Off and on](images/2026-12-24-weak-phone-switch.jpg)
+
+- **In a match:** type `;smallmap off`, and `;smallmap on` to bring it back. It changes everyone in that server at once.
+- **For good:** in Studio select Workspace, add an attribute named `SmallMapCopy` of type boolean, leave it unticked, then save.
+
+**The corner map:**
+
+![Corner map in the game](images/2026-12-24-corner-map-in-game.jpg)
 
 ## Why land disappears
 
@@ -39,7 +56,7 @@ The second picture is today's map seen from twice as far. It shows how much woul
 
 **Once the limit is chosen:** Recenter and the waiting room switch to the flat map, as Cody asked. The trial is saved as a [patch](2026-12-24-zoom-limit.patch) to `MapLandCamera`.
 
-## The corner map (not built)
+## The corner map, as drawn
 
 - A flat view of the whole map, on screen during the whole match.
 - Click or tap it and the camera goes there. A white outline shows what you are looking at.
@@ -50,4 +67,4 @@ The second picture is today's map seen from twice as far. It shows how much woul
 
 ![Phone](images/2026-12-24-corner-map-phone.jpg)
 
-These are drawn over real screenshots. To settle when it is built: names off at this size, whether rulers and battles show as dots, and what happens to it while a panel is open.
+These are drawn over real screenshots. Built with names off and no dots. On a phone it hides while Menu is open.

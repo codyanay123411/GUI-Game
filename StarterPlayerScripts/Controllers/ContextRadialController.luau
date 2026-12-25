@@ -5,6 +5,7 @@ local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
 local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
 local Map = require(script.Parent.TerritoryMapController)
 local Device = require(script.Parent.DeviceController)
+local CornerMap = require(script.Parent.CornerMap)
 local Radial = {}
 local panel: CanvasGroup
 local heading: TextLabel
@@ -33,8 +34,9 @@ function Radial.Layout()
 	local x = center.X + clearance
 	if x > high.X then x = center.X - clearance - width end
 	panel.Size = UDim2.fromOffset(width, height)
-	panel.Position = UDim2.fromOffset(math.clamp(x, low.X, math.max(low.X, high.X)),
-		math.clamp(center.Y - height / 2, low.Y, math.max(low.Y, high.Y)))
+	local at = Vector2.new(math.clamp(x, low.X, math.max(low.X, high.X)), math.clamp(center.Y - height / 2, low.Y, math.max(low.Y, high.Y)))
+	at = CornerMap.Avoid(gui.AbsolutePosition + at, Vector2.new(width, height)) - gui.AbsolutePosition
+	panel.Position = UDim2.fromOffset(at.X, at.Y)
 	heading.Position = UDim2.fromOffset(pad, pad)
 	heading.Size = UDim2.fromOffset(width - pad * 2, nameHeight)
 	detail.Position = UDim2.fromOffset(pad, pad + nameHeight)

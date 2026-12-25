@@ -1,6 +1,6 @@
 # The war room: a 3D waiting room
 
-Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Nothing is built or uploaded.** It starts after he has seen the armies in the game. It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
+Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Step 1, the plain test room, is built and measured; nothing is uploaded.** Step 2 waits until he has seen it. It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
 
 **Cody's words:** a small medieval 3D room as my Roblox character, with the other players. A big war table map on the wall shows the game's map and all its territories. When the match ends, everyone goes back to that room, and the whole match replays on the war table.
 
@@ -111,6 +111,25 @@ Each is shown to you before the next. Each works on its own.
 4. **After the match:** the winner, the fade and the boards with ranks, on top of win screen steps 1 and 2.
 5. **The replay on the wall**, with Look closer. This is win screen steps 3 and 4.
 6. **Phone, largest text and a real phone.**
+
+## Step 1: the test room
+
+Built on 2026-12-24 from plain blocks, in Studio only. 48 studs wide, 36 deep, with a table and a blank board on the wall.
+
+**To see it:** in Studio select Workspace and add two attributes: `WarRoomTest`, a boolean, ticked; and `WarRoomTestBots`, a number, 15 (stand-ins that walk about). Press Play, then **To the war room**. Remove both afterwards. The published game never shows it.
+
+| Measured in Studio | Result |
+| --- | --- |
+| Room and your character ready after the game starts | 0.45 seconds. The map needs 5.7 to 6.1 |
+| Entering or leaving, with the fade | 0.43 seconds, the first time 0.47 |
+| 16 characters on a simulated Galaxy A06 | 17 ms a frame, about the same as the map |
+| The first time you enter | One stutter of 0.14 to 0.19 seconds |
+
+So the waiting room could open about 5 seconds sooner than today's.
+
+**What this doesn't prove.** A simulated phone runs at this PC's speed. The 15 stand-ins wore one outfit; 16 different ones cost more. The thumbstick shows, but was not dragged. No second player has been in the room.
+
+**Learned:** at the lowest graphics torches give no light, so the room needs a brighter base light of its own.
 
 ## Not in this design
 

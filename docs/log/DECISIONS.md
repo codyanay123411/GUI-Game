@@ -1,5 +1,20 @@
 # Decisions
 
+## 2026-12-24 — Armies accepted, the weak-phone map, the corner map, and two proposals
+
+The Director, after reviewing the commit: "it's good."
+
+- Armies: approved. "the armies are good, yeah."
+- Missing land: "finish your first fix, the saved small copy for weak devices. No half-size map and no zoom limit." This replaces his zoom limit ruling, "so Recenter and the waiting room stay as they are." "Devices that can draw the whole map keep today's map and full zoom, unchanged." "Put it behind one simple switch, so I can go back to today's map without undoing other work."
+- Corner map: "build it as drawn, bottom right on a computer and under Menu on a phone. Turn the tiny province names off. Clicking or tapping moves the camera there, and the outline shows what I'm looking at. Make it easy to move later."
+- War room: "build step 1 only, the plain test room, and measure it. Then stop and show me."
+- "PROPOSE ONLY, don't build": a GUI overhaul where "nothing should cover anything else" ("I may not use it"), and fog of war.
+- Fog of war, "I want it to work this exact way":
+  - "In the fog, all you see is the bare land: ground, mountains, trees, roads and sea." "No borders, no realm colors, no buildings, no rulers, no armies, no badges." "Those things are really unloaded, not just covered up." "Nothing is remembered." "The corner map works the same way."
+  - "You always see your own land, plus about halfway into each province next to your border." "The edge blends softly." "Your ruler and your troops push the view out into the fog as they move, and it closes again behind them. They see the farthest. That includes a sent army, so it can scout." "Castles at level 3 and up let you see a little farther around them." "You also see everything your allies and vassals see."
+  - "This changes today's rule that everyone can see every ruler, army and owner." "Players still need a fair warning when they're attacked, and a way to find people to make deals with." "The server must never send a player what the fog hides." "It must look good and run well on phones, on both versions of the map."
+- "Nothing here is a yes to upload or publish."
+
 ## 2026-12-24 — Army fixes, and a new plan for the missing land
 
 The Director, after checking the commit and its pictures: "The armies work, but they need these fixes before the war room starts."

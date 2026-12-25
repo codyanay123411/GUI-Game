@@ -10,9 +10,9 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 
 1. **Report reasons after the author leaves.** Built and passed in Studio on 2026-12-20. Real censoring is checked first thing after publishing.
 2. **Joining with no free land.** Built and passed in Studio on 2026-12-20, with the liege rule and vassal defence. [Rule](DESIGN.md#joining-late-with-no-free-land). Waiting for Cody's test.
-3. **Marching armies, Part 1.** Step 1, sent armies, and the speeds are accepted. Step 2, soldiers marching in columns with banners, is built. Cody: "The armies work, but they need these fixes"; the fixes passed in Studio on 2026-12-24 and he looks at them next. Step 3 (+10% for leading, vassals riding along) comes after. [Design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), [look](superpowers/specs/2026-12-24-army-look.md).
-4. **The map disappears on weak phones.** Cause found: Roblox draws only about 500 studs at the lowest graphics setting. Cody chose a zoom limit for everyone. It works but feels cramped, so it waits for his choice, along with the picture of a corner map. [Limit and corner map](superpowers/specs/2026-12-24-zoom-limit-and-corner-map.md).
-5. **The war room, then the win screen in the same room.** Both approved on 2026-12-24. Starts once Cody has seen the army fixes, with a plain test room to measure loading and phone speed. Each step is shown to him before the next; uploading the room's models needs its own yes. [Room](superpowers/specs/2026-12-24-war-room-design.md), [win screen](superpowers/specs/2026-12-24-win-screen-design.md).
+3. **Marching armies, Part 1.** Steps 1 and 2 (sent armies, speeds, soldiers in columns) are accepted; a real phone is still to be tried. Step 3 (+10% for leading, vassals riding along) comes after. [Design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), [look](superpowers/specs/2026-12-24-army-look.md).
+4. **The map on weak phones, and the corner map.** Both built on 2026-12-24; Cody looks at them next, then a real cheap phone. [What was built, and the switch](superpowers/specs/2026-12-24-zoom-limit-and-corner-map.md).
+5. **The war room, then the win screen in the same room.** Both approved on 2026-12-24. Step 1, the plain test room, is built and measured; step 2 waits until Cody has seen it. Each step is shown to him before the next; uploading the room's models needs its own yes. [Room](superpowers/specs/2026-12-24-war-room-design.md), [win screen](superpowers/specs/2026-12-24-win-screen-design.md).
 6. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.
 7. **Beta testers**, once the phone layout holds up on a real phone.
 
@@ -21,6 +21,8 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
 Asked for by Cody, waiting for his go-ahead or a design.
 
 - **Admin server list, the rest.** Each match's settings (length, AI rulers, player limit, who can join, joining late) behind a button on its row, and a more polished look. Lobby and match labels and a working Join are done.
+- **Fog of war.** Proposed on 2026-12-24 the way Cody described it, with questions for him. Not approved. [Design](superpowers/specs/2026-12-24-fog-of-war-design.md).
+- **One frame for the whole match GUI.** An idea he asked to see and may not use. [Proposal](superpowers/specs/2026-12-24-gui-overhaul-proposal.md).
 - **Captured rulers, succession and the dungeon.** Parts 2 to 4 of the [design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), not approved. Before Part 3, show Cody when a captor would choose ransom over execution.
 - **Interface polish, from Cody's playtests.** Saved for later on 2026-12-24; not to be started until he says go. Other screens follow, one at a time.
   - "The army screens and buttons should feel more in line with the rest of the GUI."

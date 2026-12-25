@@ -1,6 +1,6 @@
-# The small map copy (set aside 2026-12-24)
+# The small map copy (first version)
 
-Not in the game. A saved copy of a fix for land that disappears on weak phones, in case it is needed again.
+**Back in the game since later on 2026-12-24**, finished and changed: use the scripts in `StarterPlayerScripts/Controllers`, not these. This is the first version of a fix for land that disappears on weak phones, in case it is needed again.
 
 **What it did.** On a device that can't draw far, the camera looked at a copy of the whole map, one ninth the size and close by. At the lowest graphics setting the whole map showed at every zoom. The copy's land was made of flat plates, so shores had small steps and buildings had no bare yards.
 
