@@ -22,7 +22,7 @@ A playable match from start to finish on one map (Vale, 32 provinces, 3 islands)
 
 **Accepted before this:** the armies, the ruler character, the crown on the badge.
 
-**The game in Studio is not saved to Roblox until Cody presses Ctrl+S.**
+**Saved:** Cody said he saved Studio on 2026-12-25, after the new Capital and ship went in. Later Studio changes need Ctrl+S again.
 
 **Switches:** `;fog off` turns off the fog. `;smallmap off` turns off the weak-phone map. On Workspace, the attribute `CornerMap` set to true brings back the small map, and `WarRoom` set to false brings back the old waiting screen and result window. Backups of what lived only in Studio: the old GUI parts in `ServerStorage.OldGuiBackup_20261225`, the old Capital and ship in `ServerStorage.OldCapitalShipBackup_20261225`.
 
@@ -30,7 +30,7 @@ A playable match from start to finish on one map (Vale, 32 provinces, 3 islands)
 
 ## Waiting on Cody
 
-1. **Press Ctrl+S** in Studio. Publishing is his to do. Then try the fog (FOG-01), and the command bar on a computer (CMD-01).
+1. **Publish when he wants to**; it is his to do. Then try the fog (FOG-01), and the command bar on a computer (CMD-01).
    - **Look at the new Capital and ship** (MODEL-01).
    - **Private chat with three real accounts** (CHAT-PRIV-01), before playing with strangers.
 2. **Try the new GUI and the win screen** with friends: TOUCH-01, TOUCH-02 and WIN-01 in [OPEN_CHECKS](OPEN_CHECKS.md). In the same test: the ruler and the waiting room (RULER-01, ROOM-01), the weak-phone map (MAP-LOW-01) and many armies close together (ARMY-03), the last two on a real phone.
