@@ -36,9 +36,9 @@ Git holds the Luau sources and the docs. The place file holds the rest:
 | --- | --- |
 | GUI instances | `StarterGui.HierarchyPrototypeGui` (the one game ScreenGui: `MapStage`, panels, `ResultToast`, offer overlays, `VictoryOverlay`, `PresentationState`) and `StrategyBackground`. Controllers also create content at runtime |
 | `ReplicatedStorage.MapScenery` | 9 MeshParts, asset 128974190890850 ("Map Scenery Kit") |
-| `ReplicatedStorage.MapRiders` | 14 MeshParts, asset 114157989438918 ("Map Rider Kit") |
+| `ReplicatedStorage.MapRiders` | 15 MeshParts: 12 from asset 114157989438918 ("Map Rider Kit"), the ship's 3 from 90287858312097 ("Map Ship Kit") |
 | `ReplicatedStorage.MapArmies` | 17 MeshParts, asset 99005386191024 ("Map Army Kit") |
-| `ReplicatedStorage.MapSettlements` | 37 MeshParts, asset 122233322223169 ("Map Settlement Kit") |
+| `ReplicatedStorage.MapSettlements` | 52 MeshParts: 32 from asset 122233322223169 ("Map Settlement Kit"), and the Capital's 20 from 89969965603778 ("Map Capital Kit") |
 | `ReplicatedStorage.RulerLooks` | The ruler on foot, asset 73840965942744 |
 | `ReplicatedStorage.RoomKit` | The war room's 17 pieces, asset 115732033929672 ("War Room Kit"). Each has an attribute `Middle`, where its center is from its foot |
 | The nine original remote pairs | See [Remotes](#remotes-and-message-flow) |

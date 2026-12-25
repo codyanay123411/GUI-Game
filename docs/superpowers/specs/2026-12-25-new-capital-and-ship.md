@@ -1,6 +1,41 @@
 # The new Capital and ship
 
-Made in Blender on 2026-12-25 from [Cody's request](2026-12-25-devices-models-and-fog.md). **Status: waiting for Cody's yes to upload.** The game still uses the first Capital and ship. Looks only: no cost, defense or rule changes.
+Made in Blender on 2026-12-25 from [Cody's request](2026-12-25-devices-models-and-fog.md). **Status: in the game in Studio since 2026-12-25, not published, not yet seen by Cody.** Looks only: no cost, defense or rule changes.
+
+## In the game
+
+Put in on 2026-12-25, after Cody shared the files. Each was uploaded once and approved by Roblox: the Capital is asset 89969965603778, the ship 90287858312097. These pictures are from the game in Studio.
+
+![Levels 1, 2 and 3; 4 and 5; damaged and ruined](images/2026-12-25-capital-in-game.jpg)
+
+![A full province, the closest road, the fog, and the test map](images/2026-12-25-capital-full-province.jpg)
+
+![The weak-phone map at a phone's shape](images/2026-12-25-capital-weak-phone.jpg)
+
+![The ship from behind, the side and the front, and at the normal view](images/2026-12-25-ship-in-game.jpg)
+
+**Choices made for Cody (agent's call).**
+
+- The plot is 21 and the Capital is 5% smaller, so every building keeps its full size everywhere. To make room, 23 Capitals stand in a new place, and the other buildings moved in four provinces of the Vale: Thornbay, Brightfen, Ravenreach and Riverholt.
+- The cloth and flags show the holder's color, and are gone on land nobody holds, like other banners.
+- The white water sits just above the waves, or it would blink in and out.
+- Flags, drapes and wings cast no shadow, to save work on a phone.
+
+**Speed.** Old and new Capital swapped back and forth in one match, with every one of the 32 provinces full. That is far more than a real match, where each player has at most one Capital. Weak-phone map, simulated iPhone 14, zoomed out, middle of 8 rounds:
+
+| | Processor | Graphics |
+| --- | --- | --- |
+| Old Capital | 6.75 ms | 1.78 ms |
+| New | 6.83 ms | 1.85 ms |
+| New, fewer shadows (in the game now) | 6.76 ms | 1.77 ms |
+
+The differences are smaller than the wobble between rounds. This is this PC's speed, not a real phone's. A full province is now 48 pieces and about 6,900 triangles, over the 40 and 6,000 aimed for in the [first design](2026-12-16-towns-and-castles-design.md); nothing more was cut, because it measured the same.
+
+**Checked in Studio, alone.** All 5 levels bought one by one the way a player does; damaged at levels 1 and 5, ruined; every level, damaged and ruined on the weak-phone map; four rulers' colors; roads and standing places measured against every Capital on the Vale and the test map (none covered; Ironlea's road comes closest); names, rulers and roads seen clear in a full province. In the fog, Capitals out of sight are not drawn and one fades when sight is lost; a rival's ship fades out as it sails away. No errors.
+
+**Not checked.** A real phone. A rival player's real Capital seen by another player: AI rulers never build one, so the fog test drew Capitals on one screen. Damage at levels 2 to 4 was not looked at up close.
+
+**The old models** are in `ServerStorage.OldCapitalShipBackup_20261225`.
 
 ## The Capital
 
@@ -34,12 +69,8 @@ A larger royal ship: planked hull, gold bow and stern, a striped sail, a covered
 
 **Weight.** 1,008 triangles for the ship, 198 for the colored cloth, 40 for the white water.
 
-## Not checked
+## About these pictures
 
-The pictures are from Blender, not from the game. Models can only be seen in the game after an upload. The triangle counts are Blender's faces; Roblox may count a few more.
-
-## To put them in, after a yes
-
-Upload `MapCapitalKit.glb` and `MapShipKit.glb` once each (in `Oathbound-3D/exports` on Cody's PC). Then: change the Capital's plan in `SettlementLooks`, color its drapes and flags like the other banners, swap the ship's parts in the rider code, measure a full province, and look at both up close on both maps.
+The pictures in the two sections above are from Blender. The triangle counts are Blender's faces; Roblox may count a few more.
 
 Scripts: `capital_kit.py`, `capital_preview.py` and `ship_kit.py` in `Oathbound-3D/source`.

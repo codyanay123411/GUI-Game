@@ -19,7 +19,7 @@ The order of work, set by Cody. Only "Now" may be built without asking. Current 
    - **The touch-the-thing GUI.** Built in full on 2026-12-25 and on for everyone; the old one is gone. [Cody's words, the table and the choices](superpowers/specs/2026-12-25-touch-the-thing-gui.md). It replaced the phone-first design.
    - **Room for maps of 100 provinces.** Steps 1 and 2 are done: ship routes are 4 to 6 times faster, and only the changed part of the ground is repainted. Steps 3 to 5 wait until Cody wants a big map. [Plan](superpowers/specs/2026-12-24-bigger-maps-plan.md).
    - **Fog of war.** Built on 2026-12-25 and on in every match, waiting for Cody's test. [Rule](DESIGN.md#fog-of-war), [design](superpowers/specs/2026-12-24-fog-of-war-design.md).
-   - **A new Capital and ship.** Models finished; Cody said yes to the upload on 2026-12-25; it waits for him to share the two files with Studio. [Pictures](superpowers/specs/2026-12-25-new-capital-and-ship.md).
+   - **A new Capital and ship.** Uploaded and in the game in Studio on 2026-12-25, waiting for Cody's test. [Pictures](superpowers/specs/2026-12-25-new-capital-and-ship.md).
 6. **Live test of what is built.** Cody publishes, then tries the lobby, real invites, the phone layout and staff joins on the live game. Fix what that finds.
 7. **Beta testers**, once the phone layout holds up on a real phone.
 

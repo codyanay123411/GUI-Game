@@ -24,12 +24,12 @@ local HIDE_LEVEL = 0.78
 local STAND_GAP, FACE_GAP, FILE_GAP = 3.4, 2.6, 2.6
 -- Longer jumps than this many provinces, such as a lost attack across the sea, are not ridden.
 local LONGEST_CHARGE = 1.64
-local RIDER_TOP, SHIP_TOP = 3.65, 4.6
+local RIDER_TOP, SHIP_TOP = 3.65, 5.9
 -- The water is almost flat, so a ship only rocks a little on it, in studs and radians. Its model floats with zero at the waterline.
 local SHIP_BOB, SHIP_ROLL, SHIP_PITCH = 0.09, 0.035, 0.012
 
 -- Where each piece hangs on the horse, and its middle measured from that joint, in meters.
-type Piece = { mesh: string, joint: Vector3, middle: Vector3, tinted: boolean?, lordless: boolean?, part: string }
+type Piece = { mesh: string, joint: Vector3, middle: Vector3, tinted: boolean?, lordless: boolean?, flat: boolean?, part: string }
 local function leg(mesh: string, side: number, height: number, along: number, middle: Vector3): Piece
 	return { mesh = mesh, joint = Vector3.new(side * 0.16, height, along), middle = middle, part = mesh .. (if side < 0 then "L" else "R") }
 end
@@ -50,8 +50,10 @@ for _, side in { -1, 1 } do
 	table.insert(PIECES, leg("HorseBackLower", side, 0.65, 0.755, Vector3.new(-0.0063, -0.3298, -0.0543)))
 end
 local SHIP: { Piece } = {
-	{ part = "Body", mesh = "ShipHull", joint = Vector3.zero, middle = Vector3.new(0, 1.925, 0) },
-	{ part = "Body", mesh = "ShipSail", joint = Vector3.zero, middle = Vector3.new(0, 2.36, 0), tinted = true },
+	{ part = "Body", mesh = "RoyalShip", joint = Vector3.zero, middle = Vector3.new(0, 2.635, -0.387) },
+	{ part = "Body", mesh = "RoyalShipCloth", joint = Vector3.zero, middle = Vector3.new(0, 2.9932, 0.4472), tinted = true },
+	-- White water, just above the waves, which stays level while the ship rocks.
+	{ part = "Body", mesh = "RoyalShipFoam", joint = Vector3.zero, middle = Vector3.new(0, 0.45, 1.475), flat = true },
 }
 -- When each leg lands in a gallop.
 local BEATS = { BackL = 0, BackR = 0.6, FrontL = 2.9, FrontR = 3.6 }
@@ -403,9 +405,10 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			if sailing then
 				local roll = if animated then math.sin(at * 1.1 + rider.seed) * SHIP_ROLL else 0
 				local pitch = if animated then math.sin(at * 1.6 + rider.seed + 1) * SHIP_PITCH else 0
+				local sea = CFrame.new(ground.X, Shape.Origin.Y + Stage.Sea(), ground.Z) * CFrame.Angles(0, rider.yaw, 0)
 				for _, entry in current.items do
 					table.insert(parts, entry.part)
-					table.insert(frames, facing * CFrame.Angles(pitch, 0, roll) * CFrame.new(entry.piece.middle * scale))
+					table.insert(frames, (if entry.piece.flat then sea else facing * CFrame.Angles(pitch, 0, roll)) * CFrame.new(entry.piece.middle * scale))
 				end
 			else
 				-- Lean with the hill under the hooves.

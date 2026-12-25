@@ -11,11 +11,39 @@ Looks.Kinds = table.freeze({
 	table.freeze({ kind = "Town", half = 25.5 }),
 	table.freeze({ kind = "Castle", half = 24 }),
 	table.freeze({ kind = "Farm", half = 23.4 }),
-	table.freeze({ kind = "Capital", half = 18.8 }),
+	table.freeze({ kind = "Capital", half = 21 }),
 })
 
 -- Farms and Towns only ever add to what stands there; Castles and Capitals are rebuilt.
 local GROWS: { [string]: boolean } = { Farm = true, Town = true }
+-- A Capital is a keep behind a gate, then gets its corner towers, walls and wings. It is drawn a little small so it fits every province.
+local ROYAL = 0.95
+local CORNER = 17 * ROYAL
+-- A Capital's pieces also name what stands there once it is damaged: a broken piece, or nothing at all.
+local function capital(level: number): { Piece }
+	local keep = if level <= 2 then 1 elseif level <= 4 then 2 else 3
+	local out: { Piece } = { { "RoyalKeep" .. keep, 0, 0, 0, ROYAL, "RoyalKeep" .. keep .. "Burnt" }, { "RoyalDrapes" .. keep, 0, 0, 0, ROYAL } }
+	local function add(...: any) table.insert(out, { ... }) end
+	local function tower(x: number, z: number, size: number, broken: boolean?)
+		add("RoyalTower", x, z, 0, size, if broken then "RoyalTowerBroken" else nil)
+		add("RoyalFlag", x, z, 0, size, if broken then "" else nil)
+	end
+	add("RoyalGate", 0, CORNER, 0, ROYAL, if level == 1 then "RoyalGateBroken" else nil)
+	add("RoyalGateDrapes", 0, CORNER, 0, ROYAL, if level == 1 then "" else nil)
+	if level >= 2 then
+		local size = if level == 5 then ROYAL * 1.12 else ROYAL
+		tower(-CORNER, CORNER, size, true); tower(CORNER, CORNER, size)
+	end
+	if level >= 3 then
+		add("RoyalWall", -CORNER, 0, -90, ROYAL); add("RoyalWall", CORNER, 0, 90, ROYAL, "RoyalWallBroken"); add("RoyalWall", 0, -CORNER, 180, ROYAL)
+		local size = if level == 5 then ROYAL * 1.22 else ROYAL
+		tower(-CORNER, -CORNER, size); tower(CORNER, -CORNER, size)
+	end
+	if level >= 4 then
+		add("RoyalWing", -12.7 * ROYAL, -1.5 * ROYAL, 0, ROYAL); add("RoyalWing", 12.7 * ROYAL, -1.5 * ROYAL, 0, ROYAL, "RoyalWingBurnt")
+	end
+	return out
+end
 local LEVELS: { [string]: { { Piece } } } = {
 	Farm = {
 		{ { "Barn", -14, -9, 0, 1 }, { "FieldGold", 2, -15, 0, 1 } },
@@ -48,35 +76,24 @@ local LEVELS: { [string]: { { Piece } } } = {
 			{ "Gate", 0, 17.32, 0, 1 }, { "Tower", -10, 17.32, 0, 1 }, { "GreatKeep", 0, -1, 0, 1 },
 		},
 	},
-	Capital = {
-		{ { "RoyalHall", 0, 0, 0, 1 } },
-		{ { "RoyalHall", 0, 0, 0, 1 }, { "Tower", -11, -7, 0, 1 } },
-		{
-			{ "RoyalHall", 0, 0, 0, 1 }, { "Tower", -11.5, 7, 0, 1 }, { "Tower", 11.5, 7, 0, 1 },
-			{ "Tower", -11.5, -9, 0, 1 }, { "Tower", 11.5, -9, 0, 1 },
-		},
-		{ { "Palace", 0, 0, 0, 1 }, { "GoldTower", -15.5, 5, 0, 1 }, { "GoldTower", 15.5, 5, 0, 1 } },
-		{
-			{ "Palace", 0, 0, 0, 1 }, { "GoldTower", -15.5, 6, 0, 1 }, { "GoldTower", 15.5, 6, 0, 1 },
-			{ "GoldTower", -14, -11, 0, 1.2 }, { "GoldTower", 14, -11, 0, 1.2 },
-		},
-	},
+	Capital = { capital(1), capital(2), capital(3), capital(4), capital(5) },
 }
 -- A lost Capital looks the same whatever level it had.
 local RUIN: { Piece } = {
-	{ "TowerBroken", -9, -7, 0, 1 }, { "WallBroken", 0, -10, 180, 0.9 }, { "WallBroken", -10, 4, 90, 0.7 },
-	{ "TowerBroken", 10, 7, 120, 0.8 }, { "WallBroken", 8, 13, 10, 0.5 },
+	{ "RoyalRuin", 0, 0, 0, ROYAL }, { "RoyalGateBroken", 0, CORNER, 0, ROYAL }, { "RoyalTowerBroken", -CORNER, CORNER, 40, ROYAL },
+	{ "RoyalWallBroken", -CORNER, 0, -90, ROYAL }, { "RoyalTowerBroken", CORNER, -CORNER, 120, ROYAL },
 }
 -- Where the holder's banners stand, by level.
 local BANNERS: { [string]: { { { number } } } } = {
 	Farm = { {}, {}, {}, {}, {} },
 	Town = { { { -5, 19 } }, { { -4.5, 8.5 } }, { { -4.5, 8.5 } }, { { -4.5, 8.5 } }, { { -4.5, 8.5 } } },
 	Castle = { { { 7, 5 } }, { { 1.5, 12 } }, { { -8.5, 12.6 }, { 8.5, 12.6 } }, { { -5.4, 14 }, { 5.4, 14 } }, { { -5.4, 21.4 }, { 5.4, 21.4 } } },
-	Capital = { { { -8, 12 }, { 8, 12 } }, { { -8, 12 }, { 8, 12 } }, { { -8, 12 }, { 8, 12 } }, { { -8.5, 12 }, { 8.5, 12 } }, { { -8.5, 12 }, { 8.5, 12 } } },
+	-- A Capital wears its own cloth.
+	Capital = { {}, {}, {}, {}, {} },
 }
 local DAMAGED: { [string]: string } = {
 	Hut = "HutBurnt", House = "HouseBurnt", TallHouse = "TallHouseBurnt", Barn = "BarnBurnt", Huts = "HutsBurnt", HouseRow = "HouseRowBurnt",
-	WatchTower = "WatchTowerBurnt", Wall = "WallBroken", Tower = "TowerBroken", WallTower = "WallTowerBroken", RoyalHall = "RoyalHallBurnt", Palace = "PalaceBurnt",
+	WatchTower = "WatchTowerBurnt", Wall = "WallBroken", Tower = "TowerBroken", WallTower = "WallTowerBroken",
 }
 -- The middle of each model, measured from where it stands.
 Looks.Middles = table.freeze({
@@ -84,15 +101,33 @@ Looks.Middles = table.freeze({
 	Barn = Vector3.new(0, 5.025, 0), BarnBurnt = Vector3.new(-0.2, 5.025, 0.36),
 	Church = Vector3.new(0, 15.5, -0.75),
 	FieldGold = Vector3.new(0, 0.621, 0), FieldGreen = Vector3.new(0, 0.568, 0),
-	Gate = Vector3.new(0, 6.6, 0.04), GoldTower = Vector3.new(0, 18.2, 0), GreatKeep = Vector3.new(0, 19.5, 0),
+	Gate = Vector3.new(0, 6.6, 0.04), GreatKeep = Vector3.new(0, 19.5, 0),
 	House = Vector3.new(0, 5.325, 0), HouseBurnt = Vector3.new(-0.2, 5.322, 0.275),
 	HouseRow = Vector3.new(0, 6.877, 0.15), HouseRowBurnt = Vector3.new(-0.19, 6.877, 0.213),
 	Hut = Vector3.new(0, 3.625, 0), HutBurnt = Vector3.new(-0.225, 3.489, 0.325),
 	Huts = Vector3.new(0.33, 3.625, -0.442), HutsBurnt = Vector3.new(0.671, 3.625, -0.12),
 	Keep = Vector3.new(0, 12.35, 0.05), Market = Vector3.new(0.028, 2.35, -0.297),
-	Palace = Vector3.new(0, 16.4, 1.062), PalaceBurnt = Vector3.new(0, 15.088, 1.35),
 	Palisade = Vector3.new(0, 3.529, -0.175),
-	RoyalHall = Vector3.new(0, 9, 0.862), RoyalHallBurnt = Vector3.new(0, 7.55, 1.1),
+	RoyalDrapes1 = Vector3.new(0, 8.8, 2.614),
+	RoyalDrapes2 = Vector3.new(0, 12.21, 3.589),
+	RoyalDrapes3 = Vector3.new(0, 16.13, 4.489),
+	RoyalFlag = Vector3.new(2.8, 21.6, 0.111),
+	RoyalGate = Vector3.new(0, 7.35, 1),
+	RoyalGateBroken = Vector3.new(0, 7.25, 1),
+	RoyalGateDrapes = Vector3.new(0, 3.84, 4.527),
+	RoyalKeep1 = Vector3.new(0, 10.28, -1.918),
+	RoyalKeep1Burnt = Vector3.new(0.148, 8.603, -2.273),
+	RoyalKeep2 = Vector3.new(0, 13.466, -2.159),
+	RoyalKeep2Burnt = Vector3.new(0.236, 11.789, -2.159),
+	RoyalKeep3 = Vector3.new(0, 17.214, -2.401),
+	RoyalKeep3Burnt = Vector3.new(0.274, 15.586, -2.401),
+	RoyalRuin = Vector3.new(0, 5.872, -1.149),
+	RoyalTower = Vector3.new(0, 12.25, 0),
+	RoyalTowerBroken = Vector3.new(-0.522, 5.363, 0.08),
+	RoyalWall = Vector3.new(0, 5.075, 0.175),
+	RoyalWallBroken = Vector3.new(0, 4.3, 1.559),
+	RoyalWing = Vector3.new(0, 5.35, 0),
+	RoyalWingBurnt = Vector3.new(0, 5.311, 0),
 	TallHouse = Vector3.new(0, 7.475, 0), TallHouseBurnt = Vector3.new(-0.175, 7.382, 0.225),
 	Tower = Vector3.new(0, 11.5, 0), TowerBroken = Vector3.new(-0.01, 6.15, -0.053),
 	Wall = Vector3.new(0, 5.05, 0), WallBroken = Vector3.new(0, 4.1, 0.638),
@@ -100,6 +135,8 @@ Looks.Middles = table.freeze({
 	WatchTower = Vector3.new(0, 10.1, 0), WatchTowerBurnt = Vector3.new(0.034, 7.851, -0.164),
 	Windmill = Vector3.new(0, 8.8, 0.2), WindmillSails = Vector3.zero,
 }) :: { [string]: Vector3 }
+-- The cloth a Capital wears, in its holder's color.
+Looks.Cloth = table.freeze({ RoyalDrapes1 = true, RoyalDrapes2 = true, RoyalDrapes3 = true, RoyalGateDrapes = true, RoyalFlag = true }) :: { [string]: boolean }
 -- Where a windmill's sails turn.
 Looks.SailHub = Vector3.new(0, 12.6, 5.2)
 
@@ -109,6 +146,16 @@ function Looks.Pieces(kind: string, level: number, damaged: boolean): ({ Piece }
 	local levels = LEVELS[kind]
 	for step = (if GROWS[kind] then 1 else level), level do
 		for _, piece in levels[step] do table.insert(out, piece) end
+	end
+	if damaged and kind == "Capital" then
+		local left: { Piece } = {}
+		for _, piece in out do
+			local broken = piece[6]
+			if broken == "" then continue end
+			table.insert(left, if broken then { broken, piece[2], piece[3], piece[4], piece[5] } else piece)
+			if broken then wrecked[#left] = true end
+		end
+		return left, wrecked
 	end
 	if damaged then
 		-- Every other piece, so it still reads as the same place.

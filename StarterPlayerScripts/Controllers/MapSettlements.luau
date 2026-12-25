@@ -71,7 +71,7 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, setYard: 
 	local function yard(spot: Shape.Spot, building: Building?, court: boolean)
 		local floors = {}
 		for name, part in if building then building.parts else {} do
-			if name:sub(1, 6) == "Banner" or name:sub(-5) == "sails" then continue end
+			if name:sub(1, 6) == "Banner" or Looks.Cloth[name:match("^%a+%d?") :: string] or name:sub(-5) == "sails" then continue end
 			local place = places[part]
 			table.insert(floors, { at = place.goal, x = place.size.X / 2 + YARD_EDGE, z = place.size.Z / 2 + YARD_EDGE })
 		end
@@ -177,8 +177,9 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, setYard: 
 		end
 		for index, piece in pieces do
 			local mesh, x, z, turn, size = piece[1], piece[2], piece[3], piece[4], piece[5]
-			local name = mesh .. "|" .. x .. "|" .. z
+			local name = mesh .. "|" .. x .. "|" .. z .. "|" .. size
 			local part = put(mesh, at(x, z, turn), size, name)
+			if Looks.Cloth[mesh] then table.insert(made.cloths, part) end
 			if mesh == "Windmill" then
 				put("WindmillSails", at(x, z, turn) * CFrame.new(Looks.SailHub * size * spot.scale), size, name .. "|sails")
 			end

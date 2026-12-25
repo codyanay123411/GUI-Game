@@ -23,10 +23,10 @@ Cody's message of 2026-12-25 after reviewing 40855e0, word for word:
 
 ## Checklist
 
-- [ ] 1.1 Both files uploaded once. **Waiting:** Studio refused, because the files are not shared with it. Nothing was uploaded
-- [ ] 1.2 In the game: 5 levels, damaged, ruined, the ship
-- [ ] 1.3 Both maps, colors, full province, fog, names, rulers and roads
-- [ ] 1.4 Speed on a phone with every province full
+- [x] 1.1 Both files uploaded once, after Cody shared them
+- [x] 1.2 In the game: 5 levels, damaged, ruined, the ship
+- [x] 1.3 Both maps, colors, full province, fog, names, rulers and roads
+- [x] 1.4 Speed on a simulated phone with every province full. [Results and pictures](2026-12-25-new-capital-and-ship.md#in-the-game)
 - [x] 2.1 One player's error, and a whole-server error, never stop the updates or show too much
 - [x] 2.2 `;fog off` works after an error
 - [x] 2.3 Broken on purpose in a match, and that test removed

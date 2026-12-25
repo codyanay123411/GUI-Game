@@ -4,7 +4,7 @@
 
 The Director, after reviewing commit 40855e0. [The whole message and what was done](../superpowers/specs/2026-12-25-models-fog-safety-chat.md).
 
-- "Upload MapCapitalKit.glb and MapShipKit.glb, once each. That yes is only for these two files. If Studio refuses, stop and tell me what to share. Don't try another way around it." **Not used yet:** Studio refused.
+- "Upload MapCapitalKit.glb and MapShipKit.glb, once each. That yes is only for these two files. If Studio refuses, stop and tell me what to share. Don't try another way around it." Studio refused at first. He then shared the files ("I've added them"), and each was uploaded once.
 - **Fog:** one player's error never stops the others, a failure never shows more, `;fog off` always works.
 - **Private chat:** "a third player must never see or be able to send in a council or alliance chat that isn't theirs."
 - "Change nothing else. This is not a yes to publish."

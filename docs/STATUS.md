@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-25, after the fog's safety net.
+Rewritten at the end of every task. Last rewritten 2026-12-25, after the new Capital and ship went in.
 
 ## Where the game is
 
@@ -14,7 +14,7 @@ A playable match from start to finish on one map (Vale, 32 provinces, 3 islands)
 - **A safety net for the fog.** An error for one player or everyone never stops the updates and never shows more, and `;fog off` still works. [What was done](superpowers/specs/2026-12-25-models-fog-safety-chat.md).
 - **One GUI on every device.** It follows what you are really using. Tablets have the phone's staff tools, and typing and attacks stay above any on-screen keyboard.
 - **The ship floats**, on both maps.
-- **A new Capital and ship, as pictures only.** You said yes to the upload; Studio needs the two files shared first. [Pictures](superpowers/specs/2026-12-25-new-capital-and-ship.md).
+- **A new Capital and ship, in the game.** All 5 levels, damaged and ruined, in the ruler's color. Looks only. [Pictures and speed](superpowers/specs/2026-12-25-new-capital-and-ship.md#in-the-game).
 - **The command bar on a computer** hides our line, buttons and news while it is open. **A safe recorder:** if it fails, only the replay is lost.
 - **The touch-the-thing GUI**, no menu. [Pictures and choices](superpowers/specs/2026-12-25-touch-the-thing-gui.md). **The win screen in the war room.** [Design](superpowers/specs/2026-12-24-win-screen-design.md). **Staff tools on a phone**; type `;unrole` to take a rank away there.
 
@@ -24,14 +24,14 @@ A playable match from start to finish on one map (Vale, 32 provinces, 3 islands)
 
 **The game in Studio is not saved to Roblox until Cody presses Ctrl+S.**
 
-**Switches:** `;fog off` turns off the fog. `;smallmap off` turns off the weak-phone map. On Workspace, the attribute `CornerMap` set to true brings back the small map, and `WarRoom` set to false brings back the old waiting screen and result window. A backup of the old GUI parts that lived only in Studio is in `ServerStorage.OldGuiBackup_20261225`.
+**Switches:** `;fog off` turns off the fog. `;smallmap off` turns off the weak-phone map. On Workspace, the attribute `CornerMap` set to true brings back the small map, and `WarRoom` set to false brings back the old waiting screen and result window. Backups of what lived only in Studio: the old GUI parts in `ServerStorage.OldGuiBackup_20261225`, the old Capital and ship in `ServerStorage.OldCapitalShipBackup_20261225`.
 
 **Cody's rule since 2026-12-24:** push finished work and proposals to GitHub before reporting them to him, so they can be reviewed.
 
 ## Waiting on Cody
 
 1. **Press Ctrl+S** in Studio. Publishing is his to do. Then try the fog (FOG-01), and the command bar on a computer (CMD-01).
-   - **Share two files with Studio** (MCP, MCP Permissions, Local file access): `MapCapitalKit.glb` and `MapShipKit.glb`. Then the agent uploads each once and puts them in the game.
+   - **Look at the new Capital and ship** (MODEL-01).
    - **Private chat with three real accounts** (CHAT-PRIV-01), before playing with strangers.
 2. **Try the new GUI and the win screen** with friends: TOUCH-01, TOUCH-02 and WIN-01 in [OPEN_CHECKS](OPEN_CHECKS.md). In the same test: the ruler and the waiting room (RULER-01, ROOM-01), the weak-phone map (MAP-LOW-01) and many armies close together (ARMY-03), the last two on a real phone.
 3. **The live checks**, any not done yet: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone. On 2026-12-24 Cody said he had "tested lots of things" on the published game, without naming them, so these stay open until he says which passed.
@@ -49,9 +49,8 @@ What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.m
 ## Next planned work
 
 1. Fix what Cody's test finds.
-2. The new Capital and ship in the game, once the two files are shared.
-3. Capture, ransom, the dungeon and succession: next after that, and they still need his yes.
-4. Beta testers.
+2. Capture, ransom, the dungeon and succession: next after that, and they still need his yes.
+3. Beta testers.
 
 **Reminder:** when marching armies, capture and succession, and the win screen are all finished, remind Cody about the [walk-around lobby idea](superpowers/specs/2026-12-24-walk-around-lobby-brief.md). The win screen is built.
 
