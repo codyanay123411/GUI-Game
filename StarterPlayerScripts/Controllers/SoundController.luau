@@ -345,6 +345,8 @@ local function closeToWinning(): boolean
 	for _, count in victory.counts or {} do
 		if (tonumber(count) or 0) >= required - CLOSE_TO_WIN then return true end
 	end
+	-- Someone out of sight is about to win: the warning names them, so the music may say it too.
+	if victory.leader then return true end
 	return false
 end
 

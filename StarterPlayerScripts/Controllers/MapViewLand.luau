@@ -7,6 +7,7 @@ local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
 local Geometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
 local Distance = require(script.Parent.MapDrawDistance)
+local FogGround = require(script.Parent.MapFogGround)
 local Land = require(script.Parent.MapLand)
 local LandCamera = require(script.Parent.MapLandCamera)
 local Marks = require(script.Parent.MapLandMarks)
@@ -56,12 +57,15 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	-- A phone or tablet that can't tell gets the small copy, which always works.
 	local far: number = farthest or reach or (if Device.IsPhone() or Device.UsesTouch() then Distance.Shortest else math.huge)
 	farthest = far
-	local smallMeadows: { Color3 } = {}
+	local fog = FogGround.Start(map, land)
+	local terrain = Land.Start(map, land, fog)
+	local smallMeadows: { Color3 }, smallBares: { Color3 } = {}, {}
 	local indexOf, meadow, centers = {}, {}, {}
 	for index, province in map.territories do
 		indexOf[province.id] = index
 		meadow[province.id] = Land.Meadow[province.terrain]
 		smallMeadows[index] = meadow[province.id]
+		smallBares[index] = Land.Bare[province.terrain]
 		local x, y = Geometry.Centroid(province.polygon)
 		centers[province.id] = { x = x, y = y }
 	end
@@ -70,8 +74,9 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	local painted: { [string]: Color3 } = {}
 	-- Paints the small copy, once there is one. Whichever map isn't showing falls behind, and catches up on a switch.
 	local paintSmall: ((number, Color3) -> ())? = nil
+	local shadeSmall: ((number) -> ())? = nil
 	local function buildSmall()
-		paintSmall = SmallLand.Build(land, smallMeadows, folder:WaitForChild("Scenery") :: Folder, folder, pause)
+		paintSmall, shadeSmall = SmallLand.Build(land, smallMeadows, smallBares, fog, folder:WaitForChild("Scenery") :: Folder, folder, pause)
 	end
 	-- A weak device needs it at every zoom, so it is ready before the loading screen goes.
 	local building = Stage.Allowed() and far <= Distance.Shortest
@@ -92,7 +97,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	local marks = Marks.Start(map, land, folder, gui, colors, function(id, color, share)
 		battles[id] = if color then { color = color, share = share } else nil
 		ground(id)
-	end, scope)
+	end, fog, scope)
 
 	local riders: any
 	local function rulerAt(): (number?, number?)
@@ -114,7 +119,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		end
 		return nil, nil
 	end
-	local settlements = Settlements.Start(map, land, folder, scope)
+	local settlements = Settlements.Start(map, land, folder, terrain.SetYard, scope)
 	local active = false
 	local camera: any
 	camera = LandCamera.Start(land, viewport, rulerAt, function()
@@ -142,10 +147,12 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	-- Which of the two is drawn: the real map wherever this device can show all of it, or else the small copy.
 	local checking, checked = false, os.clock()
 	local function decide()
+		fog.Step()
 		local need = camera.FarLand()
 		local small = Stage.Allowed() and need > (if Stage.IsSmall then far * 0.8 else far)
 		if small ~= Stage.IsSmall and (not small or paintSmall) then
 			Stage.Switch(small)
+			terrain.SetOff(small)
 			table.clear(painted)
 			for id in indexOf do ground(id) end
 		elseif small and not building then
@@ -223,8 +230,21 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		if not hit or not at then return nil end
 		return buildingOf(hit) or Shape.ProvinceAt(land, Shape.ToMap(at))
 	end
+	local shaded = false
 	function view.Colorize(looks: { [string]: any }, selectedId: string?, selectColor: Color3, region: any, regionColor: Color3)
 		shownColors = looks
+		-- While you drag your ruler: where they can go stands out of the fog, and everything else goes dark.
+		local lit, dragging = {}, false
+		for id, look in looks do
+			if look.lit ~= nil then dragging = true end
+			if look.lit then lit[indexOf[id]] = true end
+		end
+		fog.SetLit(lit)
+		if dragging ~= shaded then
+			shaded = dragging
+			terrain.PaintBare(if dragging then 0.5 else 0)
+			if shadeSmall then shadeSmall(if dragging then 0.5 else 0) end
+		end
 		for id in looks do ground(id) end
 		marks.SetBorders(looks)
 		local banners: { [string]: Color3 } = {}

@@ -7,6 +7,7 @@ local GuiService=game:GetService("GuiService")
 local Players=game:GetService("Players")
 local Theme=require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Layout=require(ReplicatedStorage.Shared.Util.BuildingMarkerLayout)
+local Fog=require(script.Parent.MapFog)
 local State=require(script.Parent.MapContextState)
 local Scope=require(script.Parent.MapScope)
 local Markers={}
@@ -110,7 +111,7 @@ function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,num
 				local size=if p and edge then (edge-p).Magnitude else 0
 				if detailed and p and center and size>0 and size<DETAIL_SIZE then p=center+(p-center)*(DETAIL_SIZE/size);size=DETAIL_SIZE end
 				size=math.min(size,32)
-				view.root.Visible=not models and (level>0 or ruin==true) and p~=nil and size>=2 and p.X>=lower.X+size*.5 and p.Y>=lower.Y+size*.5 and p.X<upper.X-size*.5 and p.Y<upper.Y-size*.5
+				view.root.Visible=not models and (level>0 or ruin==true) and p~=nil and Fog.At(x,y)>0 and size>=2 and p.X>=lower.X+size*.5 and p.Y>=lower.Y+size*.5 and p.X<upper.X-size*.5 and p.Y<upper.Y-size*.5
 				if p then view.root.Position=UDim2.fromOffset(p.X-size*.5,p.Y-size*.5);view.root.Size=UDim2.fromOffset(size,size) end
 				local detail=detailed and not presenting[id]
 				view.art.Visible=detail;view.presence.Visible=not detail;view.badge.Visible=detail and not ruin

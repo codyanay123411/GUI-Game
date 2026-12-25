@@ -43,13 +43,15 @@ local MIDDLES: { [string]: Vector3 } = {
 }
 
 type Piece = { part: MeshPart, size: Vector3, middle: Vector3, tinted: boolean, kind: "Body" | "Banner" | "Leg", side: number, z: number }
-type Block = { folder: Folder, pieces: { Piece }, scale: number, color: Color3? }
+type Block = { folder: Folder, pieces: { Piece }, scale: number, color: Color3?, clear: number }
 type Company = { full: Block?, simple: Block? }
 type Spot = { x: number, y: number, along: number }
 type Army = { size: number, companies: { Company }, trail: { Spot }, phase: number, seed: number, full: boolean, away: number, seen: boolean }
 -- `x`, `y` and `yaw` are the front of the army on the map; `scale` is studs per meter.
 export type March = { x: number, y: number, yaw: number, scale: number, led: boolean, fresh: boolean, speed: number, gait: number,
-	color: Color3, trip: any?, elapsed: number, at: number, dt: number, animated: boolean, hidden: boolean }
+	color: Color3, trip: any?, elapsed: number, at: number, dt: number, animated: boolean, hidden: boolean,
+	-- How much of it shows, from 0 in the fog to 1.
+	share: number }
 
 local function usesPhone(): boolean return Device.IsPhone() or Device.UsesTouch() end
 
@@ -100,7 +102,7 @@ function Armies.Start(land: Shape.Land, layer: Folder, seen: (Vector3) -> boolea
 				for _, side in { -1, 1 } do add("LegRow" .. (if row.alone then 1 else abreast), "Leg", false, side, row.z) end
 			end
 		end
-		return { folder = folder, pieces = pieces, scale = 0, color = nil }
+		return { folder = folder, pieces = pieces, scale = 0, color = nil, clear = 0 }
 	end
 	local function destroy(army: Army)
 		for _, company in army.companies do
@@ -296,6 +298,10 @@ function Armies.Start(land: Shape.Land, layer: Folder, seen: (Vector3) -> boolea
 			if shown.color ~= march.color then
 				shown.color = march.color
 				for _, piece in shown.pieces do if piece.tinted then piece.part.Color = march.color end end
+			end
+			if shown.clear ~= 1 - march.share then
+				shown.clear = 1 - march.share
+				for _, piece in shown.pieces do piece.part.LocalTransparencyModifier = shown.clear end
 			end
 			if not shown.folder.Parent then shown.folder.Parent = layer end
 

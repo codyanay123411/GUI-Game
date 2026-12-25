@@ -26,7 +26,9 @@ end
 -- "Lord Akuma of Ashmark". Battle messages and chat keep the plain name.
 function PoliticalRankRules.FullName(ruler: any): string
 	local place = ruler.placeName or ""
-	return ruler.titleName .. " " .. ruler.displayName .. (if place ~= "" then " of " .. place else "")
+	-- Someone nobody has seen yet has no known title.
+	local title = ruler.titleName or ""
+	return (if title ~= "" then title .. " " else "") .. ruler.displayName .. (if place ~= "" then " of " .. place else "")
 end
 
 function PoliticalRankRules.IsValidRank(rank: number): boolean

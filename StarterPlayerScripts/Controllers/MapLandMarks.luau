@@ -17,7 +17,7 @@ type Point = { x: number, y: number }
 type Strip = { from: Vector3, to: Vector3, shore: boolean }
 
 -- `showBattle(provinceId, color, share)` colors land a battle is taking; no color ends it.
-function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui, colors: (string) -> (Color3, Color3), showBattle: (string, Color3?, number) -> (), scope: Scope.Scope)
+function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui, colors: (string) -> (Color3, Color3), showBattle: (string, Color3?, number) -> (), fog: any, scope: Scope.Scope)
 	local layer = Instance.new("Folder")
 	layer.Name = "Marks"; layer.Parent = folder
 	local byId = {}
@@ -78,6 +78,8 @@ function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui,
 
 	-- Thin borders: each side of a line has its realm's color. Shores need none.
 	local borders: { [string]: { { part: Part, across: string? } } } = {}
+	-- By the block of the fog they lie in. A border stops at its edge, piece by piece.
+	local inBlock: { [number]: { { part: Part, x: number, y: number } } } = {}
 	local borderFolder = Instance.new("Folder")
 	borderFolder.Name = "Borders"; borderFolder.Parent = layer
 	for _, province in map.territories do
@@ -92,8 +94,17 @@ function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui,
 				if id and id ~= province.id then across = id end
 			end
 			table.insert(borders[province.id], { part = part, across = across })
+			local x, y = Shape.ToMap(laid[part].place.Position)
+			local block = fog.BlockAt(x, y)
+			local list = inBlock[block]
+			if not list then list = {}; inBlock[block] = list end
+			table.insert(list, { part = part, x = x, y = y })
 		end
 	end
+
+	fog.Add(function(index: number, block: any, shares: { number }?, all: number)
+		for _, item in inBlock[index] or {} do item.part.LocalTransparencyModifier = 1 - fog.ShareAt(block, shares, all, item.x, item.y) end
+	end)
 
 	local api = {}
 	-- Strong between realms, lighter between a liege and vassal, faint inside one ruler's land.

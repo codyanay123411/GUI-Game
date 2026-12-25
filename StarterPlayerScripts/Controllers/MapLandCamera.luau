@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Fog = require(script.Parent.MapFog)
 local Stage = require(script.Parent.MapStage)
 local Scope = require(script.Parent.MapScope)
 local Camera = {}
@@ -23,6 +24,10 @@ local LEVEL = Shape.Origin.Y + 4
 local ZOOM_STEP = 0.075
 local TURN_SPEED = 1.7
 local FOLLOW_LEVEL = 0.3
+-- With fog, zooming out stops when everything in view is on the screen with this much around it, but never closer than this.
+local FOG_AROUND, FOG_CLOSEST = 1.12, 0.4
+-- How fast the view follows what you ask for, and how fast it glides away from a place that went dark (about a second).
+local QUICK, GLIDE, EASE = 11, 3.5, 2.5
 
 type Place = { x: number, y: number, level: number, turn: number }
 
@@ -32,6 +37,8 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 	local goal: Place = { x = midX, y = midY, level = 1, turn = 0 }
 	local now: Place = table.clone(goal)
 	local following, active, dirty = false, false, true
+	-- How far out the view may go now; whether the player wants all of it; and whether it is gliding out of the dark.
+	local limit, whole, gliding = 1, true, false
 	local held: Vector2? = nil
 	local api = {}
 
@@ -94,12 +101,36 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 		if ray.Y > -0.05 then return nil, nil end
 		return Shape.ToMap(from.Position + ray * ((LEVEL - from.Y) / ray.Y))
 	end
+	-- What the view may cover: the whole map, or with fog the box around everything in view.
+	local function bounds(): (number, number, number, number, boolean)
+		local x1, y1, x2, y2 = Fog.Box()
+		if not x1 then return land.minX, land.minY, land.maxX, land.maxY, false end
+		return math.max(x1, land.minX), math.max(y1, land.minY), math.min(x2, land.maxX), math.min(y2, land.maxY), true
+	end
+	local function widest(): number
+		local x1, y1, x2, y2, fogged = bounds()
+		if not fogged then return 1 end
+		local area, studs = window.AbsoluteSize, Shape.StudsPerUnit * 1.1 * FOG_AROUND / look().per
+		local need = math.max(NEAREST, (y2 - y1) * studs / math.max(1, area.Y), (x2 - x1) * studs / math.max(1, area.X))
+		return math.clamp(math.log(need / NEAREST) / math.log(farthest() / NEAREST), FOG_CLOSEST, 1)
+	end
 	local function clampGoal()
-		goal.level = math.clamp(goal.level, 0, 1)
+		goal.level = if whole then limit else math.clamp(goal.level, 0, limit)
+		local x1, y1, x2, y2, fogged = bounds()
+		local centerX, centerY = (x1 + x2) / 2, (y1 + y2) / 2
 		-- The whole map stays centered; closer in, the view can reach every shore.
-		local pull = goal.level ^ 3
-		goal.x = math.clamp(goal.x, land.minX + (midX - land.minX) * pull, land.maxX + (midX - land.maxX) * pull)
-		goal.y = math.clamp(goal.y, land.minY + (midY - land.minY) * pull, land.maxY + (midY - land.maxY) * pull)
+		local pull = (goal.level / limit) ^ 3
+		-- Fully zoomed out both ends are the middle, give or take a rounding.
+		local lowX, lowY = x1 + (centerX - x1) * pull, y1 + (centerY - y1) * pull
+		goal.x = math.clamp(goal.x, lowX, math.max(lowX, x2 + (centerX - x2) * pull))
+		goal.y = math.clamp(goal.y, lowY, math.max(lowY, y2 + (centerY - y2) * pull))
+		if not fogged then return end
+		-- Never over the dark. Only when everything in view is on the screen may its middle be between two places.
+		local nearX, nearY = Fog.Nearest(goal.x, goal.y)
+		local away = math.sqrt((goal.x - nearX) ^ 2 + (goal.y - nearY) ^ 2)
+		local free = if pull > 0.7 then (pull - 0.7) / 0.3 * math.max(x2 - x1, y2 - y1) else 0
+		if away <= free then return end
+		goal.x, goal.y = nearX + (goal.x - nearX) * free / away, nearY + (goal.y - nearY) * free / away
 	end
 
 	local lastWindow = Rect.new()
@@ -122,8 +153,15 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 			local x, y = rulerAt()
 			if x and y then goal.x, goal.y = x, y else following = false end
 		end
+		local animated = Theme.Presentation.AnimationsEnabled
+		local wide = widest()
+		-- The limit grows and shrinks gently with what you can see.
+		limit = if not animated or math.abs(wide - limit) < 0.001 then wide else limit + (wide - limit) * (1 - math.exp(-dt * EASE))
+		local askedX, askedY = goal.x, goal.y
 		clampGoal()
-		local share = if Theme.Presentation.AnimationsEnabled then 1 - math.exp(-dt * 11) else 1
+		if not following and math.abs(goal.x - askedX) + math.abs(goal.y - askedY) > 2 then gliding = true end
+		if gliding and math.abs(goal.x - now.x) + math.abs(goal.y - now.y) < 1 then gliding = false end
+		local share = if animated then 1 - math.exp(-dt * (if gliding then GLIDE else QUICK)) else 1
 		local changed = dirty
 		for _, key in { "x", "y", "level", "turn" } do
 			local gap = (goal :: any)[key] - (now :: any)[key]
@@ -143,7 +181,7 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 	end
 
 	function api.Follow()
-		following = true
+		following = true; whole = false; gliding = false
 		goal.level = math.min(goal.level, FOLLOW_LEVEL)
 	end
 	follow.Pressed:Connect(api.Follow)
@@ -191,7 +229,7 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 		return Vector2.new(at.X / depth - through.left, through.top - at.Y / depth) / through.per - GuiService:GetGuiInset(), true, 1 / (through.per * depth)
 	end
 	function api.BeginDrag(point: Vector2)
-		following = false
+		following = false; gliding = false
 		goal.x, goal.y = now.x, now.y
 		local x, y = under(now, point)
 		held = if x and y then Vector2.new(x, y) else nil
@@ -201,29 +239,38 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 		if not held then return end
 		local x, y = under(now, point)
 		if not x or not y then return end
-		goal.x += held.X - x; goal.y += held.Y - y
+		local moveX, moveY = held.X - x, held.Y - y
+		goal.x, goal.y = now.x + moveX, now.y + moveY
 		clampGoal()
+		-- Around the corner of the view the nearest place can be far; then it glides there instead of jumping.
+		local gap = math.abs(goal.x - now.x) + math.abs(goal.y - now.y)
+		if gap > (math.abs(moveX) + math.abs(moveY)) * 1.6 + 2 then return end
 		now.x, now.y = goal.x, goal.y
 		dirty = true
 	end
-	function api.Zoom(steps: number) goal.level = math.clamp(goal.level - steps * ZOOM_STEP, 0, 1) end
+	function api.Zoom(steps: number)
+		goal.level = math.clamp(goal.level - steps * ZOOM_STEP, 0, limit)
+		whole = goal.level >= limit
+	end
 	function api.Turn(pixels: number) goal.turn -= pixels * 0.006 end
 	-- Two fingers: `ratio` is how much farther apart they are, `twist` how far they turned clockwise.
 	-- Takes effect at once, so a DragTo right after keeps the land under the fingers.
 	function api.Pinch(ratio: number, twist: number)
-		goal.level = math.clamp(now.level - math.log(ratio) / math.log(farthest() / NEAREST), 0, 1)
+		goal.level = math.clamp(now.level - math.log(ratio) / math.log(farthest() / NEAREST), 0, limit)
+		whole = goal.level >= limit
 		goal.turn = now.turn + twist
 		now.level, now.turn = goal.level, goal.turn
 		dirty = true
 	end
 	function api.Focus(x: number, y: number)
-		following = false
+		following = false; whole = false; gliding = false
 		goal.x, goal.y = x, y
 		goal.level = math.min(goal.level, 0.45)
 	end
 	function api.Reset()
-		following = false
-		goal.x, goal.y, goal.level = midX, midY, 1
+		following = false; whole = true; gliding = false
+		local x1, y1, x2, y2 = bounds()
+		goal.x, goal.y, goal.level = (x1 + x2) / 2, (y1 + y2) / 2, limit
 		-- North up, by the shorter way around.
 		goal.turn = math.round(goal.turn / (2 * math.pi)) * 2 * math.pi
 	end

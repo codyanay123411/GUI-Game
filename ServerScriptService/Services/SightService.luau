@@ -34,8 +34,8 @@ type View = { key: string, realms: { [string]: boolean }, eyes: Sight.Eyes, land
 	figures: { [string]: boolean }, rulers: { [string]: boolean }, facts: string, known: string, at: number }
 type Source = { push: RemoteEvent, build: () -> any, personal: ((Player, any) -> ())? }
 
--- Off until every screen understands it.
-local on = false
+-- `;fog off` turns it off for the whole server without ending the match.
+local on = true
 local started = false
 local ground: Sight.Ground
 local spots: { [string]: { [string]: Shape.Spot } }? = nil
@@ -285,7 +285,11 @@ function FILTERS.territory(data, view)
 		table.insert(rows, if view.lands[row.territoryId] then row else { territoryId = row.territoryId, ownerRulerId = "", hasOwner = false, hidden = true })
 	end
 	for _, row in data.rulerColors do if view.rulers[row.rulerId] then table.insert(colors, row) end end
-	return { mapId = data.mapId, territories = rows, rulerColors = colors, fog = true }
+	-- The realms this player sees with, so their own device draws the same edge.
+	local realms = {}
+	for root in view.realms do if root ~= "" then table.insert(realms, root) end end
+	table.sort(realms)
+	return { mapId = data.mapId, territories = rows, rulerColors = colors, fog = true, realms = realms }
 end
 
 -- Every player is listed by name. AI rulers only while something of theirs is in view.

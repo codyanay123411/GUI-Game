@@ -68,7 +68,7 @@ function Effects.Start(world: WorldModel, map: any, gui: ScreenGui, colors: (str
 		local at = workspace:GetServerTimeNow()
 		local aliveShips, aliveFronts = {}, {}
 		if gui:GetAttribute("MatchEnded") ~= true then
-			for _, war in State.warfare.wars or {} do if war.travel then aliveShips[war.warId] = true;ship(war,at) end end
+			for _, war in State.warfare.wars or {} do if war.travel and war.travel.from then aliveShips[war.warId] = true;ship(war,at) end end
 			for _, war in State.military.wars or {} do
 				if war.phase == "present" and war.visualResult and at < war.visualResult.endsAt then aliveFronts[war.warId] = true;front(war,at) end
 			end

@@ -103,18 +103,18 @@ function Controller.Start()
 	end
 	-- Names the realm that already has enough, so the others know whom to stop.
 	local function warn(required: number)
-		local counts = Domination.Evaluate(Catalog.Current(), State.hierarchy.rulers, State.territory.territories).counts
-		local leader, best, second = nil, 0, 0
-		for id, held in counts do
-			if held > best then leader, best, second = id, held, best else second = math.max(second, held) end
-		end
 		local message = string.format("In 2 minutes, winning takes only %d provinces.", required)
-		if leader and best >= required and best > second then
-			for _, ruler in State.hierarchy.rulers do
-				if ruler.rulerId ~= leader or ruler.isAI then continue end
-				message = if leader == View.LocalRootRulerId(State.hierarchy.rulers, player.UserId)
-					then "Your realm wins in 2 minutes unless someone takes your land!"
-					else ruler.displayName .. " wins in 2 minutes unless someone takes their land!"
+		-- The server names them, fog or not, and the islands their land is on. Never more than that.
+		local leader = state.leader
+		if leader then
+			local mine = leader.rootId ~= "" and leader.rootId == View.LocalRootRulerId(State.hierarchy.rulers, player.UserId)
+			message = if mine then "Your realm wins in 2 minutes unless someone takes your land!"
+				else leader.name .. " wins in 2 minutes unless someone takes their land!"
+			local places = leader.places or {}
+			if not mine and #places > 0 then
+				local text = places[1]
+				for index = 2, #places do text ..= (if index == #places then " and " else ", ") .. places[index] end
+				message ..= " Their land is in " .. text .. "."
 			end
 		end
 		toast(message)

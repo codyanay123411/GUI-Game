@@ -46,7 +46,7 @@ local function resolve(): any
 	return Resolver.Person(State, map.territories, shown, player.UserId, gui():GetAttribute("MatchEnded") == true, workspace:GetServerTimeNow(), map)
 end
 local function landOf(rulerId: string): string?
-	for _, row in State.travel.rulers or {} do if row.rulerId == rulerId and row.provinceId then return row.provinceId end end
+	for _, row in State.travel.rulers or {} do if row.rulerId == rulerId and (row.provinceId or "") ~= "" then return row.provinceId end end
 	for _, t in State.territory.territories or {} do if t.ownerRulerId == rulerId then return t.territoryId end end
 	return nil
 end
@@ -72,6 +72,12 @@ local function begin(kind: string, id: any)
 	return token
 end
 
+-- With fog, whether we know all the land of this ruler's realm: ours, and our allies'.
+local function knowsAll(context: any): boolean
+	if State.territory.fog ~= true then return true end
+	return table.find(State.territory.realms or {}, context.holder.rootRulerId or context.holder.rulerId) ~= nil
+end
+
 local function facts(context: any): ({ string }, any, any)
 	local holder, notes = context.holder, {}
 	local lord, subject = nil, nil
@@ -89,12 +95,15 @@ local function facts(context: any): ({ string }, any, any)
 			local r = context.rulers[t.ownerRulerId]
 			if r and (r.rootRulerId or r.rulerId) == (holder.rootRulerId or holder.rulerId) then realm += 1; thirds += RulerWeight.Thirds(r) end
 		end
-		local line = own .. (if own == 1 then " province" else " provinces")
+		local whole = knowsAll(context)
+		local line = own .. (if own == 1 then " province" else " provinces") .. (if whole then "" else " in sight")
+		if not whole then realm = own; thirds = own * 3 end
+		if holder.unknown then line = "Out of sight. Land and rank unknown." end
 		-- A vassal's land counts for the ruler at the top, so only that ruler has a realm.
 		if realm ~= own and holder.liegeId == nil then line ..= " · realm " .. realm end
 		if thirds < realm * 3 and holder.liegeId == nil then line ..= " (counts as " .. RulerWeight.Text(RulerWeight.FromThirds(thirds)) .. ")" end
 		local liege = context.rulers[holder.liegeId]
-		if liege then line ..= " · serves " .. liege.displayName end
+		if liege and not holder.unknown then line ..= " · serves " .. liege.displayName end
 		table.insert(notes, line)
 	end
 	if subject then

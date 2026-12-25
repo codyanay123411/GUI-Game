@@ -498,6 +498,7 @@ function MilitaryController.Start()
 		-- The title already names the land.
 		if not war.helping then table.remove(lines) end
 		if war.targetKind == "Unclaimed" then table.insert(lines, "Defenders: " .. tostring(war.neutralDefenders) .. " militia")
+		elseif war.targetKind == "Unknown" then table.insert(lines, "Defenders: unknown")
 		elseif war.role == "Attacker" and war.phase ~= "present" then table.insert(lines, string.format("Defenders: at least %d", war.minimumDefenders or MilitaryConfig.MinimumDefenders)) end
 		if war.role == "Defender" and war.ownCastleSupport and (war.ownCastleSupport > 0 or (war.ownCastleStrength or 0) > 0) then
 			table.insert(lines, if war.ownCastleStrength

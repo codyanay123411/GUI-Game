@@ -9,6 +9,7 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local TravelConfig = require(ReplicatedStorage.Shared.Config.TravelConfig)
 local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
 local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
+local Fog = require(script.Parent.MapFog)
 local Look = require(script.Parent.ScreenLook)
 local State = require(script.Parent.MapContextState)
 local Crests = {}
@@ -108,7 +109,10 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 		countdown.Visible = false
 		for _, row in State.figures do
 			local ruler = rulers[row.rulerId]
-			if not ruler then continue end
+			-- Comes and goes with its figure.
+			local share = Fog.FigureShare(row.id)
+			if not ruler or share <= 0 then continue end
+			if share < 1 then traveling = true end
 			shown[row.id] = true
 			local army = row.army == true
 			local view = viewFor(row.id, army)
@@ -140,6 +144,10 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 					view.mark.BackgroundColor3 = badge.BackgroundColor3; view.mark.ZIndex = badge.ZIndex
 				end
 			end
+			badge.BackgroundTransparency = 1 - share; badge.TextTransparency = 1 - share
+			badge.TextStrokeTransparency = 1 - 0.65 * share; view.stroke.Transparency = 1 - share
+			if view.crown and share < 0.5 then view.crown.Visible = false end
+			if view.mark and share < 0.5 then view.mark.Visible = false end
 			view.stroke.Thickness = if mine then 2 else 1
 			view.stroke.Color = if mine then Theme.Colors.accentGold else Theme.Colors.textPrimary
 			local head, moving = riderHead(row.id)
@@ -155,7 +163,7 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 				badge.Visible = point ~= nil
 				if point then
 					badge.Position = UDim2.fromOffset(point.X, point.Y)
-					if mine and not army then
+					if mine and not army and row.trip.arrivesAt then
 						countdown.Text = string.format(" %ds ", math.max(0, math.ceil(row.trip.arrivesAt - now)))
 						countdown.Size = UDim2.fromOffset(0, countdown.TextSize + 2)
 						-- Beside the crest when a rider is under it.

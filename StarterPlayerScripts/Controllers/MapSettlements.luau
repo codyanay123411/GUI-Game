@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 local Looks = require(ReplicatedStorage.Shared.Config.SettlementLooks)
 local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
-local Land = require(script.Parent.MapLand)
+local Fog = require(script.Parent.MapFog)
 local Stage = require(script.Parent.MapStage)
 local State = require(script.Parent.MapContextState)
 local Scope = require(script.Parent.MapScope)
@@ -21,10 +21,12 @@ local YARD_EDGE, COURTYARD = 2.5, 9
 
 type Building = {
 	folder: Folder, look: string, level: number,
+	-- In the fog it is gone, whatever this device still remembers of it: whether it shows, and how far it has faded in.
+	shown: boolean, share: number, spot: Shape.Spot, court: boolean,
 	parts: { [string]: MeshPart }, cloths: { MeshPart }, poles: { MeshPart }, smoke: { ParticleEmitter },
 }
 
-function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Scope.Scope)
+function Settlements.Start(map: any, land: Shape.Land, folder: Folder, setYard: (Shape.Spot, (number, number) -> boolean) -> (), scope: Scope.Scope)
 	local api = { Layer = Instance.new("Folder") }
 	api.Layer.Name = "Settlements"
 	local kit = ReplicatedStorage:WaitForChild("MapSettlements", 10)
@@ -74,7 +76,7 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Sc
 			table.insert(floors, { at = place.goal, x = place.size.X / 2 + YARD_EDGE, z = place.size.Z / 2 + YARD_EDGE })
 		end
 		local middle = Shape.ToWorld(land, spot.x, spot.y)
-		Land.SetYard(land, spot, function(x, z)
+		setYard(spot, function(x, z)
 			if court and (x - middle.X) ^ 2 + (z - middle.Z) ^ 2 < (COURTYARD * spot.scale) ^ 2 then return true end
 			for _, floor in floors do
 				local from = floor.at:PointToObjectSpace(Vector3.new(x, floor.at.Y, z))
@@ -91,6 +93,14 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Sc
 		for _, part in building.parts do rising[part] = nil; sails[part] = nil; places[part] = nil end
 		building.folder:Destroy()
 		buildings[key] = nil
+	end
+
+	-- How much of it shows.
+	local function veil(building: Building)
+		local clear = 1 - building.share
+		for _, part in building.parts do part.LocalTransparencyModifier = clear end
+		for _, smoke in building.smoke do smoke.Enabled = building.share > 0.5 and Theme.Presentation.AnimationsEnabled end
+		building.folder.Parent = if building.share > 0 then api.Layer else nil
 	end
 
 	local function sizeSmoke(smoke: ParticleEmitter, scale: number, tall: number)
@@ -116,6 +126,8 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Sc
 		return smoke
 	end
 
+	-- Provinces that were in view the last time buildings changed.
+	local open: { [string]: boolean } = {}
 	local function build(id: string, kind: string, wanted: number, damaged: boolean, ruin: boolean)
 		local key = id .. "|" .. kind
 		if wanted <= 0 and not ruin then drop(key); return end
@@ -130,9 +142,11 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Sc
 			folder.Name = id .. "_" .. kind
 			folder:SetAttribute("Territory", id); folder:SetAttribute("Kind", kind)
 		end
-		-- A new level rises out of the ground. Nothing rises for what already stood when you arrived.
-		local grew = known and not ruin and wanted > (if old then old.level else 0) and api.Stand() and Theme.Presentation.AnimationsEnabled
-		local made: Building = { folder = folder, look = look, level = if ruin then 0 else wanted, parts = {}, cloths = {}, poles = {}, smoke = {} }
+		-- A new level rises out of the ground. Nothing rises for what already stood when you arrived, or first saw the place.
+		local shown = if old then old.shown else Fog.Shown(spot.x, spot.y, false) and (not known or open[id] == true)
+		local grew = known and shown and not ruin and wanted > (if old then old.level else 0) and api.Stand() and Theme.Presentation.AnimationsEnabled
+		local made: Building = { folder = folder, look = look, level = if ruin then 0 else wanted, parts = {}, cloths = {}, poles = {}, smoke = {},
+			shown = shown, share = if old then old.share elseif shown then 1 else 0, spot = spot, court = kind == "Castle" }
 		local base = CFrame.new(Shape.ToWorld(land, spot.x, spot.y) - Vector3.new(0, 0.3, 0))
 		local function put(mesh: string, root: CFrame, size: number, name: string): MeshPart
 			local part = if old then old.parts[name] else nil
@@ -185,9 +199,9 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Sc
 			for _, part in old.parts do rising[part] = nil; sails[part] = nil; places[part] = nil; part:Destroy() end
 		end
 		buildings[key] = made
-		yard(spot, made, kind == "Castle")
+		if shown then yard(spot, made, made.court) end
 		fly(id, made)
-		if not folder.Parent then folder.Parent = api.Layer end
+		veil(made)
 	end
 
 	local function refresh()
@@ -202,13 +216,15 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Sc
 			end
 		end
 		known = #(State.buildings.provinces or {}) > 0
+		table.clear(open)
+		for id in rows do open[id] = true end
 	end
 	scope.Connect(State.Changed.Event, function(system)
 		if system == "buildings" or system == "match" then refresh() end
 	end)
 	scope.Connect(Theme.PresentationChanged.Event, function()
 		for _, building in buildings do
-			for _, smoke in building.smoke do smoke.Enabled = Theme.Presentation.AnimationsEnabled end
+			veil(building)
 		end
 	end)
 
@@ -226,7 +242,24 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Sc
 
 	local moving: RBXScriptConnection? = nil
 	local parts: { BasePart }, frames: { CFrame } = {}, {}
-	local function step()
+	local sinceLook = 0
+	local function step(dt: number)
+		sinceLook += dt
+		local look = sinceLook > 0.1
+		if look then sinceLook = 0 end
+		for _, building in buildings do
+			if look then
+				local shown = Fog.Shown(building.spot.x, building.spot.y, building.shown)
+				if shown ~= building.shown then
+					building.shown = shown
+					-- The bare earth would give it away, so the grass grows back with the fog.
+					yard(building.spot, if shown then building else nil, shown and building.court)
+				end
+			end
+			local share = Fog.Fade(building.share, building.shown, dt)
+			if share ~= building.share then building.share = share; veil(building) end
+		end
+		if not api.Stand() then return end
 		local now, animated = os.clock(), Theme.Presentation.AnimationsEnabled
 		table.clear(parts); table.clear(frames)
 		for part, rise in rising do
@@ -253,10 +286,13 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Sc
 	local function show()
 		local on = api.Stand()
 		api.Layer.Parent = if on then folder else nil
-		if on and not moving then
+		-- The fog moves over them from far out too.
+		if active and not moving then
 			moving = RunService.PreRender:Connect(step)
-		elseif not on and moving then
+		elseif not active and moving then
 			moving:Disconnect(); moving = nil
+		end
+		if not on then
 			for part, rise in rising do part.CFrame = Stage.At(rise.goal) end
 			table.clear(rising)
 		end

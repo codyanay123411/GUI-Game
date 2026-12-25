@@ -30,9 +30,12 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	-- For a person's card: the same questions about one ruler, wherever they are.
 	holder = if personId then rulers[personId] else province and rulers[province.ownerRulerId]
 	local root = holder and rulers[holder.rootRulerId or holder.rulerId]
+	-- Land in the fog: nobody told us who holds it. The server says only whether an attack is possible (`probe`).
+	local hidden = not personId and province ~= nil and province.hidden == true
+	local probe = if hidden and state.probe and state.probe.targetId == territoryId then state.probe else nil
 	local localRoot = me and (me.rootRulerId or me.rulerId)
 	local targetRoot = holder and (holder.rootRulerId or holder.rulerId)
-	local relation = if not holder then "Unclaimed" elseif not me then "Public realm"
+	local relation = if hidden then "Out of sight" elseif not holder then "Unclaimed" elseif not me then "Public realm"
 		elseif holder.rulerId == me.rulerId then "Your personal holding"
 		elseif holder.liegeId == me.rulerId then "Your direct subject"
 		elseif me.liegeId == holder.rulerId then "Your liege"
@@ -93,7 +96,8 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		reason = if peaceEndsAt > 0 then string.format("Peace here ends in %s.", LandPurchasePolicy.Clock(peaceEndsAt - now))
 			elseif peace == "Alliance" then "Alliance blocks war" else "Non-Aggression Pact blocks war"
 	elseif contested then reason = "Province is already contested"
-	elseif not holder and (typeof(province.neutralDefense) ~= "table" or typeof(province.neutralDefense.current) ~= "number") then reason = "Waiting for militia state" end
+	elseif probe and not probe.canAttack and not probe.bySea then reason = "You can't attack here."
+	elseif not hidden and not holder and (typeof(province.neutralDefense) ~= "table" or typeof(province.neutralDefense.current) ~= "number") then reason = "Waiting for militia state" end
 	if not reason then
 		for _, c in state.warfare.cooldowns or {} do
 			if c.territoryId == territoryId and (tonumber(c.endsAt) or 0) > now then reason = "Post-war cooldown" end
@@ -266,7 +270,7 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		table.insert(actions, { id = "Lord", label = "Appoint lord", ready = here and lordReason == nil })
 		if #playerVassals > 0 then table.insert(actions, { id = "Grant", label = "Give land", ready = lordReason == nil }) end
 	end
-	return { territoryId = territoryId, definition = target, province = province, holder = holder, root = root,
+	return { territoryId = territoryId, definition = target, province = province, hidden = hidden, probed = probe ~= nil, holder = holder, root = root,
 		me = me, relation = relation, actions = actions, communication = communication, diplomacy = diplomacy,
 		war = war, helping = helping, warReason = reason, canDeclare = reason == nil and not betrayal, canBetray = reason == nil and betrayal == true, personalLands = personal, rulers = rulers,
 		diplomacyAllowed = me ~= nil and (me.independent or capabilities.diplomacy) and not ended,
@@ -305,6 +309,11 @@ function Resolver.CardActions(context: any): ({ CardAction }, string?)
 		return list, nil
 	end
 	local attack = if has.Naval and not has.War then "Naval" elseif has.Betrayal then "Betrayal" elseif has.War then "War" else nil
+	if context.hidden then
+		if has.Battle then return list, nil end
+		if context.probed and (has.War or has.Naval) then add(if has.War then "War" else "Naval", if has.War then "Attack" else "Sail", "Attack", true) end
+		return list, nil
+	end
 	if has.Go then add("Go", "Go", "Go there", not has.Battle) end
 	if has.Buy then add("Buy", if context.purchase.takeBack then "Back" else "Coin", has.Buy.label:gsub(" land$", ""), false, not has.Buy.ready) end
 	if has.Buy and not has.Buy.ready then note = context.purchase.reason end
@@ -352,6 +361,7 @@ end
 -- Who holds it and what they are to you, on one line. Ties are named only when there are any.
 function Resolver.HolderText(context: any): string
 	local holder, relation = context.holder, context.relation
+	if context.hidden then return "Out of sight" .. (if context.region then " · " .. context.region.definition.displayName else "") end
 	local text = if not holder or (context.me and holder.rulerId == context.me.rulerId) then Resolver.ShortRelation(relation)
 		elseif relation == "Unrelated ruler" or relation == "AI ruler" or relation == "Public realm" then holder.displayName
 		else holder.displayName .. " · " .. Resolver.ShortRelation(relation)

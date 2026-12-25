@@ -138,11 +138,13 @@ function People.Start()
 				text ..= " · realm " .. whole[id]
 				if thirds[id] < whole[id] * 3 then text ..= " (counts " .. RulerWeight.Text(RulerWeight.FromThirds(thirds[id])) .. ")" end
 			end
+			local stranger = State.territory.fog == true and not table.find(State.territory.realms or {}, root)
+			if stranger then text = if ruler.unknown then "Unknown" else lands .. (if lands == 1 then " province in sight" else " provinces in sight") end
 			table.insert(parts, text)
 			local account = if ruler.userId then Players:GetPlayerByUserId(tonumber(ruler.userId) or 0) else nil
 			if account and account.Name ~= ruler.displayName then table.insert(parts, "@" .. account.Name) end
 			table.insert(if near then top else rest, { id = id, name = RankRules.FullName(ruler), sub = table.concat(parts, " · "), color = Map.ColorOf(id), mine = mine, alert = alert,
-				rank = rank, size = whole[root] or 0, root = root, lands = lands,
+				rank = rank, size = if ruler.unknown then -1 else whole[root] or 0, root = root, lands = lands,
 				press = function() if mine then Strategy.OpenSystem("Titles") else Person.Show(id) end end })
 		end
 		table.sort(top, function(a, b) if a.rank ~= b.rank then return a.rank < b.rank end; return if a.lands == b.lands then a.name < b.name else a.lands > b.lands end)

@@ -19,6 +19,7 @@ local MapGeometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local State = require(script.Parent.MapContextState)
 local CornerMap = require(script.Parent.CornerMap)
+local Fog = require(script.Parent.MapFog)
 local Scope = require(script.Parent.MapScope)
 local RunService = game:GetService("RunService")
 
@@ -37,6 +38,7 @@ end
 
 local SELECT_COLOR = Color3.fromRGB(255, 214, 64)
 local REGION_COLOR = Color3.fromRGB(236, 240, 245)
+local FOG_NAME = Color3.fromRGB(176, 180, 184)
 local SEA_COLOR = Color3.fromRGB(22, 61, 78)
 
 local started = false
@@ -105,6 +107,8 @@ function TerritoryMapController.Start()
 	local mapDef: any = nil
 	local byId: { [string]: any } = {}
 	local ownership: { [string]: string } = {}
+	-- Land in the fog: its name is small and grey, and nothing else about it is known.
+	local hidden: { [string]: boolean } = {}
 	local colorIndex: { [string]: number } = {}
 	local hierarchyById: { [string]: any } = {}
 	local selectedId: string? = nil
@@ -146,6 +150,8 @@ function TerritoryMapController.Start()
 	end
 
 	local function ownerColor(ownerId: string): Color3
+		local ruler = hierarchyById[ownerId]
+		if ruler and ruler.unknown then return FOG_NAME end
 		local idx = colorIndex[ownerId]
 		if typeof(idx) == "number" then
 			return RealmColors.ByIndex(idx)
@@ -201,6 +207,8 @@ function TerritoryMapController.Start()
 			local middle = middles[t.id]
 			local point, inFront = view.ToScreen(middle.x, middle.y)
 			local px, py = point.X, point.Y
+			local base, applied = base, applied
+			if hidden[t.id] then base = math.min(base, 10); applied = Theme.AppliedTextSize(base) end
 			local width = nameWidth(label, applied)
 			local visible, offset = false, 0
 			if inFront and Theme.Presentation.ProvinceLabelsEnabled and (width <= landWidth(t) * 1.35 or selectedId == t.id) then
@@ -218,7 +226,7 @@ function TerritoryMapController.Start()
 			label.Position = UDim2.fromOffset(px, py + mapTop + offset)
 			-- Over 3D land the name needs its own plate to stay readable.
 			label.Size = if view.IsLand then UDim2.fromOffset(width + 10, applied + 5) else UDim2.fromOffset(width + 4, 24)
-			label.BackgroundTransparency = if view.IsLand then 0.3 else 1
+			label.BackgroundTransparency = if not view.IsLand then 1 elseif hidden[t.id] then 0.65 else 0.3
 			label.TextSize = base
 			label.Visible = visible
 		end
@@ -268,6 +276,7 @@ function TerritoryMapController.Start()
 	local function openMap()
 		mapDef = MapCatalog.Current()
 		land = nil
+		Fog.Open(mapDef, scope)
 		table.clear(byId); table.clear(provinceLabels); table.clear(middles)
 		for _, t in mapDef.territories do
 			byId[t.id] = t
@@ -327,7 +336,8 @@ function TerritoryMapController.Start()
 				rim = borderColor(ownerId)
 				if view.IsLand then nameColor = RealmColors.Readable(colorIndex[rootId] or 1):Lerp(Color3.new(1, 1, 1), 0.35) end
 			end
-			looks[t.id] = { fill = fill, rim = rim, held = held, holder = ownerId, realm = realm, lit = if lit then lit[t.id] == true else nil }
+			if hidden[t.id] then nameColor = FOG_NAME end
+			looks[t.id] = { hidden = hidden[t.id] == true, fill = fill, rim = rim, held = held, holder = ownerId, realm = realm, lit = if lit then lit[t.id] == true else nil }
 			provinceLabels[t.id].TextColor3 = nameColor
 		end
 		cornerMap.Colorize(looks)
@@ -363,10 +373,11 @@ function TerritoryMapController.Start()
 	TerritoryMapController.SelectionChanged.Event:Connect(redraw)
 
 	local function applyTerritoryState(data: any)
-		ownership = {}
+		ownership = {}; hidden = {}
 		if typeof(data.territories) == "table" then
 			for _, row in data.territories do
 				if typeof(row.territoryId) == "string" then
+					hidden[row.territoryId] = if row.hidden == true then true else nil
 					ownership[row.territoryId] = if row.hasOwner == true then (tostring(row.ownerRulerId)) else ""
 				end
 			end
@@ -724,7 +735,7 @@ function TerritoryMapController.Start()
 	workspace:GetAttributeChangedSignal("FlatMap"):Connect(prepare)
 	task.spawn(prepare)
 	MatchIntent.OnChanged(function()
-		selectedId = nil;ownership = {};hierarchyById = {};colorIndex = {}
+		selectedId = nil;ownership = {};hidden = {};hierarchyById = {};colorIndex = {}
 		gui.PresentationState.SelectedTerritoryId.Value = ""
 		dragging = false;dragStart = nil;colorize()
 	end)

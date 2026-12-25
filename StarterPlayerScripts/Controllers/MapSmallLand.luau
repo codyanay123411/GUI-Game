@@ -3,6 +3,7 @@
 -- so the ground is plates that follow the same heights. Built only on a device that needs it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
+local FogGround = require(script.Parent.MapFogGround)
 local Stage = require(script.Parent.MapStage)
 local Small = {}
 
@@ -19,10 +20,15 @@ local SEA_TILE_DRAWN, SEA_TILES = 132, 6
 -- How far drawn ground stands above its worked-out height, like terrain does.
 local RISE = 2
 
--- Returns what paints a province.
-function Small.Build(land: Shape.Land, meadows: { Color3 }, scenery: Folder, folder: Folder, pause: () -> ()): (number, Color3) -> ()
+-- Returns what paints a province, and what darkens land in the fog. `bares` are the colors of land in the fog, and `fog` says
+-- how much shows; here each plate blends smoothly.
+function Small.Build(land: Shape.Land, meadows: { Color3 }, bares: { Color3 }, fog: any, scenery: Folder, folder: Folder, pause: () -> ()): ((number, Color3) -> (), (number) -> ())
 	local columns, rows = land.columns, land.rows
-	local plates: { { BasePart } } = {}
+	type Plate = { part: BasePart, kind: number, x: number, y: number, share: number }
+	local plates: { { Plate } } = {}
+	local colors = table.clone(meadows)
+	-- By the block of the fog they lie in.
+	local inBlock: { [number]: { Plate } } = {}
 	for index in meadows do plates[index] = {} end
 	local layer = Instance.new("Folder")
 	layer.Name = "SmallLand"
@@ -48,7 +54,15 @@ function Small.Build(land: Shape.Land, meadows: { Color3 }, scenery: Folder, fol
 		local part = block("Ground", if kind == SAND then Color3.fromRGB(176, 160, 122) else meadows[kind], if kind == SAND then Enum.Material.Sand else Enum.Material.Grass,
 			Vector3.new(cells * CELL * math.sqrt(1 + x * x) + 0.4, THICK, cells * CELL * math.sqrt(1 + z * z) + 0.4),
 			CFrame.fromMatrix(middle - up * THICK / 2, Vector3.new(1, x, 0).Unit, up))
-		if kind ~= SAND then table.insert(plates[kind], part) end
+		if kind ~= SAND then
+			local x, y = land.left + (column + cells / 2) * Shape.CellUnits, land.top + (row + cells / 2) * Shape.CellUnits
+			local item = { part = part, kind = kind, x = x, y = y, share = 1 }
+			table.insert(plates[kind], item)
+			local block = fog.BlockAt(x, y)
+			local list = inBlock[block]
+			if not list then list = {}; inBlock[block] = list end
+			table.insert(list, item)
+		end
 		made += 1
 		if made % 100 == 0 then pause() end
 	end
@@ -141,8 +155,26 @@ function Small.Build(land: Shape.Land, meadows: { Color3 }, scenery: Folder, fol
 	end
 	layer.Parent = folder
 
+	local shaded = table.clone(bares)
+	fog.Add(function(index: number, block: FogGround.Block, shares: { number }?, all: number)
+		for _, item in inBlock[index] or {} do
+			-- In steps, so a plate is only touched when it looks different.
+			local share = if fog.Lit[item.kind] then 1 else math.round(fog.ShareAt(block, shares, all, item.x, item.y) * 12) / 12
+			if share == item.share then continue end
+			item.share = share
+			item.part.Color = shaded[item.kind]:Lerp(colors[item.kind], share)
+		end
+	end)
 	return function(index: number, color: Color3)
-		for _, part in plates[index] do part.Color = color end
+		colors[index] = color
+		for _, item in plates[index] do
+			if item.share > 0 then item.part.Color = shaded[index]:Lerp(color, item.share) end
+		end
+	end, function(shade: number)
+		for index, color in bares do
+			shaded[index] = color:Lerp(Color3.new(0, 0, 0), shade)
+			for _, item in plates[index] do if item.share < 1 then item.part.Color = shaded[index]:Lerp(colors[index], item.share) end end
+		end
 	end
 end
 

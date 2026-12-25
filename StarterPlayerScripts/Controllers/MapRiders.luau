@@ -11,6 +11,7 @@ local Tracks = require(ReplicatedStorage.Shared.Util.MapTracks)
 local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
 local State = require(script.Parent.MapContextState)
 local Armies = require(script.Parent.MapArmies)
+local Fog = require(script.Parent.MapFog)
 local Stage = require(script.Parent.MapStage)
 local Riders = {}
 
@@ -55,7 +56,7 @@ local SHIP: { Piece } = {
 -- When each leg lands in a gallop.
 local BEATS = { BackL = 0, BackR = 0.6, FrontL = 2.9, FrontR = 3.6 }
 
-type Figure = { folder: Folder, items: { { part: MeshPart, piece: Piece, size: Vector3 } }, scale: number, color: Color3? }
+type Figure = { folder: Folder, items: { { part: MeshPart, piece: Piece, size: Vector3 } }, scale: number, color: Color3?, clear: number }
 type Rider = {
 	isLord: boolean, rider: Figure, ship: Figure?, sailing: boolean, fresh: boolean, moving: boolean,
 	-- `base` is where the server has them, `on` the same place on the track, `off` the few steps beside it.
@@ -110,9 +111,13 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			part.Parent = made
 			table.insert(items, { part = part, piece = piece, size = part.Size })
 		end
-		return { folder = made, items = items, scale = 0, color = nil }
+		return { folder = made, items = items, scale = 0, color = nil, clear = 0 }
 	end
-	local function dress(item: Figure, scale: number, color: Color3)
+	local function dress(item: Figure, scale: number, color: Color3, clear: number)
+		if item.clear ~= clear then
+			item.clear = clear
+			for _, entry in item.items do entry.part.LocalTransparencyModifier = clear end
+		end
 		if item.scale ~= scale then
 			item.scale = scale
 			for _, entry in item.items do entry.part.Size = Stage.Size(entry.size * scale) end
@@ -287,10 +292,11 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 					rider.leg = leg
 					rider.track = if stop.sea then nil else Tracks.For(land.tracks, row.trip.points[math.max(1, index - 1)], stop)
 					for ahead = math.max(2, index), #row.trip.points do
-						if row.trip.points[ahead].sea then laneFor(row.trip.points[ahead - 1], row.trip.points[ahead]) end
+						if row.trip.points[ahead].sea and not row.trip.points[ahead].open then laneFor(row.trip.points[ahead - 1], row.trip.points[ahead]) end
 					end
 				end
-				if stop.sea and not rider.track and index > 1 then rider.track = laneFor(row.trip.points[index - 1], stop) end
+				-- Only a piece of a stranger's crossing is known, so it has no lane.
+				if stop.sea and not stop.open and not rider.track and index > 1 then rider.track = laneFor(row.trip.points[index - 1], stop) end
 			else
 				rider.leg = ""; rider.track = nil
 				local center = centers[row.provinceId]
@@ -366,12 +372,14 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			rider.gait = if animated then rider.gait + (math.clamp(speed / 14, 0, 1) - rider.gait) * (1 - math.exp(-dt * 9)) else 0
 			rider.phase = (rider.phase + dt * 2 * math.pi * math.min(2.6, speed * Shape.StudsPerUnit / (5.2 * scale))) % (200 * math.pi)
 
+			-- Out of sight, or still fading in or out.
+			local share = Fog.FigureShare(id)
 			local size = if row.army then row.size else row.leads
 			if columns and size and not sailing then
 				marching[id] = true; rider.marching = true
 				local columnScale = RIDER_SCALE
 				columns.March(id, size, { x = x, y = y, yaw = rider.yaw, scale = columnScale, led = not row.army, fresh = appeared, speed = speed, gait = rider.gait,
-					color = colorOf(row.rulerId), trip = row.trip, elapsed = if row.trip then at - row.trip.startedAt else 0, at = at, dt = dt, animated = animated, hidden = hidden }, parts, frames)
+					color = colorOf(row.rulerId), trip = row.trip, elapsed = if row.trip then at - row.trip.startedAt else 0, at = at, dt = dt, animated = animated, hidden = hidden or share <= 0, share = share }, parts, frames)
 				if row.army then
 					rider.head = ground + Vector3.new(0, Armies.Top * columnScale, 0)
 					for _, own in { rider.rider, rider.ship } do if own.folder.Parent then own.folder.Parent = nil end end
@@ -384,12 +392,12 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			local other = if sailing then rider.rider else rider.ship
 			if other and other.folder.Parent then other.folder.Parent = nil end
 			local current = shown :: Figure
-			if hidden or not seen(rider.head) then
+			if hidden or share <= 0 or not seen(rider.head) then
 				-- Nothing moves off screen, so nothing may be left standing in the wrong place either.
 				if current.folder.Parent then current.folder.Parent = nil end
 				continue
 			end
-			dress(current, scale, colorOf(row.rulerId))
+			dress(current, scale, colorOf(row.rulerId), 1 - share)
 			if not current.folder.Parent then current.folder.Parent = layer end
 			local facing = CFrame.new(ground) * CFrame.Angles(0, rider.yaw, 0)
 			if sailing then

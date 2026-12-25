@@ -32,6 +32,8 @@ function State.Start()
 		State.military = { wars = {} };State.permissions = { self = {}, subjects = {} }
 		State.communications = { contexts = {}, contacts = {} };State.lords = { lords = {} };State.grants = { requests = {} }
 		State.travel = { rulers = {} };State.figures = {};State.votes = { votes = {} };State.purchases = {}
+		-- What the server last said about attacking the land that is picked.
+		State.probe = nil
 		State.Changed:Fire("match", "Reset")
 	end)
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")

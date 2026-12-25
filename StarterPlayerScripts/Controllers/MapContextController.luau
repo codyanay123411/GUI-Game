@@ -272,6 +272,8 @@ function Controller.Start()
 		context = resolve()
 		if not priority() and (context or gui:GetAttribute("SelectedSystem") == "Military") then Strategy.OpenSystem("Map") end
 		if not context or priority() then card.Hide(); return end
+		-- Only the server knows whether land in the fog can be attacked.
+		if context.hidden and not context.probed then askPlan() end
 		local actions, why = Resolver.CardActions(context)
 		local held = context.holder
 		card.Show({
@@ -286,6 +288,7 @@ function Controller.Start()
 	end
 	-- Starts at enough to beat what everyone can see, never less than a quarter.
 	local function firstPercent(): number
+		if context.hidden then return 50 end
 		local militia = context.province and context.province.neutralDefense
 		local known = if context.holder then MilitaryCombat.MinimumDefenders(context.holder) elseif typeof(militia) == "table" then tonumber(militia.current) or 0 else 0
 		for _, stop in CommitmentPolicy.Stops do
@@ -428,7 +431,7 @@ function Controller.Start()
 			elseif mode == "Lord" then "Appoint a lord in " .. place
 			elseif mode == "Grant" then "Give " .. place
 			elseif mode == "Buy" then (if context.purchase and context.purchase.takeBack then "Take back " else "Buy ") .. place
-			elseif mode == "War" then (if holder then "Attack " else "Conquer ") .. place
+			elseif mode == "War" then (if holder or context.hidden then "Attack " else "Conquer ") .. place
 			elseif mode == "Naval" then "Attack " .. place .. " by sea"
 			elseif mode == "Betrayal" then "Betray your liege"
 			else place
@@ -443,7 +446,8 @@ function Controller.Start()
 		local likelyLoss = if holder and preview <= minimum then "Probably too few to win." else nil
 		-- The same three facts open every attack: who, what defends it, what you have.
 		local function attackFacts()
-			if holder then
+			if context.hidden then table.insert(lines, { "Ruled by", "Unknown" }); table.insert(lines, { "Defenders", "Unknown" })
+			elseif holder then
 				table.insert(lines, { "Ruled by", RankRules.FullName(holder) })
 				if root and root.rulerId ~= holder.rulerId then table.insert(lines, { "Defended by", root.displayName }) end
 				table.insert(lines, defenders)
@@ -773,6 +777,10 @@ function Controller.Start()
 					if realm ~= personal then table.insert(lines, { "Whole realm", tostring(realm) }) end
 				end
 				if not holder.isLord and not (holder.isAI and holder.independent) and thirds < realm * 3 then table.insert(lines, { "Counts toward winning as", RulerWeight.Text(RulerWeight.FromThirds(thirds)) }) end
+			elseif context.hidden then
+				table.insert(lines, "Out of sight. You see only bare land.")
+				table.insert(lines, { "Ruled by", "Unknown" })
+				table.insert(lines, { "Defenders", "Unknown" })
 			else
 				table.insert(lines, { "Ruled by", "Nobody" })
 				table.insert(lines, { "Defenders", militiaText .. " militia" })
@@ -820,13 +828,16 @@ function Controller.Start()
 		local ok, data = pcall(HttpService.JSONDecode, HttpService, payload)
 		if not ok or typeof(data) ~= "table" or data.targetId ~= selected then return end
 		plan = data
-		if attacking() then redraw() end
+		local was = State.probe
+		State.probe = data
+		if attacking() then redraw()
+		elseif not mode and card.IsOpen() and (not was or was.targetId ~= data.targetId or was.canAttack ~= data.canAttack or was.bySea ~= data.bySea) then showCard() end
 	end)
 	local function inPerson(): boolean return mode == "Build" or mode == "Lord" end
 	Ride.Changed.Event:Connect(function() if inPerson() then redraw() end end)
 	-- Ride times change as you move and as land changes hands.
 	task.spawn(function()
-		while task.wait(1) do if attacking() then askPlan() elseif mode == "Buy" or inPerson() then redraw() end end
+		while task.wait(1) do if attacking() or (not mode and context and context.hidden and card.IsOpen()) then askPlan() elseif mode == "Buy" or inPerson() then redraw() end end
 	end)
 	MatchIntent.ConnectPush(remotes:WaitForChild("BuildingsServerEvent") :: RemoteEvent, function(kind, payload)
 		if kind ~= "FarmResult" and kind ~= "BuildingResult" then return end
