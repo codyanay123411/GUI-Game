@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-24, when sent armies, the win screen proposal and the lobby brief were pushed to GitHub.
+Rewritten at the end of every task. Last rewritten 2026-12-24, after the docs were corrected from the Director's review of sent armies and the win screen.
 
 ## Where the game is
 
@@ -12,7 +12,9 @@ The newest game code on GitHub is sent armies (2026-12-24), the same as in Studi
 
 ## Waiting on Cody
 
-0. **Review what is on GitHub**: sent armies, the win screen proposal and the lobby brief. He approves and answers nothing until he has.
+0. **Two rules for sent armies that he was never asked about.** An army can't be sent while his ruler is in a battle, and it needs at least 50 troops. Keep or change each? No code changes until he says.
+0. **AGENTS.md wording**: the push rule, and a new rule that any change to AGENTS.md needs his yes. Not changed yet.
+0. **Sent armies and the win screen** are reviewed but not approved.
 0. **Sent armies** (ARMY-01), not tried yet. Pick land next to yours, press Conquer or Attack, choose at least 50 troops and press Send. Watch the march, the battle and the walk home; try Call back, and a sea attack.
 1. **What you tested.** On 2026-12-24 Cody said he has saved, published and "tested lots of things, so it's all good to go". He did not name the tests, so the checks below stay open until he says which ones passed.
 2. **The live checks**, any not done yet: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
@@ -46,6 +48,7 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 
 ## Known problems
 
+- Not tested: being refused an army during a battle, and a returning army that can't reach its ruler. Both were read in the code only.
 - Leading an army has no advantage over sending one until step 3 adds the +10%, except that you end up in the new province.
 - At the largest text size on a phone, "+100 away" runs off the end of the top bar.
 - The take-back notice to other players has only been seen by one Studio player.

@@ -377,7 +377,7 @@ There is no war between whole realms. Every attack is for one province and ends 
 
 **How an attack goes**
 
-1. You choose the target and your troops, then lead them or send them. The number is locked in for the march. Turning away, or calling a sent army back, frees them again.
+1. You choose the target and your troops, then lead them or send them. The number is locked in for the march. If you lead and turn away, they are free again at once. If you call a sent army back, they are free only when it reaches you.
 2. On arrival every check is repeated. If one fails, you stop in your nearest land and are told why.
 3. The battle begins at once. The defender can't refuse and is told immediately.
 4. The defender chooses troops (see Battles and armies). The attacker's are already chosen.
@@ -385,11 +385,13 @@ There is no war between whole realms. Every attack is for one province and ends 
 **Sent armies**
 
 - You can have one sent army out, plus yourself. It needs at least 50 troops.
-- It starts from where your ruler stands, or from your best port for a sea attack. You are free to do anything else.
+- It starts from where your ruler is, on the road too. For a sea attack it marches to your best port first. You are free to do anything else.
+- You can't send one while your ruler is in a battle or on a ship. Being in a battle means leading or helping an attack, or having sent troops to a defence. An army already out carries on if you enter a battle.
 - It can only go to land you can attack, never to your own.
-- **Call back** works on the road, not at sea.
+- **Call back** works on the road, not at sea. The army marches back to your ruler, and its troops can't be used until it arrives.
 - After the battle, won or lost, the survivors march to wherever your ruler is. They can't be used until they arrive. If you win, you get the province but stay where you are.
 - If the attack is no longer allowed when it arrives, it turns back.
+- If a returning army has no way to reach your ruler, or your ruler has nowhere to stand, it disbands. Its troops are free at once, wherever they were.
 - Others see its size group: I under 150 troops, II 150 to 399, III 400 to 799, IV 800 or more. Only you see the number.
 - AI rulers still lead their own attacks, with everything they have, at the same marching speed.
 
@@ -470,7 +472,7 @@ Owned land always gets the 40 seconds for its defenders to arrive, unless every 
 | Clear | 1.15 to under 1.50 | 15–20% | 35–40% |
 | Decisive | 1.50 or more | 10–15% | 40–50% |
 
-- Losses are a share of the troops sent, rounded down. Survivors return to the army when the battle ends.
+- Losses are a share of the troops sent, rounded down. Survivors are free when the battle ends, except a sent army's, who must march back first.
 - Castle strength and castle guards take no losses.
 - A defence with no troops, no local fighters and no castle loses without a fight and costs the attacker nothing. Only unclaimed land whose militia is at 0 can be like this.
 

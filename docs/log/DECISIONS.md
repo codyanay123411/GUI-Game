@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-24 — After the review: docs fixes only
+
+The Director:
+
+- AGENTS.md: "don't change it yet." He sees the old and new wording first.
+- "The win screen picture says "Earl". Use only our real ranks."
+- "Don't build or change any game code. I'm not approving sent armies or the win screen yet."
+
 ## 2026-12-24 — Push to GitHub before reporting
 
 The Director, after sent armies and the win screen proposal were reported to him but not pushed:
