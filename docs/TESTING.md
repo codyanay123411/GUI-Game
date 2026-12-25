@@ -51,6 +51,10 @@ One Roblox place holds everything. A public server is the lobby; each match is i
 
 Anything that touches the map is tried on the Vale **and** here: press Play, open Settings, pick Test map, start. After Play again, change the map and start once more.
 
+## Who is sent what
+
+After any change to what players are told, run the fog check: 2 or 3 Studio players, record every message each device gets, and compare it with a second calculation of what that player may know, written apart from `SightService`. Cases: the start, an army on the road, joining late, leaving and coming back, a new liege, an alliance starting and ending, betrayal, being beaten, no land, and the end of the match.
+
 ## Heavy tests
 
 On 2026-12-24 Studio closed by itself while the agent was testing. Since then:

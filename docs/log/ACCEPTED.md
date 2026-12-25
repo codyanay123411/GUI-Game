@@ -48,6 +48,7 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Built | Tested by the agent how | Record |
 | --- | --- | --- | --- |
+| Fog of war | 2026-12-25 | Solo on a computer and a simulated iPhone 14, both maps; 2 and 3 Studio players, with every message their devices got compared with a second calculation. A real phone: not possible | [Log](2026-12.md#2026-12-25-fog-of-war) |
 | The command bar and admin panel on a computer, and a recorder that can't stop a match | 2026-12-25 | Solo on a computer and a simulated iPhone 7 | [Log](2026-12.md#2026-12-25-the-command-bar-on-a-computer-and-a-safe-recorder) |
 | The touch-the-thing GUI, and the win screen in the war room (tried once alone, see above) | 2026-12-25 | Solo on simulated phones and a computer; 2 and 3 Studio players. A real phone: not possible | [Log](2026-12.md#2026-12-25-the-touch-the-thing-gui-and-the-win-screen-in-the-war-room) |
 | The map on weak phones, and the corner map | 2026-12-24 | Solo, simulated phones and computer. A real phone: not possible | [Log](2026-12.md#2026-12-24-the-map-on-weak-phones-the-corner-map-and-the-test-room) |

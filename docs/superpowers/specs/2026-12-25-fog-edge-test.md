@@ -57,4 +57,6 @@ Real pictures from a match in Studio, with fog on.
 | Weak-phone map, zoomed out: our work and drawing | 0.20 and 5.76 | 0.17 and 5.33 |
 | Weak-phone map, close: our work and drawing | 0.30 and 5.27 | 0.24 and 4.91 |
 
-The two close pictures were not in the same window size or over the same buildings, so the drawing numbers can only be compared roughly. While a ruler sailed and the camera followed, our work was 6.6 on average. The server needs about a quarter of a thousandth of a second to work out who sees what, 3.2 at worst, five times a second.
+The two close pictures were not in the same window size or over the same buildings, so the drawing numbers can only be compared roughly. While a ruler sailed and the camera followed, our work was 6.6 on average. The server needs about a quarter of a thousandth of a second to work out who sees what, 3.2 at worst, four times a second.
+
+**Fog on and off in the same match**, minutes apart, so everything else is equal: close, our work 0.35 with and 0.52 without, drawing 5.56 and 5.83. Zoomed out, the whole map without fog is 1,274 pieces to draw and 7.4; with fog the view stops at what you see, 509 pieces and 5.5. The graphics card reads anything from 1.2 to 3.9 for the same picture on this PC, so its numbers say little.

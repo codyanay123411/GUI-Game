@@ -1,6 +1,6 @@
 # Maps with 100 provinces or more
 
-Status: **steps 1 and 2 approved by Cody on 2026-12-24, to be done together with the fog edge test, after the GUI. Steps 3 to 5 wait "until I want a big map". Nothing is built.** "The Vale must look and play the same, just load faster."
+Status: **steps 1 and 2 approved by Cody on 2026-12-24, to be done together with the fog edge test, after the GUI. Steps 3 to 5 wait "until I want a big map". Steps 1 and 2 were built on 2026-12-25.** "The Vale must look and play the same, just load faster."
 
 **Cody's words:** "a map can have 39 provinces at most today. I want room for 100 or more someday. Before fog of war is built, find a way past that limit that also works with fog, the weak-phone map and the corner map." "Vale must look the same."
 

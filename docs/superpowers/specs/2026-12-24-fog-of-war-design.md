@@ -1,6 +1,6 @@
 # Fog of war
 
-Status: **approved by Cody on 2026-12-24, with the agent's pick for all 8 questions and the [additions](#added-by-cody) below. Nothing is built.** It comes after the war room, and starts with the edge test. Cody asked for a design that works the exact way he described. His words are in [the ruling](../../log/DECISIONS.md#2026-12-24--armies-accepted-the-weak-phone-map-the-corner-map-and-two-proposals).
+Status: **approved by Cody on 2026-12-24, with the agent's pick for all 8 questions and the [additions](#added-by-cody) below. Built on 2026-12-25**, on in every match, waiting for Cody's test. [What the agent chose while building](2026-12-25-devices-models-and-fog.md#choices-made-for-cody), [real pictures](2026-12-25-fog-edge-test.md#in-the-finished-game). It comes after the war room, and starts with the edge test. Cody asked for a design that works the exact way he described. His words are in [the ruling](../../log/DECISIONS.md#2026-12-24--armies-accepted-the-weak-phone-map-the-corner-map-and-two-proposals).
 
 The pictures are drawings made from real pictures of the game: the real map with everything, blended into the same view of the bare land. Distances are true to scale. Rulers and buildings were placed for the pictures. **My pick** marks what the agent suggests; you can change any of it.
 

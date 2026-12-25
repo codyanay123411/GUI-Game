@@ -116,13 +116,13 @@ Ticked when done, checked and pushed.
 - [x] 3.8 Screens and messages: the design's table, with the changes above
 - [x] 3.9 Allies, vassals, betrayal, sea, warnings, the end of the match
 - [x] 3.10 Cheating test with several players, every case in the message
-- [ ] 3.11 A full match at normal speed with AI rulers
-- [ ] 3.12 Speed and loading measured after
-- [ ] 3.13 Everything from before still works
+- [x] 3.11 A full match at normal speed with AI rulers
+- [x] 3.12 Speed and loading measured after (not measured with fog: the weak-phone map's loading time, and its speed while the map moves)
+- [x] 3.13 Everything from before still works: battles, an alliance offer, a council vote, buying land, the war room, the replay and Play again. Staff: fog off and on and four admin checks, called directly, not by clicking the panel or typing
 
 **Then**
-- [ ] 4.1 Roadmap, rules, architecture, status, log, open checks
-- [ ] 4.2 Report
+- [x] 4.1 Roadmap, rules, architecture, status, log, open checks
+- [x] 4.2 Report
 
 ## Choices made for Cody
 
