@@ -1,19 +1,21 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-24, after the soldiers were built into the game.
+Rewritten at the end of every task. Last rewritten 2026-12-24, after the army fixes.
 
 ## Where the game is
 
 A playable match from start to finish on one map (Vale, 32 provinces, 3 islands), on a 3D campaign map with a flat-map fallback. Built: a lobby with host, join, Play, invites and return; a waiting room with match settings; matches that end by land or by the clock; ranks and titles; vassals; AI lords and AI rulers; sending an army without your ruler; soldiers marching in columns; alliances; councils and votes; ruler travel; buildings; messages; reports and moderation; the admin panel; and a phone layout.
 
-The newest game code on GitHub is the soldiers (2026-12-24), the same as in Studio. Sent armies and their speeds are **accepted**. The soldiers are **built and tested by the agent; Cody has not seen them in the game.** Nothing from this is published. The 17 soldier models are in Studio only, so **Cody presses Ctrl+S to keep them.**
+The newest game code on GitHub is the army fixes (2026-12-24), the same as in Studio: armies about the size of a castle at every zoom, no dark ground, and soldiers shown on betrayals and rides to help an ally. From the pictures, Cody said "The armies work, but they need these fixes"; **the fixes are tested by the agent and he has not seen them yet.** Sent armies and their speeds are **accepted**. Whether any of this is saved or published is up to Cody: **he presses Ctrl+S to keep it.**
+
+The land and roads are as they were. Land still disappears on weak phones until Cody chooses about the zoom limit.
 
 **Cody's rule since 2026-12-24:** push finished work and proposals to GitHub before reporting them to him, so they can be reviewed.
 
 ## Waiting on Cody
 
-0. **Look at the soldiers** (ARMY-02): press Ctrl+S, then Play. Lead an attack and send an army, zoom in and out, and try one by sea. The war room starts after you have seen them.
-   **Decide about the missing map** (MAP-LOW-01, under Known problems): fix it before the war room, or after?
+0. **Look at the army fixes** (ARMY-02): press Ctrl+S, then Play. Lead an attack, zoom in and out, and try one by sea. The war room starts after you have seen them.
+   **Choose about the zoom limit and the corner map** (MAP-LOW-01): [pictures and choices](superpowers/specs/2026-12-24-zoom-limit-and-corner-map.md). The limit works but feels cramped. The agent suggests trying the map at half size.
    **On a real phone, after publishing** (ARMY-03): many armies close together, zoomed in and out.
 1. **What you tested.** On 2026-12-24 Cody said he has saved, published and "tested lots of things, so it's all good to go". He did not name the tests, so the checks below stay open until he says which ones passed.
 2. **The live checks**, any not done yet: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
@@ -35,8 +37,8 @@ What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.m
 
 All of it is the roadmap's "Now".
 
-1. Cody looks at the soldiers in the game; fix anything he finds.
-2. The map that disappears on weak phones.
+1. Cody looks at the army fixes; fix anything he finds.
+2. The zoom limit he chooses, with the flat map for Recenter and the waiting room. Then the corner map, if he says yes.
 3. The war room, approved: first a plain test room, to measure loading and phone speed. Then the waiting room moves in, and the win screen is added to the same room. Cody sees each step before the next.
 4. Cody names what he tested on the published game. Then beta testers.
 
@@ -51,7 +53,8 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 ## Known problems
 
 - On a phone, "+700 in battle" runs off the end of the top bar at normal text size, and "+100 away" at the largest.
-- **On weak phones, land disappears when you zoom out** (MAP-LOW-01). Seen in Studio at the lowest graphics setting. It was there before the soldiers and is not fixed. It may also be why the map once showed only blue sea.
+- **On weak phones, land disappears when you zoom out** (MAP-LOW-01). Roblox draws only about 500 studs at the lowest graphics setting. Not fixed in the game; the zoom limit waits for Cody.
+- Close up at high graphics, the grass hides the soldiers' legs.
 - How the soldiers run on a real phone is not measured; a simulated phone uses the PC's speed.
 - The take-back notice to other players has only been seen by one Studio player.
 - The small interface sounds are silent until their file is uploaded.

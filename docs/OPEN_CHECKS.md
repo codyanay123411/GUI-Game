@@ -4,9 +4,9 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 
 | ID | What to check | Done so far | Status |
 | --- | --- | --- | --- |
-| ARMY-02 | Soldiers in the game, on a computer: do they look right marching, turning, landing from a ship and in a battle; is the size mark above a leading ruler's crest clear | Studio alone, and 3 Studio clients | Needs your test |
+| ARMY-02 | The army fixes, on a computer: is the size right beside castles and towns at every zoom, is the ground clean, are armies still easy to find; do a betrayal and a ride to help an ally show the army | Studio alone, and 3 Studio clients | Needs your test |
 | ARMY-03 | Soldiers on a real phone, once published: smooth when many armies are close together, zoomed in and out; legs up close; warm phone or fast battery drain after a match | Simulated cheap Android and iPhone 13, which use the PC's speed | Needs your test |
-| MAP-LOW-01 | On weak phones, or with graphics turned down to 1, land disappears when zoomed out | Seen in Studio on a simulated Galaxy A06, with and without armies. Not fixed | Needs a fix, then your test on a cheap phone |
+| MAP-LOW-01 | On weak phones, or with graphics turned down to 1, land disappears when zoomed out | Cause found. A zoom limit fixes it in Studio at the lowest setting, but feels cramped and is not in the game | Needs your choice, then your test on a cheap phone |
 | [STAFF-01][lobby] | Staff join from the Servers tab: lobby, waiting, running, invite-only and closed servers | Studio, move recorded not made | Needs your test |
 | [STAFF-01-FULL][lobby] | Staff join into a server at 60 players | Studio only | Put off |
 | [NEWSERVER-PROD][farm] | `;newserver`: new reserved server, alone and with a second account, old match keeps running | None | Can't be tested here: needs the published game |

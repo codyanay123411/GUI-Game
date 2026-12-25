@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-24 — Army fixes, and a new plan for the missing land
+
+The Director, after checking the commit and its pictures: "The armies work, but they need these fixes before the war room starts."
+
+- Size: "Scale soldiers, banners and rulers down together to about a fourth of their size now, or a little smaller." "A huge army should be about the size of the castle, and look like it could really march through it." "An army must never look bigger than the castle at any zoom." "Keep the soldier counts, banners and speeds the same."
+- Betrayals and helping allies: "no, don't hide them. A ruler riding to betray their liege, or to help an ally, shows their army behind them like any other led army. They still pick their troops on arrival, so show the size group of all the troops they have ready when they set out. Never the exact number. I know this can give a betrayal away, and that's fine."
+- Missing land, first "fix it now, before the war room". Then a change of plan: "Stop trying to make the whole 3D map show at once on weak phones." The old land and roads come back, and the new version is kept outside the game.
+- A limit on zooming out: "It's the same for everyone." "Land must never disappear, even at the lowest graphics setting on a weak phone." "Let players zoom out as far as that allows. If the limit feels cramped, stop and show me before you go on." Recenter and the waiting room use the flat map.
+- "SHOW ME FIRST, don't build yet: a small map in the corner." A flat view of the whole map, always on screen in a match; clicking moves the camera there; an outline shows the part in view.
+- "Don't start the war room until I've seen these fixes. Nothing here is a yes to upload or publish."
+- Two ideas saved on the roadmap: a ruler's army at rest where they visit, and alerts that never cover each other.
+
 ## 2026-12-24 — Armies approved; the war room and win screen approved
 
 The Director:

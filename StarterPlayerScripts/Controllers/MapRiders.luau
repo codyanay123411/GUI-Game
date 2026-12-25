@@ -14,12 +14,12 @@ local Armies = require(script.Parent.MapArmies)
 local Riders = {}
 
 local STEP = "CampaignMapRiders"
--- Studs per meter of the models.
-local RIDER_SCALE, SHIP_SCALE, LORD_SHARE = 6, 4.5, 0.88
--- Riders grow while zooming out so they stay easy to spot, then leave only their crest.
-local GROW_FROM, GROW_TO, GROWTH = 0.2, 0.7, 1.3
+-- Studs per meter of the models: a huge army is most of a castle's width, and a soldier fits under its gate. Like buildings, nobody grows
+-- when the view moves out; the crests and badges are what finds them from far away.
+local RIDER_SCALE, SHIP_SCALE, LORD_SHARE = 1.75, 1.3, 0.88
 local HIDE_LEVEL = 0.78
-local STAND_GAP, FACE_GAP = 6, 6
+-- Between rulers standing side by side, from the middle to each side of a battle, and between rulers on one side.
+local STAND_GAP, FACE_GAP, FILE_GAP = 3.4, 2.6, 2.6
 -- Longer jumps, such as a lost attack across the sea, are not ridden.
 local LONGEST_CHARGE = 170
 local RIDER_TOP, SHIP_TOP = 3.65, 4.6
@@ -102,6 +102,8 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			if isLord and piece.lordless then continue end
 			local part = meshes[piece.mesh]:Clone()
 			part.Anchored = true; part.CanCollide = false; part.CanTouch = false; part.CanQuery = false
+			-- Close together, their shadows join into one dark patch.
+			part.CastShadow = false
 			part.Parent = made
 			table.insert(items, { part = part, piece = piece, size = part.Size })
 		end
@@ -188,7 +190,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 	type Stand = { x: number, y: number, dirX: number, dirY: number }
 	-- The side attackers face from: the one they rode in from.
 	local sides: { [string]: number } = {}
-	local function stands(growth: number): { [string]: Stand }
+	local function stands(): { [string]: Stand }
 		local out: { [string]: Stand } = {}
 		local groups: { [string]: { attackers: { string }, others: { string } } } = {}
 		for _, row in State.figures do
@@ -204,7 +206,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			if #group.attackers == 0 then
 				sides[provinceId] = nil
 				for index, id in group.others do
-					out[id] = { x = x + (index - (#group.others + 1) / 2) * STAND_GAP * growth, y = y, dirX = 0.75, dirY = 0.66 }
+					out[id] = { x = x + (index - (#group.others + 1) / 2) * STAND_GAP, y = y, dirX = 0.75, dirY = 0.66 }
 				end
 			else
 				local attacker = riders[group.attackers[1]]
@@ -212,7 +214,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 				sides[provinceId] = from
 				for side, list in { [from] = group.attackers, [-from] = group.others } do
 					for index, id in list do
-						out[id] = { x = x + side * FACE_GAP * growth, y = y + (index - (#list + 1) / 2) * 3.4 * growth, dirX = -side, dirY = 0 }
+						out[id] = { x = x + side * FACE_GAP, y = y + (index - (#list + 1) / 2) * FILE_GAP, dirX = -side, dirY = 0 }
 					end
 				end
 			end
@@ -227,12 +229,11 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 		local height = level()
 		local hidden = height >= HIDE_LEVEL
 		layer.Parent = if hidden then nil else folder
-		local growth = math.round((1 + GROWTH * math.clamp((height - GROW_FROM) / (GROW_TO - GROW_FROM), 0, 1)) * 20) / 20
 		local animated = Theme.Presentation.AnimationsEnabled
 		local at = workspace:GetServerTimeNow()
 		local rulers = {}
 		for _, ruler in State.hierarchy.rulers or {} do rulers[ruler.rulerId] = ruler end
-		local standing = stands(growth)
+		local standing = stands()
 		local alive: { [string]: boolean } = {}
 		local marching: { [string]: boolean } = {}
 		if columns then columns.Choose(height, dt) end
@@ -345,7 +346,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			rider.fresh = false
 
 			local share = if isLord then LORD_SHARE else 1
-			local scale = (if sailing then SHIP_SCALE else RIDER_SCALE) * share * growth
+			local scale = (if sailing then SHIP_SCALE else RIDER_SCALE) * share
 			local ground = Shape.ToWorld(land, x, y)
 			if sailing then ground = Vector3.new(ground.X, Shape.Origin.Y + (if animated then math.sin(at * 1.6 + rider.seed) * 0.3 else 0), ground.Z) end
 			rider.head = ground + Vector3.new(0, (if sailing then SHIP_TOP else RIDER_TOP) * scale, 0)
@@ -356,7 +357,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 			local size = if row.army then row.size else row.leads
 			if columns and size and not sailing then
 				marching[id] = true; rider.marching = true
-				local columnScale = RIDER_SCALE * growth
+				local columnScale = RIDER_SCALE
 				columns.March(id, size, { x = x, y = y, yaw = rider.yaw, scale = columnScale, led = not row.army, fresh = appeared, speed = speed, gait = rider.gait,
 					color = colorOf(row.rulerId), trip = row.trip, elapsed = if row.trip then at - row.trip.startedAt else 0, at = at, dt = dt, animated = animated, hidden = hidden }, parts, frames)
 				if row.army then

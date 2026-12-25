@@ -1,0 +1,54 @@
+--- StarterPlayerScripts/Controllers/MapLandCamera.luau
++++ StarterPlayerScripts/Controllers/MapLandCamera.luau
+@@ -16,6 +16,11 @@
+ local NEAR_TILT, FAR_TILT = math.rad(27), math.rad(80)
+ -- Above 1, the view stays low over the land for longer while zooming out.
+ local TILT_CURVE = 1.5
++-- At its lowest graphics level Roblox draws nothing farther than about 500 studs from the camera. Nobody can zoom out
++-- past the point where a corner of the screen would look beyond this, on a screen up to this many times as wide as tall.
++local DRAWN, WIDEST = 480, 2.2
++local CORNER = math.sqrt(1 + SLOPE ^ 2 * (1 + WIDEST ^ 2))
++local OUTMOST = DRAWN * (1 - SLOPE / math.tan(FAR_TILT)) / CORNER
+ -- Everything turns around one level, so hills never make the view bob.
+ local LEVEL = Shape.Origin.Y + 4
+ local ZOOM_STEP = 0.075
+@@ -66,8 +71,14 @@
+ 		return math.max(NEAREST * 2, (land.maxY - land.minY) * studs * size.Y / math.max(1, area.Y), (land.maxX - land.minX) * studs * size.Y / math.max(1, area.X))
+ 	end
+ 	local function distance(level: number): number return NEAREST * (farthest() / NEAREST) ^ level end
++	local function outmost(): number return math.log(OUTMOST / NEAREST) / math.log(farthest() / NEAREST) end
+ 	local function facing(place: Place): CFrame
+-		return CFrame.fromEulerAnglesYXZ(-(NEAR_TILT + (FAR_TILT - NEAR_TILT) * place.level ^ TILT_CURVE), place.turn, 0)
++		local tilt = NEAR_TILT + (FAR_TILT - NEAR_TILT) * place.level ^ TILT_CURVE
++		-- Farther out the view looks down more, so the top corners stay near enough to be drawn.
++		local reach = distance(place.level) * CORNER
++		local flattest = (DRAWN - reach) / (DRAWN * SLOPE - reach * direction(middle()).Y)
++		tilt = math.max(tilt, math.atan2(1, math.max(flattest, 0.01)))
++		return CFrame.fromEulerAnglesYXZ(-tilt, place.turn, 0)
+ 	end
+ 	local function eye(place: Place): CFrame
+ 		local turned = facing(place)
+@@ -82,7 +93,7 @@
+ 		return Shape.ToMap(from.Position + ray * ((LEVEL - from.Y) / ray.Y))
+ 	end
+ 	local function clampGoal()
+-		goal.level = math.clamp(goal.level, 0, 1)
++		goal.level = math.clamp(goal.level, 0, outmost())
+ 		-- The whole map stays centered; closer in, the view can reach every shore.
+ 		local pull = goal.level ^ 3
+ 		goal.x = math.clamp(goal.x, land.minX + (midX - land.minX) * pull, land.maxX + (midX - land.maxX) * pull)
+@@ -165,12 +176,12 @@
+ 		now.x, now.y = goal.x, goal.y
+ 		dirty = true
+ 	end
+-	function api.Zoom(steps: number) goal.level = math.clamp(goal.level - steps * ZOOM_STEP, 0, 1) end
++	function api.Zoom(steps: number) goal.level = math.clamp(goal.level - steps * ZOOM_STEP, 0, outmost()) end
+ 	function api.Turn(pixels: number) goal.turn -= pixels * 0.006 end
+ 	-- Two fingers: `ratio` is how much farther apart they are, `twist` how far they turned clockwise.
+ 	-- Takes effect at once, so a DragTo right after keeps the land under the fingers.
+ 	function api.Pinch(ratio: number, twist: number)
+-		goal.level = math.clamp(now.level - math.log(ratio) / math.log(farthest() / NEAREST), 0, 1)
++		goal.level = math.clamp(now.level - math.log(ratio) / math.log(farthest() / NEAREST), 0, outmost())
+ 		goal.turn = now.turn + twist
+ 		now.level, now.turn = goal.level, goal.turn
+ 		dirty = true

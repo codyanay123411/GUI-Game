@@ -846,6 +846,14 @@ function MilitaryService.FindAttackToJoin(rulerId: string, territoryId: string):
 	return nil, nil
 end
 
+-- Whether an ally of this ruler is in a battle here, on either side, that they may come and help in.
+function MilitaryService.CanHelpAt(rulerId: string, territoryId: string): boolean
+	for _, eng in engagements do
+		if eng.targetTerritoryId == territoryId and not eng.concluded and not eng.mechanicallyResolved and eng.friends[rulerId] then return true end
+	end
+	return false
+end
+
 function MilitaryService.FreezeMatch()
 	for _, eng in engagements do returnSurvivors(eng) end
 	table.clear(engagements)

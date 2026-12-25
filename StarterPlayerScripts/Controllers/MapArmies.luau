@@ -17,13 +17,13 @@ local FIRST, FIRST_LED, LONG = 1.44, 3.24, 3.55
 local REACH = 1.2
 Armies.Top = 4.8
 -- Zoomed in this far soldiers are drawn in full. A phone does that only for the nearest few.
-local FULL_LEVEL, PHONE_FULL_LEVEL, PHONE_FULL = 0.5, 0.25, 4
+local FULL_LEVEL, PHONE_FULL_LEVEL, PHONE_FULL = 0.3, 0.15, 4
 local CHOOSE_SECONDS = 0.5
 -- Moving many armies is what costs, so small ones take turns: one frame in this many.
 local FAR_TURNS, PHONE_FAR_TURNS, PHONE_NEAR_TURNS = 2, 3, 2
 -- Meters walked in one full step of both legs.
 local STRIDE = 1.75
-local TRAIL_STEP = 1.5
+local TRAIL_STEP = 0.6
 -- A longer move in one frame is not walked.
 local LEAP = 30
 
@@ -77,6 +77,8 @@ function Armies.Start(land: Shape.Land, layer: Folder, seen: (Vector3) -> boolea
 		local function add(mesh: string, kind: "Body" | "Banner" | "Leg", tinted: boolean, side: number, z: number)
 			local part = meshes[mesh]:Clone()
 			part.Anchored = true; part.CanCollide = false; part.CanTouch = false; part.CanQuery = false
+			-- So close together, their shadows join into one dark patch on the ground.
+			part.CastShadow = false
 			part.Parent = folder
 			table.insert(pieces, { part = part, size = part.Size, middle = MIDDLES[mesh], tinted = tinted, kind = kind, side = side, z = z })
 		end
@@ -143,7 +145,7 @@ function Armies.Start(land: Shape.Land, layer: Folder, seen: (Vector3) -> boolea
 				if far >= need - walked then break end
 			end
 			local dirX, dirY = math.sin(bestYaw), math.cos(bestYaw)
-			for far = 2, math.ceil(need - walked) + 2, 2 do add(last.x + dirX * far, last.y + dirY * far) end
+			for far = 1, math.ceil(need - walked) + 1 do add(last.x + dirX * far, last.y + dirY * far) end
 		end
 		local trail: { Spot } = {}
 		local along = 0

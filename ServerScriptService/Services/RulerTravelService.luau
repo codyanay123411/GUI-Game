@@ -25,7 +25,8 @@ type Plan = { act: OnArrive, refused: string, dropped: (() -> ())?, leads: numbe
 -- A voyage carries an attack's warId and ends when MilitaryService lands it.
 type Trip = { destinationId: string, startedAt: number, arrivesAt: number, stops: { Path.Stop }, plan: Plan?, warId: string?, leads: number? }
 -- Standing in a province, on a trip, or attacking: their own attack, or an ally's they joined. Until an attack is won, provinceId is where it began.
-type Position = { provinceId: string, trip: Trip?, battle: { warId: string, territoryId: string, leads: number? }? }
+-- `arriving` is the size group of an army that has just arrived, for the battle its ruler may now enter.
+type Position = { provinceId: string, trip: Trip?, battle: { warId: string, territoryId: string, leads: number? }?, arriving: number? }
 
 local REQUEST_SECONDS = 0.25
 local PLAN_SECONDS = 0.1
@@ -79,6 +80,12 @@ function Service.SizeOf(amount: number): number
 	local size = 1
 	for _, atLeast in TravelConfig.ArmySizes do if amount >= atLeast then size += 1 end end
 	return size
+end
+
+-- The size group of everyone ready to march now, for a ruler who chooses their troops only on arrival.
+local function readySize(rulerId: string): number?
+	local ready = require(script.Parent.MilitaryService).ReadyToMarch(rulerId)
+	return if ready > 0 then Service.SizeOf(ready) else nil
 end
 
 function Service.GetSnapshot(): any
@@ -196,7 +203,9 @@ local function arrive(rulerId: string, trip: Trip)
 	local welcome = plan == nil or (ruler ~= nil and mayStop(ruler, trip.destinationId))
 	if welcome then position.provinceId = trip.destinationId end
 	if plan then
+		position.arriving = plan.leads
 		local ok, message = plan.act()
+		position.arriving = nil
 		if not ok then
 			if not welcome and #home > 0 then position.provinceId = nearest(trip.destinationId, home) end
 			if not Match.IsEnded() then notice(rulerId, plan.refused .. message) end
@@ -252,7 +261,8 @@ local function find(origin: Path.Point, starts: any, territoryId: string, sendin
 end
 
 -- Travels, then acts. Already there means acting now. A new trip replaces the old one and its plans.
-local function travelTo(rulerId: string, territoryId: string, plan: Plan?): (boolean, string)
+-- `leads` is the size group of an army taken along on a ride that has no plan.
+local function travelTo(rulerId: string, territoryId: string, plan: Plan?, leads: number?): (boolean, string)
 	local position = positions[rulerId]
 	if not position then return false, "You have no land to travel from." end
 	local trip = position.trip
@@ -260,18 +270,24 @@ local function travelTo(rulerId: string, territoryId: string, plan: Plan?): (boo
 		-- A second click on the same place keeps the trip going.
 		drop(position)
 		trip.plan = plan
+		trip.leads = leads
 		Service.PublishMatch()
 		return true, "On the way."
 	end
 	if not trip and not plan and not position.battle and position.provinceId == territoryId then return true, "You're already there." end
 	local origin, starts, reason = setOut(rulerId)
 	if not origin then return false, reason end
-	if not trip and plan and position.provinceId == territoryId then return plan.act() end
+	if not trip and plan and position.provinceId == territoryId then
+		position.arriving = plan.leads
+		local ok, message = plan.act()
+		position.arriving = nil
+		return ok, message
+	end
 	local stops = find(origin, starts, territoryId)
 	if not stops then return false, "There's no way there." end
 	local seconds = stops[#stops].seconds
 	local now = workspace:GetServerTimeNow()
-	local nextTrip: Trip = { destinationId = territoryId, startedAt = now, arrivesAt = now + seconds, stops = stops, plan = plan }
+	local nextTrip: Trip = { destinationId = territoryId, startedAt = now, arrivesAt = now + seconds, stops = stops, plan = plan, leads = leads }
 	drop(position)
 	position.trip = nextTrip
 	task.delay(seconds, arrive, rulerId, nextTrip)
@@ -293,17 +309,21 @@ function Service.Go(rulerId: string, territoryId: any): (boolean, string)
 	if not ruler or not positions[rulerId] then return false, "You have no land to travel from." end
 	if ruler.isLord then return false, "AI lords stay home." end
 	if typeof(territoryId) ~= "string" or not graph.centers[territoryId] then return false, "Choose a province." end
-	if mayStop(ruler, territoryId) then return travelTo(rulerId, territoryId) end
+	-- Everyone sees that an ally is bringing an army, and how big a group it is in.
+	if mayStop(ruler, territoryId) then
+		local helping = require(script.Parent.MilitaryService).CanHelpAt(rulerId, territoryId)
+		return travelTo(rulerId, territoryId, nil, if helping then readySize(rulerId) else nil)
+	end
 	local warId, reason = require(script.Parent.MilitaryService).FindAttackToJoin(rulerId, territoryId)
 	if not warId then return false, reason or "You can only stop in your own realm or an ally's." end
-	return travelTo(rulerId, territoryId, { act = function() return joinAttack(rulerId, territoryId) end, refused = "" })
+	return travelTo(rulerId, territoryId, { act = function() return joinAttack(rulerId, territoryId) end, refused = "", leads = readySize(rulerId) })
 end
 
 -- For attacks only: may end outside the realm, because the caller's action decides what happens there.
--- `amount` is the army the ruler leads, when it is already chosen.
+-- `amount` is the army the ruler leads. Without one they choose on arrival, and everyone ready rides along.
 function Service.March(rulerId: string, territoryId: string, onArrive: OnArrive, dropped: (() -> ())?, amount: number?): (boolean, string)
 	if Match.IsEnded() then return false, "Match ended." end
-	return travelTo(rulerId, territoryId, { act = onArrive, refused = "Attack called off. ", dropped = dropped, leads = if amount then Service.SizeOf(amount) else nil })
+	return travelTo(rulerId, territoryId, { act = onArrive, refused = "Attack called off. ", dropped = dropped, leads = if amount then Service.SizeOf(amount) else readySize(rulerId) })
 end
 
 -- For ArmyService: an army leaves from where its ruler is, or from where it already is, at a sent army's speed.
@@ -355,12 +375,12 @@ function Service.BestPort(rulerId: string, targetId: string, sending: boolean?):
 	return best, bestRide, bestSail
 end
 
--- Without an `amount`, an army that came by sea keeps the size it sailed with.
+-- Without an `amount`, an army keeps the size group it came with.
 function Service.EnterBattle(rulerId: string, warId: string, territoryId: string, amount: number?)
 	local position = positions[rulerId]
 	if not position then return end
 	drop(position)
-	local leads = if amount then Service.SizeOf(amount) elseif position.trip and position.trip.warId == warId then position.trip.leads else nil
+	local leads = if amount then Service.SizeOf(amount) elseif position.trip and position.trip.warId == warId then position.trip.leads else position.arriving
 	position.trip = nil
 	position.battle = { warId = warId, territoryId = territoryId, leads = leads }
 	Service.PublishMatch()

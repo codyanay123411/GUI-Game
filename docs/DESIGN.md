@@ -316,6 +316,8 @@ History: [regions design](superpowers/specs/2026-12-16-regions-design.md), [ruli
 
 Every ruler is somewhere on the map, and their troops are with them, except an army they sent out. Everyone can see where every ruler and every sent army is. Nobody can see another ruler's troop count; an army shows only its size group (under 150, 150 to 399, 400 to 799, 800 or more), whether it was sent or its ruler is leading it. The group stays as it was when the army set out.
 
+A ruler riding to betray their liege, or to help an ally in a battle, shows their army too, though they pick their troops only on arrival. The group is that of all the troops they have ready when they set out. [Ruling](log/DECISIONS.md#2026-12-24--army-fixes-and-a-new-plan-for-the-missing-land).
+
 **Travel**
 
 - You can go to any province in your realm, and to the land of an ally or the ally's vassals.

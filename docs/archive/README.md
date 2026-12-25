@@ -18,4 +18,6 @@ Files are kept word for word. Only their links were repaired when they moved, so
 | [TAKEOVER_REPORT.md](2026-12/TAKEOVER_REPORT.md), [COMMUNICATIONS_RECOVERY_AUDIT.md](2026-12/COMMUNICATIONS_RECOVERY_AUDIT.md), [OPENFRONT_PLAYABILITY_REVIEW.md](2026-12/OPENFRONT_PLAYABILITY_REVIEW.md), [FINALIZATION.md](2026-12/FINALIZATION.md) | One-off audits and reviews. |
 | [AGENTS.md](2026-12/AGENTS.md), [cursor-project-rules.mdc](2026-12/cursor-project-rules.mdc) | The old agent rules and the Cursor rules. |
 
+[2026-12-24-small-map-copy](2026-12-24-small-map-copy/README.md) holds code that was built and set aside: a small copy of the map for weak phones.
+
 Older test evidence (screenshots, output, scripts) is in [docs/verification/](../verification/README.md), frozen as it was.
