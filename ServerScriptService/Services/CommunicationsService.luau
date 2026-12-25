@@ -210,9 +210,12 @@ local function sync()
 	for _, context in contexts do
 		local channel = context.channel
 		if not channel then continue end
+		-- Roblox shows every device who is in a channel, which would tell who is allied. So everyone is in every council and
+		-- alliance channel, and canDeliver alone decides who gets a message. Only a Direct chat can't be hidden like that.
+		local open = context.kind ~= "direct"
 		local wanted: { [number]: boolean } = {}
 		for _, player in Players:GetPlayers() do
-			if eligible(w, context, player) or observer(player) then wanted[player.UserId] = true end
+			if not excluded[player.UserId] and (open or eligible(w, context, player) or observer(player)) then wanted[player.UserId] = true end
 		end
 		local present: { [number]: boolean } = {}
 		for _, source in channel:GetChildren() do
@@ -222,7 +225,7 @@ local function sync()
 					source.CanSend = false
 					source:Destroy() -- History is local; retained recipients are not history.
 				else
-					source.CanSend = eligible(w, context, player)
+					source.CanSend = open or eligible(w, context, player)
 					present[source.UserId] = true
 				end
 			end
@@ -236,10 +239,10 @@ local function sync()
 				if ok and source and source:IsA("TextSource") then
 					local player = Players:GetPlayerByUserId(userId)
 					local fresh = world()
-					if contexts[context.id] ~= context or not player or not (eligible(fresh, context, player) or observer(player)) then
+					if contexts[context.id] ~= context or not player or not (open or eligible(fresh, context, player) or observer(player)) then
 						source:Destroy()
 					else
-						source.CanSend = eligible(fresh, context, player)
+						source.CanSend = open or eligible(fresh, context, player)
 					end
 				elseif not ok then
 					warn("[Communications] native membership denied:", userId, tostring(source))
