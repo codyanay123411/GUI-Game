@@ -1,10 +1,10 @@
 # The war room: a 3D waiting room
 
-Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Step 1, the plain test room, is built and measured; nothing is uploaded.** Step 2 waits until he has seen it. It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
+Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Steps 1 and 2 are built: the waiting room is a room you walk in, made of plain blocks with plain figures. Nothing is uploaded.** Step 3 waits until he has seen it. It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
 
-**Cody's words:** a small medieval 3D room as my Roblox character, with the other players. A big war table map on the wall shows the game's map and all its territories. When the match ends, everyone goes back to that room, and the whole match replays on the war table.
+**Cody's words:** a small medieval 3D room as my Roblox character, with the other players. (Changed the same day: everyone is their [ruler](2026-12-24-ruler-character.md), never a Roblox avatar.) A big war table map on the wall shows the game's map and all its territories. When the match ends, everyone goes back to that room, and the whole match replays on the war table.
 
-Everything else here is the agent's suggestion. The names are made up, the map is the real Vale, and the figures are stand-ins for real Roblox characters.
+Everything else here is the agent's suggestion. The names are made up, the map is the real Vale, and the figures are stand-ins for the ruler character. The wall shows whichever map was picked.
 
 ## Before the match
 
@@ -61,7 +61,7 @@ After a match the same tap is **Look closer**, which opens the win screen Cody a
 
 - **Before the match: about the same as now, or sooner.** The room is small: about 5,000 triangles in this drawing, less than one full province. It can open while the big map is still being prepared behind it.
 - **After the match: no loading.** The room is on the same server and is already there. It is a half-second fade.
-- **Players' characters** are already loaded today, standing unseen behind the map. The room only shows them.
+- **Players' rulers** are drawn by each screen from the same few pieces. Nobody's avatar has to load.
 - **Not measured:** all of this is from reading the code and the drawing. Studio needs about 13 seconds to be ready today; the published game has not been measured. Build step 1 measures it before anything else is made.
 
 ## Used again later
@@ -114,6 +114,8 @@ Each is shown to you before the next. Each works on its own.
 
 ## Step 1: the test room
 
+Replaced by step 2 the same day; `WarRoomTest` no longer does anything. The measurements still count.
+
 Built on 2026-12-24 from plain blocks, in Studio only. 48 studs wide, 36 deep, with a table and a blank board on the wall.
 
 **To see it:** in Studio select Workspace and add two attributes: `WarRoomTest`, a boolean, ticked; and `WarRoomTestBots`, a number, 15 (stand-ins that walk about). Press Play, then **To the war room**. Remove both afterwards. The published game never shows it.
@@ -130,6 +132,29 @@ So the waiting room could open about 5 seconds sooner than today's.
 **What this doesn't prove.** A simulated phone runs at this PC's speed. The 15 stand-ins wore one outfit; 16 different ones cost more. The thumbstick shows, but was not dragged. No second player has been in the room.
 
 **Learned:** at the lowest graphics torches give no light, so the room needs a brighter base light of its own.
+
+## Step 2: the waiting room
+
+Built on 2026-12-24. Today's waiting screen is now this room, for hosted matches and for Play.
+
+![Sixteen in the room, on the Vale](images/2026-12-24-war-room-built.jpg)
+![Chat, and the words above the head, on the test map](images/2026-12-24-war-room-built-chat.jpg)
+![The Map button](images/2026-12-24-war-room-built-map.jpg)
+
+The names on these pictures are blurred on purpose.
+
+- **The bar:** the match, who is here, and Map, Settings, Chat, Invite, Lobby and Start (or Ready). Settings and Chat open today's panels.
+- **The wall** draws the picked map from its own data, and changes the moment the host picks another. Tapping it is the same as Map. On a small screen the full-screen map scrolls, so names stay readable.
+- **The boards** show the settings and who is here.
+- **Figures:** plain blocks with a colour each, a name, and what they said for 6 seconds. The colour is only for the room; your realm's colour comes at the start, as before.
+- **Off switch:** set the attribute `WarRoom` to false on Workspace before a server starts, and the old waiting screen is back.
+- **Joining after the start** goes straight to the map. After Play again everyone is back in the room.
+
+**Agent's calls:** walking at 10 studs a second instead of Roblox's 16, because the room is small; words above heads for 6 seconds, at most 90 letters; Invite, Lobby and Start only on the bar, not again in Settings.
+
+**To fill the room with 15 walking figures,** in Studio only: add the attribute `WarRoomBots`, a number, 15, to Workspace, and remove it afterwards.
+
+What was tested is in [the log](../../log/2026-12.md).
 
 ## Not in this design
 

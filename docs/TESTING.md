@@ -45,6 +45,12 @@ One Roblox place holds everything. A public server is the lobby; each match is i
 | Real invitations, friends-only matches, private servers | Published game, two real accounts |
 | Full servers, 16 players, slow loading and ads | Published game |
 
+## The test map
+
+`ServerScriptService/TestMaps/FourIsles`: 22 provinces on 4 islands, wide and low, one island of a single province. Plain and only for tests. Players can't see or pick it: its files stay on the server, and it is offered only in Studio while the attribute `TestMaps` on `ServerScriptService` is true. Remove the attribute afterwards.
+
+Anything that touches the map is tried on the Vale **and** here: press Play, open Settings, pick Test map, start. After Play again, change the map and start once more.
+
 ## Phones
 
 Simulated iPhones show layout and single touches. Pinch and twist, the phone's own keyboard, notches and the device choice carrying between servers need a real phone.

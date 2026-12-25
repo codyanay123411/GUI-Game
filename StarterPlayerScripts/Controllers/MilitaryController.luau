@@ -65,8 +65,7 @@ function MilitaryController.Start()
 	local selectedValue = gui:WaitForChild("PresentationState"):WaitForChild("SelectedTerritoryId") :: StringValue
 	local shell = gui:WaitForChild("MilitaryWorkflowPanel") :: CanvasGroup
 	local panel = shell:WaitForChild("Content") :: ScrollingFrame
-	local territoryNames = {}
-	for _, definition in require(ReplicatedStorage.Shared.Config.MapCatalog).GetDefault().territories do territoryNames[definition.id] = definition.displayName end
+	local territoryNames = require(ReplicatedStorage.Shared.Config.MapCatalog).Names
 	local stats = panel:WaitForChild("Stats") :: TextLabel
 	PrototypeGuiTheme.applyPrimaryButton(panel:WaitForChild("BackButton") :: TextButton, true)
 	local recruitBox = panel:WaitForChild("RecruitBox") :: TextBox

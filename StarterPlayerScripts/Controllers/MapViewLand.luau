@@ -18,6 +18,7 @@ local Stage = require(script.Parent.MapStage)
 local Device = require(script.Parent.DeviceController)
 local State = require(script.Parent.MapContextState)
 local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
+local Scope = require(script.Parent.MapScope)
 local View = {}
 
 -- Work per frame while the land is built.
@@ -26,8 +27,14 @@ local FRAME_BUDGET = 0.01
 local CHECK_SECONDS, CHECK_LEVEL = 6, 0.4
 local STEP = "CampaignMapStage"
 
+-- How far this device draws, measured once and kept when the map changes.
+local reach: number? = nil
+local measured = false
+-- Lowered when the device turns out to draw less during play.
+local farthest: number? = nil
+
 -- Yields until the land stands.
-function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (string) -> (Color3, Color3), moved: () -> (), rulerColor: (string) -> Color3)
+function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (string) -> (Color3, Color3), moved: () -> (), rulerColor: (string) -> Color3, scope: Scope.Scope)
 	local kit = ReplicatedStorage:WaitForChild("MapScenery", 30) :: Folder?
 	assert(kit, "MapScenery is missing from ReplicatedStorage")
 	local last = os.clock()
@@ -37,15 +44,18 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		last = os.clock()
 	end
 	-- Measured while the loading screen still covers everything.
-	local reach: number? = nil
-	local measured = not Stage.Allowed()
-	if not measured then
-		task.spawn(function() reach = Distance.Measure(); measured = true end)
+	local asked = measured or not Stage.Allowed()
+	if not asked then
+		task.spawn(function() reach = Distance.Measure(); measured = true; asked = true end)
 	end
 	local land, folder = Land.Build(map, kit, pause)
-	while not measured do task.wait() end
+	scope.Add(function() folder:Destroy() end)
+	Stage.Fit(land.maxX - land.minX, land.maxY - land.minY)
+	scope.Add(Stage.Clear)
+	while not asked do task.wait() end
 	-- A phone that can't tell gets the small copy, which always works.
-	local farthest = reach or (if Device.IsPhone() then Distance.Shortest else math.huge)
+	local far: number = farthest or reach or (if Device.IsPhone() then Distance.Shortest else math.huge)
+	farthest = far
 	local smallMeadows: { Color3 } = {}
 	local indexOf, meadow, centers = {}, {}, {}
 	for index, province in map.territories do
@@ -64,7 +74,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		paintSmall = SmallLand.Build(land, smallMeadows, folder:WaitForChild("Scenery") :: Folder, folder, pause)
 	end
 	-- A weak device needs it at every zoom, so it is ready before the loading screen goes.
-	local building = Stage.Allowed() and farthest <= Distance.Shortest
+	local building = Stage.Allowed() and far <= Distance.Shortest
 	if building then buildSmall() end
 	local tint = -1
 	local function ground(id: string)
@@ -81,7 +91,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	local marks = Marks.Start(map, land, folder, gui, colors, function(id, color, share)
 		battles[id] = if color then { color = color, share = share } else nil
 		ground(id)
-	end)
+	end, scope)
 
 	local riders: any
 	local function rulerAt(): (number?, number?)
@@ -103,7 +113,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		end
 		return nil, nil
 	end
-	local settlements = Settlements.Start(map, land, folder)
+	local settlements = Settlements.Start(map, land, folder, scope)
 	local active = false
 	local camera: any
 	camera = LandCamera.Start(land, viewport, rulerAt, function()
@@ -121,7 +131,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 			for id in indexOf do ground(id) end
 		end
 		moved()
-	end)
+	end, scope)
 	riders = Riders.Start(map, land, folder, rulerColor, camera.Level, function(position)
 		local point, inFront = camera.Project(position)
 		local from = point - viewport.AbsolutePosition
@@ -132,7 +142,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 	local checking, checked = false, os.clock()
 	local function decide()
 		local need = camera.FarLand()
-		local small = Stage.Allowed() and need > (if Stage.IsSmall then farthest * 0.8 else farthest)
+		local small = Stage.Allowed() and need > (if Stage.IsSmall then far * 0.8 else far)
 		if small ~= Stage.IsSmall and (not small or paintSmall) then
 			Stage.Switch(small)
 			table.clear(painted)
@@ -147,8 +157,9 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 			local _, _, middle = camera.Middle()
 			local away = middle * 0.8
 			-- Twice in a row, so one odd moment never changes the picture.
-			if away < farthest and Distance.StillDraws(away) == false and Distance.StillDraws(away) == false then
-				farthest = math.max(Distance.Shortest, away * 0.6)
+			if away < far and Distance.StillDraws(away) == false and Distance.StillDraws(away) == false then
+				far = math.max(Distance.Shortest, away * 0.6)
+				farthest = far
 			end
 			checking = false; checked = os.clock()
 		end)
@@ -252,8 +263,10 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 			if x and y then camera.Focus(x, y); return end
 		end
 	end
-	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(open)
-	MatchIntent.OnChanged(function() task.spawn(open) end)
+	scope.Connect(gui:GetAttributeChangedSignal("WaitingRoom"), open)
+	local function again() task.spawn(open) end
+	MatchIntent.OnChanged(again)
+	scope.Add(function() MatchIntent.Forget(again); opening += 1 end)
 
 	local standing: BasePart? = nil
 	local function hold(character: Model?)
@@ -261,7 +274,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		local root = character and character:WaitForChild("HumanoidRootPart", 10)
 		if root and root:IsA("BasePart") and active then root.Anchored = true; standing = root end
 	end
-	Players.LocalPlayer.CharacterAdded:Connect(function(character) if active then hold(character) end end)
+	scope.Connect(Players.LocalPlayer.CharacterAdded, function(character) if active then hold(character) end end)
 	function view.Show(on: boolean)
 		if active == on then return end
 		active = on

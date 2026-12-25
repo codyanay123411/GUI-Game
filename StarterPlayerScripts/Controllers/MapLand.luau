@@ -12,7 +12,8 @@ local LAYERS = 12
 local FIRST_SLOT, LAST_SLOT = 23, 61
 local SAND_SLOT, TRACK_SLOT = 62, 63
 -- Far enough that the waiting room, which views the map from further back, never shows where the sea stops.
-local SEA_REACH = 3200
+-- At least this far, and farther around a larger map.
+local SEA_REACH, SEA_SHARE = 3200, 1.7
 Land.Meadow = { Plain = Color3.fromRGB(128, 132, 76), Forest = Color3.fromRGB(104, 120, 66), Mountain = Color3.fromRGB(118, 118, 82) }
 
 local function slotOf(land: Shape.Land, i: number): number
@@ -27,6 +28,8 @@ function Land.Build(map: any, kit: Folder, pause: () -> ()): (Shape.Land, Folder
 	assert(#map.territories <= LAST_SLOT - FIRST_SLOT + 1, "Too many provinces for terrain colors")
 	local land = Shape.Build(map, pause)
 	local terrain = workspace.Terrain
+	-- Another map's land may still lie there.
+	terrain:Clear()
 	for index, province in map.territories do
 		terrain:SetMaterialSlot(FIRST_SLOT + index - 1, Enum.Material.Grass, "", Land.Meadow[province.terrain])
 	end
@@ -63,6 +66,7 @@ function Land.Build(map: any, kit: Folder, pause: () -> ()): (Shape.Land, Folder
 	end
 	-- Open sea around the land, with a floor so it never looks empty.
 	local width, depth = land.columns * VOXEL, land.rows * VOXEL
+	local SEA_REACH = math.max(SEA_REACH, math.ceil((math.max(width, depth) - 256) * SEA_SHARE / VOXEL) * VOXEL)
 	local function sea(x: number, z: number, w: number, d: number)
 		terrain:FillBlock(CFrame.new(corner + Vector3.new(x + w / 2, -BOTTOM / 2, z + d / 2)), Vector3.new(w, -BOTTOM, d), Enum.Material.Water)
 		pause()
@@ -79,8 +83,9 @@ function Land.Build(map: any, kit: Folder, pause: () -> ()): (Shape.Land, Folder
 	floor.CastShadow = false; floor.Material = Enum.Material.SmoothPlastic; floor.Color = Color3.fromRGB(26, 62, 72)
 	floor.Size = Vector3.new(2048, 2, 2048)
 	local middle = corner + Vector3.new(width / 2, 0, depth / 2)
-	for x = -2, 2 do
-		for z = -2, 2 do
+	local tiles = math.floor((math.max(width, depth) / 2 + SEA_REACH) / 2048)
+	for x = -tiles, tiles do
+		for z = -tiles, tiles do
 			local tile = floor:Clone()
 			tile.Position = Vector3.new(middle.X + x * 2048, -18, middle.Z + z * 2048)
 			tile.Parent = folder

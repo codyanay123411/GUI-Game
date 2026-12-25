@@ -5,7 +5,7 @@ local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
 local Distance = {}
 
-local STEPS = { 600, 1100, 1700, 2300, 3000, 4000 }
+local STEPS = { 600, 1100, 1700, 2300, 3000, 4000, 5500, 7500 }
 -- What Roblox promises at the lowest level.
 Distance.Shortest = 500
 -- An empty place in the sky to measure in while the loading screen is up.
@@ -52,7 +52,7 @@ function Distance.Measure(): number?
 	if one > 0 then
 		for index, away in STEPS do
 			-- Beside each other, so none hides another.
-			ball(SKY + Vector3.new((index - 3.5) * away * 0.03, away * 0.05, -away), away * 0.01, folder)
+			ball(SKY + Vector3.new((index - 4.5) * away * 0.03, away * 0.05, -away), away * 0.01, folder)
 		end
 		local drawn = math.round((count() - empty - one) / one)
 		reach = if drawn <= 0 then Distance.Shortest elseif drawn >= #STEPS then math.huge else STEPS[drawn]

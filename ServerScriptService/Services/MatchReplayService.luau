@@ -40,6 +40,8 @@ local function restart(gather: boolean): boolean
 		local function reset(name: string) require(script.Parent[name]).ResetMatch() end
 		for _, name in { "CouncilVoteService", "LandPurchaseService", "CommunicationsService", "WarfareService", "DiplomacyService", "BetrayalService",
 			"PoliticalPermissionsService", "PoliticalCouncilService", "NeutralDefenseService" } do reset(name) end
+		-- Before anything counts provinces for the new match.
+		require(script.Parent.TerritoryMapService).ChooseMap()
 		reset("PoliticalHierarchyService")
 		reset("TitleProgressionService")
 		reset("BuildingService")
@@ -67,6 +69,7 @@ local function restart(gather: boolean): boolean
 	end
 	ledger = Votes.New();membership();failure = nil
 	Match.FinishReset()
+	require(script.Parent.WarRoomService).Refresh()
 	Match.Send(push, nil, "MatchReset", Match.GetGeneration())
 	for _, name in { "PoliticalHierarchyService", "TerritoryMapService", "TitleProgressionService", "EconomyService",
 		"MilitaryService", "WarfareService", "DiplomacyService", "PoliticalCouncilService", "CommunicationsService", "BuildingService", "LordService", "LandGrantService", "RulerTravelService", "LandlessJoinService",

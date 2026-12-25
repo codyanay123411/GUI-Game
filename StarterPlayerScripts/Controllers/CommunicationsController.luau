@@ -10,6 +10,8 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local ObserverLog = require(script.Parent.ObserverLog)
 local Controller = {}
 Controller.Received = Instance.new("BindableEvent")
+-- Everything said in an ordinary chat this player reads, their own words too: (userId, filtered text, kind of chat).
+Controller.Said = Instance.new("BindableEvent")
 Controller.Acknowledged = Instance.new("BindableEvent")
 local started = false
 
@@ -335,6 +337,7 @@ function Controller.Start()
 	local function show(id: string, meta: any, text: string, userId: number?)
 		if meta.ordinary then
 			append(meta.contextId, Identity.Typed(text), meta.speaker)
+			if userId then Controller.Said:Fire(userId, text, meta.kind) end
 			if userId ~= player.UserId and (selected ~= meta.contextId or not panel.Visible) then
 				unread[meta.contextId] = (unread[meta.contextId] or 0) + 1
 				if userId then

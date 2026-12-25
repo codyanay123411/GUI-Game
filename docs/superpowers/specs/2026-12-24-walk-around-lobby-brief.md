@@ -16,14 +16,14 @@ A 3D walk-around lobby with Casual, Ranked, Tournaments and Campaign.
 
 ## What Cody should see
 
-1. **Lobby.** I spawn as my Roblox character in a medieval lobby with other players, and clear places to walk to for Multiplayer and Campaign. Multiplayer leads to Casual or Ranked.
+1. **Lobby.** I spawn as my ruler (Cody, 2026-12-24: never a Roblox avatar; [the character](2026-12-24-ruler-character.md)) in a medieval lobby with other players, and clear places to walk to for Multiplayer and Campaign. Multiplayer leads to Casual or Ranked.
 2. **Casual.** A few match sizes that suit our game, plus Custom. Picking a size shows "Searching" with a timer and Cancel. Custom lets me pick the map, invite friends or people in the server, add AI rulers, and set teams (allies chosen before the match). Casual never changes Elo.
 3. **Ranked.** Free-for-all only. My card shows my Elo, wins, losses, rank and a rating graph, with a Find match button. Beside it are three tabs:
    - **Leaderboard:** top players in order with their Elo, and trophies for the top 3.
    - **Live games:** each match shows every active player with their Elo, the map, time played and a Spectate button. The guide is the reference's two-against-two list (each match is a small block: portraits and names with ratings on stacked lines, map and time under them, one Spectate button at the right), made to work for a full free-for-all.
    - **Tournaments:** events I release, each with its name, live or start time, and player count.
 4. **A tournament's page.** Time left, my rank and points, Join Tournament, and two tabs. **Standings** lists each player's result per match and total points. **Games** works like Live games, and also shows each player's place in the tournament.
-5. **Campaign.** A map I travel across, with chapters, numbered levels, a boss at the end of each chapter, and my character standing at my current level.
+5. **Campaign.** A map I travel across, with chapters, numbered levels, a boss at the end of each chapter, and my ruler standing at my current level.
 
 ## The Elo rule Cody wants
 

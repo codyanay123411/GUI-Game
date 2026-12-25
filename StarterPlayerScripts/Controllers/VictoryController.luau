@@ -9,6 +9,7 @@ local State = require(script.Parent.MapContextState)
 local Domination = require(ReplicatedStorage.Shared.Util.Domination)
 local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
+local Map = require(script.Parent.TerritoryMapController)
 local Clock = require(ReplicatedStorage.Shared.Util.MatchClock)
 local View = require(ReplicatedStorage.Shared.Util.PlayerRelevantView)
 local LoadingScreen = require(game:GetService("ReplicatedFirst"):WaitForChild("LoadingScreen"))
@@ -79,7 +80,7 @@ function Controller.Start()
 		local count = nil
 		if root and state then
 			-- Public replicated ownership/hierarchy; same conquerable denominator as authority.
-			local totals = Domination.Evaluate(Catalog.GetDefault(), State.hierarchy.rulers, State.territory.territories)
+			local totals = Domination.Evaluate(Catalog.Current(), State.hierarchy.rulers, State.territory.territories)
 			count = totals.counts[root] or 0
 		end
 		gui.StrategyTopbar:SetAttribute("DominationControlled", count)
@@ -89,7 +90,7 @@ function Controller.Start()
 	end)
 	-- A match with a time limit: the countdown in the top bar, and a warning before winning takes less land.
 	local WARNING_SECONDS = 120
-	local baseShare = Catalog.GetDefault().victory.territoryControlPercent
+	local function baseShare(): number return Catalog.Current().victory.territoryControlPercent end
 	local warnedAt: number? = nil
 	local toastToken = 0
 	local function toast(message: string)
@@ -110,7 +111,7 @@ function Controller.Start()
 	end
 	-- Names the realm that already has enough, so the others know whom to stop.
 	local function warn(required: number)
-		local counts = Domination.Evaluate(Catalog.GetDefault(), State.hierarchy.rulers, State.territory.territories).counts
+		local counts = Domination.Evaluate(Catalog.Current(), State.hierarchy.rulers, State.territory.territories).counts
 		local leader, best, second = nil, 0, 0
 		for id, held in counts do
 			if held > best then leader, best, second = id, held, best else second = math.max(second, held) end
@@ -130,7 +131,7 @@ function Controller.Start()
 		local text = ""
 		if timed() then
 			local elapsed = workspace:GetServerTimeNow() - state.startedAt
-			local at, share = Clock.Next(baseShare, state.length, elapsed)
+			local at, share = Clock.Next(baseShare(), state.length, elapsed)
 			local left = state.length - elapsed
 			if at and share and at - elapsed <= WARNING_SECONDS then
 				local required = Clock.Required(state.total, share)
@@ -233,6 +234,9 @@ function Controller.Start()
 		cover.turn += 1
 		local mine = cover.turn
 		task.delay(after, function()
+			-- A new map's land may still be going up.
+			local latest = os.clock() + 12
+			while cover.turn == mine and not Map.IsReady() and os.clock() < latest do task.wait(0.05) end
 			if cover.turn ~= mine or not cover.on then return end
 			cover.on = false
 			LoadingScreen.Hide()
@@ -267,7 +271,7 @@ function Controller.Start()
 		state = decoded
 		if before and timed() and state.required < before then
 			local elapsed = workspace:GetServerTimeNow() - state.startedAt
-			local at = Clock.Next(baseShare, state.length, elapsed)
+			local at = Clock.Next(baseShare(), state.length, elapsed)
 			-- When the next drop is just as close, its warning says enough.
 			if not at or at - elapsed > WARNING_SECONDS + 5 then toast(string.format("Winning now takes %d provinces.", state.required)) end
 		end

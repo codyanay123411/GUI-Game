@@ -153,7 +153,10 @@ function Service.Start()
 	if started then return end
 	started = true
 	Policy.Validate(Config)
-	for _, province in Territory.GetMapDefinition().territories do conquerable[province.id] = province.conquerable ~= false end
+	Territory.OnMapChosen(function(map)
+		table.clear(conquerable)
+		for _, province in map.territories do conquerable[province.id] = province.conquerable ~= false end
+	end)
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local function remote(name: string): RemoteEvent
 		local item = remotes:FindFirstChild(name)

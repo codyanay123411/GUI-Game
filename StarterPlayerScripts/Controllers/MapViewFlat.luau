@@ -5,6 +5,7 @@ local MapGeometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local MapTriangles = require(ReplicatedStorage.Shared.Util.MapTriangles)
 local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local RealmColors = require(ReplicatedStorage.Shared.Config.RealmColors)
+local Scope = require(script.Parent.MapScope)
 local View = {}
 
 local MIN_ZOOM = 0.7
@@ -25,7 +26,7 @@ local function scaleFromCentroid(polygon: { { x: number, y: number } }, towardCe
 	return out
 end
 
-function View.Start(viewport: ViewportFrame, mapDef: any, gui: ScreenGui, colors: (string) -> (Color3, Color3), moved: () -> ())
+function View.Start(viewport: ViewportFrame, mapDef: any, gui: ScreenGui, colors: (string) -> (Color3, Color3), moved: () -> (), scope: Scope.Scope)
 	local polygons = {}
 	for _, t in mapDef.territories do table.insert(polygons, t.polygon) end
 	local minX, minY, maxX, maxY = MapGeometry.MapBounds(polygons)
@@ -42,7 +43,8 @@ function View.Start(viewport: ViewportFrame, mapDef: any, gui: ScreenGui, colors
 
 	local world = Instance.new("WorldModel")
 	world.Parent = viewport
-	require(script.Parent.MapGeography).Start(world, mapDef)
+	scope.Add(function() world:Destroy() end)
+	require(script.Parent.MapGeography).Start(world, mapDef, scope)
 	local folder = Instance.new("Folder")
 	folder.Name = "Territories"
 	folder.Parent = world
@@ -99,8 +101,9 @@ function View.Start(viewport: ViewportFrame, mapDef: any, gui: ScreenGui, colors
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = FOV
 	camera.Parent = viewport
+	scope.Add(function() camera:Destroy() end)
 	viewport.CurrentCamera = camera
-	require(script.Parent.MapBattleEffects).Start(world, mapDef, gui, colors)
+	require(script.Parent.MapBattleEffects).Start(world, mapDef, gui, colors, scope)
 
 	local function halves(): (number, number, number)
 		local size = viewport.AbsoluteSize

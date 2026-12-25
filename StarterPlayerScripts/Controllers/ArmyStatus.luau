@@ -17,8 +17,7 @@ function Status.Start()
 	local gui = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("HierarchyPrototypeGui") :: ScreenGui
 	local stage = gui:WaitForChild("MapStage") :: Frame
 	local intent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("TravelClientEvent") :: RemoteEvent
-	local names: { [string]: string } = {}
-	for _, province in Catalog.GetDefault().territories do names[province.id] = province.displayName end
+	local names = Catalog.Names
 
 	local frame = Instance.new("Frame")
 	frame.Name = "ArmyStatus"; frame.Visible = false; frame.Active = true; frame.ZIndex = 5

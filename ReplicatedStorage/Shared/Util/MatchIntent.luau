@@ -6,6 +6,10 @@ local listeners: { (number) -> () } = {}
 function Intent.OnChanged(callback: (number) -> ())
 	table.insert(listeners, callback)
 end
+function Intent.Forget(callback: (number) -> ())
+	local index = table.find(listeners, callback)
+	if index then table.remove(listeners, index) end
+end
 local generation = ReplicatedStorage:GetAttribute("MatchGeneration") or 1
 local function observe(value: any)
 	if typeof(value) == "number" and value > generation then

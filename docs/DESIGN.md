@@ -596,7 +596,7 @@ The game opens in the lobby, a menu over the 3D map. Public and player-bought pr
 
 The player limit can't be set below the number of people already waiting.
 
-**Waiting room.** You see who is there, the settings and a shared chat. Nobody owns land until the start, when everyone gets theirs at the same moment.
+**Waiting room.** A small room you walk around in as your ruler, never as your Roblox avatar, with the match's map on the wall. Every button is on screen. No jumping, and people walk through each other. [Design](superpowers/specs/2026-12-24-war-room-design.md). You see who is there, the settings and a shared chat; what someone says also shows above their head for a few seconds. Nobody owns land until the start, when everyone gets theirs at the same moment.
 
 **Hosted matches**
 

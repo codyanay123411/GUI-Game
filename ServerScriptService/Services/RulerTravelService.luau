@@ -60,7 +60,7 @@ local function notice(rulerId: string, message: string)
 end
 
 local function graphFor(sending: boolean?): Path.Graph
-	-- Sea routes are still loading only in a server's first seconds.
+	-- Sea routes are still loading only in the first seconds of a new map.
 	while Path.AddNextSea(graph, Territory.GetMapDefinition(), MilitaryConfig) do end
 	if not sending then return graph end
 	local made = armyGraph or Path.AtSpeed(graph, TravelConfig.SentArmyMapUnitsPerSecond)
@@ -493,10 +493,12 @@ function Service.Start()
 		item.Parent = remotes
 		return item
 	end
-	local map = Territory.GetMapDefinition()
-	graph = Path.Build(map, TravelConfig.LandMapUnitsPerSecond)
-	task.spawn(function()
-		while Path.AddNextSea(graph, map, MilitaryConfig) do RunService.Heartbeat:Wait() end
+	Territory.OnMapChosen(function(map)
+		local made = Path.Build(map, TravelConfig.LandMapUnitsPerSecond)
+		graph, armyGraph = made, nil
+		task.spawn(function()
+			while graph == made and Path.AddNextSea(made, map, MilitaryConfig) do RunService.Heartbeat:Wait() end
+		end)
 	end)
 	push = remote("TravelServerEvent")
 	Match.ConnectIntent(remote("TravelClientEvent"), function(player: Player, action: any, territoryId: any)

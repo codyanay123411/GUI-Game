@@ -21,8 +21,8 @@ local RIDER_SCALE, SHIP_SCALE, LORD_SHARE = 1.75, 1.3, 0.88
 local HIDE_LEVEL = 0.78
 -- Between rulers standing side by side, from the middle to each side of a battle, and between rulers on one side.
 local STAND_GAP, FACE_GAP, FILE_GAP = 3.4, 2.6, 2.6
--- Longer jumps, such as a lost attack across the sea, are not ridden.
-local LONGEST_CHARGE = 170
+-- Longer jumps than this many provinces, such as a lost attack across the sea, are not ridden.
+local LONGEST_CHARGE = 1.64
 local RIDER_TOP, SHIP_TOP = 3.65, 4.6
 
 -- Where each piece hangs on the horse, and its middle measured from that joint, in meters.
@@ -305,7 +305,7 @@ function Riders.Start(map: any, land: Shape.Land, folder: Folder, colorOf: (stri
 				if jump > 4 then
 					-- Joining or leaving a battle moves a ruler at once, so they charge in or ride back.
 					local track = if row.trip then nil else Tracks.For(land.tracks, { x = rider.baseX, y = rider.baseY }, { x = baseX, y = baseY })
-					local overLand = jump < LONGEST_CHARGE and Shape.ProvinceAt(land, baseX + jumpX / 2, baseY + jumpY / 2) ~= nil
+					local overLand = jump < LONGEST_CHARGE * map.provinceSize and Shape.ProvinceAt(land, baseX + jumpX / 2, baseY + jumpY / 2) ~= nil
 					rider.charge = nil
 					if track then rider.charge = { track = track, fromX = rider.baseX, fromY = rider.baseY, share = 0 }
 					elseif overLand then rider.offX += rider.onX - onX; rider.offY += rider.onY - onY

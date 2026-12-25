@@ -1,6 +1,6 @@
 # One frame for the whole match
 
-Status: **an idea to look at, 2026-12-24. Nothing is built.** Cody asked for it out of curiosity and may not use it. The pictures are drawings over real pictures of the game; names and numbers are made up.
+Status: **two parts wanted, the rest dropped (Cody, 2026-12-24): "I only want the news line and the 'answer now' spot, not the full frame." Not to be started:** it waits with the interface polish until he says go, and the list of center-screen pop-ups comes first. The pictures are drawings over real pictures of the game; names and numbers are made up.
 
 ## The idea
 

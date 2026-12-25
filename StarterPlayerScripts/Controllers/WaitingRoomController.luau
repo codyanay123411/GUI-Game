@@ -10,6 +10,10 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Config = require(ReplicatedStorage.Shared.Config.MatchSettingsConfig)
 local Widgets = require(script.Parent.PanelWidgets)
 local Controller = {}
+-- For the war room, which shows the same things on its walls and bar: what the server last said, and each change.
+Controller.Changed = Instance.new("BindableEvent")
+Controller.Setup = nil :: any
+Controller.Starting = false
 local started = false
 local Z = 21
 
@@ -48,7 +52,8 @@ function Controller.Start()
 	leave.ZIndex = Z + 1
 	Theme.applySecondaryButton(leave, true)
 	leave.Parent = panel
-	leave.Activated:Connect(function() MatchIntent.Send(intent, "Leave") end)
+	function Controller.Leave() MatchIntent.Send(intent, "Leave") end
+	leave.Activated:Connect(Controller.Leave)
 	local invite = Instance.new("TextButton")
 	invite.Name = "InviteButton"
 	invite.Text = "Invite"
@@ -56,7 +61,8 @@ function Controller.Start()
 	invite.ZIndex = Z + 1
 	Theme.applySecondaryButton(invite, true)
 	invite.Parent = panel
-	invite.Activated:Connect(function() MatchIntent.Send(intent, "Invite") end)
+	function Controller.Invite() MatchIntent.Send(intent, "Invite") end
+	invite.Activated:Connect(Controller.Invite)
 	local content = Widgets.Content(panel)
 	local begin = Instance.new("TextButton")
 	begin.Name = "StartButton"
@@ -92,6 +98,7 @@ function Controller.Start()
 	local removing: number? = nil -- Pressed once; a second press removes them.
 
 	-- StrategyPresentationController places the panel itself, like every other panel.
+	local canInvite = false
 	local function layout()
 		local scale = Theme.Presentation.UIScale
 		local control = math.ceil(38 * scale)
@@ -99,7 +106,10 @@ function Controller.Start()
 		leave.Size = UDim2.fromOffset(math.ceil(76 * scale), math.ceil(28 * scale))
 		invite.Position = UDim2.new(1, -leave.Size.X.Offset - 8, 0, -4)
 		invite.Size = leave.Size
-		content.Size = UDim2.new(1, 0, 1, -30 - control - 12)
+		-- The war room's bar already has these three.
+		local room = gui:GetAttribute("InRoom") == true
+		begin.Visible = not room; leave.Visible = not room; invite.Visible = canInvite and not room
+		content.Size = UDim2.new(1, 0, 1, if room then -30 else -30 - control - 12)
 	end
 
 	-- Roblox's own window, where the player picks friends. The server sends what it needs.
@@ -113,7 +123,8 @@ function Controller.Start()
 		end)
 		if opened then return end
 		invite.Text = "Can't now"
-		task.delay(3, function() invite.Text = "Invite" end)
+		Controller.Changed:Fire()
+		task.delay(3, function() invite.Text = "Invite"; Controller.Changed:Fire() end)
 	end
 	local moves = remotes:WaitForChild("LobbyServerEvent") :: RemoteEvent
 	moves.OnClientEvent:Connect(function(kind, data) if kind == "Invite" and typeof(data) == "table" then showInvite(data) end end)
@@ -145,9 +156,13 @@ function Controller.Start()
 
 	render = function()
 		local waiting = setup ~= nil and setup.waiting == true
-		panel.Visible = waiting and ReplicatedStorage:GetAttribute("InLobby") ~= true
+		local open = waiting and ReplicatedStorage:GetAttribute("InLobby") ~= true
+		-- In the war room the panel opens from the room's own bar.
+		panel.Visible = open and (gui:GetAttribute("InRoom") ~= true or gui:GetAttribute("RoomPanel") == "Settings")
 		gui:SetAttribute("WaitingRoom", waiting)
-		if not panel.Visible then return end
+		Controller.Setup = if open then setup else nil
+		Controller.Starting = starting
+		if not open then Controller.Changed:Fire(); return end
 		local hosting = setup.hostId == player.UserId
 		local host = "the host"
 		local ready = false
@@ -164,7 +179,7 @@ function Controller.Start()
 			if sure then Theme.applyDangerButton(row.Button) else Theme.applySecondaryButton(row.Button, true) end
 		end
 		for index = #setup.people + 1, #people do people[index].Root.Visible = false end
-		invite.Visible = hosting or setup.settings.join == "anyone"
+		canInvite = hosting or setup.settings.join == "anyone"
 		role.Text = if setup.hostless then countdown() elseif hosting then "You're the host. Pick the settings, then start." else host .. " picks the settings and starts the match."
 		notice.Text = setup.notice or ""
 		notice.Visible = setup.notice ~= nil and hosting
@@ -188,9 +203,14 @@ function Controller.Start()
 			elseif setup.hostless and #setup.people > 1 then (if ready then "Not ready" else "Ready")
 			elseif hosting or setup.hostless then "Start match" else "Waiting for " .. host
 		layout()
+		Controller.Changed:Fire()
 	end
+	for _, attribute in { "InRoom", "RoomPanel" } do gui:GetAttributeChangedSignal(attribute):Connect(function() render() end) end
 
-	begin.Activated:Connect(function()
+	-- What the start button says and whether it can be pressed.
+	function Controller.StartButton(): (string, boolean) return begin.Text, begin.Active end
+	function Controller.InviteButton(): (string, boolean) return invite.Text, canInvite end
+	function Controller.Press()
 		if not begin.Active then return end
 		if setup.hostless then
 			local ready = false
@@ -206,7 +226,8 @@ function Controller.Start()
 			starting = false
 			render()
 		end)
-	end)
+	end
+	begin.Activated:Connect(Controller.Press)
 	MatchIntent.ConnectPush(remotes:WaitForChild("VictoryServerEvent") :: RemoteEvent, function(kind, payload)
 		if kind ~= "Setup" then return end
 		local ok, decoded = pcall(function() return HttpService:JSONDecode(payload) end)

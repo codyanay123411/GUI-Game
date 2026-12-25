@@ -9,6 +9,7 @@ local Stage = require(script.Parent.MapStage)
 local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local State = require(script.Parent.MapContextState)
+local Scope = require(script.Parent.MapScope)
 local Marks = {}
 
 local PIECE = 7
@@ -16,7 +17,7 @@ type Point = { x: number, y: number }
 type Strip = { from: Vector3, to: Vector3, shore: boolean }
 
 -- `showBattle(provinceId, color, share)` colors land a battle is taking; no color ends it.
-function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui, colors: (string) -> (Color3, Color3), showBattle: (string, Color3?, number) -> ())
+function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui, colors: (string) -> (Color3, Color3), showBattle: (string, Color3?, number) -> (), scope: Scope.Scope)
 	local layer = Instance.new("Folder")
 	layer.Name = "Marks"; layer.Parent = folder
 	local byId = {}
@@ -199,14 +200,17 @@ function Marks.Start(map: any, land: Shape.Land, folder: Folder, gui: ScreenGui,
 		clear(marching)
 	end
 	local elapsed = 0
-	RunService.Heartbeat:Connect(function(dt)
+	scope.Connect(RunService.Heartbeat, function(dt)
 		elapsed += dt
 		-- Battle lines only need a few steps a second.
 		if elapsed < 0.1 then return end
 		elapsed = 0
 		render()
 	end)
-	require(ReplicatedStorage.Shared.Util.MatchIntent).OnChanged(function() clear({}) end)
+	local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
+	local function forget() clear({}) end
+	MatchIntent.OnChanged(forget)
+	scope.Add(function() MatchIntent.Forget(forget) end)
 	function api.SetActive(on: boolean)
 		active = on
 		if not on then clear({}) end

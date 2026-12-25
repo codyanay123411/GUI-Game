@@ -21,6 +21,7 @@ local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
 local State = require(script.Parent.MapContextState)
 local Device = require(script.Parent.DeviceController)
 local CornerMap = require(script.Parent.CornerMap)
+local Scope = require(script.Parent.MapScope)
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
@@ -206,11 +207,10 @@ function TerritoryMapController.Start()
 	local territoryPush = remotes:WaitForChild("TerritoryServerEvent") :: RemoteEvent
 	local hierarchyPush = remotes:WaitForChild("HierarchyServerEvent") :: RemoteEvent
 
-	local mapDef = MapCatalog.GetDefault()
-	local byId = {}
-	for _, t in mapDef.territories do
-		byId[t.id] = t
-	end
+	-- What belongs to one map is made in openMap and let go through this.
+	local scope = Scope.New()
+	local mapDef: any = nil
+	local byId: { [string]: any } = {}
 	local ownership: { [string]: string } = {}
 	local colorIndex: { [string]: number } = {}
 	local hierarchyById: { [string]: any } = {}
@@ -223,8 +223,8 @@ function TerritoryMapController.Start()
 	-- The map being shown: the flat one first, then the 3D land once it stands.
 	local view: any
 	-- Noninteractive province names use the same projection as map picking.
-	local provinceLabels = {}
-	for _, t in mapDef.territories do
+	local provinceLabels: { [string]: TextLabel } = {}
+	local function nameLabel(t: any)
 		local label = Instance.new("TextLabel")
 		label.Name = "ProvinceName_" .. t.id
 		label.BackgroundTransparency = 1
@@ -241,6 +241,7 @@ function TerritoryMapController.Start()
 		label.Active = false
 		label.ZIndex = 2
 		label.Parent = mapStage
+		scope.Add(function() label:Destroy() end)
 		provinceLabels[t.id] = label
 	end
 
@@ -279,12 +280,7 @@ function TerritoryMapController.Start()
 		end
 		return width
 	end
-	local middles = {}
-	for _, t in mapDef.territories do
-		local x1, _, x2 = MapGeometry.PolygonBounds(t.polygon)
-		local cx, cy = MapGeometry.Centroid(t.polygon)
-		middles[t.id] = { x = cx, y = cy, width = x2 - x1 }
-	end
+	local middles: { [string]: { x: number, y: number, width: number } } = {}
 	local function landWidth(t: any): number
 		local middle = middles[t.id]
 		return middle.width * view.Scale(middle.x, middle.y)
@@ -346,12 +342,6 @@ function TerritoryMapController.Start()
 		if cornerMap then cornerMap.Outline(view.Corners()) end
 		for _, follow in followers do follow() end
 	end
-	view = require(script.Parent.MapViewFlat).Start(viewport, mapDef, gui, battleColors, moved)
-	view.Show(true)
-	cornerMap = CornerMap.Start(mapStage, viewport, gui, mapDef, function(x, y)
-		dragging = false; dragStart = nil
-		view.Focus(x, y)
-	end)
 	function TerritoryMapController.Project(territoryId: string): Vector2?
 		local label = provinceLabels[territoryId]
 		if not label then return nil end
@@ -377,7 +367,29 @@ function TerritoryMapController.Start()
 		if from.X < 0 or from.Y < 0 or from.X > viewport.AbsoluteSize.X or from.Y > viewport.AbsoluteSize.Y then return nil, nil end
 		return view.BuildingAt(from)
 	end
-	placeBuildings = require(script.Parent.MapBuildingMarkers).Start(mapStage,mapDef,gui,TerritoryMapController.ProjectMapPoint,buildingsStand,buildingAt)
+	local flat, land = nil :: any, nil :: any
+	-- Names, the flat map, the corner map and building icons for the match's map. The land follows in prepare.
+	local function openMap()
+		mapDef = MapCatalog.Current()
+		land = nil
+		table.clear(byId); table.clear(provinceLabels); table.clear(middles)
+		for _, t in mapDef.territories do
+			byId[t.id] = t
+			local x1, _, x2 = MapGeometry.PolygonBounds(t.polygon)
+			local cx, cy = MapGeometry.Centroid(t.polygon)
+			middles[t.id] = { x = cx, y = cy, width = x2 - x1 }
+			nameLabel(t)
+		end
+		flat = require(script.Parent.MapViewFlat).Start(viewport, mapDef, gui, battleColors, moved, scope)
+		view = flat
+		cornerMap = CornerMap.Start(mapStage, viewport, gui, mapDef, function(x, y)
+			dragging = false; dragStart = nil
+			view.Focus(x, y)
+		end, scope)
+		placeBuildings = require(script.Parent.MapBuildingMarkers).Start(mapStage,mapDef,gui,TerritoryMapController.ProjectMapPoint,buildingsStand,buildingAt,scope)
+	end
+	openMap()
+	view.Show(true)
 	-- Crests ride above the 3D figures, when there are any.
 	local function riderHead(rulerId: string): (Vector2?, boolean)
 		if not view.RiderHead then return nil, false end
@@ -727,7 +739,6 @@ function TerritoryMapController.Start()
 	view.Refresh()
 
 	-- The 3D land fills the screen behind every panel; the key and the province text get their own backing.
-	local flat, land = view, nil :: any
 	local stroke = mapStage:FindFirstChildWhichIsA("UIStroke")
 	mapStage:SetAttribute("SemanticColor", true)
 	local function backing(name: string): Frame
@@ -778,21 +789,15 @@ function TerritoryMapController.Start()
 	end)
 	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(showKeys)
 	showKeys()
+	local paused = false
 	local function hideBackdrops()
 		local art = player.PlayerGui:FindFirstChild("StrategyBackground")
-		if art and art:IsA("ScreenGui") then art.Enabled = not view.IsLand end
+		if art and art:IsA("ScreenGui") then art.Enabled = not view.IsLand and not paused end
 		local fill = gui:FindFirstChild("StrategyBackground")
-		if fill and fill:IsA("GuiObject") then fill.Visible = not view.IsLand end
+		if fill and fill:IsA("GuiObject") then fill.Visible = not view.IsLand and not paused end
 	end
 	gui.ChildAdded:Connect(function(item) if item.Name == "StrategyBackground" then hideBackdrops() end end)
-	local paused = false
-	local function choose()
-		-- Server-owned admin switch; every player sees the same map.
-		local wanted = if land and workspace:GetAttribute("FlatMap") ~= true then land else flat
-		if wanted == view then return end
-		local last = view
-		view = wanted
-		last.Show(false)
+	local function dress()
 		dragging = false; dragStart = nil; turningFrom = nil
 		mapStage.BackgroundTransparency = if view.IsLand then 1 else 0
 		viewport.BackgroundTransparency = if view.IsLand then 1 else 0
@@ -804,23 +809,53 @@ function TerritoryMapController.Start()
 		if not paused then view.Show(true) end
 		colorize()
 	end
+	local function choose()
+		-- Server-owned admin switch; every player sees the same map.
+		local wanted = if land and workspace:GetAttribute("FlatMap") ~= true then land else flat
+		if wanted == view then return end
+		local last = view
+		view = wanted
+		last.Show(false)
+		dress()
+	end
 	-- Puts the map away while the player stands in a room, and brings it back as it was.
 	function TerritoryMapController.SetPaused(on: boolean)
 		if paused == on then return end
 		paused = on
+		mapStage.Visible = not on
 		view.Show(not on)
+		hideBackdrops()
 		if not on then colorize() end
 	end
 	local building = false
-	local function prepare()
+	local prepare: () -> ()
+	-- A match on another map: takes the old one down and starts over with the new one.
+	local function changeMap()
+		-- A half-built land is finished first; prepare then comes back here.
+		if building or MapCatalog.Current() == mapDef then return end
+		selectedId = nil
+		view.Show(false)
+		scope.Clean()
+		openMap()
+		dress()
+		TerritoryMapController.SelectionChanged:Fire(nil, nil, nil)
+		task.spawn(prepare)
+	end
+	prepare = function()
 		if not land and not building and workspace:GetAttribute("FlatMap") ~= true then
 			building = true
-			local ok, result = pcall(require(script.Parent.MapViewLand).Start, viewport, mapDef, gui, battleColors, moved, ownerColor)
+			local ok, result = pcall(require(script.Parent.MapViewLand).Start, viewport, mapDef, gui, battleColors, moved, ownerColor, scope)
 			building = false
 			if ok then land = result else warn("[Territory] 3D land failed; keeping the flat map:", result) end
+			if MapCatalog.Current() ~= mapDef then changeMap(); return end
 		end
 		choose()
 	end
+	-- Whether the match's own map is up, so a cover over it can go.
+	function TerritoryMapController.IsReady(): boolean
+		return not building and MapCatalog.Current() == mapDef
+	end
+	MapCatalog.OnChanged(changeMap)
 	workspace:GetAttributeChangedSignal("FlatMap"):Connect(prepare)
 	task.spawn(prepare)
 	MatchIntent.OnChanged(function()

@@ -98,7 +98,9 @@ function Controller.Start()
 	local function waitingRoom()
 		local waiting = gui:GetAttribute("WaitingRoom") == true
 		top.Visible = not waiting
-		gotoPanel(if waiting and not gui:GetAttribute("InLobby") then "Communications" else "Map")
+		-- In the war room the chat opens from the room's own bar.
+		local chat = not gui:GetAttribute("InRoom") or gui:GetAttribute("RoomPanel") == "Chat"
+		gotoPanel(if waiting and chat and not gui:GetAttribute("InLobby") then "Communications" else "Map")
 	end
 	local function layer(item: Instance, z: number)
 		if item:IsA("GuiObject") then item.ZIndex = z end
@@ -188,11 +190,14 @@ function Controller.Start()
 		local short = waiting and h < 500
 		local above = if short then 12 else drawerY
 		local tall = if short then h-24 else drawerTall
+		local roomBar = gui:GetAttribute("RoomBar")
+		if gui:GetAttribute("InRoom") and roomBar then above = roomBar + 8; tall = h - above - 8 end
 		local room = gui:FindFirstChild("WaitingRoom")
 		if room and room:IsA("GuiObject") then
 			-- Waiting room, then the map, then the chat. A small screen keeps the panel and drops the map.
 			local space = w-drawer-36
-			local roomWidth = if space < 520 then space else math.clamp(space*0.5, 300*density, 440*density)
+			local roomWidth = if gui:GetAttribute("InRoom") then math.min(w-24, 440*density)
+				elseif space < 520 then space else math.clamp(space*0.5, 300*density, 440*density)
 			position(room,12,above,roomWidth,tall)
 			if gui:GetAttribute("WaitingRoom") then position(map,roomWidth+24,above,math.max(180,space-roomWidth-12),tall) end
 		end
@@ -456,7 +461,8 @@ function Controller.Start()
 	UserInputService.WindowFocusReleased:Connect(function() tabHeld = false; Overview.SetOpen(false) end)
 	UserInputService.TextBoxFocused:Connect(function() if tabHeld then tabHeld = false; Overview.SetOpen(false) end end)
 	gui:GetAttributeChangedSignal("WaitingRoom"):Connect(waitingRoom)
-	gui:GetAttributeChangedSignal("InLobby"):Connect(waitingRoom)
+	for _, attribute in { "InLobby", "InRoom", "RoomPanel" } do gui:GetAttributeChangedSignal(attribute):Connect(waitingRoom) end
+	gui:GetAttributeChangedSignal("RoomBar"):Connect(function() layout() end)
 	summaries()
 	waitingRoom()
 end

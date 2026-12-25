@@ -5,6 +5,7 @@ local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local Map = require(script.Parent.TerritoryMapController)
+local Device = require(script.Parent.DeviceController)
 local View = {}
 View.Changed = Instance.new("BindableEvent")
 
@@ -19,7 +20,8 @@ end
 
 local function show(gui: ScreenGui)
 	Map.SetPaused(true)
-	set(gui, "Enabled", false)
+	gui:SetAttribute("InRoom", true)
+	table.insert(undo, function() gui:SetAttribute("InRoom", nil) end)
 	set(GuiService, "TouchControlsEnabled", true)
 	-- Weak phones draw no torchlight, so the room must be bright enough without it.
 	set(Lighting, "Ambient", Color3.fromRGB(164, 142, 120))
@@ -33,7 +35,7 @@ local function show(gui: ScreenGui)
 	if camera and humanoid and root then
 		camera.CameraType = Enum.CameraType.Custom; camera.CameraSubject = humanoid
 		-- Behind them, looking the way they face.
-		camera.CFrame = CFrame.lookAt(root.Position - root.CFrame.LookVector * 11 + Vector3.yAxis * 5, root.Position + Vector3.yAxis * 2)
+		camera.CFrame = CFrame.lookAt(root.Position - root.CFrame.LookVector * 12 + Vector3.yAxis * 3, root.Position + Vector3.yAxis * (if Device.IsPhone() then 7.5 else 5.8))
 	end
 end
 local function hide()

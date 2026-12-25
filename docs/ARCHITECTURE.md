@@ -62,6 +62,8 @@ One place. A public server (or a player-bought private server) is the **lobby**.
 | `MatchSetupService` | The waiting room: join order, host, hostless ready/countdown, `Setup` message. `Handle` takes `ChooseSetting`, `StartMatch`, `RemovePlayer`, `SetReady`, `Invite`, `Leave` |
 | `MatchSettings` | This server's chosen settings; refuses any value `MatchSettingsConfig` does not list |
 | `MatchReplayService` | Same-server restarts (old name; no teleport). `Begin` starts a match, the Play-again vote returns to the waiting room, `ForceRestart` goes straight into a new match, an emptied server resets itself |
+| `WarRoomService` | Who stands in the war room, and when. `Refresh` puts everyone where they belong now. `RoomService` does the moving; `WarRoomBots` is for tests |
+| `TestMapOffer` | Offers the maps in `ServerScriptService/TestMaps` in the settings, in Studio only while the attribute `TestMaps` is true |
 | `RestartVotes` | Pure vote ledger for Play again |
 | `StaffServerService` / `StaffServerPolicy` | Staff server list and join, `;newserver`. Separate from match rules |
 
@@ -205,7 +207,12 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapDrawDistance` | Tests how far this device really draws, with small balls inside `CampaignMap` |
 | `MapSmallLand` | Builds the small copy's ground from flat plates |
 | `CornerMap` | The map in the corner. Its place is the `SPOTS` table; `Avoid` moves other boxes off it |
-| `RoomView`, `WarRoomTestView` | The inside of a room: fade, camera, thumbstick; and the test room's button |
+| `MapScope` | Everything drawn or listening for one map, so a new map can clear it all away |
+| `MapSheet` | A whole map drawn flat in one picture, any shape: the corner map, the war room's wall, and that map filling the screen |
+| `RoomView` | The inside of any room: fade, camera, light, thumbstick |
+| `RoomFigures` | A ruler for everyone in your room, with name and spoken words; places them over the unseen avatars |
+| `RulerFigure` | One ruler on foot: joints, pieces, standing and walking. A look (skin) is a folder of pieces |
+| `WarRoomController` | The war room's bar, boards and wall. Its data and requests go through `WaitingRoomController` |
 | `MapLandCamera` | Move, turn, zoom, follow and pinch over the land |
 | `MapLandMarks` | Borders, selection, region outline, battle lines on the land |
 | `MapRiders` | Each ruler as a rider or ship on the land |
@@ -248,8 +255,8 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 
 | Module | Holds |
 | --- | --- |
-| `MapCatalog` | Available maps and the default |
-| `ValePrototypeMap` | The current map: 32 provinces, three islands, adjacency, coasts, regions |
+| `MapCatalog` | Available maps, the default, and `Current()`: the map of this match. `OnChanged` fires when it changes |
+| `ValePrototypeMap` | The Vale: 32 provinces, three islands, regions |
 | `MatchSettingsConfig` | Host settings, their allowed values and the timed-ending steps |
 | `PoliticalHierarchyConfig` | Fealty tuning |
 | `TitleProgressionConfig` | Prestige rate and title tuning |
@@ -276,6 +283,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 
 | Module | Does |
 | --- | --- |
+| `MapSetup` | Finishes a drawn map: coasts, neighbors, water, province size; refuses a broken one |
 | `MatchIntent` | Client side of the generation envelope |
 | `MatchClock` | Land share needed to win at a given moment |
 | `Domination` | Victory count from public ownership |
@@ -365,8 +373,32 @@ Presentation only, built on each client from map data; the server sends nothing 
 - Roblox's importer turns models half a circle. Place any model that has a front with `MapLandShape.ModelTurn`.
 - **Fallback:** a match opens on the flat map while the land is built (work is spread over frames). If `MapScenery` is missing or the build fails, the flat map stays. Without `MapRiders` rulers show as crests only; without `MapArmies` a sent army shows as one rider and a led army as its ruler alone; without `MapSettlements` buildings show as icons only. The workspace attribute `FlatMap` (admin command `flatmap`) switches every client.
 - **Weak devices:** Roblox draws only about 500 studs at graphics level 1. When far land would be missing, `MapViewLand` points the camera at a copy a ninth of the size, close by. The workspace attribute `SmallMapCopy` set to false (admin command `smallmap off`) turns it off; without the attribute it is on. New things drawn on the map must go through `MapStage`, or they won't show on the copy.
-- **Rooms:** `RoomService` (server) builds a room far from the map and puts players in and out; it knows nothing about waiting or winning. `WarRoomTest` uses it, in Studio only, when the workspace attribute `WarRoomTest` is true; `WarRoomTestBots` adds up to 15 stand-ins.
+- **Rooms:** `RoomService` (server) builds a room far from the map, puts players in and out and hides their Roblox avatars; it knows nothing about waiting or winning. `WarRoomService` uses it for the waiting room: people with a place in the match are inside while the match is waiting. The workspace attribute `WarRoom` set to false brings the old waiting screen back; `WarRoomBots` (Studio only) adds up to 15 walking stand-ins.
 - The camera turns, so nothing may assume north is up. A new map gets land, tracks and lanes from its own data; nothing names a province.
+
+## A new map
+
+Cody's rule (2026-12-24): everything must work on any map. Code asks `MapCatalog.Current()`, never a map by name, and measures in shares of `provinceSize`, never in the Vale's units.
+
+**How a map is chosen.** The host picks it in the waiting room. `TerritoryMapService.ChooseMap` checks it and writes its ID to `ReplicatedStorage.MapId`; that happens only while the match is waiting or resetting. The server's services listen to `TerritoryMapService.OnMapChosen`. Screens listen to `MapCatalog.OnChanged`: `TerritoryMapController` clears the old map (`MapScope`) and builds the new one behind the cover.
+
+**What a new map needs.** One module in `ReplicatedStorage/Shared/Config`, shaped like `ValePrototypeMap` and wrapped in `MapSetup.Finish`, and one line in `MapCatalog`'s list. It then shows up in the settings by itself.
+
+| Give | Rules |
+| --- | --- |
+| `mapId`, `displayName` | The ID never changes once published |
+| `territories` | At most 39. Each has `id`, `displayName`, `island`, `terrain` (Plain, Forest or Mountain), `baseGoldIncome` and `polygon` |
+| Shapes | Neighbors use **exactly the same points** along their shared edge. An edge nobody shares becomes a coast |
+| Size | Provinces about as large as the Vale's (100 map units across), so rides take about as long |
+| Islands | Any number, any distance. An island is reached only if one of its coasts has a straight line over open water to another |
+| `regions` | Two provinces or more each |
+| `victory` | `territoryControlPercent`, the share of land that wins |
+| `titleRequirements` | Only if the normal land needed for each title doesn't fit. Each title needs more than the one before |
+| `unclaimedDefenders` | Militia, as in `ValePrototypeMap`; one province can have its own |
+
+**Worked out for you:** neighbors, coasts, sea, sea routes, province size, land, mountains, trees, roads, building places, corner map, wall map, weak-phone copy, camera and draw distances.
+
+**Check on a new map:** starting land for a full match, one attack by land and one by sea, a building on the smallest province, every region, the corner map, the weak-phone copy, winning, and changing from and to it. The steps are in [TESTING.md](TESTING.md#the-test-map).
 
 ## Input and devices
 

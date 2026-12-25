@@ -1,8 +1,32 @@
 # Fog of war
 
-Status: **proposed 2026-12-24. Nothing is built.** Cody asked for a design that works the exact way he described. His words are in [the ruling](../../log/DECISIONS.md#2026-12-24--armies-accepted-the-weak-phone-map-the-corner-map-and-two-proposals).
+Status: **approved by Cody on 2026-12-24, with the agent's pick for all 8 questions and the [additions](#added-by-cody) below. Nothing is built.** It comes after the war room, and starts with the edge test. Cody asked for a design that works the exact way he described. His words are in [the ruling](../../log/DECISIONS.md#2026-12-24--armies-accepted-the-weak-phone-map-the-corner-map-and-two-proposals).
 
 The pictures are drawings made from real pictures of the game: the real map with everything, blended into the same view of the bare land. Distances are true to scale. Rulers and buildings were placed for the pictures. **My pick** marks what the agent suggests; you can change any of it.
+
+## Added by Cody
+
+[His words](../../log/DECISIONS.md#2026-12-24--any-map-the-ruler-character-war-room-step-2-and-fog-approved).
+
+**The camera follows your view.**
+
+- It only goes where you can see. Its limit grows with your view and eases back when the view shrinks. It never snaps.
+- You can zoom out until everything you can see is on screen, with a little fog around it.
+- Several separate places in view, such as an ally's land overseas, are each open to the camera. You jump between them with the corner map, Locate and Recenter; dragging stops at the edge of the one you are in.
+- Pressing fog on the corner map goes to the nearest place you can see.
+- If the place you are looking at goes dark (an army is beaten, an alliance ends), the camera glides to the nearest place still in view over about a second (agent's call).
+
+**Every distance scales with the map.** The numbers below fit the Vale. They are kept as shares of a province, using the size the game works out for each map (`provinceSize`; the Vale's is 103 map units):
+
+| | On the Vale | Share of a province |
+| --- | --- | --- |
+| Your land, past its border | 60 | 0.58 |
+| Your ruler, and any army or ship of yours | 120 | 1.16 |
+| A castle's province, level 3, 4 and 5 | +15, +20, +25 | +0.15, +0.19, +0.24 |
+
+**The win warning says where.** The leader's name, and the islands their land is on. On a map with one island it names the region instead. A map with several islands needs a name for each: today only regions have names, so this is worked out in build step 4.
+
+**Allies stay unlimited.** Watch in playtests whether they show too much.
 
 ## The pictures
 
@@ -138,7 +162,7 @@ The Players tab still lists **every player by name**, with Message and Offer but
 | **Realm tab** | Your own realm and allies. Others leave it |
 | **Titles** | Your own progress, as now. Other rulers' titles only when seen |
 | **Top bar** | Your own land and the number needed, as now |
-| **Win countdown**: "Vee wins in 2 minutes unless someone takes their land!" | See question 2 |
+| **Win countdown**: "Vee wins in 2 minutes unless someone takes their land!" | Keeps the name and says where: "Their land is in Westreach." |
 | Everyone is told: a lord's land taken back, an AI realm fallen, an island held | Only those who can see it. An island being held stays public (my pick), because it matters to everyone |
 | Battle results | Fighters and their realms and allies, and anyone who sees the place |
 | Region names after a ruler ("of Ashmark") | Only with a ruler you can see |
@@ -149,7 +173,7 @@ The Players tab still lists **every player by name**, with Message and Offer but
 | Map key and zoomed-out icons | Only rulers and buildings in view |
 | Corner map | The same fog, with your own ruler and armies as dots |
 | Flat map | The same, but a half-seen province is cut straight along the edge |
-| Win replay's rule "only things everyone could already see" | See question 3 |
+| Win replay's rule "only things everyone could already see" | After the match everything is shown, except gold, chats, votes and refused offers |
 
 **AI rulers** are not changed: new AI work is paused. They only take land beside their own and land just taken from them, so they never act on something a player in their place could not see.
 
@@ -170,9 +194,9 @@ The server works out what each player can see, four times a second, and sends ea
 - Working out the view for 16 players took half a thousandth of a second on this PC, outside Roblox. At four times a second that is almost nothing.
 - **Not measured:** changing the ground colour along a moving edge, on either version of the map. Build step 1 measures it.
 
-## Questions for you
+## Questions, all answered
 
-Where this meets one of your rules, or your words leave a choice. My pick is first.
+Cody chose the first answer to every one on 2026-12-24. Kept as the record of what was asked.
 
 1. **Do vassals also see what their liege and fellow vassals see?** Yes, one realm, one view. *Or* only the liege gets the view, and a vassal sees only their own.
 2. **The win warning.** Your rule tells everyone who is about to win. The fog hides them, and nobody can stop a winner they can't find. My pick: keep the name and number, and add the islands: "Vee wins in 2 minutes! Their land is in Westreach." *Or* clear the fog over the leader's land for those 2 minutes. *Or* no name at all.
@@ -183,13 +207,13 @@ Where this meets one of your rules, or your words leave a choice. My pick is fir
 7. **Names in the fog:** small and grey?
 8. **The edge:** things fade in whole, with bare land a little dimmer?
 
-## If you say yes: steps
+## Build steps
 
 Each is shown to you before the next.
 
 1. **Test the edge** on a copy of the map: how it looks and what it costs, on both versions.
 2. **The server's view** for each player, and one message per player, checked with several clients for leaks. Nothing looks different yet.
-3. **The map:** ground, borders, buildings, rulers, armies, corner map.
+3. **The map:** ground, borders, buildings, rulers, armies, corner map, and the camera's limits. Checked on the Vale and on the [test map](../../TESTING.md#the-test-map).
 4. **Screens and messages:** the table above.
 5. **Allies, vassals, betrayal, sea**, then a playtest with real players and a real phone.
 

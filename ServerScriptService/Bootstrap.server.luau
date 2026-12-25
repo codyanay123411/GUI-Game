@@ -21,6 +21,7 @@
 local inputDefaults = require(game:GetService("ReplicatedStorage").Shared.Config.PresentationBindings)
 game:GetService("StarterPlayer").EnableMouseLockOption = inputDefaults.EnableMouseLockOption
 
+require(script.Parent.Services.TestMapOffer).Start()
 local ServerRole = require(script.Parent.Services.ServerRole)
 ServerRole.Resolve()
 if ServerRole.IsLobby() then require(script.Parent.Services.MatchState).SetLobby() end
@@ -61,5 +62,5 @@ AdminService.Start()
 require(script.Parent.Services.StaffServerService).Start()
 require(script.Parent.Services.GameSettingsService).Start()
 require(script.Parent.Services.SoundSettingsService).Start()
-require(script.Parent.Services.WarRoomTest).Start()
+require(script.Parent.Services.WarRoomService).Start()
 if ServerRole.IsLobby() then require(script.Parent.Services.LobbyService).Start() else require(script.Parent.Services.MatchDoorService).Start() end

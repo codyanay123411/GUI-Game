@@ -9,6 +9,7 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Land = require(script.Parent.MapLand)
 local Stage = require(script.Parent.MapStage)
 local State = require(script.Parent.MapContextState)
+local Scope = require(script.Parent.MapScope)
 local Settlements = {}
 
 -- From here up, icons with level numbers take over. Riders give way to crests at the same height.
@@ -23,7 +24,7 @@ type Building = {
 	parts: { [string]: MeshPart }, cloths: { MeshPart }, poles: { MeshPart }, smoke: { ParticleEmitter },
 }
 
-function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
+function Settlements.Start(map: any, land: Shape.Land, folder: Folder, scope: Scope.Scope)
 	local api = { Layer = Instance.new("Folder") }
 	api.Layer.Name = "Settlements"
 	local kit = ReplicatedStorage:WaitForChild("MapSettlements", 10)
@@ -202,10 +203,10 @@ function Settlements.Start(map: any, land: Shape.Land, folder: Folder)
 		end
 		known = #(State.buildings.provinces or {}) > 0
 	end
-	State.Changed.Event:Connect(function(system)
+	scope.Connect(State.Changed.Event, function(system)
 		if system == "buildings" or system == "match" then refresh() end
 	end)
-	Theme.PresentationChanged.Event:Connect(function()
+	scope.Connect(Theme.PresentationChanged.Event, function()
 		for _, building in buildings do
 			for _, smoke in building.smoke do smoke.Enabled = Theme.Presentation.AnimationsEnabled end
 		end

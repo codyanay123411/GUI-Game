@@ -101,7 +101,8 @@ function Controller.Start()
 	lordBar.Root.Visible = false
 	local close = panel:WaitForChild("CancelButton") :: TextButton
 	local list = panel:WaitForChild("Actions") :: Frame
-	local mapDef = Catalog.GetDefault()
+	local mapDef = Catalog.Current()
+	Catalog.OnChanged(function() mapDef = Catalog.Current() end)
 	local remotes = ReplicatedStorage.Remotes
 	local selected: string? = nil
 	local point = Vector2.zero

@@ -18,6 +18,7 @@ local MapRegions = require(ReplicatedStorage.Shared.Util.MapRegions)
 local Hierarchy = require(ServerScriptService.Services.PoliticalHierarchyService)
 
 local MatchState = require(script.Parent.MatchState)
+local MatchSettings = require(script.Parent.MatchSettings)
 local Neutral = require(script.Parent.NeutralDefenseService)
 local TerritoryMapService = {}
 local revisionByTerritory: { [string]: number } = {}
@@ -40,6 +41,12 @@ local function accountOwnership(id: string, previous: string?, nextOwner: string
 	if previous ~= nextOwner and ownershipAccounting then
 		ownershipAccounting(id, previous, nextOwner, workspace:GetServerTimeNow())
 	end
+end
+local mapChosen: { (any) -> () } = {}
+-- For anything worked out from the map's own data: called now, and again each time a match gets another map.
+function TerritoryMapService.OnMapChosen(callback: (any) -> ())
+	table.insert(mapChosen, callback)
+	if mapDef then callback(mapDef) end
 end
 local ownerByTerritory: { [string]: string } = {}
 local territoriesByRuler: { [string]: { string } } = {}
@@ -307,17 +314,31 @@ local function onClientIntent(player: Player, action: any)
 	end
 end
 
+-- Takes the map from the match settings. Only between matches, while nobody holds land.
+function TerritoryMapService.ChooseMap()
+	assert(not started or MatchState.IsWaiting() or MatchState.IsResetting(), "The map can't change during a match")
+	local wanted = MapCatalog.Get(MatchSettings.Get("map")) or MapCatalog.GetDefault()
+	if wanted == mapDef then return end
+	local ok, err = MapAdjacency.Validate(wanted.territories)
+	assert(ok, err)
+	MapRegions.Validate(wanted)
+	resolvedTitleRequirements = TitleRequirements.Resolve(wanted)
+	mapDef = wanted
+	for _, callback in mapChosen do callback(mapDef) end
+	ReplicatedStorage:SetAttribute("MapId", mapDef.mapId)
+	print("[Territory] map:", mapDef.displayName)
+end
+
 function TerritoryMapService.Start()
 	if started then
 		return
 	end
+	TerritoryMapService.ChooseMap()
 	started = true
-
-	mapDef = MapCatalog.GetDefault()
-	resolvedTitleRequirements = TitleRequirements.Resolve(mapDef)
-	local ok, err = MapAdjacency.Validate(mapDef.territories)
-	assert(ok, err)
-	MapRegions.Validate(mapDef)
+	-- As soon as the host picks it, so every screen can prepare the land before the start.
+	MatchSettings.OnChanged(function(key)
+		if key == "map" and MatchState.IsWaiting() and not MatchState.IsResetting() then TerritoryMapService.ChooseMap() end
+	end)
 
 	remotesFolder = ReplicatedStorage:WaitForChild("Remotes") :: Folder
 	clientIntent = remotesFolder:WaitForChild("TerritoryClientEvent") :: RemoteEvent

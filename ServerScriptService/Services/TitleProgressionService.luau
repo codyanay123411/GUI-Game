@@ -318,9 +318,10 @@ function TitleProgressionService.Start()
 		end
 	end)
 
-	for _, province in Territory.GetMapDefinition().territories do
-		conquerable[province.id] = province.conquerable ~= false
-	end
+	Territory.OnMapChosen(function(map)
+		table.clear(conquerable)
+		for _, province in map.territories do conquerable[province.id] = province.conquerable ~= false end
+	end)
 	local initializedAt = workspace:GetServerTimeNow()
 	for _, ruler in Hierarchy.GetSnapshot().rulers do
 		ledger:AddRuler(ruler.rulerId, initializedAt, personalHoldings(ruler.rulerId))

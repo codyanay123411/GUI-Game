@@ -34,24 +34,7 @@ local territories = {
 	{ id = "southwatch", displayName = "Southwatch", island = "Southcrown", terrain = "Forest", polygon = { { x = 480, y = 650 }, { x = 531.19, y = 633.12 }, { x = 585, y = 630 }, { x = 599.44, y = 686.59 }, { x = 600, y = 745 }, { x = 567.74, y = 764.77 }, { x = 529.79, y = 753.82 }, { x = 505.88, y = 782.47 }, { x = 475, y = 785 }, { x = 470.5, y = 717.24 } }, adjacentIds = { "crownridge", "mistvale", "pearlshore", "thornbay", "seabreak" }, baseGoldIncome = 5 },
 	{ id = "pearlshore", displayName = "Pearlshore", island = "Southcrown", terrain = "Plain", polygon = { { x = 585, y = 630 }, { x = 652.29, y = 645.89 }, { x = 715, y = 675 }, { x = 708.76, y = 703.36 }, { x = 677.29, y = 713.46 }, { x = 682.53, y = 744.0 }, { x = 665, y = 760 }, { x = 644.78, y = 764.57 }, { x = 633.47, y = 739.38 }, { x = 613.38, y = 755.27 }, { x = 600, y = 745 }, { x = 599.44, y = 686.59 } }, adjacentIds = { "seabreak", "southwatch", "crownridge" }, baseGoldIncome = 5 },
 }
--- Exposed authored polygon edges are coasts. Matching shared edges are inland.
--- This creates coast metadata, never movement adjacency.
-for _, t in territories do
-	t.coastEdges = {}
-	for i, a in t.polygon do
-		local b = t.polygon[i % #t.polygon + 1]
-		local shared = false
-		for _, other in territories do
-			if other == t then continue end
-			for j, c in other.polygon do
-				local d = other.polygon[j % #other.polygon + 1]
-				if a.x == d.x and a.y == d.y and b.x == c.x and b.y == c.y then shared = true end
-			end
-		end
-		if not shared then table.insert(t.coastEdges, { a = a, b = b }) end
-	end
-end
-return {
+return require(script.Parent.Parent.Util.MapSetup).Finish({
 	mapId = "vale_coastlands_32", displayName = "The Vale · Three Crowns",
 	territories = territories, unclaimedDefenders = 300,
 	waterRegions = { { { x = -25, y = -35 }, { x = 995, y = -35 }, { x = 995, y = 835 }, { x = -25, y = 835 } } },
@@ -68,4 +51,4 @@ return {
 	},
 	victory = { type = "Domination", territoryControlPercent = 0.70 },
 	-- 32 conquerable definitions: Duke 4/200, King 10/500, Emperor 20/1000.
-}
+})

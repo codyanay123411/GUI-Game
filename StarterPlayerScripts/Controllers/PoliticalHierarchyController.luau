@@ -157,8 +157,7 @@ function PoliticalHierarchyController.Start()
 	local voteResults: { any } = {}
 	-- When the vote on screen ends, if one is.
 	local voteEndsAt: number? = nil
-	local placeNames: { [string]: string } = {}
-	for _, province in Catalog.GetDefault().territories do placeNames[province.id] = province.displayName end
+	local placeNames = Catalog.Names
 
 	local myRulerId: string? = nil
 	local receivedState = false

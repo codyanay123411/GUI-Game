@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shape = require(ReplicatedStorage.Shared.Util.MapLandShape)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Stage = require(script.Parent.MapStage)
+local Scope = require(script.Parent.MapScope)
 local Camera = {}
 
 local STEP = "CampaignMapCamera"
@@ -26,7 +27,7 @@ local FOLLOW_LEVEL = 0.3
 type Place = { x: number, y: number, level: number, turn: number }
 
 -- `rulerAt` is where this player's ruler is. `canUseKeys` is false while a screen covers the map.
-function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (number?, number?), canUseKeys: () -> boolean, moved: () -> ())
+function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (number?, number?), canUseKeys: () -> boolean, moved: () -> (), scope: Scope.Scope)
 	local midX, midY = (land.minX + land.maxX) / 2, (land.minY + land.maxY) / 2
 	local goal: Place = { x = midX, y = midY, level = 1, turn = 0 }
 	local now: Place = table.clone(goal)
@@ -49,6 +50,7 @@ function Camera.Start(land: Shape.Land, window: GuiObject, rulerAt: () -> (numbe
 	local follow, followKey = action("FollowRuler", Enum.InputActionType.Bool)
 	followKey.KeyCode = Enum.KeyCode.V
 	keys.Parent = ReplicatedStorage
+	scope.Add(function() keys:Destroy() end)
 
 	-- How screen points spread out in front of the camera: `left` and `top` belong to the first pixel, `per` is one pixel more.
 	-- Asked from Roblox, because on a phone with a notch the picture is wider and taller than the size it reports.

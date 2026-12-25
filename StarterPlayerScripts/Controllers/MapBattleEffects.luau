@@ -7,9 +7,10 @@ local Geometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local Triangles = require(ReplicatedStorage.Shared.Util.MapTriangles)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local State = require(script.Parent.MapContextState)
+local Scope = require(script.Parent.MapScope)
 local Effects = {}
 
-function Effects.Start(world: WorldModel, map: any, gui: ScreenGui, colors: (string) -> (Color3, Color3))
+function Effects.Start(world: WorldModel, map: any, gui: ScreenGui, colors: (string) -> (Color3, Color3), scope: Scope.Scope)
 	local layer = Instance.new("Folder");layer.Name = "MapBattleEffects";layer.Parent = world
 	local byId, ships, fronts = {}, {}, {}
 	for _, province in map.territories do
@@ -76,16 +77,19 @@ function Effects.Start(world: WorldModel, map: any, gui: ScreenGui, colors: (str
 		for id, state in fronts do if not aliveFronts[id] then state.folder:Destroy();fronts[id] = nil end end
 	end
 	local elapsed = 0
-	RunService.Heartbeat:Connect(function(dt)
+	scope.Connect(RunService.Heartbeat, function(dt)
 		elapsed += dt;if elapsed < .1 then return end;elapsed = 0;render()
 	end)
-	gui:GetAttributeChangedSignal("MatchEnded"):Connect(render)
-	require(ReplicatedStorage.Shared.Util.MatchIntent).OnChanged(function()
+	scope.Connect(gui:GetAttributeChangedSignal("MatchEnded"), render)
+	local function clear()
 		for _, marker in ships do marker:Destroy() end;for _, state in fronts do state.folder:Destroy() end
 		ships, fronts = {}, {}
-	end)
-	State.Changed.Event:Connect(function(_,kind)if kind == "State"then render()end end)
-	Theme.PresentationChanged.Event:Connect(render)
+	end
+	local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
+	MatchIntent.OnChanged(clear)
+	scope.Add(function() MatchIntent.Forget(clear) end)
+	scope.Connect(State.Changed.Event, function(_,kind)if kind == "State"then render()end end)
+	scope.Connect(Theme.PresentationChanged.Event, render)
 end
 
 return Effects

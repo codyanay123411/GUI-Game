@@ -409,10 +409,10 @@ function EconomyService.Start()
 		return
 	end
 
-	local mapOk, mapErr = EconomyPayout.ValidateMap(Territory.GetMapDefinition())
-	if not mapOk then
-		error("[Economy] " .. (mapErr or "Invalid map Gold configuration."))
-	end
+	Territory.OnMapChosen(function(map)
+		local mapOk, mapErr = EconomyPayout.ValidateMap(map)
+		if not mapOk then error("[Economy] " .. (mapErr or "Invalid map Gold configuration.")) end
+	end)
 
 	started = true
 

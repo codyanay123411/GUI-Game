@@ -1,5 +1,28 @@
 # Decisions
 
+## 2026-12-24 — Any map, the ruler character, war room step 2, and fog approved
+
+The Director, after reviewing commit 6d86082: "it's good."
+
+- **Any map:** "More maps are coming." "Use the map picked for that match everywhere." "Prove it with a small test map that has a different shape, size and number of islands." "It's for testing only: players must never see it or be able to pick it." "From now on, everything you build or design must work on any map. Write down what a new map needs, so adding one later is mostly drawing it."
+- **The ruler character:** "Players never use their own Roblox avatar in our 3D places. They walk around as their ruler, everywhere: the war room, the lobby, the dungeon and visiting provinces. This replaces 'my Roblox character' in the earlier designs." "Same art style and shapes as the ruler on the horse on the map, but full size." "It needs to stand and walk, run well with 16 on a weak phone, and show names above heads." "Build it so its look can be swapped later for skins, without rebuilding it." "Don't upload it yet."
+- "Anything else in our 3D places that needs detail is made in Blender too."
+- **War room:** "build step 2, the waiting room. Use a plain stand-in figure until I approve the character, not Roblox avatars. The map on the wall must work for any map."
+- **Fog of war:** "the design is approved with your picks for all 8 questions." To be built after the war room. "Start with your edge test and show me before going on."
+  - "Vassals see what their liege sees. One realm, one view."
+  - "The win warning keeps the name and says where their land is." "If a map has only one island, the win warning names the region instead."
+  - "After the match, the replay shows everything except gold, chats, votes and refused offers."
+  - "News like a lord's land being taken back goes only to players who can see it."
+  - "Betrayers, and allies riding to help, are seen only by players who have them in view."
+  - "Your distances, small grey names, and things fading in at the edge over slightly dimmer land."
+  - "The camera can only go where I can see. It goes farther as my view grows and eases back when it shrinks, never snapping. I can zoom out far enough to see everything I can see, plus a little fog around it. Clicking fog on the corner map takes me to the nearest place I can see. I can still jump to separate places I can see, like an ally's land."
+  - "Your distances fit Vale. Make them scale with the size of each map's provinces."
+  - "Allies stay unlimited. Watch in playtests whether they show too much."
+- **GUI, saved for later:** "I only want the news line and the 'answer now' spot, not the full frame. It waits with the GUI polish until I say go, and the pop-up list still comes first."
+- **Skins and currency, saved for later:** "players earn an in-game currency by playing, from tournaments and from the leaderboard, or buy it with Robux. They spend it on skins for their ruler. Skins might give a small bonus, but that's not decided, and it has to stay balanced."
+- "I haven't tested the corner map, the weak-phone map or the test room yet, so don't mark them as accepted. I'll test in bulk with my friends."
+- "Nothing here is a yes to upload or publish."
+
 ## 2026-12-24 — Armies accepted, the weak-phone map, the corner map, and two proposals
 
 The Director, after reviewing the commit: "it's good."

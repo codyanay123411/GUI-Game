@@ -14,7 +14,8 @@ local THICK = 14
 local UNDER, UNDER_DROP = 4, 0.9
 local SAND = -1
 local TRACK_STEP, TRACK_WIDTH, TRACK_TALL = 5, 3.6, 2.4
-local SEA_TILE, SEA_TILES = 1200, 6
+-- As wide in the copy whatever the map's size, so the sea always reaches as far.
+local SEA_TILE_DRAWN, SEA_TILES = 132, 6
 -- How far drawn ground stands above its worked-out height, like terrain does.
 local RISE = 2
 
@@ -124,6 +125,7 @@ function Small.Build(land: Shape.Land, meadows: { Color3 }, scenery: Folder, fol
 	end
 
 	local middle = corner + Vector3.new(columns * CELL / 2, 0, rows * CELL / 2)
+	local SEA_TILE = SEA_TILE_DRAWN / Stage.Scale
 	for x = -SEA_TILES, SEA_TILES do
 		for z = -SEA_TILES, SEA_TILES do
 			block("Sea", Color3.fromRGB(24, 74, 96), Enum.Material.Fabric, Vector3.new(SEA_TILE, 4, SEA_TILE), CFrame.new(middle + Vector3.new(x * SEA_TILE, -0.5, z * SEA_TILE)))

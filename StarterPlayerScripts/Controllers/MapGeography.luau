@@ -5,8 +5,9 @@ local RunService = game:GetService("RunService")
 local Geometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
 local Triangles = require(ReplicatedStorage.Shared.Util.MapTriangles)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Scope = require(script.Parent.MapScope)
 local Art = {}
-function Art.Start(world: WorldModel, map: any)
+function Art.Start(world: WorldModel, map: any, scope: Scope.Scope)
 	local folder = Instance.new("Folder");folder.Name = "DecorativeGeography";folder.Parent = world
 	local function part(name: string, color: Color3, size: Vector3, position: Vector3): Part
 		local p = Instance.new("Part");p.Name = name;p.Anchored = true;p.CanCollide = false;p.CanTouch = false;p.CanQuery = false;p.CastShadow = false
@@ -47,7 +48,7 @@ function Art.Start(world: WorldModel, map: any)
 		p.Transparency=.8;table.insert(glints,{part=p,origin=p.Position})
 	end
 	local elapsed = 0
-	RunService.Heartbeat:Connect(function(dt)
+	scope.Connect(RunService.Heartbeat, function(dt)
 		elapsed+=dt;if elapsed<.25 then return end;elapsed=0
 		local at=os.clock()
 		for i, g in glints do

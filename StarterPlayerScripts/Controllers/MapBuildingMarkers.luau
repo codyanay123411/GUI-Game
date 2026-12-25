@@ -8,14 +8,15 @@ local Players=game:GetService("Players")
 local Theme=require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Layout=require(ReplicatedStorage.Shared.Util.BuildingMarkerLayout)
 local State=require(script.Parent.MapContextState)
+local Scope=require(script.Parent.MapScope)
 local Markers={}
 -- Pixels per map unit from which icons show their level. One rule for the whole map, so provinces never mix icons and dots.
 local DETAIL_SCALE=.55
 local DETAIL_SIZE=12
-function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,number)->Vector2?,standing: ()->boolean,under: (Vector2)->(string?,string?)): ()->()
-	if stage:FindFirstChild("BuildingMarkers") then return end
+function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,number)->Vector2?,standing: ()->boolean,under: (Vector2)->(string?,string?),scope: Scope.Scope): ()->()
 	local layer=Instance.new("Frame");layer.Name="BuildingMarkers";layer.Size=UDim2.fromScale(1,1)
 	layer.BackgroundTransparency=1;layer.Active=false;layer.ClipsDescendants=true;layer.ZIndex=2;layer.Parent=stage
+	scope.Add(function() layer:Destroy() end)
 	local tooltip=Instance.new("TextLabel");tooltip.Name="BuildingHover";tooltip.Active=false
 	tooltip.BackgroundColor3=Theme.Colors.panel;tooltip.TextColor3=Theme.Colors.textPrimary
 	tooltip.AutomaticSize=Enum.AutomaticSize.Y;tooltip.Size=UDim2.fromOffset(190,34);tooltip.TextSize=12;tooltip.TextWrapped=true;tooltip.Visible=false;tooltip.ZIndex=3;tooltip.Parent=layer
@@ -122,12 +123,12 @@ function Markers.Start(stage: Frame,map: any,gui: ScreenGui,project: (number,num
 		end
 		hover()
 	end
-	State.Changed.Event:Connect(function(system,kind)
+	scope.Connect(State.Changed.Event,function(system,kind)
 		if system=="buildings" or system=="match" then rows={};for _,row in State.buildings.provinces or {} do rows[row.territoryId]=row end;render()
 		elseif system=="military" then render() end
 	end)
-	Theme.PresentationChanged.Event:Connect(render)
-	UIS.InputChanged:Connect(function(input) if input.UserInputType==Enum.UserInputType.MouseMovement then hover() end end)
+	scope.Connect(Theme.PresentationChanged.Event,render)
+	scope.Connect(UIS.InputChanged,function(input) if input.UserInputType==Enum.UserInputType.MouseMovement then hover() end end)
 	for _,row in State.buildings.provinces or {} do rows[row.territoryId]=row end
 	render()
 	-- The map calls this itself each time the view moves. An event would land a frame after the names are drawn.

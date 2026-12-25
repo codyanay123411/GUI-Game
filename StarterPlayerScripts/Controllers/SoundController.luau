@@ -422,16 +422,22 @@ local function chooseMusic()
 end
 
 -- Ambience follows the screen: wind far out; birds, a village or the sea up close; a battle when one is near.
-local definitions = MapCatalog.GetDefault().territories
+local definitions: { any } = {}
 local centres: { [string]: { x: number, y: number } } = {}
-local polygons = {}
-for _, definition in definitions do
-	local x, y = Geometry.Centroid(definition.polygon)
-	centres[definition.id] = { x = x, y = y }
-	table.insert(polygons, definition.polygon)
+local reach = 0
+local function learnMap()
+	local map = MapCatalog.Current()
+	definitions = map.territories
+	table.clear(centres)
+	for _, definition in definitions do
+		local x, y = Geometry.Centroid(definition.polygon)
+		centres[definition.id] = { x = x, y = y }
+	end
+	-- How far a battle carries: a little over a province.
+	reach = map.provinceSize * 1.125
 end
-local minX, minY, maxX, maxY = Geometry.MapBounds(polygons)
-local reach = math.min(maxX - minX, maxY - minY) * 0.15
+learnMap()
+MapCatalog.OnChanged(learnMap)
 
 local function chooseAmbience()
 	if override then return end

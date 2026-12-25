@@ -7,8 +7,10 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | ARMY-03 | Soldiers on a real phone, once published: smooth when many armies are close together, zoomed in and out; legs up close; warm phone or fast battery drain after a match | Simulated cheap Android and iPhone 13, which use the PC's speed | Needs your test |
 | MAP-LOW-01 | The map on a real cheap phone, published: no land missing at any zoom, smooth, tapping picks the right land; `;smallmap off` and `on` | Built. Simulated Galaxy A06 at the lowest graphics, a middling phone and iPhone 13, alone | Needs your test |
 | CORNER-01 | The corner map: right place on computer and phone, pressing and dragging it, the outline, nothing hidden behind it | Studio alone, simulated phones | Needs your test |
-| ROOM-01 | The plain test room: walk, leave for the match, come back; the size and the feel | Studio alone, with stand-ins | Needs your test |
-| ROOM-02 | The test room on a real phone with 16 different characters | None | Can't be tested here: the room is not in the published game yet |
+| ROOM-01 | The war room as the waiting room: the size and feel, walking, each button, names and words above heads, the host starting, coming back after Play again | Studio alone and with 2 and 3 Studio players; simulated small phone (layout only) | Needs your test |
+| ROOM-02 | The war room on a real phone with up to 16 people: smooth, thumbstick, readable | 15 stand-ins at this PC's speed | Needs your test (after publishing) |
+| ANYMAP-01 | The match uses the map picked in the settings | Studio alone, on a hidden test map and the Vale | Can't be tested by players until there is a second real map |
+| RULER-01 | The finished ruler in the game: up close, walking, and 16 on a weak phone | Blender pictures only | Can't be tested here: needs the upload |
 | [STAFF-01][lobby] | Staff join from the Servers tab: lobby, waiting, running, invite-only and closed servers | Studio, move recorded not made | Needs your test |
 | [STAFF-01-FULL][lobby] | Staff join into a server at 60 players | Studio only | Put off |
 | [NEWSERVER-PROD][farm] | `;newserver`: new reserved server, alone and with a second account, old match keeps running | None | Can't be tested here: needs the published game |

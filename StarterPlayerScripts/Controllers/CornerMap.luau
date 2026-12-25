@@ -3,11 +3,10 @@
 -- and a press moves the big map there. Draws what TerritoryMapController gives it and never changes anything else.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
-local MapGeometry = require(ReplicatedStorage.Shared.Util.MapGeometry)
-local MapTriangles = require(ReplicatedStorage.Shared.Util.MapTriangles)
-local RealmColors = require(ReplicatedStorage.Shared.Config.RealmColors)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Device = require(script.Parent.DeviceController)
+local MapSheet = require(script.Parent.MapSheet)
+local Scope = require(script.Parent.MapScope)
 local Corner = {}
 
 -- To move it, change only this. `side` is which corner of the map window it sits in (0 left or top, 1 right or bottom),
@@ -19,9 +18,6 @@ local SPOTS: { [string]: Spot } = {
 }
 -- Never more than this share of the map window.
 local MOST = Vector2.new(0.32, 0.5)
-local EDGE = 20
-local SEA = Color3.fromRGB(22, 61, 78)
-local VIEW_ANGLE, THICK = 5, 6
 
 local shown: Frame? = nil
 
@@ -61,39 +57,17 @@ local function clip(points: { Vector2 }, size: Vector2): { Vector2 }
 end
 
 -- `go` moves the big map to a map point.
-function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: any, go: (number, number) -> ())
-	local polygons = {}
-	for _, province in map.territories do table.insert(polygons, province.polygon) end
-	local minX, minY, maxX, maxY = MapGeometry.MapBounds(polygons)
-	minX -= EDGE; minY -= EDGE; maxX += EDGE; maxY += EDGE
-	local span = Vector2.new(maxX - minX, maxY - minY)
+function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: any, go: (number, number) -> (), scope: Scope.Scope)
+	local shape = MapSheet.Shape(map)
+	local minX, minY, span = shape.left, shape.top, Vector2.new(shape.wide, shape.tall)
 
 	local frame = Instance.new("Frame")
 	frame.Name = "CornerMap"; frame.Active = true; frame.ZIndex = 8; frame.BorderSizePixel = 0
-	frame.BackgroundColor3 = SEA; frame.Visible = false
+	frame.BackgroundColor3 = MapSheet.Sea; frame.Visible = false
 	frame:SetAttribute("SemanticColor", true); frame:SetAttribute("BlocksMapInput", true)
 	local round = Instance.new("UICorner"); round.CornerRadius = UDim.new(0, 6); round.Parent = frame
 	local rim = Instance.new("UIStroke"); rim.Color = Theme.Colors.accentGold; rim.Thickness = 1.5; rim.Parent = frame
-	local picture = Instance.new("ViewportFrame")
-	picture.Name = "Land"; picture.Active = false; picture.ZIndex = 9; picture.Size = UDim2.fromScale(1, 1)
-	picture.BackgroundTransparency = 1; picture:SetAttribute("SemanticColor", true)
-	picture.Ambient = Color3.new(1, 1, 1); picture.LightColor = Color3.new(0, 0, 0)
-	picture.Parent = frame
-	local fills: { [string]: { WedgePart } } = {}
-	local rims: { [string]: { WedgePart } } = {}
-	local painted: { [string]: { Color3 } } = {}
-	for _, province in map.territories do
-		local x, y = MapGeometry.Centroid(province.polygon)
-		local inner = {}
-		for _, point in province.polygon do table.insert(inner, { x = point.x + (x - point.x) * 0.07, y = point.y + (y - point.y) * 0.07 }) end
-		rims[province.id] = MapTriangles.DrawQuad(picture, province.polygon, RealmColors.Unclaimed, "Rim", THICK, 0)
-		fills[province.id] = MapTriangles.DrawQuad(picture, inner, RealmColors.Unclaimed, "Fill", THICK, THICK)
-	end
-	local camera = Instance.new("Camera")
-	camera.FieldOfView = VIEW_ANGLE
-	local middle = Vector3.new((minX + maxX) / 2, 0, (minY + maxY) / 2)
-	camera.CFrame = CFrame.lookAt(middle + Vector3.yAxis * (span.Y / 2 / math.tan(math.rad(VIEW_ANGLE / 2)) + THICK), middle, -Vector3.zAxis)
-	camera.Parent = picture; picture.CurrentCamera = camera
+	local paint = MapSheet.Draw(frame, map, 9)
 	-- White over dark, so it reads on any realm's color.
 	local lines = {}
 	for index, look in { { Color3.new(0, 0, 0), 4 }, { Color3.new(1, 1, 1), 2 } } :: { { any } } do
@@ -105,6 +79,7 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 	end
 	frame.Parent = stage
 	shown = frame
+	scope.Add(function() frame:Destroy(); shown = nil end)
 
 	local api = {}
 	local seen: { Vector2 } = {}
@@ -119,15 +94,7 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 	end
 	-- `corners` are the map points at the corners of the big map's window.
 	function api.Outline(corners: { Vector2 }) seen = corners; draw() end
-	function api.Colorize(looks: { [string]: any })
-		for id, look in looks do
-			local last = painted[id]
-			if last and last[1] == look.fill and last[2] == look.rim then continue end
-			painted[id] = { look.fill, look.rim }
-			for _, part in fills[id] do part.Color = look.fill end
-			for _, part in rims[id] do part.Color = look.rim end
-		end
-	end
+	api.Colorize = paint
 
 	local army: GuiObject? = nil
 	local function layout()
@@ -153,16 +120,16 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 	local function watch(item: Instance)
 		if item.Name ~= "ArmyStatus" or not item:IsA("GuiObject") then return end
 		army = item
-		for _, property in { "Visible", "AbsoluteSize", "AbsolutePosition" } do item:GetPropertyChangedSignal(property):Connect(layout) end
+		for _, property in { "Visible", "AbsoluteSize", "AbsolutePosition" } do scope.Connect(item:GetPropertyChangedSignal(property), layout) end
 	end
-	stage.ChildAdded:Connect(watch)
+	scope.Connect(stage.ChildAdded, watch)
 	for _, item in stage:GetChildren() do watch(item) end
-	window:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
-	window:GetPropertyChangedSignal("Position"):Connect(layout)
-	for _, attribute in { "WaitingRoom", "InLobby", "MenuOpen" } do gui:GetAttributeChangedSignal(attribute):Connect(layout) end
+	scope.Connect(window:GetPropertyChangedSignal("AbsoluteSize"), layout)
+	scope.Connect(window:GetPropertyChangedSignal("Position"), layout)
+	for _, attribute in { "WaitingRoom", "InLobby", "MenuOpen" } do scope.Connect(gui:GetAttributeChangedSignal(attribute), layout) end
 	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(draw)
-	Device.Changed.Event:Connect(layout)
-	Theme.PresentationChanged.Event:Connect(layout)
+	scope.Connect(Device.Changed.Event, layout)
+	scope.Connect(Theme.PresentationChanged.Event, layout)
 	layout()
 
 	local held: InputObject? = nil
@@ -176,11 +143,11 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 		held = input
 		press(input.Position)
 	end)
-	UserInputService.InputChanged:Connect(function(input)
+	scope.Connect(UserInputService.InputChanged, function(input)
 		if not held then return end
 		if input == held or (held.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement) then press(input.Position) end
 	end)
-	UserInputService.InputEnded:Connect(function(input) if input == held then held = nil end end)
+	scope.Connect(UserInputService.InputEnded, function(input) if input == held then held = nil end end)
 	return api
 end
 

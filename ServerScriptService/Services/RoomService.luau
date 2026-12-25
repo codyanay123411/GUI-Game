@@ -1,18 +1,23 @@
 --!strict
--- A room players stand in as their own Roblox characters. Knows nothing about waiting, winning or lobbies: it builds a
+-- A room players walk around in as their ruler. Their Roblox avatar is never shown: it only carries them, unseen, and
+-- every screen draws the ruler in its place (RoomFigures). Knows nothing about waiting, winning or lobbies: it builds a
 -- room, puts people in, lets them walk and takes them out, so the war room, a lobby or a dungeon can all use it.
+local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local Service = {}
 
 export type Block = { name: string, size: Vector3, at: Vector3, color: Color3, material: Enum.Material?, light: number?, unseen: boolean? }
-export type Room = { model: Model, door: CFrame, inside: { [Player]: { jumpPower: number, jumpHeight: number } } }
+export type Room = { model: Model, door: CFrame, inside: { [Player]: Body } }
+type Body = { jumpPower: number, jumpHeight: number, walkSpeed: number }
 
 local PEOPLE = "RoomPeople"
 -- Where the unseen characters stand while the campaign map is up.
 local OUTSIDE = CFrame.new(0, 4, 0)
 local where: { [Player]: Room } = {}
 local spots = 0
+-- A walk, not a run: a room is small.
+local WALK = 10
 
 -- Players walk through each other, so nobody can block a door or trap anyone.
 local function people()
@@ -24,6 +29,32 @@ local function group(character: Model, name: string)
 	for _, part in character:GetDescendants() do
 		if part:IsA("BasePart") then part.CollisionGroup = name end
 	end
+end
+
+-- Nothing of the avatar shows, also not what loads later.
+local function veil(character: Model)
+	local function clear(item: Instance)
+		if item:IsA("BasePart") or item:IsA("Decal") then item.Transparency = 1 end
+		if item:IsA("BasePart") then item.CastShadow = false end
+	end
+	for _, item in character:GetDescendants() do clear(item) end
+	character.DescendantAdded:Connect(clear)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None end
+end
+local function walk(humanoid: Humanoid)
+	-- No jumping on the table.
+	humanoid.JumpPower = 0; humanoid.JumpHeight = 0; humanoid.WalkSpeed = WALK
+end
+-- The lowest number nobody in the room has, for a color of their own.
+local function freeColor(room: Room): number
+	local taken: { [any]: boolean } = {}
+	for _, person in CollectionService:GetTagged("RoomPerson") do
+		if person:GetAttribute("Room") == room.model.Name then taken[person:GetAttribute("RoomColor")] = true end
+	end
+	local number = 1
+	while taken[number] do number += 1 end
+	return number
 end
 
 -- `door` is where people arrive, facing into the room. Blocks are placed from `at`.
@@ -50,9 +81,17 @@ function Service.Build(name: string, at: CFrame, door: CFrame, blocks: { Block }
 	return { model = model, door = at * door, inside = {} }
 end
 
--- Stands any character in the room, side by side near the door.
-function Service.Place(room: Room, character: Model)
+-- Stands any character in the room, side by side near the door. `name` shows above the ruler drawn for it.
+function Service.Place(room: Room, character: Model, name: string, userId: number)
 	group(character, PEOPLE)
+	veil(character)
+	character:SetAttribute("PersonName", name)
+	character:SetAttribute("PersonId", userId)
+	if character:GetAttribute("Room") ~= room.model.Name then
+		character:SetAttribute("RoomColor", freeColor(room))
+		character:SetAttribute("Room", room.model.Name)
+	end
+	CollectionService:AddTag(character, "RoomPerson")
 	spots += 1
 	character:PivotTo(room.door * CFrame.new((spots % 5 - 2) * 4, 0, (spots // 5 % 3) * 3))
 end
@@ -63,10 +102,9 @@ function Service.Enter(room: Room, player: Player): boolean
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if where[player] or not character or not humanoid or humanoid.Health <= 0 then return false end
 	where[player] = room
-	-- No jumping on the table.
-	room.inside[player] = { jumpPower = humanoid.JumpPower, jumpHeight = humanoid.JumpHeight }
-	humanoid.JumpPower = 0; humanoid.JumpHeight = 0
-	Service.Place(room, character)
+	room.inside[player] = { jumpPower = humanoid.JumpPower, jumpHeight = humanoid.JumpHeight, walkSpeed = humanoid.WalkSpeed }
+	walk(humanoid)
+	Service.Place(room, character, player.DisplayName, player.UserId)
 	player:SetAttribute("InRoom", room.model.Name)
 	return true
 end
@@ -79,7 +117,9 @@ function Service.Leave(player: Player): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if character and humanoid then
-		if before then humanoid.JumpPower = before.jumpPower; humanoid.JumpHeight = before.jumpHeight end
+		if before then humanoid.JumpPower = before.jumpPower; humanoid.JumpHeight = before.jumpHeight; humanoid.WalkSpeed = before.walkSpeed end
+		CollectionService:RemoveTag(character, "RoomPerson")
+		character:SetAttribute("Room", nil)
 		group(character, "Default")
 		character:PivotTo(OUTSIDE)
 	end
@@ -88,12 +128,12 @@ end
 
 -- A new body after a reset goes back to the room it was in.
 local function watch(player: Player)
-	player.CharacterAppearanceLoaded:Connect(function(character)
+	player.CharacterAdded:Connect(function(character)
+		local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
 		local room = where[player]
-		if not room then return end
-		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		if humanoid then humanoid.JumpPower = 0; humanoid.JumpHeight = 0 end
-		Service.Place(room, character)
+		if not room or not humanoid or player.Character ~= character or character:GetAttribute("Room") then return end
+		walk(humanoid)
+		Service.Place(room, character, player.DisplayName, player.UserId)
 	end)
 end
 for _, player in Players:GetPlayers() do watch(player) end

@@ -24,7 +24,6 @@ function Controller.Start()
 	local gui = player.PlayerGui:WaitForChild("HierarchyPrototypeGui") :: ScreenGui
 	local stage = gui.MapStage :: Frame
 	local layer = gui:WaitForChild("MapAttentionLayer") :: Frame
-	local definitions = Catalog.GetDefault().territories
 	local events: { [string]: any } = {}
 	local markers: { [string]: TextButton } = {}
 	local tweens: { [string]: Tween } = {}
@@ -43,7 +42,7 @@ function Controller.Start()
 		if event.targetTerritoryId then return event.targetTerritoryId end
 		local localRuler = me()
 		if not localRuler then return nil end
-		return Policy.NearestTerritory(definitions, State.territory.territories, State.hierarchy.rulers,
+		return Policy.NearestTerritory(Catalog.Current().territories, State.territory.territories, State.hierarchy.rulers,
 			event.rulerId, localRuler.rootRulerId or localRuler.rulerId, localRuler.rulerId)
 	end
 	-- The sound for each of these comes from SoundController, which hears the same news.

@@ -375,7 +375,7 @@ With an heir: "**You are now Ash II.** Your realm was shared out: you keep 2 of 
 
 ## Part 4: the dungeon (last)
 
-**Your rule:** prisoners appear as their character in a 3D dungeon in the captor's Capital, with a small live map in the top left. The captor can visit and talk.
+**Your rule:** prisoners appear as their [ruler](2026-12-24-ruler-character.md) in a 3D dungeon in the captor's Capital, with a small live map in the top left. The captor can visit and talk.
 
 - **Look only.** Everything in Parts 2 and 3 works without it, and the dungeon adds no rule, bonus or reward.
 - **Prisoner:** opens in the cell. Tap the small map to make it full size, and again to go back. All their buttons work in both views.

@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-24, after the weak-phone map, the corner map and the test room.
+Rewritten at the end of every task. Last rewritten 2026-12-24, after any map, the ruler character and the 3D waiting room.
 
 ## Where the game is
 
@@ -8,13 +8,18 @@ A playable match from start to finish on one map (Vale, 32 provinces, 3 islands)
 
 **Armies are accepted:** "the armies are good, yeah."
 
-New on 2026-12-24, on GitHub and in Studio, tested by the agent alone and **not yet seen by Cody**:
+New on 2026-12-24, on GitHub and in Studio, tested by the agent and **not yet tested by Cody** (he will test in bulk with friends):
 
-- **Weak phones show all the land.** A device that can't draw the far land sees a small copy of the map when zoomed out. Others keep the map as it was. No zoom limit.
+- **The waiting room is a 3D room** (war room step 2), with plain blocks and plain figures. Your Roblox avatar never shows.
+- **The map picked in the settings is the one played.** Only the Vale can be picked until a second map is drawn. [What a new map needs](ARCHITECTURE.md#a-new-map).
+- **Weak phones show all the land,** through a small copy of the map when zoomed out.
 - **The corner map:** bottom right on a computer, under Menu on a phone.
-- **War room step 1:** a plain test room, in Studio only, off unless switched on.
+
+**The ruler character** is made in Blender, not uploaded: [pictures](superpowers/specs/2026-12-24-ruler-character.md).
 
 Whether any of this is saved or published is up to Cody: **he presses Ctrl+S to keep it.**
+
+**To get the old waiting screen back:** set the attribute `WarRoom` to false on Workspace.
 
 **The switch for the weak-phone map:** `;smallmap off` in a match, or the attribute `SmallMapCopy` set to false on Workspace in Studio. [How](superpowers/specs/2026-12-24-zoom-limit-and-corner-map.md#in-the-game-now).
 
@@ -22,9 +27,10 @@ Whether any of this is saved or published is up to Cody: **he presses Ctrl+S to 
 
 ## Waiting on Cody
 
-0. **Press Ctrl+S, then look at three things:** the corner map (CORNER-01), the weak-phone [pictures](superpowers/specs/2026-12-24-zoom-limit-and-corner-map.md#in-the-game-now), and the [test room](superpowers/specs/2026-12-24-war-room-design.md#step-1-the-test-room) (ROOM-01). War room step 2 waits for his word.
-   **Answer the [fog of war](superpowers/specs/2026-12-24-fog-of-war-design.md#questions-for-you)** questions, and say whether he likes the [one-frame GUI](superpowers/specs/2026-12-24-gui-overhaul-proposal.md). Neither is approved.
-   **On a real phone, after publishing:** a cheap one, zoomed in and out (MAP-LOW-01), and many armies close together (ARMY-03).
+0. **Press Ctrl+S, then look at two things:** the [ruler character](superpowers/specs/2026-12-24-ruler-character.md) (is it right, and helm or crown?), and the 3D waiting room (ROOM-01: press Play in Studio). War room step 3 waits for his word.
+   **The upload of the ruler** needs its own yes, after he likes it.
+   **In his bulk test:** the corner map (CORNER-01), the weak-phone map (MAP-LOW-01) and many armies close together (ARMY-03), the last two on a real phone after publishing.
+   **The player limit on small maps:** up to 16 was chosen for the Vale's 32 provinces. A small map may need its own limit; that is his rule to make.
 1. **What you tested.** On 2026-12-24 Cody said he has saved, published and "tested lots of things, so it's all good to go". He did not name the tests, so the checks below stay open until he says which ones passed.
 2. **The live checks**, any not done yet: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
 3. **Drag the map** on the published game, zoomed out and at medium zoom, on a computer and a phone: names should stay steady, and badges, alerts and the action ring should keep up (MAP-NAMES-01).
@@ -45,11 +51,12 @@ What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.m
 
 All of it is the roadmap's "Now".
 
-1. Cody looks at the weak-phone map, the corner map and the test room; fix anything he finds.
-2. War room step 2: the waiting room moves in. Then the win screen in the same room. Cody sees each step before the next.
-3. Cody names what he tested on the published game. Then beta testers.
+1. Cody looks at the ruler character and the 3D waiting room; fix anything he finds.
+2. War room step 3, the finished room in Blender, then the win screen in the same room. Cody sees each step before the next.
+3. After the war room, fog of war, approved: the edge test first, then show him.
+4. Cody names what he tested on the published game. Then beta testers.
 
-Interface polish (army screens, center-screen pop-ups) is saved on the roadmap and waits for his "go".
+Interface polish (army screens, center-screen pop-ups, then the news line and the "answer now" spot) is saved on the roadmap and waits for his "go".
 
 **Reminder:** when marching armies, capture and succession, and the win screen are all finished, remind Cody about the [walk-around lobby idea](superpowers/specs/2026-12-24-walk-around-lobby-brief.md).
 
@@ -61,7 +68,8 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 
 - On a phone, "+700 in battle" runs off the end of the top bar at normal text size, and "+100 away" at the largest. "+40/min" also runs into "Prestige".
 - The weak-phone map has small steps along the shore, and thin dark lines between ground pieces close up. It has not been on a real phone.
-- Entering the test room for the first time stutters once, for less than a fifth of a second.
+- The war room is plain blocks. A name can cover part of the wall map when someone stands in front of it.
+- Sixteen of the finished rulers have not been measured; only the plain figures have.
 - Close up at high graphics, the grass hides the soldiers' legs.
 - How the soldiers run on a real phone is not measured; a simulated phone uses the PC's speed.
 - The take-back notice to other players has only been seen by one Studio player.
