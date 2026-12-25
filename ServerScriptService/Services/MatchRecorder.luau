@@ -1,6 +1,7 @@
 --!strict
 -- Writes a match down for the win screen: the replay, everyone's numbers and the moments that mattered.
 -- It only listens. It changes nothing, saves nothing, and sends nothing until the match is over.
+-- A mistake in here must never reach the game: battles, travel and the win call it, so everything they call goes through `safely`.
 -- Gold, chats, votes, offers and deals never get in here.
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +33,15 @@ local match: Match? = nil
 local push: RemoteEvent
 local started = false
 
+-- If anything goes wrong this match has no replay, the server log says why, and the match plays on. The next match records again.
+local function safely<A...>(name: string, run: (A...) -> ()): (A...) -> ()
+	return function(...: A...)
+		local ok, why = xpcall(run, debug.traceback, ...)
+		if ok then return end
+		match = nil
+		warn("[Recorder] stopped for this match, in " .. name .. ": " .. tostring(why))
+	end
+end
 local function live(): Match?
 	return if match and not match.header then match else nil
 end
@@ -149,16 +159,16 @@ local function watchLand(now: Match)
 	if changed then now.changedAt = at; lead(now) end
 end
 
-local function look()
+local look = safely("look", function()
 	local now = live()
 	if not now or Match.IsEnded() then return end
 	-- Whoever takes land must be known before the land is written down.
 	watchPeople(now)
 	watchLand(now)
-end
+end)
 
 -- RulerTravelService: everyone's places and trips, each time they change.
-function Recorder.Travel(snapshot: any)
+Recorder.Travel = safely("Travel", function(snapshot: any)
 	local now = live()
 	if not now or Match.IsEnded() then return end
 	local function track(row: any, key: string, army: boolean)
@@ -186,21 +196,21 @@ function Recorder.Travel(snapshot: any)
 			write(now, at, Recording.Camp(at, who.index, 0, 0), false)
 		end
 	end
-end
+end)
 
 -- An AI lord's numbers are their liege's.
 local function account(now: Match, rulerId: string): Person?
 	local who = now.byRuler[rulerId]
 	return if who and who.lord then now.byRuler[who.liegeId] else who
 end
-function Recorder.Raised(rulerId: string, amount: number)
+Recorder.Raised = safely("Raised", function(rulerId: string, amount: number)
 	local now = live()
 	local who = if now then account(now, rulerId) else nil
 	if who then who.raised += amount end
-end
+end)
 type Share = { rulerId: string, sent: number, lost: number }
 -- MilitaryService: a battle was decided. `held` is whose land it was, or nothing for unclaimed land.
-function Recorder.Battle(territoryId: string, attackers: { Share }, defenders: { Share }, attackersLost: number, defendersLost: number, held: string?, attackersWon: boolean, unopposed: boolean)
+Recorder.Battle = safely("Battle", function(territoryId: string, attackers: { Share }, defenders: { Share }, attackersLost: number, defendersLost: number, held: string?, attackersWon: boolean, unopposed: boolean)
 	local now = live()
 	if not now then return end
 	local function count(shares: { Share }, beaten: number): number
@@ -223,10 +233,10 @@ function Recorder.Battle(territoryId: string, attackers: { Share }, defenders: {
 	if not by or not defender or unopposed or (now.battle and now.battle.weight >= size) then return end
 	now.battle = { at = clock(now), order = BATTLE, weight = size,
 		text = if attackersWon then string.format("%s beat %s at %s", by.name, defender.name, placeName(territoryId)) else string.format("%s held %s against %s", defender.name, placeName(territoryId), by.name) }
-end
+end)
 
 -- WarfareService: an attack won. `beatenId` is the ruler who now serves the winner.
-function Recorder.Taken(territoryId: string, winnerId: string, loserId: string?, wasCapital: boolean, beatenId: string?)
+Recorder.Taken = safely("Taken", function(territoryId: string, winnerId: string, loserId: string?, wasCapital: boolean, beatenId: string?)
 	local now = live()
 	if not now then return end
 	watchPeople(now)
@@ -237,13 +247,13 @@ function Recorder.Taken(territoryId: string, winnerId: string, loserId: string?,
 	if not loser then return end
 	if beatenId then moment(now, TAKEN, 1, winner.name .. " beat " .. loser.name)
 	elseif wasCapital then moment(now, TAKEN, 0, string.format("%s took %s's Capital", winner.name, loser.name)) end
-end
+end)
 -- BetrayalService: a vassal broke free by attacking.
-function Recorder.Betrayed(rulerId: string, liegeId: string)
+Recorder.Betrayed = safely("Betrayed", function(rulerId: string, liegeId: string)
 	local now = live()
 	local who, liege = now and now.byRuler[rulerId], now and now.byRuler[liegeId]
 	if now and who and liege then moment(now, BETRAYED, 0, who.name .. " betrayed " .. liege.name) end
-end
+end)
 
 -- Realms in order, each ruler's vassals right under them.
 local function ranking(now: Match, winnerId: string): { any }
@@ -323,7 +333,7 @@ local function keyMoments(now: Match, final: any, startRequired: number): { any 
 end
 
 -- To one player who came back, or to everyone, in small pieces.
-function Recorder.Send(player: Player?)
+Recorder.Send = safely("Send", function(player: Player?)
 	local now = match
 	if not now or not now.header then return end
 	local header, parts = now.header, now.parts :: { string }
@@ -335,10 +345,10 @@ function Recorder.Send(player: Player?)
 			task.wait(PART_SECONDS)
 		end
 	end)
-end
+end)
 
 -- VictoryService: the match is over. `startRequired` is the land that would have won at the start.
-function Recorder.Finish(final: any, startRequired: number)
+Recorder.Finish = safely("Finish", function(final: any, startRequired: number)
 	local now = live()
 	if not now then return end
 	watchPeople(now); watchLand(now)
@@ -362,7 +372,7 @@ function Recorder.Finish(final: any, startRequired: number)
 	table.clear(now.kept); table.clear(now.trips)
 	print(string.format("[Recorder] %d events, %.1f KB, %d min, %d rulers", #all, #whole / 1024, math.round(seconds / 60), #people))
 	Recorder.Send(nil)
-end
+end)
 
 -- When the replay on the wall has had time to play once, 50 seconds at most. Nothing after a match without a recording.
 function Recorder.PlayedAt(): number?
@@ -371,7 +381,7 @@ function Recorder.PlayedAt(): number?
 end
 
 -- VictoryService: a new match or a new waiting room. The old recording goes.
-function Recorder.Restarted()
+Recorder.Restarted = safely("Restarted", function()
 	match = nil
 	if Match.IsWaiting() then return end
 	local lands = {}
@@ -380,7 +390,7 @@ function Recorder.Restarted()
 		bytes = 0, count = 0, moments = {}, battle = nil, leader = nil, firsts = {}, take = nil, changedAt = 0, header = nil, parts = nil }
 	look()
 	Recorder.Travel(require(script.Parent.RulerTravelService).GetSnapshot())
-end
+end)
 
 function Recorder.Start(serverPush: RemoteEvent)
 	if started then return end
@@ -389,15 +399,15 @@ function Recorder.Start(serverPush: RemoteEvent)
 	Hierarchy.StateChanged:Connect(look)
 	Territory.OwnershipChanged:Connect(look)
 	-- What someone had when they left is gone the moment they do, so it is noted as the match goes.
+	local count = safely("count", function()
+		local now = live()
+		if not now or Match.IsEnded() then return end
+		local held: { [string]: number } = {}
+		for _, owner in now.owner do held[owner] = (held[owner] or 0) + 1 end
+		for rulerId, who in now.byRuler do who.land = held[rulerId] or 0; who.troops = military().GetTotalTroops(rulerId) end
+	end)
 	task.spawn(function()
-		while true do
-			task.wait(2)
-			local now = live()
-			if not now or Match.IsEnded() then continue end
-			local held: { [string]: number } = {}
-			for _, owner in now.owner do held[owner] = (held[owner] or 0) + 1 end
-			for rulerId, who in now.byRuler do who.land = held[rulerId] or 0; who.troops = military().GetTotalTroops(rulerId) end
-		end
+		while true do task.wait(2); count() end
 	end)
 end
 

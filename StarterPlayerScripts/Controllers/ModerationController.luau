@@ -682,10 +682,10 @@ function Controller.OpenPanel()
 	-- A second try when Kohl's button still counted as pressed.
 	for _=1,2 do if not client.dashboard.Window._instance.Visible then client.hotkeys.dashboard.callback()end end
 end
--- A command run from the panel shows its answer on the screen behind it; on a phone the panel makes way.
+-- A command run from the panel shows its answer on the screen behind it, so the panel makes way.
 function Controller.MakeWay()
 	local dashboard=K and K.client and K.client.dashboard
-	if Device.IsPhone()and dashboard and dashboard.Window then dashboard.Window._instance.Visible=false end
+	if dashboard and dashboard.Window then dashboard.Window._instance.Visible=false end
 end
 function Controller.CanRead():boolean return permissions.read==true end
 function Controller.CanSubmit():boolean return permissions.submit==true end

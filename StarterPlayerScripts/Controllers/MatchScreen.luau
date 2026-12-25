@@ -70,18 +70,24 @@ function Screen.Start()
 		return list
 	end
 	-- Kohl's admin windows and its command line, which lie over everything else.
-	local function adminOpen(): (boolean, GuiObject?)
+	local watched: GuiObject? = nil
+	local function adminOpen(): (GuiObject?, GuiObject?)
 		local layer, strip = playerGui:FindFirstChild("FluxUILayerTop"), playerGui:FindFirstChild("FluxUILayerTopbar")
 		local inset = layer and layer:FindFirstChild("TopbarInset")
-		local panel = false
+		local panel: GuiObject? = nil
 		for _, holder in { layer :: any, inset :: any } do
 			for _, item in holder:GetChildren() do
 				if (item.Name == "Window" or item.Name == "Dialog") and item:IsA("GuiObject") and item.Visible
 					-- Kohl's small notices cover nothing of ours.
-					and item.AbsoluteSize.X * item.AbsoluteSize.Y > screen.AbsoluteSize.X * screen.AbsoluteSize.Y * 0.3 then panel = true end
+					and item.AbsoluteSize.X * item.AbsoluteSize.Y > screen.AbsoluteSize.X * screen.AbsoluteSize.Y * 0.3 then panel = item end
 			end
 		end
 		local command = strip and strip:FindFirstChild("CommandBar", true) :: any
+		-- Everything makes way the moment the line opens, and is back the moment it closes.
+		if command and command ~= watched then
+			watched = command
+			command:GetPropertyChangedSignal("Visible"):Connect(function() if live then render() end end)
+		end
 		return panel, if command and command.Visible then command else nil
 	end
 	-- A command being typed moves down a row, with its suggestions, while something waits in the top line.
@@ -294,13 +300,17 @@ function Screen.Start()
 		local picker, moving = gui:FindFirstChild("RulerPicker"), gui:FindFirstChild("MoveNotice")
 		local result = gui.VictoryOverlay.Visible or gui:GetAttribute("ResultOpen") == true or (picker ~= nil and picker.Visible) or (moving ~= nil and moving.Visible)
 		local admin, command = adminOpen()
-		-- The admin panel fills a phone up to the top line, so an attack takes that line, as it does while typing.
-		local small = phone and (admin or command ~= nil)
-		screen.DisplayOrder = if admin or command then OVER_ADMIN else 21
+		local waiting, inLobby = before(), lobby()
+		local items, gone = {} :: { Answers.Item }, {} :: { string }
+		if not waiting and not inLobby then items, gone = Answers.Look() end
+		-- Kohl's command line takes the whole top row, so ours makes way for it on every device. Its panel fills a phone, but on a
+		-- computer it is a window with room around it: ours stays, under it, until something waits for an answer.
+		-- An answer then takes the top row in one line, over Kohl's.
+		local small = command ~= nil or (admin ~= nil and (phone or (#items > 0 and not result)))
+		screen.DisplayOrder = if small then OVER_ADMIN else 21
 		local calm = not typing and not result and not small
 
 		-- 1. What always shows.
-		local waiting, inLobby = before(), lobby()
 		lineFrame.Visible = calm and not waiting and not inLobby and gui:GetAttribute("InRoom") ~= true
 		people.Visible = calm and not inLobby; chat.Visible = calm and not inLobby; crest.Visible = calm
 		local list = facts(phone)
@@ -332,14 +342,12 @@ function Screen.Start()
 		glow.Enabled = gui:GetAttribute("TitleReady") == true and not paged
 
 		-- 2. Answer now. On a phone one card, folded to one line above anything open.
-		local items, gone = {} :: { Answers.Item }, {} :: { string }
-		if not waiting and not inLobby then items, gone = Answers.Look() end
 		for _, words in gone do table.insert(missed, words) end
 		while #missed > 20 do table.remove(missed, 1) end
 		for _, item in items do
 			if item.attack and not attacks[item.id] then attacks[item.id] = true; front = nil end
 		end
-		local folded = phone and (paged or typing or small)
+		local folded = small or (phone and (paged or typing))
 		-- With something open there is one line only. Another may be looked at for a moment; then an attack has it back.
 		local kept = not (folded and items[1] and items[1].attack and os.clock() - frontAt > LOOK)
 		for index, item in items do if kept and item.id == front then table.remove(items, index); table.insert(items, 1, item); break end end
@@ -382,7 +390,7 @@ function Screen.Start()
 
 		-- 3. Where a panel may go: beside the cards on a computer, under the one line on a phone.
 		gui:SetAttribute("PlaceLeft", at.Page.Min.X)
-		gui:SetAttribute("PlaceTop", if phone then (if folded or typing then taken else at.Page.Min.Y) else at.Page.Min.Y)
+		gui:SetAttribute("PlaceTop", if phone and (folded or typing) then taken else at.Page.Min.Y)
 		gui:SetAttribute("PlaceRight", at.Page.Max.X)
 
 		-- 4. News, clear of the panel and the folded line. It waits while there is no room for it.
@@ -406,7 +414,13 @@ function Screen.Start()
 			seen.Visible = old
 			seen.Position = UDim2.new(1, -button - 3, 0, 3); seen.Size = UDim2.fromOffset(button, tall)
 			Look.Edge(news, if old then "Offer" else nil)
-			Places.Put(news, Rect.new(at.News.Min.X, from, at.News.Min.X + width, from + high))
+			local spot = Rect.new(at.News.Min.X, from, at.News.Min.X + width, from + high)
+			Places.Put(news, spot)
+			-- Under the admin panel nobody could read it, so it waits there too.
+			if admin then
+				local corner = admin.AbsolutePosition - screen.AbsolutePosition
+				if corner.X < spot.Max.X and corner.X + admin.AbsoluteSize.X > spot.Min.X and corner.Y < spot.Max.Y and corner.Y + admin.AbsoluteSize.Y > spot.Min.Y then news.Visible = false end
+			end
 		end
 	end
 

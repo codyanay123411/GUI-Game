@@ -1,16 +1,25 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-25, after the touch-the-thing GUI and the win screen.
+Rewritten at the end of every task. Last rewritten 2026-12-25, after the command bar on a computer and the safe recorder.
 
 ## Where the game is
 
 A playable match from start to finish on one map (Vale, 32 provinces, 3 islands), on a 3D campaign map with a flat-map fallback. Built: a lobby with host, join, Play, invites and return; a 3D war room where people wait and where the match's replay plays afterwards; matches that end by land or by the clock; ranks and titles; vassals; AI lords and AI rulers; sending an army without your ruler; soldiers marching in columns; alliances; councils and votes; ruler travel; buildings; chat; reports and moderation; the admin panel; and a phone layout.
 
-New on 2026-12-25, on GitHub and in Studio, tested by the agent and **not yet tried by Cody** (he will test in bulk with friends, on the published game):
+**Cody has tried it once:** on 2026-12-25 he played a whole match alone against AI on his iPhone 14 Pro Max in the published game. He gave himself gold, captured every territory and won: "everything worked great." He has not tested thoroughly or with friends, so every check stays open and none of the new work is accepted.
+
+**Newest, in Studio and on GitHub, not published:**
+
+- **The command bar on a computer.** While it is open, our line, buttons and news hide, as on a phone. An attack shows in one line above it. Our things no longer cover the admin panel.
+- **A safe recorder.** If the match recorder ever fails, that match has no replay, but it plays on, ends and can be played again.
+
+Built earlier on 2026-12-25:
 
 - **The touch-the-thing GUI.** No menu. Touch land, a person or yourself, and only what works now shows. You can drag your ruler onto land. Everyone has it; the old screens and `;newscreens` are gone. [Pictures, taps, where everything went, and every choice](superpowers/specs/2026-12-25-touch-the-thing-gui.md).
 - **The win screen in the war room.** The winner for three seconds, then the whole match replayed on the wall, with the ranking and the key moments. Look closer opens it on your own screen. [Design and measurements](superpowers/specs/2026-12-24-win-screen-design.md).
 - **Staff on a phone:** bigger buttons, forms above the keyboard, and the small x that takes a rank away is hidden there; type `;unrole` instead.
+
+**Rule since 2026-12-25:** the computer works like the phone, just with more room and keys. If something is only done for the phone, it needs a real reason ([GUI.md](GUI.md#one-game-on-every-device)).
 
 **Accepted before this:** the armies, the ruler character, the crown on the badge.
 
@@ -22,7 +31,8 @@ New on 2026-12-25, on GitHub and in Studio, tested by the agent and **not yet tr
 
 ## Waiting on Cody
 
-1. **Press Ctrl+S** in Studio. Publishing is his to do.
+1. **Press Ctrl+S** in Studio. Publishing is his to do. Then try the command bar on a computer (CMD-01).
+   - **Answer two questions:** should tablets get the phone's staff tools (bigger buttons, no small x, the report form above the keyboard)? Should you hear your own battles from anywhere on a phone too, as on a computer?
 2. **Try the new GUI and the win screen** with friends: TOUCH-01, TOUCH-02 and WIN-01 in [OPEN_CHECKS](OPEN_CHECKS.md). In the same test: the ruler and the waiting room (RULER-01, ROOM-01), the weak-phone map (MAP-LOW-01) and many armies close together (ARMY-03), the last two on a real phone.
 3. **The live checks**, any not done yet: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone. On 2026-12-24 Cody said he had "tested lots of things" on the published game, without naming them, so these stay open until he says which passed.
 4. **Drag the map** on the published game, on a computer and a phone: names should stay steady, and badges and alerts should keep up (MAP-NAMES-01).
@@ -48,7 +58,9 @@ New AI features are paused. Visiting provinces, hosted events, skins and a curre
 
 ## Known problems
 
-- **Nothing new has been on a real phone.** Simulated phones use this PC's speed. That covers the GUI, dragging with a thumb, the replay, soldiers, and sixteen finished rulers in the room.
+- **One real phone so far:** Cody's iPhone 14 Pro Max, one match alone. A weak phone, many armies close together, and sixteen finished rulers in the room have only been simulated, at this PC's speed.
+- When a match has no recording, the two boards in the war room stay empty.
+- On a tablet, staff windows have the computer's small buttons; the report form over a tablet's keyboard is not tested.
 - The win screen has only recorded matches of 1 to 2 minutes and a made-up long one.
 - Someone who joins or comes back after the match ended should get the replay; not tested.
 - Dragging near the edge of the screen should slide the map; not tested.

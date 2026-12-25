@@ -33,6 +33,8 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Date | What the record says | Record |
 | --- | --- | --- | --- |
+| The published game on his iPhone 14 Pro Max: a whole match alone against AI, with the touch-the-thing GUI | 2026-12-25 | He gave himself gold, captured every territory and won: "everything worked great." "I haven't tested thoroughly or with friends yet, so leave those checks open." | [Decisions](DECISIONS.md#2026-12-25--the-computer-works-like-the-phone-and-a-first-win-on-a-real-phone) |
+| The admin command bar on a phone, where our GUI hides | 2026-12-25 | "that works great." On a computer it did not hide; fixed the same day | [Decisions](DECISIONS.md#2026-12-25--the-computer-works-like-the-phone-and-a-first-win-on-a-real-phone) |
 | GUI steps 2 and 3 (the phone-first screens). **Not accepted**, and replaced | 2026-12-25 | "I played the new GUI and it isn't intuitive. It feels clunky, on a phone too." | [Decisions](DECISIONS.md#2026-12-25--the-gui-is-replaced-touch-the-thing) |
 | The game with sent armies, at the old army speed | 2026-12-24 | "I did a first playtest. [...] Sent armies are still not approved." He asked for new speeds. No scenario, player count or device named; ARMY-01 stays open. | [Decisions](DECISIONS.md#2026-12-24--army-speeds-the-soldier-models-and-the-war-room) |
 | The published game with the December 20 work | 2026-12-24 | "I've saved and published and tested lots of things, so it's all good to go." No feature, player count or device named; the open checks stay open. | [Log](2026-12.md#2026-12-24-saved-published-and-tested-by-cody) |
@@ -46,7 +48,8 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Built | Tested by the agent how | Record |
 | --- | --- | --- | --- |
-| The touch-the-thing GUI, and the win screen in the war room | 2026-12-25 | Solo on simulated phones and a computer; 2 and 3 Studio players. A real phone: not possible | [Log](2026-12.md#2026-12-25-the-touch-the-thing-gui-and-the-win-screen-in-the-war-room) |
+| The command bar and admin panel on a computer, and a recorder that can't stop a match | 2026-12-25 | Solo on a computer and a simulated iPhone 7 | [Log](2026-12.md#2026-12-25-the-command-bar-on-a-computer-and-a-safe-recorder) |
+| The touch-the-thing GUI, and the win screen in the war room (tried once alone, see above) | 2026-12-25 | Solo on simulated phones and a computer; 2 and 3 Studio players. A real phone: not possible | [Log](2026-12.md#2026-12-25-the-touch-the-thing-gui-and-the-win-screen-in-the-war-room) |
 | The map on weak phones, and the corner map | 2026-12-24 | Solo, simulated phones and computer. A real phone: not possible | [Log](2026-12.md#2026-12-24-the-map-on-weak-phones-the-corner-map-and-the-test-room) |
 | Staff can join any server | 2026-12-17 | Solo; 3 Studio clients. A real move between servers: not possible in Studio | [Progress](../archive/2026-12/PROGRESS.md#staff-can-join-any-server--2026-12-17) |
 | Phone layout and touch | 2026-12-16 | Solo, simulated phones. Real phones: not possible | [Progress](../archive/2026-12/PROGRESS.md#phone-layout-and-touch--2026-12-16) |

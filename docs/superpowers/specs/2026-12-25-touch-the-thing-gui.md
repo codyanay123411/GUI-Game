@@ -301,7 +301,7 @@ Added as they are made.
 - In the lobby your crest opens your settings directly, because nothing else belongs to you there.
 - On a phone Kohl's buttons are 40 points tall instead of 28, through its own theme settings.
 - While you type a report or a warning on a phone, only the reason and Submit stay, above the keyboard.
-- A command run from Kohl's panel on a phone closes the panel, so its answer is not hidden behind it.
+- A command run from Kohl's panel closes the panel, so its answer is not hidden behind it. (First on phones only; on every device since later on 2026-12-25.)
 - Moderation permissions change on the second press.
 
 **Computer keys, and the old GUI**

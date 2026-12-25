@@ -1,5 +1,16 @@
 # Decisions
 
+## 2026-12-25 — The computer works like the phone, and a first win on a real phone
+
+The Director, after playing the published game.
+
+- "When I open the command bar as an admin, our top line sits on top of it and I can't see what I'm typing. On a phone our GUI hides itself when the command bar opens, and that works great. Make the computer do the same thing."
+- "An attack must still show, without covering the command bar or its suggestions."
+- "Make this a rule in docs/GUI.md: the computer works like the phone, just with more room and keys. If something is only done for the phone, it needs a real reason."
+- Other differences: "Fix it if it's a plain mistake like this one. If it might be on purpose, list it and ask me."
+- "Don't edit Kohl's own code." "This is not a yes to publish or upload."
+- What he tried is in [ACCEPTED](ACCEPTED.md#tried-by-the-director-not-formally-accepted). The open checks stay open.
+
 ## 2026-12-25 — The GUI is replaced: touch the thing
 
 The Director, after playing GUI steps 2 and 3.

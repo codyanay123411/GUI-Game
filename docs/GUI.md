@@ -21,6 +21,16 @@ Every action is about **land, a person, or you**, so there is no menu. You touch
 
 **Typing on a phone:** the typing box and any attack stay above the keyboard, on every screen. Use `Device.KeyboardTop()`. In Studio the Workspace attribute `TestKeyboard` (pixels) pretends one is open.
 
+## One game on every device
+
+**The computer works like the phone, just with more room and keys. If something is only done for the phone, it needs a real reason.** [Ruling](log/DECISIONS.md#2026-12-25--the-computer-works-like-the-phone-and-a-first-win-on-a-real-phone).
+
+Real reasons: a small screen, a finger instead of a mouse, a keyboard that covers the screen, a weak device or a small speaker. Before writing `Device.IsPhone()`, name the reason; without one, do it everywhere.
+
+- **The admin command bar** takes the whole top row, so on every device the line, People, Chat, You and the news line hide while it is open, and are back the moment it closes. An attack or offer then takes the top row in one line, and the bar and its suggestions move down under it.
+- **The admin panel** fills a phone, so ours hides there too. On a computer it is a window with room around it: ours stays, under the panel, never over it. An attack or offer takes the top row in one line. A news line the panel covers waits until it can be read.
+- **The answer to an admin command** closes the panel first, on every device.
+
 ## The look
 
 A medieval war table, not a website: dark wood pages, parchment buttons, gold for the main thing, thin borders, icons drawn with lines (`ScreenIcons`, no uploads). One visual language everywhere; no second GUI framework and no copied colour values.
@@ -115,7 +125,7 @@ The player picks Phone, Tablet or Computer on a card shown once; Settings under 
 
 - The line is at the top left, beside Roblox's button; People, Chat and the crest are at the top right, on the map, in rooms and while walking. They never sit under the thumbstick or a thumb.
 - The news line is under the line. A page opens on the right, under the three buttons. A card is at the bottom middle.
-- **Phone:** alerts are one line across the top; "+2" opens the rest. **Computer:** alerts are cards at the top right.
+- **Phone:** alerts are one line across the top while anything is open; "+2" opens the rest. **Computer:** alerts are cards at the top right, and one line while the command bar or admin panel is open.
 - **Rooms:** one line and at most two buttons at the foot. A button for a thing appears when you stand next to it.
 - **Lobby:** one page on the left, the map beside it; only the crest is at the top.
 - `MoveNotice` covers the whole screen during a server move and shows OK only if the move failed.

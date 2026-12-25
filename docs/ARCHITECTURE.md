@@ -65,7 +65,7 @@ One place. A public server (or a player-bought private server) is the **lobby**.
 | `MatchSettings` | This server's chosen settings; refuses any value `MatchSettingsConfig` does not list |
 | `MatchReplayService` | Same-server restarts (old name; no teleport). `Begin` starts a match, the Play-again vote returns to the waiting room, `ForceRestart` goes straight into a new match, an emptied server resets itself |
 | `WarRoomService` | Who stands in the war room, and when. `Refresh` puts everyone where they belong now. `RoomService` does the moving; `WarRoomBots` is for tests |
-| `MatchRecorder` | Listens to land, realms, trips, armies and battles during a match and keeps a small recording, the ranking and the key moments. It changes nothing. `MatchRecording` (shared) is its format and the film that plays it |
+| `MatchRecorder` | Listens to land, realms, trips, armies and battles during a match and keeps a small recording, the ranking and the key moments. It changes nothing. Everything the game calls in it goes through `safely`: an error stops the recording for that match and is written to the server log, and never reaches the battle, the trip or the win. `MatchRecording` (shared) is its format and the film that plays it |
 | `TestMapOffer` | Offers the maps in `ServerScriptService/TestMaps` in the settings, in Studio only while the attribute `TestMaps` is true |
 | `RestartVotes` | Pure vote ledger for Play again |
 | `StaffServerService` / `StaffServerPolicy` | Staff server list and join, `;newserver`. Separate from match rules |
