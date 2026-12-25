@@ -5,6 +5,7 @@
 -- in FILTERS below, so there is one place to check. Rules: docs/DESIGN.md, "Fog of war".
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Hierarchy = require(script.Parent.PoliticalHierarchyService)
 local Match = require(script.Parent.MatchState)
@@ -23,6 +24,8 @@ local AHEAD_SECONDS = 0.8
 local SEA_STEP, SEA_AHEAD = 1.5, 3.5
 -- The same army is not announced again near the same realm for this long.
 local NEAR_SECONDS = 45
+-- The same failure is not written to the log again for this long.
+local REPORT_SECONDS = 10
 -- What someone could see is remembered this long after nobody asked.
 local FORGET_SECONDS = 5
 
@@ -55,9 +58,23 @@ local queued = false
 local wasFogged = false
 -- When each army was last announced near each realm.
 local announced: { [string]: number } = {}
+local reported: { [string]: number } = {}
 local cost = { looks = 0, seconds = 0, worst = 0, messages = 0, bytes = 0 }
 
 function Service.IsOn(): boolean return on and not Match.IsEnded() end
+
+-- The safety net. Whatever fails is written to the log and tried again on the next update; until then nobody is sent
+-- anything new, so a failure never shows more. It never stops the other players, the loop, or whoever asked.
+local function try(what: string, job: (...any) -> any, ...: any): (boolean, any)
+	local ok, result = xpcall(job, function(problem) return tostring(problem) .. "\n" .. debug.traceback(nil, 2) end, ...)
+	if ok then return true, result end
+	if os.clock() - (reported[what] or -math.huge) >= REPORT_SECONDS then
+		reported[what] = os.clock()
+		-- As a real error, so it also shows in the game's error report.
+		task.spawn(error, "[Fog] " .. what .. " failed, trying again. " .. result, 0)
+	end
+	return false, nil
+end
 
 local function snapshotOf(key: string): any
 	local found = cached[key]
@@ -225,22 +242,22 @@ local function forget()
 end
 
 -- Questions other services ask before they tell someone something. Everything is known with the fog off.
-function Service.Knows(rulerId: string?, otherId: string?): boolean
+-- If one can't be answered the answer is no: too little is told, never too much, and the service that asked goes on.
+local function knows(rulerId: string?, otherId: string?): boolean
 	local view = viewFor(rulerId)
 	return view == nil or (otherId ~= nil and view.rulers[otherId] == true)
 end
-function Service.KnowsLand(rulerId: string?, territoryId: string): boolean
+local function knowsLand(rulerId: string?, territoryId: string): boolean
 	local view = viewFor(rulerId)
 	return view == nil or view.lands[territoryId] == true
 end
--- Whether the middle of a province is really in view, for news about what happens there.
-function Service.Sees(rulerId: string?, territoryId: string): boolean
+local function sees(rulerId: string?, territoryId: string): boolean
 	local view = viewFor(rulerId)
 	if view == nil then return true end
 	local shape = ground.byId[territoryId]
 	return shape ~= nil and Sight.At(view.eyes, shape.cx, shape.cy, 0.01) > 0
 end
-function Service.SeesFigure(rulerId: string?, figureId: string): boolean
+local function seesFigure(rulerId: string?, figureId: string): boolean
 	local view = viewFor(rulerId)
 	if view == nil then return true end
 	if not view.figures[figureId] then return false end
@@ -249,15 +266,12 @@ function Service.SeesFigure(rulerId: string?, figureId: string): boolean
 	end
 	return false
 end
--- Whether news about a province and these rulers is for this ruler: one of them is in a realm they see with, or they see the place.
-function Service.Follows(rulerId: string?, territoryId: string?, involved: { string }): boolean
+local function follows(rulerId: string?, territoryId: string?, involved: { string }): boolean
 	local view = viewFor(rulerId)
 	if view == nil then return true end
 	for _, id in involved do if view.realms[worldNow().roots[id] or ""] then return true end end
-	return territoryId ~= nil and Service.Sees(rulerId, territoryId)
+	return territoryId ~= nil and sees(rulerId, territoryId)
 end
--- Runs when what a player knows changed, for news that is made for one player at a time.
-function Service.OnView(callback: (Player) -> ()) table.insert(watchers, callback) end
 local function onShip(figureId: string): boolean
 	for _, figure in worldNow().figures do
 		if figure.id ~= figureId then continue end
@@ -266,14 +280,33 @@ local function onShip(figureId: string): boolean
 	end
 	return false
 end
--- An attack still at sea, for someone it concerns: whether they see the ship, and so who it is.
-function Service.SeesShip(rulerId: string?, attackerId: string): boolean
-	if not Service.IsOn() then return true end
+local function seesShip(rulerId: string?, attackerId: string): boolean
 	for _, id in { attackerId, "army:" .. attackerId } do
-		if Service.SeesFigure(rulerId, id) and onShip(id) then return true end
+		if seesFigure(rulerId, id) and onShip(id) then return true end
 	end
 	return false
 end
+local function answer(question: string, job: (...any) -> boolean, rulerId: string?, ...: any): boolean
+	if not Service.IsOn() then return true end
+	local ok, yes = try(question .. " for " .. (rulerId or "someone without a ruler"), job, rulerId, ...)
+	return ok and yes
+end
+
+function Service.Knows(rulerId: string?, otherId: string?): boolean
+	return (rulerId ~= nil and rulerId == otherId) or answer("Knows", knows, rulerId, otherId)
+end
+function Service.KnowsLand(rulerId: string?, territoryId: string): boolean return answer("KnowsLand", knowsLand, rulerId, territoryId) end
+-- Whether the middle of a province is really in view, for news about what happens there.
+function Service.Sees(rulerId: string?, territoryId: string): boolean return answer("Sees", sees, rulerId, territoryId) end
+function Service.SeesFigure(rulerId: string?, figureId: string): boolean return answer("SeesFigure", seesFigure, rulerId, figureId) end
+-- Whether news about a province and these rulers is for this ruler: one of them is in a realm they see with, or they see the place.
+function Service.Follows(rulerId: string?, territoryId: string?, involved: { string }): boolean
+	return (rulerId ~= nil and table.find(involved, rulerId) ~= nil) or answer("Follows", follows, rulerId, territoryId, involved)
+end
+-- An attack still at sea, for someone it concerns: whether they see the ship, and so who it is.
+function Service.SeesShip(rulerId: string?, attackerId: string): boolean return answer("SeesShip", seesShip, rulerId, attackerId) end
+-- Runs when what a player knows changed, for news that is made for one player at a time.
+function Service.OnView(callback: (Player) -> ()) table.insert(watchers, callback) end
 
 -- What is left of each kind of news for one viewer. `id` is their ruler, or "" for someone without one.
 type Filter = (data: any, view: View, id: string, w: World) -> any
@@ -357,7 +390,7 @@ function FILTERS.warfare(data, view, id, w)
 			table.insert(wars, copy); continue
 		end
 		copy.travel = { arrivesAt = war.travel.arrivesAt }
-		if not Service.SeesShip(id, war.attackerRootId) then
+		if not seesShip(id, war.attackerRootId) then
 			copy.attackerRootId, copy.attackerDomainId, copy.hiddenAttacker = "", "", true
 		end
 		table.insert(wars, copy)
@@ -419,51 +452,73 @@ local function queue()
 	end)
 end
 
+-- What one player knows changed: the news that is made for one player at a time is made again.
+local function watch(player: Player)
+	for _, callback in watchers do
+		task.defer(function()
+			if player.Parent and not try("Private news for " .. player.UserId, callback, player) then lastFacts[player], lastKnown[player] = nil, nil end
+		end)
+	end
+end
+
+local function sendOne(player: Player, key: string, forced: boolean, view: View?, id: string, whole: { [string]: string })
+	local source = sources[key]
+	local payload: string
+	if view then
+		local part = FILTERS[key](snapshotOf(key), view, id, worldNow())
+		if source.personal then source.personal(player, part) end
+		payload = HttpService:JSONEncode(part)
+	elseif source.personal then
+		local part = table.clone(snapshotOf(key))
+		source.personal(player, part)
+		payload = HttpService:JSONEncode(part)
+	else
+		payload = whole[key] or HttpService:JSONEncode(snapshotOf(key))
+		whole[key] = payload
+	end
+	-- News that says the same as before is not sent again, unless the player asked.
+	local had = sent[player]
+	if not forced and had[key] == payload then return end
+	Match.Send(source.push, player, "State", payload)
+	had[key] = payload
+	cost.messages += 1; cost.bytes += #payload
+end
+
+-- Everything one player still has to hear. What was sent is unmarked; what failed stays marked for the next update.
+local function sendAll(player: Player, marks: { [string]: boolean }, whole: { [string]: string })
+	local id = Hierarchy.GetRulerIdForUserId(player.UserId)
+	local view = viewFor(id)
+	sent[player] = sent[player] or {}
+	-- Who they can see changed with this news, so everything else is checked again too.
+	local facts = if view then view.key .. "|" .. view.facts else "everything"
+	if lastFacts[player] ~= facts then
+		lastFacts[player] = facts
+		for key in sources do marks[key] = marks[key] or false end
+		local known = if view then view.known else "everything"
+		if lastKnown[player] ~= known then
+			lastKnown[player] = known
+			watch(player)
+		end
+	end
+	for _, key in order do
+		local forced = marks[key]
+		if forced == nil then continue end
+		if try("News about " .. key .. " for " .. player.UserId, sendOne, player, key, forced, view, id or "", whole) then marks[key] = nil end
+	end
+end
+
 function flush()
 	if Match.IsResetting() then table.clear(dirty); return end
 	-- A new match starts every screen from nothing.
-	if sentIn ~= Match.GetGeneration() then sentIn = Match.GetGeneration(); table.clear(sent); table.clear(lastFacts); table.clear(lastKnown) end
+	if sentIn ~= Match.GetGeneration() then
+		sentIn = Match.GetGeneration()
+		table.clear(sent); table.clear(lastFacts); table.clear(lastKnown); table.clear(reported)
+	end
 	local whole: { [string]: string } = {}
 	for player, marks in dirty do
-		if not player.Parent then continue end
-		local id = Hierarchy.GetRulerIdForUserId(player.UserId)
-		local view = viewFor(id)
-		local had = sent[player] or {}
-		sent[player] = had
-		-- Who they can see changed with this news, so everything else is checked again too.
-		if view and lastFacts[player] ~= view.key .. "|" .. view.facts then
-			lastFacts[player] = view.key .. "|" .. view.facts
-			for key in sources do marks[key] = marks[key] or false end
-			if lastKnown[player] ~= view.known then
-				lastKnown[player] = view.known
-				for _, callback in watchers do task.defer(callback, player) end
-			end
-		end
-		for _, key in order do
-			local forced = marks[key]
-			if forced == nil then continue end
-			local source = sources[key]
-			local payload: string
-			if view then
-				local part = FILTERS[key](snapshotOf(key), view, id or "", worldNow())
-				if source.personal then source.personal(player, part) end
-				payload = HttpService:JSONEncode(part)
-			elseif source.personal then
-				local part = table.clone(snapshotOf(key))
-				source.personal(player, part)
-				payload = HttpService:JSONEncode(part)
-			else
-				payload = whole[key] or HttpService:JSONEncode(snapshotOf(key))
-				whole[key] = payload
-			end
-			-- News that says the same as before is not sent again, unless the player asked.
-			if not forced and had[key] == payload then continue end
-			had[key] = payload
-			cost.messages += 1; cost.bytes += #payload
-			Match.Send(source.push, player, "State", payload)
-		end
+		if not player.Parent then dirty[player] = nil; continue end
+		if try("The view of " .. player.UserId, sendAll, player, marks, whole) and next(marks) == nil then dirty[player] = nil end
 	end
-	table.clear(dirty)
 end
 
 -- `build` gives the whole picture. `only` is a player who asked for it again. `personal` adds what is theirs alone.
@@ -532,7 +587,19 @@ local function announce(view: View, w: World)
 	end
 end
 
+local function lookFor(player: Player, w: World, alerted: { [string]: boolean })
+	local view = viewFor(Hierarchy.GetRulerIdForUserId(player.UserId))
+	if not view then return end
+	if lastFacts[player] ~= view.key .. "|" .. view.facts then
+		dirty[player] = dirty[player] or {}
+		queue()
+	end
+	if not alerted[view.key] then alerted[view.key] = true; announce(view, w) end
+end
+
 local function step()
+	-- News that failed last time.
+	if next(dirty) ~= nil then queue() end
 	local fogged = Service.IsOn()
 	if fogged ~= wasFogged then
 		wasFogged = fogged
@@ -545,15 +612,7 @@ local function step()
 	local w = worldNow()
 	move(w)
 	local alerted: { [string]: boolean } = {}
-	for _, player in Players:GetPlayers() do
-		local view = viewFor(Hierarchy.GetRulerIdForUserId(player.UserId))
-		if not view then continue end
-		if not alerted[view.key] then alerted[view.key] = true; announce(view, w) end
-		if lastFacts[player] ~= view.key .. "|" .. view.facts then
-			dirty[player] = dirty[player] or {}
-			queue()
-		end
-	end
+	for _, player in Players:GetPlayers() do try("Looking around for " .. player.UserId, lookFor, player, w, alerted) end
 	for key, view in memory do if os.clock() - view.at > FORGET_SECONDS then memory[key] = nil end end
 	local took = os.clock() - began
 	cost.looks += 1; cost.seconds += took; cost.worst = math.max(cost.worst, took)
@@ -584,11 +643,13 @@ function Service.Start()
 		end)
 	end)
 	Players.PlayerRemoving:Connect(function(player) lastFacts[player], lastKnown[player], sent[player], dirty[player] = nil, nil, nil, nil end)
-	task.spawn(function()
-		while true do
-			task.wait(Config.Seconds)
-			step()
-		end
+	-- Every beat is a thread of its own, so nothing that goes wrong in one can stop the next.
+	local waited = 0
+	RunService.Heartbeat:Connect(function(seconds)
+		waited += seconds
+		if waited < Config.Seconds then return end
+		waited = 0
+		try("Looking around", step)
 	end)
 	_G.__SightV01 = Service
 end
