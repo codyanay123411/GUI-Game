@@ -4,7 +4,7 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 
 | ID | What to check | Done so far | Status |
 | --- | --- | --- | --- |
-| ARMY-01 | Sent armies in a real match: send, watch the march, the battle, coming home, Call back, a sea attack; is the speed right and is the square badge clear | Passed in Studio alone and with 3 players, on a computer and a simulated phone | Needs your test |
+| ARMY-01 | Sent armies in a real match: send, watch the march, the battle, coming home, Call back, a sea attack, and sending while you lead, help or defend; is the speed right and is the square badge clear | Passed in Studio alone and with 3 players, on a computer and a simulated phone | Needs your test |
 | [STAFF-01][lobby] | Staff join from the Servers tab: lobby, waiting, running, invite-only and closed servers | Studio, move recorded not made | Needs your test |
 | [STAFF-01-FULL][lobby] | Staff join into a server at 60 players | Studio only | Put off |
 | [NEWSERVER-PROD][farm] | `;newserver`: new reserved server, alone and with a second account, old match keeps running | None | Can't be tested here: needs the published game |

@@ -28,12 +28,13 @@ Ask in plain words and wait for a yes. A yes covers that one thing.
 7. **Deleting or overwriting anything you did not make in this task**: the archive, logs, rulings, local snapshots and test files, and models that live only in Studio.
 8. **Editing Kohl's Admin's own code**, or anything that writes players' saved data.
 9. **Anything that costs money**, or creating a new place or game.
+10. **Any change to AGENTS.md.** Show him the exact old and new text first.
 
 Never, whoever asks: force-push, rewrite Git history, or put Cody's name, email or tokens into anything sent outside. Cody types his own passwords and tokens.
 
 ## Yours to decide
 
-- **Saving to GitHub.** Commit and push to `main` at sensible save points, once the work is checked and Cody has discussed it, reported good results or moved on. First review what goes public (the repo is public), confirm Studio and disk match, and compile every changed `.luau` file (`tmp/admin-audit/luau/luau-compile.exe --null <file>`; the tool is on Cody's PC only). Tell him afterwards what you saved.
+- **Saving to GitHub.** Commit and push finished work and proposals to `main` once they are checked, before reporting them to Cody, so they can be reviewed. First review what goes public (the repo is public), confirm Studio and disk match, and compile every changed `.luau` file (`tmp/admin-audit/luau/luau-compile.exe --null <file>`; the tool is on Cody's PC only). Then report with the commit links, the file paths, and anything that isn't on GitHub and why. A push is never his approval, and never a yes to publish to Roblox.
 - Fixing bugs, cleaning up code without changing rules, writing docs and test tools.
 - How to build something he approved. Say which choices were yours ("agent's call").
 

@@ -4,7 +4,7 @@ Status: **Part 1 approved by Cody on 2026-12-24 with every recommended choice (1
 
 Cody's additions: armies in step 2 march in **columns along the road with banners**, not in a clump; he sees the soldier model before anything is uploaded; and before Part 3, look at execution again and show him when a captor would choose ransom instead, because execution costs a captor with no AI lords almost nothing.
 
-How step 1 differs from the text below: a sent army needs at least 50 troops, and is drawn with today's rider and a square badge (I to IV) until step 2. A betrayal still rides at the old speed and picks its troops on arrival.
+How step 1 differs from the text below: a sent army needs at least 50 troops (Cody kept this), can be sent while its ruler is in a battle but not from a ship, and is drawn with today's rider and a square badge (I to IV) until step 2. A betrayal still rides at the old speed and picks its troops on arrival.
 
 How to read this: **Your rule** is what Cody asked for. **Suggested** is a number or detail the agent picked; change any of them. **Choice** needs Cody's answer, and the recommended option is marked. The choices are collected [near the end](#your-choices).
 

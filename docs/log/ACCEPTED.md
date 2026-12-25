@@ -36,7 +36,7 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Built | Tested by the agent how | Record |
 | --- | --- | --- | --- |
-| Sent armies (marching armies, Part 1 step 1) | 2026-12-24 | Solo; 3 Studio clients; a simulated phone. Not tried or accepted by the Director | [Log](2026-12.md#2026-12-24-sent-armies-built-win-screen-proposed-lobby-idea-saved) |
+| Sent armies (marching armies, Part 1 step 1) | 2026-12-24 | Solo; 3 Studio clients; a simulated phone; sending during a battle added and tested the same ways. Not tried or accepted by the Director: "Sent armies are still not approved." | [Log](2026-12.md#2026-12-24-send-an-army-during-a-battle) |
 | Staff can join any server | 2026-12-17 | Solo; 3 Studio clients. A real move between servers: not possible in Studio | [Progress](../archive/2026-12/PROGRESS.md#staff-can-join-any-server--2026-12-17) |
 | Phone layout and touch | 2026-12-16 | Solo, simulated phones. Real phones: not possible | [Progress](../archive/2026-12/PROGRESS.md#phone-layout-and-touch--2026-12-16) |
 | Lobby, steps 1–3 (waiting room and timed ending, the lobby, Play and invites) | 2026-12-16 | Solo; 3, 6 and 4 Studio clients. A whole round trip between servers: not yet seen | [3](../archive/2026-12/PROGRESS.md#lobby-third-step-play-and-invites--2026-12-16), [2](../archive/2026-12/PROGRESS.md#lobby-second-step-the-lobby-itself--2026-12-16), [1](../archive/2026-12/PROGRESS.md#lobby-first-step-waiting-room-settings-and-the-timed-ending--2026-12-16) |

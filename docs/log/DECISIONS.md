@@ -1,5 +1,19 @@
 # Decisions
 
+## 2026-12-24 — Sending during a battle, AGENTS.md and the win screen
+
+The Director:
+
+- AGENTS.md: "yes to both changes, with your exact wording": push checked work before reporting it, and any change to AGENTS.md needs his yes after he has seen the old and new text.
+- "Sending an army while my ruler is in a battle: allow it, but still not from a ship. If I'm leading an attack, the army starts from where I set out."
+- "The 50-troop minimum stays."
+- Play again: "wait until the replay has had time to play once, 50 seconds at most, unless everyone still there has voted. Lobby works at any time."
+- Ranking: "by realm, with vassals listed right under their ruler."
+- End stats: "show everyone's troops, raised, defeated and lost. Gold, chats, votes and refused offers stay private."
+- "My first name in the public docs is fine."
+- "The Territories clip and screenshots only show which systems I want and how they work. The look should be our own game's."
+- "Sent armies are still not approved." The win screen answers "settle the design choices, but don't start building it yet."
+
 ## 2026-12-24 — After the review: docs fixes only
 
 The Director:

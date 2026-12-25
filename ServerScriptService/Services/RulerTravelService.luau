@@ -222,17 +222,18 @@ function Service.MustGo(rulerId: string, territoryId: string): boolean
 end
 
 -- Where a new trip would begin, or why the ruler can't leave.
-local function setOut(rulerId: string, marching: boolean?): (Path.Point?, any, string)
+-- With `sending` it is an army without its ruler, so a battle doesn't hold it: it leaves from where the ruler set out.
+local function setOut(rulerId: string, marching: boolean?, sending: boolean?): (Path.Point?, any, string)
 	local graph = graphFor(marching)
 	local position = positions[rulerId]
 	if not position then return nil, nil, "You have no land to travel from." end
 	local trip = position.trip
 	if trip then
 		local origin, starts = Path.Turning(graph, trip.stops, workspace:GetServerTimeNow() - trip.startedAt)
-		if #starts == 0 then return nil, nil, "You can't turn a ship around." end
+		if #starts == 0 then return nil, nil, if sending then "You can't send an army from a ship." else "You can't turn a ship around." end
 		return origin, starts, ""
 	end
-	if Service.IsFighting(rulerId) then return nil, nil, "You're in a battle." end
+	if not sending and Service.IsFighting(rulerId) then return nil, nil, "You're in a battle." end
 	local origin, starts = Path.Standing(graph, position.provinceId)
 	return origin, starts, ""
 end
@@ -298,9 +299,8 @@ end
 
 -- For ArmyService: an army leaves from where its ruler is, or from where it already is, at an army's speed.
 function Service.ArmyRoute(rulerId: string, territoryId: string): ({ Path.Stop }?, string)
-	local origin, starts, reason = setOut(rulerId, true)
-	local position = positions[rulerId]
-	if not origin then return nil, if position and position.trip then "You can't send an army from a ship." else reason end
+	local origin, starts, reason = setOut(rulerId, true, true)
+	if not origin then return nil, reason end
 	return find(origin, starts, territoryId, true), "There's no way there."
 end
 function Service.ArmyRouteFrom(fromId: string, territoryId: string): { Path.Stop }?
@@ -321,24 +321,24 @@ function Service.HomeOf(rulerId: string): string?
 	return if trip and not trip.plan and not trip.warId then trip.destinationId else position.provinceId
 end
 
-function Service.SecondsTo(rulerId: string, territoryId: string, marching: boolean?): number?
+function Service.SecondsTo(rulerId: string, territoryId: string, marching: boolean?, sending: boolean?): number?
 	local position = positions[rulerId]
 	if position and not position.trip and not position.battle and position.provinceId == territoryId then return 0 end
-	local origin, starts = setOut(rulerId, marching)
+	local origin, starts = setOut(rulerId, marching, sending)
 	local stops = if origin then find(origin, starts, territoryId, marching) else nil
 	return if stops then stops[#stops].seconds else nil
 end
 
--- The personal coast that reaches the target soonest, counting the ride to it.
-function Service.BestPort(rulerId: string, targetId: string, marching: boolean?): (string?, number, number)
+-- The personal coast that reaches the target soonest, counting the way to it, for a ruler or for an army they send.
+function Service.BestPort(rulerId: string, targetId: string, sending: boolean?): (string?, number, number)
 	local best, bestRide, bestSail = nil, 0, 0
-	local origin, starts = setOut(rulerId, marching)
+	local origin, starts = setOut(rulerId, sending, sending)
 	if not origin then return nil, 0, 0 end
 	local ids = table.clone(Territory.GetOwnedTerritoryIds(rulerId))
 	table.sort(ids)
 	for _, id in ids do
 		local route = Routes.Find(Territory.GetMapDefinition(), id, targetId)
-		local stops = if route then find(origin, starts, id, marching) else nil
+		local stops = if route then find(origin, starts, id, sending) else nil
 		if not route or not stops then continue end
 		local ride, sail = stops[#stops].seconds, Routes.TravelSeconds(route, MilitaryConfig)
 		if not best or ride + sail < bestRide + bestSail then best, bestRide, bestSail = id, ride, sail end
@@ -435,9 +435,11 @@ local function sendPlan(player: Player, targetId: any)
 	local rulerId = Hierarchy.GetRulerIdForUserId(player.UserId)
 	if not rulerId or typeof(targetId) ~= "string" or not graph.centers[targetId] then return end
 	local origin, _, reason = setOut(rulerId)
+	local armyOrigin, _, armyReason = setOut(rulerId, true, true)
 	local portId, portSeconds, sailSeconds = Service.BestPort(rulerId, targetId)
 	local armyPortId, armyPortSeconds, armySailSeconds = Service.BestPort(rulerId, targetId, true)
 	Match.Send(push, player, "Plan", HttpService:JSONEncode({ targetId = targetId, blocked = if origin then nil else reason,
+		sendBlocked = if armyOrigin then nil else armyReason, sendSeconds = Service.SecondsTo(rulerId, targetId, true, true),
 		seconds = Service.SecondsTo(rulerId, targetId), marchSeconds = Service.SecondsTo(rulerId, targetId, true),
 		portId = portId, portSeconds = portSeconds, sailSeconds = sailSeconds,
 		armySeconds = if armyPortId then armyPortSeconds + armySailSeconds else nil }))

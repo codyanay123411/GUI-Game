@@ -386,7 +386,8 @@ There is no war between whole realms. Every attack is for one province and ends 
 
 - You can have one sent army out, plus yourself. It needs at least 50 troops.
 - It starts from where your ruler is, on the road too. For a sea attack it marches to your best port first. You are free to do anything else.
-- You can't send one while your ruler is in a battle or on a ship. Being in a battle means leading or helping an attack, or having sent troops to a defence. An army already out carries on if you enter a battle.
+- You can send one while your ruler is in a battle: leading or helping an attack, or defending. If you are leading or helping, it starts from where you set out. You still can't lead a second attack.
+- You can't send one from a ship. An army already out carries on if you enter a battle or sail.
 - It can only go to land you can attack, never to your own.
 - **Call back** works on the road, not at sea. The army marches back to your ruler, and its troops can't be used until it arrives.
 - After the battle, won or lost, the survivors march to wherever your ruler is. They can't be used until they arrive. If you win, you get the province but stay where you are.

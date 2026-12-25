@@ -397,7 +397,8 @@ function Controller.Start()
 		end
 		-- Leading and sending, side by side: how many, whether you go too, and how long it takes.
 		local sendable = CommitmentPolicy.Amount(context.available, selectedPercent)
-		local sendReason = if State.military.army then "You already have an army out" elseif sendable < TravelConfig.SmallestSentArmy then string.format("Send at least %d", TravelConfig.SmallestSentArmy) else nil
+		local sendBlocked = trip and trip.sendBlocked
+		local sendReason = if State.military.army then "You already have an army out" elseif sendBlocked then sendBlocked elseif sendable < TravelConfig.SmallestSentArmy then string.format("Send at least %d", TravelConfig.SmallestSentArmy) else nil
 		local unit = if Device.IsPhone() then "" else " troops"
 		local function takes(seconds: any): string return if (tonumber(seconds) or 0) > 0 then " · " .. math.ceil(seconds) .. "s" else "" end
 		local function note(text: string)
@@ -595,7 +596,7 @@ function Controller.Start()
 			attackFacts()
 			local leading = CommitmentPolicy.Amount(context.available + (tonumber(State.military.leading) or 0), selectedPercent)
 			note(if context.warReason then Resolver.PlainReason(context.warReason)
-				elseif blocked then blocked
+				elseif blocked and sendBlocked then blocked
 				elseif busy() then "Starting…"
 				elseif leading == 0 then tooFew
 				elseif likelyLoss then likelyLoss
@@ -614,7 +615,7 @@ function Controller.Start()
 				task.delay(8, function()
 					if busy() and token == pendingToken then pending = nil; if mode then redraw() end end
 				end)
-			end, context.canDeclare and leading > 0 and not blocked and not busy(), false, "You ride with them" .. takes(trip and trip.marchSeconds))
+			end, context.canDeclare and leading > 0 and not blocked and not busy(), false, blocked or "You ride with them" .. takes(trip and trip.marchSeconds))
 			action(string.format("Send %d%s", sendable, unit), function()
 				local latest = resolve()
 				local n = if latest then CommitmentPolicy.Amount(latest.available, selectedPercent) else 0
@@ -627,7 +628,7 @@ function Controller.Start()
 				task.delay(8, function()
 					if busy() and token == pendingToken then pending = nil; if mode then redraw() end end
 				end)
-			end, context.canDeclare and sendReason == nil and not blocked and not busy(), false, sendReason or "You stay here" .. takes(trip and trip.marchSeconds))
+			end, context.canDeclare and sendReason == nil and not busy(), false, sendReason or "You stay here" .. takes(trip and trip.sendSeconds))
 		elseif mode == "Naval" then
 			local choice = context.navalDepartures[1]
 			attackFacts()
@@ -638,7 +639,7 @@ function Controller.Start()
 				table.insert(lines, { "Sail", math.ceil(trip.sailSeconds) .. "s" })
 			end
 			note(if context.navalReason then Resolver.PlainReason(context.navalReason)
-				elseif blocked then blocked
+				elseif blocked and sendBlocked then blocked
 				elseif busy() then "Launching…"
 				elseif navalFeedback ~= "" then navalFeedback
 				elseif preview == 0 then tooFew
@@ -653,8 +654,8 @@ function Controller.Start()
 				pending = { naval = true, requestId = token, territoryId = selected, amount = amount }
 				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "LaunchNaval",selected,amount,token,sent);redraw()
 			end
-			local ready = context.canNaval and choice ~= nil and not blocked and not busy()
-			action(string.format("Sail with %d%s", preview, unit), function() sail(false) end, ready and preview > 0, false, "You go with them" .. takes(trip and trip.portId and trip.portSeconds + trip.sailSeconds))
+			local ready = context.canNaval and choice ~= nil and not busy()
+			action(string.format("Sail with %d%s", preview, unit), function() sail(false) end, ready and not blocked and preview > 0, false, blocked or "You go with them" .. takes(trip and trip.portId and trip.portSeconds + trip.sailSeconds))
 			action(string.format("Send %d%s", preview, unit), function() sail(true) end, ready and sendReason == nil, false, sendReason or "You stay here" .. takes(trip and trip.armySeconds))
 		elseif mode == "Betrayal" then
 			local liege = context.me and context.rulers[context.me.liegeId]

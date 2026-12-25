@@ -20,7 +20,7 @@ Asked for by Cody, waiting for his go-ahead or a design.
 
 - **Admin server list, the rest.** Each match's settings (length, AI rulers, player limit, who can join, joining late) behind a button on its row, and a more polished look. Lobby and match labels and a working Join are done.
 - **Captured rulers, succession and the dungeon.** Parts 2 to 4 of the [design](superpowers/specs/2026-12-24-armies-capture-succession-design.md), not approved. Before Part 3, show Cody when a captor would choose ransom over execution.
-- **The win screen.** A replay, ranks and key moments. [Proposed](superpowers/specs/2026-12-24-win-screen-design.md) on 2026-12-24, with 3 choices for Cody.
+- **The win screen.** A replay, ranks and key moments. [Proposed](superpowers/specs/2026-12-24-win-screen-design.md) on 2026-12-24. Cody answered its 3 choices; not to be built until he says.
 - **More interface polish**, one screen at a time.
 - **Sound: music and effects.** Built 2026-12-20 from the testers' votes; the interface sounds wait for an upload, and the mix waits for Cody's ear: [sound design](superpowers/specs/2026-12-20-sound-design.md).
 - **3D map, next steps.** Each needs its own design and approval. Roads and paths must stay clear of mountains on every map, present and future.

@@ -1,21 +1,18 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-24, after the docs were corrected from the Director's review of sent armies and the win screen.
+Rewritten at the end of every task. Last rewritten 2026-12-24, after sending an army during a battle was built and tested.
 
 ## Where the game is
 
 A playable match from start to finish on one map (Vale, 32 provinces, 3 islands), on a 3D campaign map with a flat-map fallback. Built: a lobby with host, join, Play, invites and return; a waiting room with match settings; matches that end by land or by the clock; ranks and titles; vassals; AI lords and AI rulers; sending an army without your ruler; alliances; councils and votes; ruler travel; buildings; messages; reports and moderation; the admin panel; and a phone layout.
 
-The newest game code on GitHub is sent armies (2026-12-24), the same as in Studio. **Built and tested by the agent; not tried or accepted by Cody.** It is not published, and the agent has not saved it to Roblox: Cody presses Ctrl+S.
+The newest game code on GitHub is sent armies, now also allowed during a battle (2026-12-24), the same as in Studio. **Built and tested by the agent; not tried or accepted by Cody.** It is not published, and the agent has not saved it to Roblox: Cody presses Ctrl+S.
 
 **Cody's rule since 2026-12-24:** push finished work and proposals to GitHub before reporting them to him, so they can be reviewed.
 
 ## Waiting on Cody
 
-0. **Two rules for sent armies that he was never asked about.** An army can't be sent while his ruler is in a battle, and it needs at least 50 troops. Keep or change each? No code changes until he says.
-0. **AGENTS.md wording**: the push rule, and a new rule that any change to AGENTS.md needs his yes. Not changed yet.
-0. **Sent armies and the win screen** are reviewed but not approved.
-0. **Sent armies** (ARMY-01), not tried yet. Pick land next to yours, press Conquer or Attack, choose at least 50 troops and press Send. Watch the march, the battle and the walk home; try Call back, and a sea attack.
+0. **Sent armies** (ARMY-01): not approved, not tried yet. Pick land next to yours, press Conquer or Attack, choose at least 50 troops and press Send. Watch the march, the battle and the walk home; try Call back and a sea attack. Then send one while you lead an attack, while you help an ally, and while you defend. He may change things after testing.
 1. **What you tested.** On 2026-12-24 Cody said he has saved, published and "tested lots of things, so it's all good to go". He did not name the tests, so the checks below stay open until he says which ones passed.
 2. **The live checks**, any not done yet: real censoring first (MOD-FILTER-LIVE), then staff Join, the lobby with a second account, and a real phone.
 3. **Drag the map** on the published game, zoomed out and at medium zoom, on a computer and a phone: names should stay steady, and badges, alerts and the action ring should keep up (MAP-NAMES-01).
@@ -27,7 +24,7 @@ The newest game code on GitHub is sent armies (2026-12-24), the same as in Studi
 9. **AI that feels more alive** (AI-ALIVE-01), same playtest: do the lords' reports, the Favour buildings / Favour the army / Their choice buttons and the AI rulers' lines read well, and are they rare enough?
 10. **A 6-AI match.** Play one with D, E and C in it; then we revisit AI rulers fighting each other (B). A and B are left out for now.
 
-11. **The win screen: 3 choices** in [the proposal](superpowers/specs/2026-12-24-win-screen-design.md): when Play again takes effect, who is ranked, and which secrets are shown at the end. Nothing is built.
+11. **The win screen**: its [three choices are answered](superpowers/specs/2026-12-24-win-screen-design.md). Not to be built until Cody says.
 12. **Parts 2 to 4 of the [armies design](superpowers/specs/2026-12-24-armies-capture-succession-design.md)** (capture, succession, dungeon) are not approved. Before Part 3, the agent shows when a captor would choose ransom over execution.
 
 What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.md). Most December features are built and agent-tested but not yet accepted. Every open check: [OPEN_CHECKS.md](OPEN_CHECKS.md).
@@ -48,9 +45,9 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 
 ## Known problems
 
-- Not tested: being refused an army during a battle, and a returning army that can't reach its ruler. Both were read in the code only.
 - Leading an army has no advantage over sending one until step 3 adds the +10%, except that you end up in the new province.
-- At the largest text size on a phone, "+100 away" runs off the end of the top bar.
+- On a phone, "+700 in battle" runs off the end of the top bar at normal text size, and "+100 away" at the largest.
+- Studio's 3D land did not draw in the agent's last test screenshots; the cause was not found. Tell the agent if the map ever shows only blue sea.
 - The take-back notice to other players has only been seen by one Studio player.
 - The small interface sounds are silent until their file is uploaded.
 - Nobody has heard the mix. Volumes were set from each recording's measured peak, not by ear.

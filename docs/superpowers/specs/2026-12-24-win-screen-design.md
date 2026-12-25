@@ -1,8 +1,8 @@
 # The win screen: replay, ranks and key moments
 
-Status: **proposed 2026-12-24, waiting for Cody. Nothing is built.** Asked for by Cody; the reference is a clip of another game's ending. We copy how it works, not its art, names or exact layout.
+Status: **the three choices were answered by Cody on 2026-12-24. Not to be built yet: he says when.** The reference is a clip of another game's ending. It only shows which systems he wants and how they work; the look is our own game's.
 
-**Choice** needs Cody's answer; the recommended option is marked. Everything else is the agent's suggestion and easy to change.
+Anything not in Cody's answers below is the agent's suggestion and easy to change.
 
 ## The idea in one minute
 
@@ -10,7 +10,7 @@ When a match ends, a small map replays the whole thing in about half a minute: l
 
 ## The picture
 
-The names and numbers are made up. The map is the real Vale.
+The names and numbers are made up. The map is the real Vale, and the ending follows the real rules of a 30-minute match: Vee's realm holds 18 provinces, and wins at 22:00 when the land needed drops from 20 to 16.
 
 **Computer**
 
@@ -28,23 +28,16 @@ On a phone the ranks and the key moments share one space, with a button for each
 | --- | --- |
 | Result card: Victory, Realm Victory or Defeat | The same three words, as the heading |
 | Inspect final map | Stays. Hides the screen; the menu's Match result brings it back, as now |
-| Play again (a vote) | Stays, with the count on the button. See choice 1 |
+| Play again (a vote) | Stays, with the count on the button. See answer 1 |
 | Lobby | Stays. You can leave whenever you like |
 
 There is no countdown. In the clip the replay needed about 30 seconds, but players were sent off after 10.
 
-## Your choices
+## Cody's answers, 2026-12-24
 
-- **1. Play again can cut the replay short.** Today everyone goes back to the waiting room the moment half have voted. That clashes with "nobody is sent away before it ends".
-  - **The vote counts at once, but the move waits until the replay has had time to play once. If everybody still there has voted, it goes straight away (recommended).** At most 50 seconds.
-  - Keep today's rule. Faster, but half the players can end it for the rest.
-- **2. Who is ranked?**
-  - **Realms (recommended).** A realm's place comes from all its land, with vassals listed under their ruler. It matches how a match is won, and a vassal of the winner sees "Realm Victory" at the top.
-  - Each ruler alone, by their own land. Simpler, but a loyal vassal of the winner could come 6th.
-- **3. Which secrets are shown once it is over?** Troop numbers are hidden during a match.
-  - **Everyone's final troops, raised, defeated and lost (recommended).** Nothing can be done with them any more.
-  - Only your own numbers.
-  - Either way these stay secret for good: private chats, council votes, refused offers, gold, and plans that never happened.
+1. **Play again** waits until the replay has had time to play once, 50 seconds at most, unless everyone still there has voted. **Lobby** works at any time.
+2. **Ranking is by realm**, with vassals listed right under their ruler.
+3. **Everyone's numbers are shown:** troops, raised, defeated and lost. Gold, private chats, council votes and refused offers stay private, and so do plans that never happened.
 
 ## The replay
 
@@ -87,7 +80,7 @@ The list scrolls. Your own row is lit and always in view when the screen opens.
 
 At most 12, in time order, with the most important picked first:
 
-1. The winning capture
+1. The winning capture, or the drop in land needed that decided it
 2. A Capital taken, or a ruler beaten
 3. A betrayal
 4. A player swearing to another, or an alliance broken by an attack
@@ -132,7 +125,7 @@ Each is shown to Cody before the next.
 3. **The replay map**, bar, pause and 2x.
 4. **Key moments**, and jumping to them.
 5. **Phone layout**, largest text, and a real phone.
-6. **The Play again rule**, whichever is chosen.
+6. **The Play again rule** in answer 1.
 
 ## Not in this design
 
