@@ -124,7 +124,7 @@ local function slider(card: Instance, key: string, words: string, order: number,
 		fill.Size = UDim2.fromScale(level, 1)
 		knob.Position = UDim2.fromScale(level, 0.5)
 		value.Text = string.format("%d%%", math.round(level * 100))
-		row.Size = UDim2.new(1, 0, 0, math.ceil(32 * Theme.Presentation.UIScale))
+		row.Size = UDim2.new(1, 0, 0, math.ceil((if (card.Parent :: any).Parent.AbsoluteSize.Y < 500 then 27 else 32) * Theme.Presentation.UIScale))
 	end
 	table.insert(repaint, paint)
 	local dragging = false
@@ -263,7 +263,7 @@ function Panel.Start(setOverride: (boolean) -> ())
 	started = true
 	local gui = player:WaitForChild("PlayerGui"):WaitForChild("HierarchyPrototypeGui") :: ScreenGui
 	local cover = gui:WaitForChild("DevicePicker") :: Frame
-	local card = cover:WaitForChild("Card") :: Frame
+	local card = cover:WaitForChild("Card") :: ScrollingFrame
 	local note = card:FindFirstChild("Note") :: GuiObject?
 	remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SoundLevelsEvent") :: RemoteEvent
 	local early = travelling()
@@ -303,7 +303,7 @@ function Panel.Start(setOverride: (boolean) -> ())
 			button.Size = UDim2.new(1 / #shown, -6, 1, 0)
 			button.Position = UDim2.new((position - 1) / #shown, 3, 0, 0)
 		end
-		buttons.Size = UDim2.new(1, 0, 0, math.ceil(40 * Theme.Presentation.UIScale))
+		buttons.Size = UDim2.new(1, 0, 0, math.ceil((if gui.AbsoluteSize.Y < 500 then 36 else 40) * Theme.Presentation.UIScale))
 	end
 	table.insert(repaint, paint)
 	made.Mute.Activated:Connect(function()

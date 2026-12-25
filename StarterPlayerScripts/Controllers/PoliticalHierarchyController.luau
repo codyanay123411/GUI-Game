@@ -16,7 +16,6 @@ local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitF
 
 local Councils = require(script.Parent.PoliticalCouncilController)
 local Widgets = require(script.Parent.PanelWidgets)
-local RankRules = require(game:GetService("ReplicatedStorage").Shared.Util.PoliticalRankRules)
 local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 
 local player = Players.LocalPlayer
@@ -86,7 +85,7 @@ function PoliticalHierarchyController.Start()
 
 	local main = gui:WaitForChild("Main")
 	local title = main:WaitForChild("Title") :: TextLabel
-	title.Text = "Realm"
+	title.Text = "People"
 	-- One shared list replaces the old separate boxes, which repeated the same names.
 	for _, name in { "SelfHeader", "SelfInfo", "TreeHeader", "TreeScroll" } do
 		local old = main:WaitForChild(name) :: GuiObject
@@ -100,8 +99,6 @@ function PoliticalHierarchyController.Start()
 	end
 	local content = Widgets.Content(main :: any)
 	local status = Widgets.Note(content, "Status", 1)
-	local liegeLine = Widgets.Line(content, "Liege", 0)
-	local vassalLine = Widgets.Line(content, "Vassals", 2)
 	-- Open council votes sit above everything else.
 	local voteStack = Widgets.Stack(content, "Votes", -1, 8)
 	voteStack.Visible = false
@@ -137,10 +134,7 @@ function PoliticalHierarchyController.Start()
 	local liegeCouncil = councilBlock("LiegeCouncil")
 	local lastVote = Widgets.Note(content, "LastVote", 4)
 	lastVote.Visible = false
-	-- PoliticalPermissionsController fills order 5 and everything after the tree.
-	local treeTitle = Widgets.Section(content, "TreeTitle", 6)
-	local tree = Widgets.Stack(content, "Tree", 7, 6)
-	local treeRows: { any } = {}
+	-- PeoplePage adds the rulers, above and below the council.
 	local News = require(script.Parent.MatchNews)
 	local Device = require(script.Parent.DeviceController)
 	local offerCardTemplate = gui:WaitForChild("Templates"):WaitForChild("OfferCard")
@@ -202,18 +196,12 @@ function PoliticalHierarchyController.Start()
 		-- The top bar shows these.
 		gui:SetAttribute("RulerName", if me then me.displayName else nil)
 		gui:SetAttribute("RulerTitle", if me then me.titleName .. (if (me.placeName or "") ~= "" then " of " .. me.placeName else "") else nil)
-		for _, item in { liegeLine.Root, vassalLine.Root } do item.Visible = me ~= nil end
-		local vassalCount = if me then #me.vassalIds else 0
 		ownCouncil.Root.Visible, liegeCouncil.Root.Visible = false, false
-		local list: { { text: string, tag: string, depth: number, mine: boolean } } = {}
 		if me then
-			local liege = if me.liegeId and me.liegeId ~= "" then rulerById(me.liegeId) else nil
-			liegeLine.Set("Your liege", if me.independent then "None" elseif liege then liege.displayName else "—")
-			vassalLine.Set("Your vassals", tostring(vassalCount))
 			for _, council in Councils.Councils do
 				local members = council.members
 				if council.rulerId == me.rulerId then
-					ownCouncil.Root.Visible = true
+					ownCouncil.Root.Visible = #me.vassalIds > 0
 					ownCouncil.Set(string.format("Your council · %d of %d seats", #members, Councils.SeatLimit), members, me.rulerId,
 						if #members == 0 then nil elseif council.shared then "Council votes" else "You decide",
 						if #members == 0 then "Your strongest player vassals join automatically. If one gets close to you in strength, they vote when you buy a vassal's land."
@@ -229,19 +217,6 @@ function PoliticalHierarchyController.Start()
 							else "You get a vote once one of you is more than two thirds as strong as them.")
 				end
 			end
-			local visited: { [string]: boolean } = {}
-			local function walk(id: string, depth: number)
-				local ruler = rulerById(id)
-				if not ruler or visited[id] then return end
-				visited[id] = true
-				local mine = id == me.rulerId
-				table.insert(list, { text = (if depth > 0 then "└ " else "") .. RankRules.FullName(ruler),
-					tag = if mine then "You" else "", depth = depth, mine = mine })
-				for _, vassalId in ruler.vassalIds do walk(vassalId, depth + 1) end
-			end
-			walk(me.rootRulerId or me.rulerId, 0)
-			local root = rulerById(me.rootRulerId or me.rulerId)
-			treeTitle.Text = if me.independent or not root then "Your realm" else root.displayName .. "'s realm"
 		end
 		local results = {}
 		for _, result in if me then voteResults else {} do
@@ -252,26 +227,8 @@ function PoliticalHierarchyController.Start()
 		end
 		lastVote.Text = table.concat(results, "\n")
 		lastVote.Visible = #results > 0
-		-- A realm of one has nothing to show beyond the lines above.
-		local alone = #list <= 1
-		treeTitle.Visible = not alone
-		tree.Visible = not alone
-		status.Visible = alone
-		status.LayoutOrder = if me then 3 else 1
-		status.Text = if me then "Other rulers can offer to become your vassal."
-			elseif receivedState then "You don't rule any land yet." else "Loading…"
-		for index, item in list do
-			local row = treeRows[index]
-			if not row then
-				row = Widgets.Line(tree, "Ruler" .. index, index)
-				treeRows[index] = row
-			end
-			row.Root.Visible = true
-			row.Set(item.text, item.tag)
-			row.SetIndent(14 * math.clamp(item.depth - 1, 0, 5))
-			row.SetEmphasis(if item.mine then PrototypeGuiTheme.Colors.accentGold else PrototypeGuiTheme.Colors.textMuted)
-		end
-		for index = #list + 1, #treeRows do treeRows[index].Root.Visible = false end
+		status.Visible = me == nil
+		status.Text = if receivedState then "You don't rule any land yet." else "Loading…"
 	end
 	Councils.Changed.Event:Connect(renderRealm)
 

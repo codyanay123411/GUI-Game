@@ -15,6 +15,7 @@ local Device = require(script.Parent.DeviceController)
 local Controller = {}
 local started = false
 local Widgets = require(script.Parent.PanelWidgets)
+local Look = require(script.Parent.ScreenLook)
 local panels = { Realm = "Main", Titles = "TitlePanel", Military = "MilitaryWorkflowPanel", Economy = "EconomyPanel", Communications = "CommunicationsPanel" }
 function Controller.Start()
 	if started then return end
@@ -71,6 +72,9 @@ function Controller.Start()
 	menu:SetAttribute("BlocksMapInput", true)
 	Theme.applySecondaryButton(menu, true)
 	menu.Parent = gui
+	-- One x closes any page, always in the page's top right corner.
+	local shut, setShut = Look.Act(gui, "PageClose", function() Controller.Back() end)
+	shut.Visible = false
 	local function showMenu(open: boolean)
 		gui:SetAttribute("MenuOpen", open)
 		layout()
@@ -96,7 +100,12 @@ function Controller.Start()
 	Controller.OpenSystem = gotoPanel
 	-- Closes what is open beside the map. Returns whether anything was.
 	function Controller.Back(): boolean
-		if selected ~= "Map" then gotoPanel("Map"); return true end
+		if selected ~= "Map" then
+			local battle = selected == "Military"
+			gotoPanel("Map")
+			if battle then Map.Select(gui.PresentationState.SelectedTerritoryId.Value) end
+			return true
+		end
 		if gui.ContextWorkflowPanel:GetAttribute("ContextOpen") ~= true then return false end
 		-- Back to the province's card, like the panel's own Close.
 		Map.Select(gui.PresentationState.SelectedTerritoryId.Value)
@@ -222,7 +231,7 @@ function Controller.Start()
 		end
 		position(hint,left,h-26,mapWidth,20)
 		-- A phone shows the tip until the first tap on the map; after that the province text goes there.
-		hint.Visible = not waiting and (not (phone or new) or (not touched and not menuOpen and not open))
+		hint.Visible = not waiting and not new and (not phone or (not touched and not menuOpen and not open))
 		hint.Text = if gui:GetAttribute("MatchEnded") then "MATCH ENDED · Inspect map / Match result"
 			elseif Device.UsesTouch() then "Tap land to select · Drag to move · Pinch to zoom" .. (if gui:GetAttribute("LandMap") then " · Twist to turn" else "")
 			elseif gui:GetAttribute("LandMap") then "Drag or WASD: move · Scroll: zoom · Q / E: turn · V: find you" else "Drag to move · Scroll to zoom"
@@ -239,34 +248,45 @@ function Controller.Start()
 		local function textHeight(label: TextLabel, minimum: number): number
 			return math.max(minimum, TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(math.max(1, drawer - 44), 100000)).Y + 12)
 		end
-		position(military.Header,12,10,drawer-24,28)
-		position(military.Stats,12,44,drawer-24,textHeight(military.Stats,if phone then 36 else 64))
-		local y = 44 + military.Stats.Size.Y.Offset + 12
-		local recruitment = military:FindFirstChild("RecruitmentBar")
-		if recruitment then position(recruitment,12,y,drawer-44,96) end
+		shut.Visible = new and open
+		setShut({ icon = "Close", text = "" })
+		local side = math.max(40, 36*density)
+		position(shut,drawerX+drawer-side-4,drawerY+4,side,side)
+		layer(shut,130)
+		-- What a page holds starts under its title and the x.
+		for _, name in { "Main", "TitlePanel", "EconomyPanel" } do
+			local body = gui[name]:FindFirstChild("Content")
+			if body then local from = if new then side - 2 else 30; body.Position = UDim2.fromOffset(0,from); body.Size = UDim2.new(1,0,1,-from) end
+		end
+		position(military.Header,12,4,drawer-64,40)
+		-- What you decide comes first; what there is to know stands under it.
+		local recruitment, bar = military:FindFirstChild("RecruitmentBar"), military:FindFirstChild("CommitmentBar")
+		local inner, press = drawer-44, math.max(40, 36*density)
+		local y = side + 6
 		if gui:GetAttribute("MilitaryContextMode") == "Recruit" then
-			y += 104
-			position(military.CostLabel,12,y,drawer-44,textHeight(military.CostLabel,36))
-			y += military.CostLabel.Size.Y.Offset + 12
-			position(military.RecruitButton,12,y,drawer-44,36)
-			y += 48
+			if recruitment then position(recruitment,12,y,inner,96); y += 98 end
+			position(military.RecruitButton,12,y,inner,press)
+			y += press + 6
+			position(military.CostLabel,12,y,inner,textHeight(military.CostLabel,20))
+			y += military.CostLabel.Size.Y.Offset
 			local cheaper = military:FindFirstChild("CheaperButton")
 			if cheaper then
-				position(cheaper,12,y-4,drawer-44,36)
-				if cheaper.Visible then y += 44 end
+				position(cheaper,12,y,inner,press)
+				if cheaper.Visible then y += press + 6 end
 			end
 		end
-		position(military.CommitBody,12,y,drawer-44,textHeight(military.CommitBody,36))
-		if military.CommitBody.Text ~= "" then y += military.CommitBody.Size.Y.Offset + 12 end
-		local bar = military:FindFirstChild("CommitmentBar")
 		if bar then
-			position(bar,12,y,drawer-44,96)
-			if bar.Visible then y += 104 end
+			position(bar,12,y,inner,96)
+			if bar.Visible then y += 98 end
 		end
-		position(military.LockButton,12,y,drawer-44,36)
-		if military.LockButton.Visible then y += 44 end
-		position(military.BackButton,12,y+4,drawer-44,36)
-		military.CanvasSize = UDim2.fromOffset(0,y+52)
+		position(military.LockButton,12,y,inner,press)
+		if military.LockButton.Visible then y += press + 6 end
+		position(military.CommitBody,12,y,inner,textHeight(military.CommitBody,20))
+		if military.CommitBody.Text ~= "" then y += military.CommitBody.Size.Y.Offset end
+		position(military.Stats,12,y,inner,textHeight(military.Stats,20))
+		y += military.Stats.Size.Y.Offset
+		military.BackButton.Visible = false
+		military.CanvasSize = UDim2.fromOffset(0,y+4)
 		for i,name in {"VassalageOfferOverlay","DiplomacyOfferOverlay"} do
 			local overlay = gui:FindFirstChild(name) :: GuiObject
 			overlay.AnchorPoint = Vector2.new(0.5,0.5)
@@ -464,6 +484,7 @@ function Controller.Start()
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if input.KeyCode ~= Bindings.HoldRealmOverview or processed or UserInputService:GetFocusedTextBox()
 			or gui:GetAttribute("WaitingRoom") then return end
+		if Device.New(gui) then gotoPanel(if selected == "Realm" then "Map" else "Realm"); return end
 		tabHeld = true
 		Overview.SetOpen(true)
 	end)

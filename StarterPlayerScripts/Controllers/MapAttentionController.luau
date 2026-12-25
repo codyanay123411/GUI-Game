@@ -91,7 +91,7 @@ function Controller.Start()
 		redraw()
 	end
 	local function reposition()
-		local hide = gui:GetAttribute("RealmOverviewOpen") or gui:GetAttribute("VictoryOverlayOpen")
+		local hide = gui:GetAttribute("NewPlaces") or gui:GetAttribute("RealmOverviewOpen") or gui:GetAttribute("VictoryOverlayOpen")
 		local density = Theme.Presentation.UIScale
 		for id, button in markers do
 			local position = Map.Project(id)

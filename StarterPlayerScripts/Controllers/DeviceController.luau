@@ -8,6 +8,7 @@ local TeleportService = game:GetService("TeleportService")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Settings = require(script.Parent.GameSettingsController)
 local Device = {}
 -- The layout, or what the player is holding, changed.
 Device.Changed = Instance.new("BindableEvent")
@@ -116,12 +117,16 @@ local function buildCard(gui: ScreenGui)
 	cover.ZIndex = 190
 	cover:SetAttribute("SemanticColor", true)
 	cover:SetAttribute("BlocksMapInput", true)
-	local card = Instance.new("Frame")
+	-- It scrolls when a small screen can't show all of it.
+	local card = Instance.new("ScrollingFrame")
 	card.Name = "Card"
+	card.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	card.CanvasSize = UDim2.new()
+	card.ScrollBarThickness = 4
+	card.ScrollingDirection = Enum.ScrollingDirection.Y
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
 	card.Position = UDim2.fromScale(0.5, 0.5)
 	card.Size = UDim2.new(1, -240, 0, 0)
-	card.AutomaticSize = Enum.AutomaticSize.Y
 	card.ZIndex = 191
 	Theme.applyPanel(card)
 	local most = Instance.new("UISizeConstraint")
@@ -148,7 +153,7 @@ local function buildCard(gui: ScreenGui)
 		item.Parent = card
 	end
 	label("Title", "What are you playing on?", "Heading", 1)
-	label("Note", "This fits the screen to your device. In a match, Device changes it.", "Caption", 3)
+	label("Note", "This fits the screen to your device. Your settings change it later.", "Caption", 3)
 	local row = Instance.new("Frame")
 	row.Name = "Choices"
 	row.BackgroundTransparency = 1
@@ -165,16 +170,42 @@ local function buildCard(gui: ScreenGui)
 		button.Position = UDim2.new((index - 1) / #CHOICES, 4, 0, 0)
 		button.Parent = row
 		button.Activated:Connect(function()
-			cover.Visible = false
+			-- In the settings the card stays, so the other rows can be set too.
+			if not cover:GetAttribute("FromMenu") then cover.Visible = false end
 			Device.Set(name)
 		end)
 		buttons[name] = button
 	end
+	-- How big the words are, for this player only.
+	local sizes = Instance.new("Frame")
+	sizes.Name = "TextSizes"
+	sizes.BackgroundTransparency = 1
+	sizes.LayoutOrder = 3
+	sizes.ZIndex = 192
+	sizes.Visible = false
+	sizes.Parent = card
+	local sizeButtons: { [string]: TextButton } = {}
+	local SIZES = { "Small", "Normal", "Large" }
+	for index, name in SIZES do
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Text = name .. " text"
+		button.ZIndex = 193
+		button.Size = UDim2.new(1 / #SIZES, -8, 1, 0)
+		button.Position = UDim2.new((index - 1) / #SIZES, 4, 0, 0)
+		button.Parent = sizes
+		button.Activated:Connect(function() Settings.SetTextSize(name) end)
+		sizeButtons[name] = button
+	end
 	-- Gold marks the current layout, which starts as the best guess.
 	local function paint()
-		row.Size = UDim2.new(1, 0, 0, math.ceil(46 * Theme.Presentation.UIScale))
+		row.Size = UDim2.new(1, 0, 0, math.ceil((if cover:GetAttribute("FromMenu") then 40 else 46) * Theme.Presentation.UIScale))
 		for name, button in buttons do
 			if name == choice then Theme.applyPrimaryButton(button, true) else Theme.applySecondaryButton(button, true) end
+		end
+		sizes.Size = UDim2.new(1, 0, 0, math.ceil(40 * Theme.Presentation.UIScale))
+		for name, button in sizeButtons do
+			if name == Settings.TextSize() then Theme.applyPrimaryButton(button, true) else Theme.applySecondaryButton(button, true) end
 		end
 	end
 	Device.Changed.Event:Connect(paint)
@@ -183,11 +214,25 @@ local function buildCard(gui: ScreenGui)
 	-- The new match screen keeps the top for what waits for an answer.
 	local function place()
 		local new = Device.New(gui)
+		local settings = cover:GetAttribute("FromMenu") == true
+		sizes.Visible = settings;
+		(card:FindFirstChild("Title") :: TextLabel).Text = if settings then "Settings" else "What are you playing on?"
+		-- Settings hold more, so on a small screen they stand closer together.
+		local tight = settings and gui.AbsoluteSize.Y < 500
+		list.Padding = UDim.new(0, if tight then 5 else 14)
+		for _, side in { "PaddingTop", "PaddingBottom" } do (pad :: any)[side] = UDim.new(0, if tight then 8 else 20) end
+		most.MaxSize = Vector2.new(if tight then 540 else 460, math.huge)
+		local room = gui.AbsoluteSize.Y - (if new then (gui:GetAttribute("PlaceTop") :: number) else 16) - 8
+		card.Size = UDim2.new(1, -240, 0, math.min(room, list.AbsoluteContentSize.Y + (if tight then 16 else 40)))
 		card.AnchorPoint = Vector2.new(0.5, if new then 0 else 0.5)
 		card.Position = if new then UDim2.new(0.5, 0, 0, 100 + (gui:GetAttribute("PlaceTop") :: number)) else UDim2.fromScale(0.5, 0.5)
 	end
+	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() place() end)
+	cover:GetAttributeChangedSignal("FromMenu"):Connect(function() paint(); place() end)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() place() end)
 	for _, attribute in { "NewPlaces", "PlaceTop" } do gui:GetAttributeChangedSignal(attribute):Connect(place) end
 	card.Parent = cover
+	place()
 	cover.Visible = remembered() == nil
 	cover.Parent = gui
 	overlay = cover

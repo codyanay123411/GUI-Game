@@ -52,32 +52,34 @@ function PrototypeGuiTheme.ApplyPresentation(item: Instance, base: any)
 	end
 end
 
+-- A war table by candlelight: dark wood, parchment and gold. This is the one palette; every screen reads it.
 PrototypeGuiTheme.Colors = {
-	panel = Color3.fromRGB(19, 28, 37),
-	well = Color3.fromRGB(25, 36, 47),
-	row = Color3.fromRGB(33, 47, 59),
-	slate = Color3.fromRGB(43, 58, 72),
-	stroke = Color3.fromRGB(66, 77, 86),
-	mapStage = Color3.fromRGB(15, 24, 32),
-	overlay = Color3.fromRGB(26, 22, 14),
-	toast = Color3.fromRGB(30, 24, 12),
-	textPrimary = Color3.fromRGB(235, 231, 219),
-	textSecondary = Color3.fromRGB(181, 194, 201),
-	textMuted = Color3.fromRGB(140, 146, 158),
-	section = Color3.fromRGB(199, 177, 125),
-	accentGold = Color3.fromRGB(232, 186, 72),
-	action = Color3.fromRGB(141, 110, 54),
-	actionText = Color3.fromRGB(255, 246, 223),
-	danger = Color3.fromRGB(140, 48, 48),
-	dangerText = Color3.fromRGB(245, 232, 232),
-	disabled = Color3.fromRGB(42, 46, 54),
-	disabledText = Color3.fromRGB(140, 144, 150),
-	scrollBar = Color3.fromRGB(72, 78, 92),
-	toastError = Color3.fromRGB(36, 18, 18),
-	attackText = Color3.fromRGB(255, 150, 138),
-	attackEdge = Color3.fromRGB(205, 72, 72),
-	prestige = Color3.fromRGB(184, 160, 236),
-	troops = Color3.fromRGB(150, 190, 226),
+	panel = Color3.fromRGB(41, 29, 20),
+	well = Color3.fromRGB(56, 40, 27),
+	row = Color3.fromRGB(72, 52, 35),
+	slate = Color3.fromRGB(214, 194, 153),
+	ink = Color3.fromRGB(48, 32, 19),
+	stroke = Color3.fromRGB(124, 93, 56),
+	mapStage = Color3.fromRGB(27, 21, 16),
+	overlay = Color3.fromRGB(52, 36, 20),
+	toast = Color3.fromRGB(48, 34, 20),
+	textPrimary = Color3.fromRGB(246, 236, 212),
+	textSecondary = Color3.fromRGB(221, 206, 175),
+	textMuted = Color3.fromRGB(184, 166, 135),
+	section = Color3.fromRGB(219, 184, 116),
+	accentGold = Color3.fromRGB(240, 194, 80),
+	action = Color3.fromRGB(148, 102, 30),
+	actionText = Color3.fromRGB(255, 247, 226),
+	danger = Color3.fromRGB(146, 42, 36),
+	dangerText = Color3.fromRGB(250, 234, 228),
+	disabled = Color3.fromRGB(66, 55, 45),
+	disabledText = Color3.fromRGB(168, 154, 134),
+	scrollBar = Color3.fromRGB(150, 118, 78),
+	toastError = Color3.fromRGB(60, 22, 18),
+	attackText = Color3.fromRGB(255, 160, 142),
+	attackEdge = Color3.fromRGB(214, 70, 58),
+	prestige = Color3.fromRGB(196, 172, 240),
+	troops = Color3.fromRGB(160, 198, 228),
 }
 
 local C = PrototypeGuiTheme.Colors
@@ -207,8 +209,9 @@ function PrototypeGuiTheme.applySecondaryButton(button: TextButton, enabled: boo
 	PrototypeGuiTheme.applyPrimaryButton(button, enabled)
 	button:SetAttribute("ThemeRole", "Secondary")
 	if enabled then
-		button.BackgroundColor3 = C.well
-		button.TextColor3 = C.textPrimary
+		-- Parchment with ink, so a button never looks like the wood it lies on.
+		button.BackgroundColor3 = C.slate
+		button.TextColor3 = C.ink
 	end
 	button.TextWrapped = true
 end
@@ -400,7 +403,7 @@ function PrototypeGuiTheme.ApplyScreen(gui: ScreenGui)
 		if header and header:IsA("TextLabel") then
 			stylePanelTitle(header)
 			header.Size = UDim2.new(1, 0, 0, 20)
-			header.Text = "Economy"
+			header.Text = "Your realm"
 		end
 		local body = economy:FindFirstChild("Body")
 		if body and body:IsA("TextLabel") then

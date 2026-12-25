@@ -113,7 +113,8 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 		local phone = Device.IsPhone()
 		local spot = SPOTS[if phone then "Phone" else "Computer"]
 		local area = window.AbsoluteSize
-		frame.Visible = gui:GetAttribute("WaitingRoom") ~= true and gui:GetAttribute("InLobby") ~= true and not (phone and gui:GetAttribute("MenuOpen") == true)
+		-- Off since the "touch the thing" GUI. The one switch that brings it back: the attribute CornerMap on Workspace.
+		frame.Visible = workspace:GetAttribute("CornerMap") == true and gui:GetAttribute("WaitingRoom") ~= true and gui:GetAttribute("InLobby") ~= true and not (phone and gui:GetAttribute("MenuOpen") == true)
 		local width = math.floor(math.min(spot.width * Theme.Presentation.UIScale, area.X * MOST.X, area.Y * MOST.Y * span.X / span.Y))
 		topLeft = Device.New(gui)
 		local places = if topLeft then Places.For(gui) else nil
@@ -144,6 +145,7 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 	scope.Connect(window:GetPropertyChangedSignal("AbsoluteSize"), layout)
 	scope.Connect(window:GetPropertyChangedSignal("Position"), layout)
 	for _, attribute in { "WaitingRoom", "InLobby", "MenuOpen", "NewPlaces" } do scope.Connect(gui:GetAttributeChangedSignal(attribute), layout) end
+	scope.Connect(workspace:GetAttributeChangedSignal("CornerMap"), layout)
 	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(draw)
 	scope.Connect(Device.Changed.Event, layout)
 	scope.Connect(Theme.PresentationChanged.Event, layout)

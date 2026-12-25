@@ -11,6 +11,7 @@ local Map = require(script.Parent.TerritoryMapController)
 local State = require(script.Parent.MapContextState)
 local Strategy = require(script.Parent.StrategyPresentationController)
 local Look = require(script.Parent.ScreenLook)
+local Person = require(script.Parent.PersonCard)
 local Answers = {}
 
 -- `brief` says the whole thing in one line, for when a page is open. `endsAt` is when it runs out; `shown` is the time to count down to, if another. `label` names it once it is gone.
@@ -46,14 +47,22 @@ local function show(territoryId: string)
 	Map.Focus(territoryId)
 	Map.Select(territoryId, "silent")
 end
+local function choose(territoryId: string)
+	before(true)
+	show(territoryId)
+	gui():SetAttribute("MilitaryContextMode", "Battle")
+	Strategy.OpenSystem("Military")
+	changed()
+end
 local function troops(territoryId: string): Look.Choice
-	return { text = "Choose troops", gold = true, press = function()
-		before(true)
-		show(territoryId)
-		gui():SetAttribute("MilitaryContextMode", "Battle")
-		Strategy.OpenSystem("Military")
-		changed()
-	end }
+	return { text = "Choose troops", gold = true, press = function() choose(territoryId) end }
+end
+-- From the swords on the map: the battle page when it is yours too, or the land's card.
+function Answers.Battle(territoryId: string)
+	for _, war in State.military.wars or {} do if war.targetTerritoryId == territoryId then choose(territoryId); return end end
+	before()
+	Map.Focus(territoryId)
+	Map.Select(territoryId)
 end
 local function look(territoryId: string): Look.Choice
 	return { text = "Show", press = function() before(); show(territoryId); changed() end }
@@ -159,6 +168,13 @@ local function requests(list: { Item }, mine: any)
 		return { id = id, attack = false, title = "Land offer", brief = string.format("%s offers %s", short, place), endsAt = 0, choices = pair(id, "GrantsClientEvent", request.requestId), label = short .. "'s offer of " .. place,
 			detail = string.format("%s offers %s. %s", short, place, if request.overLimit then "Over your limit: earns no gold." else string.format("%g gold a minute, you pay half.", tonumber(request.gold) or 0)) }
 	end)
+	for _, lord in State.lords.lords or {} do
+		if not lord.leavesIn then continue end
+		local who = ruler(lord.rulerId)
+		if not who then continue end
+		table.insert(list, { id = "lord:" .. lord.rulerId, attack = false, title = who.displayName .. " may leave", brief = who.displayName .. " may leave your realm", detail = "Visit or send a gift to keep them.",
+			endsAt = workspace:GetServerTimeNow() + lord.leavesIn, choices = { { text = "See", gold = true, press = function() before(); Person.Show(lord.rulerId); changed() end } }, label = who.displayName, settled = true })
+	end
 	for _, vote in State.votes.votes or {} do
 		local id = "vote:" .. vote.voteId
 		if vote.choice ~= "Open" then if known[id] then known[id].settled = true end; continue end

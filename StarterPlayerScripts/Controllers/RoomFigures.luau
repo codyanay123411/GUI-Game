@@ -1,25 +1,30 @@
 --!strict
 -- Draws a ruler for everyone in this player's room, over the unseen body that carries them, with their name above it
 -- and what they say for a few seconds. Works in any room RoomService builds.
+-- Names show only for people near you, nearest first, and never over each other. Speaking brings a name up from anywhere.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
 local RealmColors = require(ReplicatedStorage.Shared.Config.RealmColors)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Figure = require(script.Parent.RulerFigure)
 local Figures = {}
 
 local SAY_SECONDS, LONGEST = 6, 90
-type Person = { figure: Figure.Figure, root: BasePart, humanoid: Humanoid, last: Vector3, speed: number, words: TextLabel, wordsUntil: number }
+-- How near is near, in studs, and how often to look again.
+local NEAR, LOOK_AGAIN = 10, 0.15
+local ABOVE = Vector3.new(0, 1.1, 0)
+type Person = { figure: Figure.Figure, root: BasePart, humanoid: Humanoid, last: Vector3, speed: number, words: TextLabel, wordsUntil: number, board: BillboardGui, who: TextLabel }
 local people: { [Instance]: Person } = {}
 local player = Players.LocalPlayer
 local folder: Folder? = nil
 
-local function tag(figure: Figure.Figure, name: string): TextLabel
+local function tag(figure: Figure.Figure, name: string): (TextLabel, BillboardGui, TextLabel)
 	local board = Instance.new("BillboardGui")
 	board.Name = "Name"; board.Adornee = figure.head; board.Size = UDim2.fromOffset(230, 90)
-	board.StudsOffsetWorldSpace = Vector3.new(0, 1.1, 0); board.SizeOffset = Vector2.new(0, 0.5); board.MaxDistance = 80
+	board.StudsOffsetWorldSpace = ABOVE; board.SizeOffset = Vector2.new(0, 0.5); board.MaxDistance = 80; board.Enabled = false
 	local stack = Instance.new("UIListLayout")
 	stack.VerticalAlignment = Enum.VerticalAlignment.Bottom; stack.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	stack.SortOrder = Enum.SortOrder.LayoutOrder; stack.Padding = UDim.new(0, 4); stack.Parent = board
@@ -38,7 +43,46 @@ local function tag(figure: Figure.Figure, name: string): TextLabel
 	label.Text = name; label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Parent = board
 	board.Parent = figure.model
-	return words
+	return words, board, label
+end
+
+-- Picks whose names show. A name takes its place on the screen; the next one shows only if it fits beside it.
+local function chooseNames()
+	local camera = workspace.CurrentCamera
+	local me: Person? = nil
+	for body, person in people do if body:GetAttribute("PersonId") == player.UserId then me = person end end
+	if not camera or not me then return end
+	type Named = { person: Person, order: number, low: Vector2, high: Vector2 }
+	local wanted: { Named } = {}
+	for _, person in people do
+		local speaking = person.words.Visible
+		local away = (person.root.Position - me.root.Position).Magnitude
+		-- You know your own name; what you say still shows. The one already showing keeps its place unless another is clearly nearer.
+		local shown = person.board.Enabled
+		if speaking or (person ~= me and away <= NEAR + (if shown then 2 else 0)) then
+			local at, seen = camera:WorldToViewportPoint((person.figure.head :: BasePart).Position + ABOVE)
+			if seen then
+				local name = TextService:GetTextSize(person.who.Text, person.who.TextSize, person.who.Font, Vector2.new(230, 100))
+				local wide, tall = name.X + 14, math.max(18, name.Y) + 5
+				if speaking then wide = math.max(wide, person.words.AbsoluteSize.X); tall += person.words.AbsoluteSize.Y + 4 end
+				table.insert(wanted, { person = person, order = (if speaking then 0 else 1000) + away * (if shown then 0.8 else 1),
+					low = Vector2.new(at.X - wide / 2, at.Y - tall), high = Vector2.new(at.X + wide / 2, at.Y) })
+				continue
+			end
+		end
+		person.board.Enabled = false
+	end
+	table.sort(wanted, function(a, b) return a.order < b.order end)
+	local kept: { Named } = {}
+	for _, item in wanted do
+		local free = true
+		for _, other in kept do
+			if item.low.X < other.high.X and item.high.X > other.low.X and item.low.Y < other.high.Y and item.high.Y > other.low.Y then free = false; break end
+		end
+		if free then table.insert(kept, item) end
+		item.person.who.Visible = item.person ~= me
+		item.person.board.Enabled = free
+	end
 end
 
 local function remove(body: Instance)
@@ -59,8 +103,9 @@ local function consider(body: Instance)
 		return
 	end
 	local figure = Figure.New(RealmColors.ByIndex(tonumber(body:GetAttribute("RoomColor")) or 1), body:GetAttribute("RulerLook"), body:GetAttribute("Crowned") == true)
+	local words, board, who = tag(figure, body:GetAttribute("PersonName") or "")
 	people[body] = { figure = figure, root = root :: BasePart, humanoid = humanoid, last = (root :: BasePart).Position, speed = 0,
-		words = tag(figure, body:GetAttribute("PersonName") or ""), wordsUntil = 0 }
+		words = words, wordsUntil = 0, board = board, who = who }
 	figure.model.Parent = folder
 end
 local function all() for _, body in CollectionService:GetTagged("RoomPerson") do consider(body) end end
@@ -93,6 +138,7 @@ function Figures.Start()
 	player:GetAttributeChangedSignal("InRoom"):Connect(all)
 	all()
 	local parts: { BasePart }, frames: { CFrame } = {}, {}
+	local looked = 0
 	RunService.PreRender:Connect(function(step)
 		if next(people) == nil then return end
 		table.clear(parts); table.clear(frames)
@@ -112,6 +158,7 @@ function Figures.Start()
 			if person.words.Visible and now > person.wordsUntil then person.words.Visible = false end
 		end
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+		if now - looked >= LOOK_AGAIN then looked = now; chooseNames() end
 	end)
 end
 

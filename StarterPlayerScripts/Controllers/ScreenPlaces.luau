@@ -11,16 +11,16 @@ export type Places = {
 	phone: boolean, scale: number, gap: number,
 	-- How tall a button is. Never under 40 for fingers.
 	button: number,
-	-- Top row. `Side` is Find me on the map and Chat while walking.
-	Line: Rect, Side: Rect, Menu: Rect,
+	-- Top row: the line, then the three buttons that are always there. The same places on the map, while walking and in the lobby.
+	Line: Rect, People: Rect, Chat: Rect, Crest: Rect,
 	-- Left column.
 	Switch: Rect, SmallMap: Rect,
 	-- Under the top line. `Answer` is as wide as its card and as tall as it may get.
 	News: Rect, Answer: Rect,
 	-- What you picked, from the bottom edge up. The corners beside it stay free for thumbs.
 	Here: Rect,
-	-- A page, and the menu under its button.
-	Page: Rect, MenuBox: Rect,
+	-- An open page.
+	Page: Rect,
 }
 
 function Places.Measure(words: string, size: number, bold: boolean?): number
@@ -33,39 +33,41 @@ function Places.For(gui: ScreenGui): Places
 	local button = math.ceil((if phone or Device.UsesTouch() then 40 else 34) * math.max(1, scale))
 	-- Beside Roblox's own buttons when there is room, otherwise on a row under them.
 	local left, barY = Device.Bar(gui)
-	local top = if barY < 0 then math.floor(barY + 15 - button / 2) else gap
-	local under = math.max(top + button, 0) + gap
+	local tile = math.ceil((if phone or Device.UsesTouch() then 46 else 44) * math.max(1, scale))
+	local wideTile = math.max(tile, Places.Measure("People", 11, true) + 10)
+	local top = if barY < 0 then math.max(math.floor(barY + 15 - tile / 2), barY + 1) else gap
+	local under = math.max(top + tile, 0) + gap
 	local right = size.X - gap
-	local pad = if phone then 20 else 44
-	local menu = Rect.new(right - Places.Measure("Menu", 14, true) - pad, top, right, top + button)
-	-- As wide as the longer of its two words, so it stays put between map and walking.
-	local side = Rect.new(menu.Min.X - gap - Places.Measure("Find me", 14, true) - pad, top, menu.Min.X - gap, top + button)
-	local lineTall = math.min(button, math.ceil(32 * scale))
-	local lineTop = top + math.floor((button - lineTall) / 2)
-	local line = Rect.new(left, lineTop, math.max(left + 100, side.Min.X - gap), lineTop + lineTall)
+	local function button3(fromRight: number): Rect
+		local x = right - fromRight * (wideTile + gap)
+		return Rect.new(x - wideTile, top, x, top + tile)
+	end
+	local crest, chat, people = button3(0), button3(1), button3(2)
+	local lineTall = math.min(button, math.ceil(34 * scale))
+	local lineTop = if barY < 0 then math.floor(barY + 15 - lineTall / 2) else top + math.floor((tile - lineTall) / 2)
+	local line = Rect.new(left, lineTop, math.max(left + 100, people.Min.X - gap), lineTop + lineTall)
 	local column = math.floor(math.min((if phone then 118 else 184) * scale, size.X * 0.24))
 	local switch = Rect.new(gap, under, gap + column, under + button + 4)
 	local small = Rect.new(gap, switch.Max.Y + gap, gap + column, switch.Max.Y + gap + math.floor(column * 0.82))
 	local card = math.floor(math.min((if phone then 200 else 216) * scale, size.X * 0.36))
 	local bottom = size.Y - gap
 	local answer = Rect.new(right - card, under, right, bottom)
-	local newsLeft, newsMost = switch.Max.X + gap, answer.Min.X - gap
+	local newsLeft, newsMost = gap, answer.Min.X - gap
 	local news = Rect.new(newsLeft, under, math.min(newsMost, newsLeft + 520 * scale), under + math.ceil(30 * scale))
 	-- On a phone the thumbs rest in the bottom corners.
 	local thumb = if phone then math.max(110, size.X * 0.17) else gap
 	local wide = math.floor(math.min(size.X - thumb * 2, (if phone then 430 else 470) * scale))
-	local here = Rect.new(math.floor((size.X - wide) / 2), small.Max.Y + gap, math.floor((size.X + wide) / 2), bottom)
-	-- A computer has room for both, so a page stops before the answers. A phone's page starts under them instead.
-	local page = Rect.new(newsLeft, under, if phone then right else math.min(newsMost, newsLeft + 720 * scale), bottom)
-	local menuWide = math.floor(math.min(330 * scale, right - newsLeft))
+	local here = Rect.new(math.floor((size.X - wide) / 2), under, math.floor((size.X + wide) / 2), bottom)
+	-- A computer has room beside a page, so the answer moves there. A phone's page starts under it instead.
+	local page = Rect.new(newsLeft, under, right, bottom)
 	return {
 		phone = phone, scale = scale, gap = gap, button = button,
-		Line = line, Side = side, Menu = menu, Switch = switch, SmallMap = small, News = news, Answer = answer, Here = here,
-		Page = page, MenuBox = Rect.new(right - menuWide, under, right, bottom),
+		Line = line, People = people, Chat = chat, Crest = crest, Switch = switch, SmallMap = small, News = news, Answer = answer, Here = here,
+		Page = page,
 	}
 end
 
--- The same place, starting lower: how a page or the menu makes room for something to answer.
+-- The same place, starting lower: how a page makes room for something to answer.
 function Places.Under(place: Rect, y: number): Rect
 	return Rect.new(place.Min.X, math.max(place.Min.Y, y), place.Max.X, place.Max.Y)
 end

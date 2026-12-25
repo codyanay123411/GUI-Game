@@ -1,9 +1,10 @@
 --!strict
--- One set of buttons, panels and cards for every screen. Gold is something you can do now; slate is everything else.
+-- One set of buttons, panels and cards for every screen: parchment on dark wood. Gold is the main thing to do now.
 -- A red edge is an attack; a gold edge is an offer. Colors come from the theme; places come from ScreenPlaces.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Icons = require(script.Parent.ScreenIcons)
 local Places = require(script.Parent.ScreenPlaces)
 local C = Theme.Colors
 local Look = {}
@@ -60,9 +61,7 @@ function Look.Paint(button: TextButton, gold: boolean?, off: boolean?)
 	button.Active = not off
 	Theme.applyPrimaryButton(button, not off)
 	if gold or off then return end
-	-- Its own role: the theme's secondary color is too close to the panels these sit on.
-	button:SetAttribute("ThemeRole", "Slate")
-	button.BackgroundColor3, button.TextColor3 = C.slate, C.textPrimary
+	Theme.applySecondaryButton(button, true)
 end
 -- `key` is shown on a computer only, small and faded after the word.
 function Look.Button(parent: Instance, words: string, gold: boolean?, press: (() -> ())?, key: string?): TextButton
@@ -75,6 +74,65 @@ function Look.Button(parent: Instance, words: string, gold: boolean?, press: (()
 	button.Parent = parent
 	if press then button.Activated:Connect(press) end
 	return button
+end
+
+export type Act = { icon: string, text: string, gold: boolean?, off: boolean?, danger: boolean?, key: string? }
+-- A button with a drawing and a short word: side by side, or the word under the drawing when `stacked`.
+-- `frame` makes it one of the screen's own three buttons: wood with a gold drawing.
+function Look.Act(parent: Instance, name: string, press: () -> (), stacked: boolean?, frame: boolean?): (TextButton, (act: Act) -> ())
+	local button = Instance.new("TextButton")
+	button.Name = name; button.Text = ""
+	button:SetAttribute("BlocksMapInput", true)
+	Theme.applyPrimaryButton(button, true)
+	local picture = Icons.Draw(button, "Info", C.ink)
+	local label = Look.Text(button, "Body", true)
+	label.Name = "Word"; label.RichText = true
+	local shown: Act = { icon = "Info", text = "" }
+	local function arrange()
+		local size = button.AbsoluteSize
+		if size.X < 2 or size.Y < 2 then return end
+		local words = shown.text
+		local base = if stacked then 11 else 14
+		local mark = if stacked then math.floor(size.Y * 0.5) else math.floor(math.min(size.Y * 0.55, scaled(22)))
+		local room = if stacked then size.X - 2 else size.X - mark - scaled(16)
+		while base > 9 and Places.Measure(words, base, true) + 1 > room do base -= 0.5 end
+		local wide = math.min(room, Places.Measure(words, base, true) + 2)
+		label.TextSize = base
+		label.Visible = words ~= ""
+		label.Text = if shown.key and not stacked and room - wide > scaled(24) then `{words}  <font size="{Theme.AppliedTextSize(10)}" transparency="0.35">{shown.key}</font>` else words
+		if stacked then
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			picture.Position = UDim2.new(0.5, -mark // 2, 0, math.floor(size.Y * 0.09)); picture.Size = UDim2.fromOffset(mark, mark)
+			label.Position = UDim2.new(0, 0, 0.62, 0); label.Size = UDim2.fromScale(1, 0.36)
+		else
+			local extra = if label.Text ~= words then scaled(20) else 0
+			local start = if words == "" then math.floor((size.X - mark) / 2) else math.max(scaled(5), math.floor((size.X - mark - scaled(5) - wide - extra) / 2))
+			picture.Position = UDim2.new(0, start, 0.5, -mark // 2); picture.Size = UDim2.fromOffset(mark, mark)
+			label.Position = UDim2.fromOffset(start + mark + scaled(5), 0); label.Size = UDim2.new(0, wide + extra + 2, 1, 0)
+		end
+	end
+	local function set(act: Act)
+		shown = act
+		button.Active = not act.off
+		if act.danger and not act.off then Theme.applyDangerButton(button) elseif act.gold or act.off then Theme.applyPrimaryButton(button, not act.off) else Theme.applySecondaryButton(button, true) end
+		local color = button.TextColor3
+		if frame and not act.gold then
+			button:SetAttribute("ThemeRole", "Frame")
+			button.BackgroundColor3 = C.panel; color = C.accentGold
+		end
+		if frame then
+			local stroke = button:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
+			stroke.Color = if act.gold then C.accentGold else C.stroke; stroke.Thickness = 1; stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; stroke.Parent = button
+		end
+		label.TextColor3 = if frame then C.textPrimary else color
+		Icons.Set(picture, act.icon, color)
+		arrange()
+	end
+	button:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+	Theme.PresentationChanged.Event:Connect(arrange)
+	button.Parent = parent
+	button.Activated:Connect(function() if button.Active then press() end end)
+	return button, set
 end
 
 -- Where you type.
@@ -155,6 +213,7 @@ local function icon(parent: Instance, kind: string): Frame
 	local holder = Instance.new("Frame")
 	holder.Name = "Icon"; holder.BackgroundTransparency = 1; holder.Parent = parent
 	if kind == "Prestige" then Look.Crown(holder, C.prestige); return holder end
+	if Icons.Has(kind) then holder:Destroy(); return Icons.Draw(parent, kind, C.accentGold, 1.5) end
 	local shape = Instance.new("Frame")
 	shape:SetAttribute("SemanticColor", true)
 	shape.BorderSizePixel = 0; shape.Size = UDim2.fromScale(1, 1); shape.BackgroundColor3 = if kind == "Gold" then C.accentGold else C.troops
@@ -169,12 +228,12 @@ local function icon(parent: Instance, kind: string): Frame
 	return holder
 end
 
--- The numbers along the top. Words get a little smaller when the screen is too narrow for them.
+-- The numbers along the top, only as wide as they need. Words get a little smaller when the screen is too narrow for them.
 function Look.Line(parent: Instance): (Frame, (facts: { Fact }, place: Rect) -> ())
 	local panel = Look.Panel(parent, "TopLine")
 	local made: { { label: TextLabel, icon: Frame? } } = {}
-	return panel, function(facts: { Fact }, place: Rect)
-		Places.Put(panel, place)
+	return panel, function(facts: { Fact }, whole: Rect)
+		local place = whole
 		local mark, inner = scaled(14), place.Width - scaled(16)
 		local base, total = 14, 0
 		local widths: { number } = {}
@@ -187,6 +246,11 @@ function Look.Line(parent: Instance): (Frame, (facts: { Fact }, place: Rect) -> 
 			if base <= 9 or total + 8 * (#facts - 1) <= inner then break end
 			base -= 0.5
 		end
+		-- Steps of 24, so a ticking number doesn't make the whole line breathe.
+		local snug = math.min(whole.Width, math.ceil((total + scaled(16) + scaled(18) * (#facts - 1)) / 24) * 24)
+		place = Rect.new(whole.Min.X, whole.Min.Y, whole.Min.X + snug, whole.Max.Y)
+		inner = snug - scaled(16)
+		Places.Put(panel, place)
 		local between, x = math.max(2, (inner - total) / math.max(1, #facts - 1)), scaled(8)
 		for index, fact in facts do
 			local item = made[index]

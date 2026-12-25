@@ -80,17 +80,21 @@ function TitleProgressionController.Start()
 		gui:SetAttribute("PersonalPrestige", if row then math.floor(row.prestige) else nil)
 		gui:SetAttribute("PrestigePerMinute", if row then row.prestigePerMinute else nil)
 		local hasNext = row ~= nil and row.hasNext == true
-		for _, item in { provinces.Root, prestige.Root, establish } do item.Visible = hasNext end
+		for _, item in { provinces.Root, establish } do item.Visible = hasNext end
+		prestige.Root.Visible = row ~= nil
 		ladder.Root.Visible = row ~= nil
 		if not row then
+			gui:SetAttribute("TitleReady", false)
 			nextTitle.Text = "Loading…"
 			hint.Text = ""
 			establish.Active = false
 			return
 		end
 		ladder.Set(row.currentRank)
+		gui:SetAttribute("TitleReady", hasNext and row.eligible == true and row.matchEnded ~= true)
 		if not hasNext then
 			nextTitle.Text = "That's the highest title."
+			prestige.Set("Prestige", Widgets.Number(math.floor(row.prestige)), 1, true, string.format("+%s per minute", Widgets.Number(row.prestigePerMinute or 0)))
 			hint.Text = ""
 			establish.Active = false
 			return
@@ -103,7 +107,7 @@ function TitleProgressionController.Start()
 		provinces.Set("Realm provinces", string.format("%s of %d", RulerWeight.Text(row.realmControl), row.realmRequired),
 			row.realmControl / math.max(1, row.realmRequired), landDone,
 			if landDone or ended then nil else string.format("%s more to go · vassals' land counts", RulerWeight.Text(row.realmRequired - row.realmControl)))
-		local wait: string? = nil
+		local wait: string? = if prestigeDone and not ended then string.format("+%s per minute", Widgets.Number(rate)) else nil
 		if not prestigeDone and not ended then
 			-- An estimate at today's rate; the server still decides when the title is ready.
 			local minutes = if rate > 0 then math.ceil((row.prestigeRequired - row.prestige) / rate) else nil

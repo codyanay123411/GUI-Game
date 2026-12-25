@@ -24,7 +24,8 @@ function Bar.Create(parent: Instance, name: string, zIndex: number, changed: (nu
 	caption.Size = UDim2.new(1, 0, 0, 28)
 	caption.TextWrapped = true
 	caption.ZIndex = zIndex + 1
-	Theme.applyText(caption, "Caption")
+	Theme.applyText(caption, "Body")
+	caption.TextColor3 = Theme.Colors.textPrimary
 	caption.Parent = root
 	local track = Instance.new("Frame")
 	track.Name = "Track"

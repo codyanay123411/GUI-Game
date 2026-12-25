@@ -84,6 +84,7 @@ function View.Start(viewport: ViewportFrame, map: any, gui: ScreenGui, colors: (
 		if look then color = natural:Lerp(look.fill, if look.held then tint else tint * 0.5) end
 		local battle = battles[id]
 		if battle then color = color:Lerp(natural:Lerp(battle.color, math.max(tint, 0.45)), battle.share) end
+		if look and look.lit ~= nil then color = if look.lit then color:Lerp(Color3.fromRGB(255, 226, 140), 0.45) else color:Lerp(Color3.new(0, 0, 0), 0.5) end
 		if painted[id] == color then return end
 		painted[id] = color
 		if Stage.IsSmall and paintSmall then paintSmall(indexOf[id], color) else Land.Paint(indexOf[id], color) end

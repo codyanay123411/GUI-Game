@@ -14,7 +14,7 @@ local MapRegions = require(script.Parent.MapRegions)
 local Borders = require(script.Parent.LandlessBorders)
 local Resolver = {}
 
-function Resolver.Resolve(state: any, definitions: { any }, territoryId: string, userId: number, ended: boolean, now: number, mapDef: any?): any
+function Resolver.Resolve(state: any, definitions: { any }, territoryId: string, userId: number, ended: boolean, now: number, mapDef: any?, personId: string?): any
 	local rulers, ownership = {}, {}
 	local me, province, holder, target = nil, nil, nil, nil
 	for _, r in state.hierarchy.rulers or {} do
@@ -27,7 +27,8 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 	end
 	for _, t in definitions do if t.id == territoryId then target = t end end
 	if not target then return nil end
-	holder = province and rulers[province.ownerRulerId]
+	-- For a person's card: the same questions about one ruler, wherever they are.
+	holder = if personId then rulers[personId] else province and rulers[province.ownerRulerId]
 	local root = holder and rulers[holder.rootRulerId or holder.rulerId]
 	local localRoot = me and (me.rootRulerId or me.rulerId)
 	local targetRoot = holder and (holder.rootRulerId or holder.rulerId)
@@ -53,6 +54,9 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 			contested = true
 			war = w
 		end
+	end
+	if personId and holder and localRoot and targetRoot ~= localRoot then
+		for _, w in state.warfare.wars or {} do if View.WarInvolvesRoot(w, localRoot) and View.WarInvolvesRoot(w, targetRoot) then war = w end end
 	end
 	if war and holder and targetRoot ~= localRoot then relation = "Current enemy" end
 	local lands, personal = {}, {}
@@ -144,9 +148,12 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 					continue
 				end
 				local pending = false
+				local function sent(r: any)
+					if r.fromRulerId == me.rulerId then table.insert(diplomacy, { note = (if kind == "Alliance" then "Alliance" else "Peace") .. " offered. Waiting for their answer." }) end
+				end
 				for _, r in state.diplomacy.requests or {} do
 					if r.agreementType == kind and ((r.fromRulerId == me.rulerId and r.toRulerId == diplomacyTarget)
-						or (r.toRulerId == me.rulerId and r.fromRulerId == diplomacyTarget)) then pending = true end
+						or (r.toRulerId == me.rulerId and r.fromRulerId == diplomacyTarget)) then pending = true; sent(r) end
 				end
 				if exists or (targetRoot ~= localRoot and not pending) then table.insert(diplomacy, { label = (if exists then "Break " else "Offer ") .. (if kind == "NAP" then "Non-Aggression Pact" else kind),
 					action = (if exists then "Break" else "Offer") .. kind, target = diplomacyTarget, system = "Diplomacy" }) end
@@ -268,6 +275,48 @@ function Resolver.Resolve(state: any, definitions: { any }, territoryId: string,
 		available = tonumber(state.military.available) or 0 }
 end
 
+-- One ruler, for the person card. The same shape as Resolve, about no land in particular.
+function Resolver.Person(state: any, definitions: { any }, rulerId: string, userId: number, ended: boolean, now: number, mapDef: any?): any
+	local context = Resolver.Resolve(state, definitions, definitions[1].id, userId, ended, now, mapDef, rulerId)
+	return if context and context.holder then context else nil
+end
+
+-- The land card: at most three buttons, the main one first. `note` says why the main thing can't be done.
+export type CardAction = { id: string, icon: string, text: string, gold: boolean?, off: boolean? }
+function Resolver.CardActions(context: any): ({ CardAction }, string?)
+	local list: { CardAction } = {}
+	local note: string? = nil
+	local has: { [string]: any } = {}
+	for _, action in context.actions do has[action.id] = action end
+	local function add(id: string, icon: string, text: string, gold: boolean?, off: boolean?)
+		if #list < 3 then table.insert(list, { id = id, icon = icon, text = text, gold = gold, off = off }) end
+	end
+	local me, holder = context.me, context.holder
+	local ended = context.warReason == "Match ended"
+	local mine = me ~= nil and holder ~= nil and holder.rulerId == me.rulerId
+	local sameRealm = me ~= nil and holder ~= nil and (holder.rootRulerId or holder.rulerId) == (me.rootRulerId or me.rulerId)
+	if has.Battle then add("Battle", "Attack", "Battle", true) end
+	if mine and not ended then
+		if context.presence == "You are here" then
+			add("Build", "Build", "Build", not has.Battle)
+			add("Military", "Recruit", "Recruit", not has.Battle)
+		elseif has.Go then add("Go", "Go", "Go there", not has.Battle) end
+		if has.Lord and context.lordReason == nil then add("HandOver", "Flag", "Hand over") end
+		return list, nil
+	end
+	local attack = if has.Naval and not has.War then "Naval" elseif has.Betrayal then "Betrayal" elseif has.War then "War" else nil
+	if has.Go then add("Go", "Go", "Go there", not has.Battle) end
+	if has.Buy then add("Buy", if context.purchase.takeBack then "Back" else "Coin", has.Buy.label:gsub(" land$", ""), false, not has.Buy.ready) end
+	if has.Buy and not has.Buy.ready then note = context.purchase.reason end
+	if attack and not has.Battle then add(attack, if attack == "Naval" then "Sail" elseif attack == "Betrayal" then "Betray" else "Attack", "Attack", #list == 0)
+	elseif not has.Battle and not sameRealm and not ended and me and not has.Go then
+		add("None", "Attack", "Attack", false, true)
+		note = Resolver.PlainReason(if context.warReason == "No border with your own territorial domain" then context.navalReason or context.warReason else context.warReason or "Loading…")
+	end
+	if holder then add("Ruler", "People", "Ruler") end
+	return list, note
+end
+
 -- Plain wording for the map caption; unlisted reasons already read naturally.
 local SELECTION_REASONS = {
 	["Post-war cooldown"] = "A battle just ended here. Wait a moment before attacking again.",
@@ -280,7 +329,7 @@ local SELECTION_REASONS = {
 	["Waiting for militia state"] = "Loading…",
 	["Waiting for your liege permissions"] = "Loading…",
 	["Land access takes priority"] = "You share a border. Attack by land instead.",
-	["No personally owned coast with a clear water route"] = "None of your coasts can reach this by sea.",
+	["No personally owned coast with a clear water route"] = "Out of reach. Attack land next to yours, or across open water.",
 	["Denied by your direct liege; stronger-subject autonomy unavailable"] = "Your liege hasn't allowed you to start wars.",
 }
 

@@ -26,6 +26,9 @@ local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local TerritoryMapController = {}
+-- Set by ArmyDrag: picking up your ruler, and pressing a badge.
+TerritoryMapController.Grab = nil :: any
+TerritoryMapController.PressBadge = nil :: ((Vector2) -> boolean)?
 TerritoryMapController.SelectionChanged = Instance.new("BindableEvent")
 -- Whatever sits on top of the map asks to be called each time the view moves, in the same frame.
 -- Not an event: a handler would run after the frame is drawn, leaving its marks one frame behind the map.
@@ -259,6 +262,8 @@ function TerritoryMapController.Start()
 		end
 		return RealmColors.ByIndex(1)
 	end
+	-- For anything that shows whose something is: the crest, the dot beside a person.
+	function TerritoryMapController.ColorOf(rulerId: string): Color3 return ownerColor(rulerId) end
 	-- A darker shade of the holder's color keeps neighboring lands of one realm visibly separate.
 	local function borderColor(holderId: string): Color3
 		return ownerColor(holderId):Lerp(Color3.new(0, 0, 0), 0.35)
@@ -426,6 +431,8 @@ function TerritoryMapController.Start()
 		borderStroke.Color = if me then borderColor(me.rulerId) else Theme.Colors.textSecondary
 	end
 
+	-- While you drag your ruler: the lands in reach. The others go dark.
+	local lit: { [string]: boolean }? = nil
 	local function colorize()
 		colorLegend()
 		local looks = {}
@@ -444,7 +451,7 @@ function TerritoryMapController.Start()
 				rim = borderColor(ownerId)
 				if view.IsLand then nameColor = RealmColors.Readable(colorIndex[rootId] or 1):Lerp(Color3.new(1, 1, 1), 0.35) end
 			end
-			looks[t.id] = { fill = fill, rim = rim, held = held, holder = ownerId, realm = realm }
+			looks[t.id] = { fill = fill, rim = rim, held = held, holder = ownerId, realm = realm, lit = if lit then lit[t.id] == true else nil }
 			provinceLabels[t.id].TextColor3 = nameColor
 		end
 		cornerMap.Colorize(looks)
@@ -453,6 +460,21 @@ function TerritoryMapController.Start()
 		if selectedValue and selectedValue:IsA("StringValue") then
 			selectedValue.Value = selectedId or ""
 		end
+	end
+	function TerritoryMapController.Light(lands: { [string]: boolean }?)
+		if lit == lands then return end
+		lit = lands
+		colorize()
+	end
+	-- The land under a screen point.
+	function TerritoryMapController.PickAt(point: Vector2): string?
+		return view.Pick(point - viewport.AbsolutePosition)
+	end
+	-- Moves the map by this many screen points.
+	function TerritoryMapController.Slide(by: Vector2)
+		local middle = viewport.AbsolutePosition + viewport.AbsoluteSize / 2
+		view.BeginDrag(middle)
+		view.DragTo(middle + by)
 	end
 	local function updateDecision()
 		local ended = gui:GetAttribute("MatchEnded") == true
@@ -609,6 +631,8 @@ function TerritoryMapController.Start()
 	local touches: { InputObject } = {}
 	local touchStart = Vector2.zero
 	local touchMoved = false
+	-- This press picked up your ruler instead of the map.
+	local grabbed = false
 	local spread, angle = 1, 0
 
 	-- Press must start on the map surface (MapStage / MapView), not on higher panels.
@@ -623,6 +647,8 @@ function TerritoryMapController.Start()
 		if pointerOnHigherGui(pos) then return end
 		local from = pos - viewport.AbsolutePosition
 		if from.X < 0 or from.Y < 0 or from.X > viewport.AbsoluteSize.X or from.Y > viewport.AbsoluteSize.Y then return end
+		local badge = TerritoryMapController.PressBadge
+		if badge and badge(pos) then return end
 		selectedId = view.Pick(from)
 		colorize()
 		TerritoryMapController.SelectionChanged:Fire(selectedId, pos)
@@ -640,8 +666,11 @@ function TerritoryMapController.Start()
 		if #touches == 1 then
 			touchMoved = false
 			touchStart = fingerAt(input)
+			local grab = TerritoryMapController.Grab
+			grabbed = grab ~= nil and grab.Press(touchStart)
 			return
 		end
+		if grabbed then grabbed = false; TerritoryMapController.Grab.Cancel() end
 		touchMoved = true
 		local middle
 		middle, spread, angle = twoFingers()
@@ -659,7 +688,11 @@ function TerritoryMapController.Start()
 		-- Fingers wobble more than a mouse.
 		if not touchMoved and (now - touchStart).Magnitude > 10 then
 			touchMoved = true
-			view.BeginDrag(touchStart)
+			if grabbed then TerritoryMapController.Grab.Begin(now) else view.BeginDrag(touchStart) end
+		end
+		if grabbed then
+			if touchMoved then TerritoryMapController.Grab.Move(now) end
+			return
 		end
 		if touchMoved then view.DragTo(now) end
 	end
@@ -667,6 +700,13 @@ function TerritoryMapController.Start()
 		local index = table.find(touches, input)
 		if not index then return end
 		table.remove(touches, index)
+		if grabbed then
+			grabbed = false
+			if touchMoved then
+				if input.UserInputState == Enum.UserInputState.Cancel then TerritoryMapController.Grab.Cancel() else TerritoryMapController.Grab.Drop(fingerAt(input)) end
+				return
+			end
+		end
 		if #touches == 1 then view.BeginDrag(fingerAt(touches[1]))
 		elseif not touchMoved and input.UserInputState ~= Enum.UserInputState.Cancel then tap(fingerAt(input)) end
 	end
@@ -684,6 +724,8 @@ function TerritoryMapController.Start()
 		dragging = true
 		dragMoved = false
 		dragStart = pointerScreen()
+		local grab = TerritoryMapController.Grab
+		grabbed = grab ~= nil and grab.Press(dragStart)
 	end
 
 	mapStage.InputBegan:Connect(beginMapPress)
@@ -700,9 +742,9 @@ function TerritoryMapController.Start()
 			local now = pointerScreen()
 			if not dragMoved and (now - dragStart).Magnitude > 6 then
 				dragMoved = true
-				view.BeginDrag(dragStart)
+				if grabbed then TerritoryMapController.Grab.Begin(now) else view.BeginDrag(dragStart) end
 			end
-			if dragMoved then view.DragTo(now) end
+			if dragMoved then if grabbed then TerritoryMapController.Grab.Move(now) else view.DragTo(now) end end
 		elseif input.UserInputType == Enum.UserInputType.MouseWheel then
 			-- Active MapStage marks wheel as gameProcessed. That is the map surface, not a higher panel.
 			local pos = pointerScreen()
@@ -724,6 +766,10 @@ function TerritoryMapController.Start()
 		mapPress = false
 		dragging = false
 		dragMoved = false
+		if grabbed then
+			grabbed = false
+			if wasDrag then TerritoryMapController.Grab.Drop(pointerScreen()); return end
+		end
 		if not wasMapPress or wasDrag then
 			return
 		end
@@ -776,16 +822,15 @@ function TerritoryMapController.Start()
 		local shown = gui:GetAttribute("WaitingRoom") ~= true
 		local phone = Device.IsPhone()
 		local menu = gui:GetAttribute("MenuOpen") == true
-		-- The new match screen has its own Find me, and Map key in its Menu.
 		local new = Device.New(gui)
-		if new then phone = true; menu = gui:GetAttribute("MapKey") == true end
-		legend.Visible = shown and (not phone or menu)
-		decision.Visible = shown and (not phone or (selectedId ~= nil and not menu))
+		legend.Visible = shown and not new and (not phone or menu)
+		-- What the land is stands on its card.
+		decision.Visible = shown and not new and (not phone or (selectedId ~= nil and not menu))
 		recenter.Visible = shown and not new
 		findMe.Visible = shown and not new and view.IsLand and (phone or Device.UsesTouch())
 		keyBacking.Visible = legend.Visible and (view.IsLand or phone); textBacking.Visible = decision.Visible and (view.IsLand or phone)
 	end
-	for _, attribute in { "MenuOpen", "MapKey" } do gui:GetAttributeChangedSignal(attribute):Connect(showKeys) end
+	gui:GetAttributeChangedSignal("MenuOpen"):Connect(showKeys)
 	gui:GetAttributeChangedSignal("NewPlaces"):Connect(function() showKeys(); layoutCaptions(); layoutBackings() end)
 	TerritoryMapController.SelectionChanged.Event:Connect(showKeys)
 	findMe.Activated:Connect(function() TerritoryMapController.FindMe() end)

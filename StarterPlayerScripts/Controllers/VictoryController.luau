@@ -121,10 +121,12 @@ function Controller.Start()
 	end
 	local function tick()
 		local text = ""
+		local drop: string? = nil
 		if timed() then
 			local elapsed = workspace:GetServerTimeNow() - state.startedAt
 			local at, share = Clock.Next(baseShare(), state.length, elapsed)
 			local left = state.length - elapsed
+			if at and share then drop = string.format("%d in %s", Clock.Required(state.total, share), minutes(at - elapsed)) end
 			if at and share and at - elapsed <= WARNING_SECONDS then
 				local required = Clock.Required(state.total, share)
 				text = string.format("  ·  %d in %s", required, minutes(at - elapsed))
@@ -138,6 +140,7 @@ function Controller.Start()
 			end
 		end
 		gui.StrategyTopbar:SetAttribute("MatchClock", text)
+		gui:SetAttribute("NextLandDrop", drop)
 	end
 	task.spawn(function()
 		while true do
@@ -180,6 +183,8 @@ function Controller.Start()
 	end
 	local function isCompetitive(button: TextButton): boolean
 		if button.Name == "BackButton" then return false end
+		-- What still works after the match: the people, Find me, Settings and Leave.
+		if button:FindFirstAncestorWhichIsA("Frame") and (button:FindFirstAncestor("YourButtons") or button:FindFirstAncestor("PeopleRealm") or button:FindFirstAncestor("PeopleOthers")) then return false end
 		if button.Name == "DeclareWar" then return true end
 		for _, name in { "Main", "TitlePanel", "MilitaryWorkflowPanel", "VassalageOfferOverlay", "DiplomacyOfferOverlay" } do
 			local container = gui:FindFirstChild(name)

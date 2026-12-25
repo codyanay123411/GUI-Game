@@ -1,4 +1,6 @@
 --!strict
+local RulerWeight = require(game:GetService("ReplicatedStorage").Shared.Util.RulerWeight)
+local VassalCombat = require(game:GetService("ReplicatedStorage").Shared.Util.VassalCombat)
 local MatchIntent = require(game:GetService("ReplicatedStorage").Shared.Util.MatchIntent)
 
 --[[
@@ -70,6 +72,65 @@ function EconomyController.Start()
 	limitTitle.Text = "Land limit"
 	local limitLine = Widgets.Line(content, "LandRun", 12)
 	local hint = Widgets.Note(content, "Hint", 13)
+	local header = panel:WaitForChild("Header") :: TextLabel
+	header.Text = "Your realm"
+	-- The rest of the line at the top of the screen: your army, and what it takes to win.
+	local armyTitle = Widgets.Section(content, "Army", 20)
+	armyTitle.Text = "Army"
+	local readyLine = Widgets.Line(content, "Ready", 21)
+	local awayLine = Widgets.Line(content, "Marching", 22)
+	local battleLine = Widgets.Line(content, "Fighting", 23)
+	local guardLine = Widgets.Line(content, "Guards", 24)
+	local bonusNote = Widgets.Note(content, "Bonuses", 25)
+	local winTitle = Widgets.Section(content, "Winning", 30)
+	winTitle.Text = "Winning"
+	local landLine = Widgets.Progress(content, "RealmLand", 31)
+	local clockLine = Widgets.Line(content, "TimeLeft", 32)
+	local dropLine = Widgets.Line(content, "NextDrop", 33)
+	local bar = gui:WaitForChild("StrategyTopbar") :: Instance
+	local army: any = nil
+	local function renderRest()
+		if not panel.Visible then return end
+		local over = gui:GetAttribute("MatchEnded") == true
+		for _, item in { armyTitle, readyLine.Root } do item.Visible = army ~= nil end
+		awayLine.Root.Visible, battleLine.Root.Visible, guardLine.Root.Visible, bonusNote.Visible = false, false, false, false
+		if army then
+			local marching, committed = tonumber(army.marching) or 0, tonumber(army.committed) or 0
+			local guards = tonumber(army.castleSupport) or 0
+			local bonus = if army.combatBonuses then VassalCombat.Describe(army.combatBonuses) else ""
+			readyLine.Set("Ready", string.format("%d of %d", tonumber(army.available) or 0, tonumber(army.cap) or 0))
+			awayLine.Root.Visible = marching > 0; awayLine.Set("On the march", tostring(marching))
+			battleLine.Root.Visible = committed > marching; battleLine.Set("In battle", tostring(committed - marching))
+			guardLine.Root.Visible = guards > 0; guardLine.Set("Castle guards", tostring(guards))
+			bonusNote.Visible = bonus ~= ""; bonusNote.Text = bonus
+		end
+		local held, needed = tonumber(bar:GetAttribute("DominationControlled")), tonumber(bar:GetAttribute("DominationRequired"))
+		landLine.Root.Visible = needed ~= nil
+		if needed then
+			landLine.Set("Your realm's land", string.format("%s of %d", RulerWeight.Text(held or 0), needed), (held or 0) / math.max(1, needed), (held or 0) >= needed, "Land your vassals hold counts too.")
+		end
+		local clock = (tostring(bar:GetAttribute("MatchClock") or ""):gsub("^%s*·%s*", ""))
+		clockLine.Root.Visible = clock:find("left", 1, true) ~= nil and not over
+		clockLine.Set("Time left", (clock:gsub(" left$", "")))
+		local drop = gui:GetAttribute("NextLandDrop")
+		dropLine.Root.Visible = typeof(drop) == "string" and not over
+		dropLine.Set("Land needed drops to", if typeof(drop) == "string" then drop else "")
+	end
+	-- Pressing the troops or the land on the line goes straight to that part.
+	gui:GetAttributeChangedSignal("LinePressed"):Connect(function()
+		local wanted = gui:GetAttribute("LinePressed")
+		if not wanted then return end
+		gui:SetAttribute("LinePressed", nil)
+		renderRest()
+		local target = if wanted == "Troops" then armyTitle elseif wanted == "Gold" then nil else winTitle
+		task.defer(function()
+			task.wait()
+			content.CanvasPosition = Vector2.new(0, if target then math.max(0, target.AbsolutePosition.Y - content.AbsolutePosition.Y + content.CanvasPosition.Y) else 0)
+		end)
+	end)
+	panel:GetPropertyChangedSignal("Visible"):Connect(renderRest)
+	gui:GetAttributeChangedSignal("NextLandDrop"):Connect(renderRest)
+	for _, attribute in { "DominationControlled", "DominationRequired", "MatchClock" } do bar:GetAttributeChangedSignal(attribute):Connect(renderRest) end
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("EconomyClientEvent") :: RemoteEvent
@@ -149,6 +210,11 @@ function EconomyController.Start()
 		end
 	end)
 
+	MatchIntent.ConnectPush(remotes:WaitForChild("MilitaryServerEvent") :: RemoteEvent, function(kind: any, payload: any)
+		if kind ~= "State" then return end
+		army = decodeState(payload)
+		renderRest()
+	end)
 	RunService.Heartbeat:Connect(function()
 		if panel.Visible then renderPayout() end
 	end)

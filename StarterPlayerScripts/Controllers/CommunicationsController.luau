@@ -42,7 +42,7 @@ function Controller.Start()
 	local help = panel:WaitForChild("HelpButton") :: TextButton
 	local direct = panel:WaitForChild("DirectButton") :: TextButton
 	direct.Text = "Message a neighbor";
-	(panel:WaitForChild("Header") :: TextLabel).Text = "Messages"
+	(panel:WaitForChild("Header") :: TextLabel).Text = "Chat"
 	local status = panel:WaitForChild("Status") :: TextLabel
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("CommunicationsClientEvent") :: RemoteEvent
@@ -72,6 +72,7 @@ function Controller.Start()
 	body:GetPropertyChangedSignal("RichText"):Connect(function() body.RichText = true end)
 
 	-- Conversations sit directly on the panel; only the transcript is a filled box.
+	transcript.BackgroundColor3 = Theme.Colors.well
 	list.BackgroundTransparency = 1
 	contacts.BackgroundTransparency = 1
 	for _, box in { transcript, input } do
@@ -127,10 +128,14 @@ function Controller.Start()
 			return
 		end
 		transcript.Visible = not contacts.Visible
-		local small = math.ceil(60 * scale)
-		place(panel:FindFirstChild("Header") :: GuiObject, 12, 10, width - small - 8, 26)
-		place(help, 12 + width - small, 8, small, math.ceil(28 * scale))
-		local y = 8 + math.ceil(28 * scale) + 10
+		-- On the match screen the x takes the corner, and the neighbors stand beside it, so the talk keeps the room.
+		local new = Device.New(panel.Parent :: ScreenGui)
+		local small = math.ceil((if new then 34 else 60) * scale)
+		help.Text = if new then "?" else "Help"
+		local corner = if new then math.ceil(math.max(40, 36 * scale)) else 0
+		place(panel:FindFirstChild("Header") :: GuiObject, 12, 10, width - small - 8, if new then 28 else 26)
+		place(help, 12 + width - small - corner, if new then 4 else 8, small, if new then corner else math.ceil(28 * scale))
+		local y = if new then corner + 10 else 8 + math.ceil(28 * scale) + 10
 		status.Visible = status.Text ~= ""
 		if status.Visible then
 			local tall = TextService:GetTextSize(status.Text, status.TextSize, status.Font, Vector2.new(width, 100000)).Y + 4
@@ -146,12 +151,12 @@ function Controller.Start()
 		-- Nobody has neighbors before the match starts.
 		direct.Visible = not (rows.diplomatic and rows.diplomatic.kind == "waiting")
 		local actions = height - 12 - control
-		local entry = if direct.Visible then actions - 8 - control else actions
+		local entry = if direct.Visible and not new then actions - 8 - control else actions
 		local wide = math.ceil(64 * scale)
 		place(inputFrame, 12, entry, width - wide - 8, control)
 		place(send, 12 + width - wide, entry, wide, control)
-		place(direct, 12, actions, width, control)
-		direct.Text = if contacts.Visible then "Back to chat"
+		if new then place(direct, 12 + width - small - corner - 6 - math.ceil(92 * scale), 4, math.ceil(92 * scale), corner) else place(direct, 12, actions, width, control) end
+		direct.Text = if new then (if contacts.Visible then "Back" else "Neighbors") elseif contacts.Visible then "Back to chat"
 			elseif width < 180 * scale then "Neighbors" else "Message a neighbor"
 		place(transcript, 12, y, width, math.max(60, entry - 10 - y))
 		place(contacts, 12, y, width, math.max(60, entry - 10 - y))
@@ -206,6 +211,8 @@ function Controller.Start()
 	TextChatService.BubbleChatConfiguration.Enabled = false
 	TextChatService.ChannelTabsConfiguration.Enabled = false
 
+	-- With or without a name behind it, so it never goes out as an ordinary message.
+	local function isReport(text: string): boolean return string.match(string.lower(text), "^%s*/report%f[^%w]") ~= nil end
 	local function canSpeak(row: any): boolean
 		return row ~= nil and row.canSend == true and not row.platformBlocked
 	end
@@ -220,7 +227,7 @@ function Controller.Start()
 		-- Ordinary speech still requires the unchanged canSend guard and native delivery.
 		input.TextEditable = true
 		input.PlaceholderText = if canSend then (if testChat then "Test message" else "Message") else "Chat closed. /report works"
-		local reportCommand = string.lower(input.Text:match("^%s*(.-)%s*$") or "") == "/report"
+		local reportCommand = isReport(input.Text)
 		send.Active = (canSend or reportCommand) and not sending
 		Theme.applyPrimaryButton(send, send.Active)
 		send.Text = if sending then "…" else "Send"
@@ -405,7 +412,7 @@ function Controller.Start()
 	local function submit()
 		local row = rows[selected]
 		local text = string.match(input.Text, "^%s*(.-)%s*$") or ""
-		if string.lower(text) == "/report" then
+		if isReport(text) then
 			input.Text = "";require(script.Parent.ModerationController).Open();return
 		end
 		if sending or not canSpeak(row) or text == "" then return end
@@ -447,7 +454,7 @@ function Controller.Start()
 	end
 	input:GetPropertyChangedSignal("Text"):Connect(function()
 		local speech=canSpeak(rows[selected])
-		local reportCommand=string.lower(input.Text:match("^%s*(.-)%s*$") or "")=="/report"
+		local reportCommand = isReport(input.Text)
 		send.Active=(speech or reportCommand) and not sending;Theme.applyPrimaryButton(send,send.Active)
 	end)
 	send.Activated:Connect(submit)

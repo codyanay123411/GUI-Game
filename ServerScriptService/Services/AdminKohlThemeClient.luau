@@ -21,12 +21,47 @@ return function(_K)
 	local appearanceExport = require(ReplicatedStorage.Shared.Util.KohlAppearanceExport)
 	appearanceExport.Mount(_K)
 
+	-- On a phone the small x that takes a rank away is easy to hit by accident and asks nothing, so it is hidden there.
+	-- Staff type ;unrole instead. Only the button is hidden: who may remove ranks is still Kohl's own check.
+	local function hideRankRemoval(page: Instance)
+		if page:GetAttribute("StrategyHiddenRankRemoval") then return end
+		page:SetAttribute("StrategyHiddenRankRemoval", true)
+		local controllers = game:GetService("Players").LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("Controllers")
+		local Device = require(controllers:WaitForChild("DeviceController")) :: any
+		local allowed: { [GuiObject]: boolean } = {}
+		local function show(button: GuiObject)
+			local visible = allowed[button] and not Device.IsPhone()
+			if button.Visible ~= visible then button.Visible = visible end
+		end
+		local function watch(item: Instance)
+			-- The x sits in a rank's own chip; the + beside a member does not.
+			local chip = item.Parent
+			local strip = chip and chip.Parent
+			if not item:IsA("GuiButton") or not strip or not strip:IsA("ScrollingFrame") or (chip :: Instance):FindFirstChildOfClass("ScrollingFrame") then return end
+			allowed[item] = item.Visible
+			show(item)
+			item:GetPropertyChangedSignal("Visible"):Connect(function()
+				-- Kohl turned it on or off. Turned off by us, it stays allowed.
+				if item.Visible then allowed[item] = true elseif not Device.IsPhone() then allowed[item] = false end
+				show(item)
+			end)
+			item.Destroying:Connect(function() allowed[item] = nil end)
+		end
+		page.DescendantAdded:Connect(function(item) task.defer(watch, item) end)
+		for _, item in page:GetDescendants() do watch(item) end
+		local link = Device.Changed.Event:Connect(function() for button in allowed do show(button) end end)
+		page.Destroying:Connect(function() link:Disconnect() end)
+	end
+
 	-- Rank-independent presentation policy; vendor pages/credits remain intact.
 	if _K._strategyHiddenDashboardTabs then return end
 	_K._strategyHiddenDashboardTabs = true
 	local pending = {}
 	local function mount(dashboard)
 		appearanceExport.Mount(_K, dashboard.Settings)
+		local members = dashboard.Members
+		local memberPage = if type(members) == "table" then members._instance else members
+		if typeof(memberPage) == "Instance" then hideRankRemoval(memberPage) end
 		local tabs = dashboard.Tabs
 		local root = tabs and tabs._instance
 		if not root or root:GetAttribute("StrategyHiddenTabs") then return end

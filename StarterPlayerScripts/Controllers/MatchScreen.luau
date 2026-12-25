@@ -1,12 +1,12 @@
 --!strict
--- The new match screen (GUI steps 2 and 3): the top line, Find me, Menu, the news line and "answer now", each in its own
--- place from ScreenPlaces. The small map is CornerMap, moved to its new place. Up only during a match, while the switch
--- in DeviceController says so; the old screen stays underneath and comes back when it is off.
+-- What is always on the screen: one line of numbers, and People, Chat and your crest. Under them the news line and the one
+-- thing that waits for an answer. Everything else opens from the land or the person you touch. Places: ScreenPlaces.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local MatchIntent = require(ReplicatedStorage.Shared.Util.MatchIntent)
+local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
 local RulerWeight = require(ReplicatedStorage.Shared.Util.RulerWeight)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Answers = require(script.Parent.MatchAnswers)
@@ -15,7 +15,6 @@ local CornerMap = require(script.Parent.CornerMap)
 local Device = require(script.Parent.DeviceController)
 local Look = require(script.Parent.ScreenLook)
 local Map = require(script.Parent.TerritoryMapController)
-local Moderation = require(script.Parent.ModerationController)
 local News = require(script.Parent.MatchNews)
 local Overview = require(script.Parent.RealmOverviewController)
 local Places = require(script.Parent.ScreenPlaces)
@@ -31,7 +30,6 @@ local started = false
 local BRISK = 3
 -- A press this soon after a card changed was meant for the card before it.
 local SETTLE = 0.4
-local MOST_CARDS = 4
 local LOOK = 6
 -- Over Kohl's own windows (999999999), under the loading screen.
 local OVER_ADMIN = 1000000000
@@ -43,7 +41,6 @@ function Screen.Start()
 	local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
 	local gui = playerGui:WaitForChild("HierarchyPrototypeGui") :: any
 	local top = gui:WaitForChild("StrategyTopbar") :: Frame
-	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 	local screen = Instance.new("ScreenGui")
 	screen.Name = "MatchScreen"; screen.ResetOnSpawn = false; screen.DisplayOrder = 21; screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -51,7 +48,7 @@ function Screen.Start()
 	Settings.RegisterPresentationRoot(screen)
 	screen.Parent = playerGui
 
-	local live, menuOpen = false, false
+	local live = false
 	local render: () -> ()
 	local queued = false
 	local function refresh()
@@ -112,62 +109,65 @@ function Screen.Start()
 		refresh()
 	end)
 
-	-- The top line and its two buttons.
+	-- The line, and the three buttons beside it. Pressing one again closes what it opened.
 	local lineFrame, line = Look.Line(screen)
-	lineFrame.InputBegan:Connect(function(input)
-		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-		menuOpen = false
+	local function open(system: string)
 		closeWindows()
-		Strategy.OpenSystem(if gui:GetAttribute("SelectedSystem") == "Economy" then "Map" else "Economy")
-	end)
-	local side = Look.Button(screen, "Find me", false, function() Map.FindMe() end)
-	side.Name = "Side"
-	local menuButton = Look.Button(screen, "Menu", false, function()
-		if menuOpen then menuOpen = false
-		elseif not closeWindows() and not Strategy.Back() then menuOpen = true; gui:SetAttribute("MapKey", nil) end
+		Strategy.OpenSystem(if gui:GetAttribute("SelectedSystem") == system then "Map" else system)
 		refresh()
-	end)
-	local function mark(parent: GuiObject): Frame
-		local dot = Instance.new("Frame")
-		dot.Name = "Unread"; dot.AnchorPoint = Vector2.new(1, 0); dot.Position = UDim2.new(1, -4, 0, 4); dot.Size = UDim2.fromOffset(10, 10)
-		dot.BorderSizePixel = 0; dot.BackgroundColor3 = C.attackEdge; dot:SetAttribute("SemanticColor", true); dot.Visible = false; dot.ZIndex = 3
-		local round = Instance.new("UICorner"); round.CornerRadius = UDim.new(0.5, 0); round.Parent = dot
-		dot.Parent = parent
-		return dot
 	end
-	local menuMark = mark(menuButton)
-
-	-- The menu.
-	local menuBox = Look.Panel(screen, "MenuBox")
-	local entries: { TextButton } = {}
-	local byName: { [string]: TextButton } = {}
-	local function entry(name: string, press: () -> (), stays: boolean?)
-		local button = Look.Button(menuBox, name, false, function()
-			if not stays then menuOpen = false end
-			press()
-			refresh()
+	local factIcons: { string } = {}
+	local function lineButton()
+		lineFrame.InputBegan:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+			-- The part of the page that belongs to the number under the finger.
+			local pressed, best = "Gold", -math.huge
+			local labels = {}
+			for _, item in lineFrame:GetChildren() do if item:IsA("TextLabel") then table.insert(labels, item) end end
+			table.sort(labels, function(a, b) return a.AbsolutePosition.X < b.AbsolutePosition.X end)
+			for index, item in labels do
+				local from = item.AbsolutePosition.X - 26
+				if from <= input.Position.X and from > best and factIcons[index] then best = from; pressed = factIcons[index] end
+			end
+			gui:SetAttribute("LinePressed", nil)
+			open("Economy")
+			if gui:GetAttribute("SelectedSystem") == "Economy" then gui:SetAttribute("LinePressed", pressed) end
 		end)
-		button.Name = name:gsub("%W", "") .. "Entry"
-		byName[name] = button
-		table.insert(entries, button)
 	end
-	for _, page in { { "Realm", "Realm" }, { "Titles", "Titles" }, { "Economy", "Economy" }, { "Messages", "Communications" } } do
-		entry(page[1], function() Strategy.OpenSystem(page[2]) end)
+	lineButton()
+	local people, setPeople = Look.Act(screen, "People", function() open("Realm") end, true, true)
+	local chat, setChat = Look.Act(screen, "Chat", function() open("Communications") end, true, true)
+	local crest, setCrest = Look.Act(screen, "Crest", function() open("Titles") end, true, true)
+	-- Your own badge, as it is on the map.
+	local badge = Instance.new("TextLabel")
+	badge.Name = "Badge"; badge.AnchorPoint = Vector2.new(0.5, 0); badge.Position = UDim2.fromScale(0.5, 0.14); badge.Size = UDim2.fromScale(0.46, 0.46)
+	badge.SizeConstraint = Enum.SizeConstraint.RelativeYY; badge.BorderSizePixel = 0; badge.ZIndex = 3
+	badge:SetAttribute("SemanticColor", true)
+	badge.Font = Enum.Font.GothamBold; badge.TextColor3 = Color3.new(1, 1, 1); badge.TextStrokeTransparency = 0.35; badge.TextScaled = true
+	local round = Instance.new("UICorner"); round.CornerRadius = UDim.new(0.5, 0); round.Parent = badge
+	local ring = Instance.new("UIStroke"); ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; ring.Thickness = 2; ring.Color = C.accentGold; ring.Parent = badge
+	badge.Parent = crest
+	local worn = Instance.new("Frame")
+	worn.Name = "Crown"; worn.BackgroundTransparency = 1; worn.AnchorPoint = Vector2.new(0.5, 1); worn.Position = UDim2.fromScale(0.5, 0.12); worn.Size = UDim2.fromScale(0.8, 0.5)
+	Look.Crown(worn, C.accentGold, C.panel)
+	worn.Parent = badge
+	-- A title can be claimed: the crest glows until it is.
+	local glow = Instance.new("UIStroke")
+	glow.Name = "Glow"; glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; glow.Color = C.accentGold; glow.Thickness = 4; glow.Enabled = false
+	local halo = Instance.new("Frame")
+	halo.Name = "Halo"; halo.Size = UDim2.fromScale(1, 1); halo.BackgroundTransparency = 1; halo.Active = false
+	local haloRound = Instance.new("UICorner"); haloRound.CornerRadius = UDim.new(0, 8); haloRound.Parent = halo
+	glow.Parent = halo; halo.Parent = crest
+	local unread = Instance.new("Frame")
+	unread.Name = "Unread"; unread.AnchorPoint = Vector2.new(1, 0); unread.Position = UDim2.new(1, -3, 0, 3); unread.Size = UDim2.fromOffset(12, 12)
+	unread.BorderSizePixel = 0; unread.BackgroundColor3 = C.attackEdge; unread:SetAttribute("SemanticColor", true); unread.Visible = false; unread.ZIndex = 4
+	local dot = Instance.new("UICorner"); dot.CornerRadius = UDim.new(0.5, 0); dot.Parent = unread
+	unread.Parent = chat
+	local function me(): any
+		for _, row in State.hierarchy.rulers or {} do if tonumber(row.userId) == player.UserId then return row end end
+		return nil
 	end
-	entry("Players", function() Overview.SetOpen(true) end)
-	entry("Map key", function() gui:SetAttribute("MapKey", true) end)
-	entry("Whole map", function() Map.Recenter() end)
-	entry("Device", Device.Open)
-	entry("Admin", Moderation.OpenPanel)
-	local sure = false
-	-- Leaving takes two presses, because it gives up the player's place.
-	entry("Lobby", function()
-		if sure then MatchIntent.Send(remotes:WaitForChild("VictoryClientEvent") :: RemoteEvent, "Leave") end
-		sure = not sure
-		task.delay(4, function() sure = false; refresh() end)
-	end, true)
-	entry("Result", function() gui.VictoryOverlay.Visible = true end)
-	local messageMark = mark(byName.Messages)
+
 
 	-- News: one message at a time. What ran out unanswered stays until it is pressed away.
 	type Message = { text: string, seconds: number }
@@ -202,7 +202,7 @@ function Screen.Start()
 	end)
 
 	-- Answer now.
-	type Card = { frame: Frame, set: (Look.Ask, Rect, number, boolean?) -> number, id: string?, since: number }
+	type Card = { frame: Frame, set: (Look.Ask, Rect, number, boolean?) -> number, id: string?, since: number, first: (() -> ())? }
 	local cards: { Card } = {}
 	local function card(index: number): Card
 		local made = cards[index]
@@ -211,6 +211,12 @@ function Screen.Start()
 			frame.Name = "AnswerNow" .. index
 			made = { frame = frame, set = set, id = nil, since = 0 }
 			cards[index] = made
+			-- An attack is answered by pressing anywhere on it.
+			local slot = made
+			frame.InputBegan:Connect(function(input)
+				if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+				if slot.first and os.clock() - slot.since > SETTLE then slot.first() end
+			end)
 		end
 		return made
 	end
@@ -226,7 +232,6 @@ function Screen.Start()
 	end
 
 	Answers.Start(function(page: boolean?)
-		menuOpen = false
 		closeWindows()
 		local open = gui:GetAttribute("SelectedSystem")
 		if page and open ~= "Map" and open ~= "Military" then aside = open end
@@ -234,21 +239,19 @@ function Screen.Start()
 
 	local function facts(phone: boolean): { Look.Fact }
 		local over = gui:GetAttribute("MatchEnded") == true
-		local held, needed = top:GetAttribute("DominationControlled"), top:GetAttribute("DominationRequired")
-		local land = (if held then RulerWeight.Text(held :: number) else "—") .. (if phone then "/" else " of ") .. tostring(needed or "—") .. (if phone then "" else " provinces")
-		local clock = (tostring(top:GetAttribute("MatchClock") or ""):gsub("^%s*·%s*", ""))
-		if phone then clock = clock:gsub(" left$", "") end
-		local list: { Look.Fact } = { { text = land, color = C.accentGold } }
-		if over then table.insert(list, { text = "Ended" }) elseif clock ~= "" then table.insert(list, { text = clock }) end
 		local function number(name: string, rate: string): string
 			local value, more = gui:GetAttribute(name), gui:GetAttribute(rate)
 			if value == nil then return "—" end
-			return Widgets.Number(value) .. (if phone or over or more == nil then "" else " +" .. Widgets.Number(more))
+			return Widgets.Number(math.floor(value)) .. (if phone or over or more == nil then "" else " +" .. Widgets.Number(more))
 		end
-		table.insert(list, { icon = "Gold", text = number("PersonalGold", "PersonalGoldIncome") })
-		table.insert(list, { icon = "Prestige", text = number("PersonalPrestige", "PrestigePerMinute") })
 		local away = tonumber(gui:GetAttribute("MilitaryCommitted")) or 0
-		table.insert(list, { icon = "Troops", text = tostring(gui:GetAttribute("MilitaryAvailable") or "—") .. (if away > 0 then "+" .. away else "") })
+		local list: { Look.Fact } = { { icon = "Gold", text = number("PersonalGold", "PersonalGoldIncome") },
+			{ icon = "Troops", text = tostring(gui:GetAttribute("MilitaryAvailable") or "—") .. (if away > 0 then " +" .. away else "") } }
+		local clock = (tostring(top:GetAttribute("MatchClock") or ""):gsub("^%s*·%s*", ""):gsub(" left$", ""))
+		if over then clock = "Ended" end
+		if clock ~= "" then table.insert(list, { icon = "Clock", text = clock }) end
+		local held, needed = top:GetAttribute("DominationControlled"), top:GetAttribute("DominationRequired")
+		table.insert(list, { icon = "Flag", color = C.accentGold, text = (if held then RulerWeight.Text(held :: number) else "—") .. (if phone then "/" else " of ") .. tostring(needed or "—") .. (if phone then "" else " land") })
 		return list
 	end
 	local shownFacts = 0
@@ -258,8 +261,8 @@ function Screen.Start()
 		local at = Places.For(screen)
 		local phone, tall, scale = at.phone, at.button, at.scale
 		local function s(value: number): number return math.ceil(value * scale) end
-		local open = windows()
-		local paged = panelOpen() or #open > 0
+		local covers = windows()
+		local paged = panelOpen() or #covers > 0
 		-- With a phone's keyboard up, only the attack or offer and the line being typed stay.
 		local typing = phone and Device.KeyboardTop() < math.huge
 		local result = gui.VictoryOverlay.Visible
@@ -270,20 +273,28 @@ function Screen.Start()
 		local calm = not typing and not result and not small
 
 		-- 1. What always shows.
-		lineFrame.Visible = calm; side.Visible = calm; menuButton.Visible = calm
+		lineFrame.Visible = calm; people.Visible = calm; chat.Visible = calm; crest.Visible = calm
 		local list = facts(phone)
+		for index, fact in list do factIcons[index] = fact.icon or "" end
 		-- The line keeps its own labels, so a different number of facts starts it afresh.
 		if #list ~= shownFacts then
 			shownFacts = #list
 			lineFrame:Destroy()
 			lineFrame, line = Look.Line(screen)
+			lineButton()
 			lineFrame.Visible = calm
 		end
 		line(list, at.Line)
-		menuButton.Text = if paged then "Close" else "Menu"
-		Look.Paint(menuButton, menuOpen)
-		Places.Put(side, at.Side); Places.Put(menuButton, at.Menu)
-		menuMark.Visible = gui:GetAttribute("UnreadMessages") == true and not paged; messageMark.Visible = gui:GetAttribute("UnreadMessages") == true
+		local page, mine = gui:GetAttribute("SelectedSystem"), me()
+		setPeople({ icon = "People", text = "People", gold = page == "Realm" })
+		setChat({ icon = "Chat", text = "Chat", gold = page == "Communications" })
+		setCrest({ icon = "None", text = "You", gold = page == "Titles" })
+		Places.Put(people, at.People); Places.Put(chat, at.Chat); Places.Put(crest, at.Crest)
+		unread.Visible = gui:GetAttribute("UnreadMessages") == true and page ~= "Communications"
+		badge.BackgroundColor3 = if mine then Map.ColorOf(mine.rulerId) else C.slate
+		badge.Text = if mine then mine.displayName:sub(1, (utf8.offset(mine.displayName, 2) or 2) - 1):upper() else ""
+		worn.Visible = mine ~= nil and (tonumber(mine.titleRank) or 0) >= RankRules.King
+		glow.Enabled = gui:GetAttribute("TitleReady") == true and not paged
 
 		-- 2. Answer now. On a phone one card, folded to one line above anything open.
 		local items, gone = Answers.Look()
@@ -292,13 +303,15 @@ function Screen.Start()
 		for _, item in items do
 			if item.attack and not attacks[item.id] then attacks[item.id] = true; front = nil end
 		end
-		local folded = phone and (paged or menuOpen or typing or small)
+		local folded = phone and (paged or typing or small)
 		-- With something open there is one line only. Another may be looked at for a moment; then an attack has it back.
 		local kept = not (folded and items[1] and items[1].attack and os.clock() - frontAt > LOOK)
 		for index, item in items do if kept and item.id == front then table.remove(items, index); table.insert(items, 1, item); break end end
-		local place = if typing or small then Rect.new(at.Line.Min.X, at.Line.Min.Y, at.Menu.Max.X, at.Page.Max.Y) elseif folded then at.Page else at.Answer
-		local room = if phone then 1 else math.clamp(math.floor((at.Answer.Height - (if menuOpen then s(230) else 0)) / s(150)), 1, MOST_CARDS)
-		local showing = if result then 0 else math.min(#items, room)
+		-- One spot. On a computer it stands to the left of an open page.
+		local shift = if paged and not phone then at.Answer.Max.X - (Device.Drawer(gui)) + at.gap else 0
+		local beside = Rect.new(at.Answer.Min.X - shift, at.Answer.Min.Y, at.Answer.Max.X - shift, at.Answer.Max.Y)
+		local place = if typing or small then Rect.new(at.Line.Min.X, at.Line.Min.Y, at.Crest.Max.X, at.Page.Max.Y) elseif folded then at.Page else beside
+		local showing = if result then 0 else math.min(#items, 1)
 		local under = if typing or small then at.Line.Min.Y else at.Answer.Min.Y
 		local taken = under
 		for index = 1, showing do
@@ -314,11 +327,12 @@ function Screen.Start()
 			local waiting = #items - showing
 			if index == showing and waiting > 0 then
 				local following = items[showing + 1]
-				ask.next = if folded then "+" .. waiting else (if waiting == 1 or following.attack then following.title .. (if waiting > 1 then " +" .. waiting - 1 else "") else waiting .. " more waiting")
+				ask.next = if folded then "+" .. waiting else "+" .. waiting .. ": " .. following.title
 				ask.nextTime = if folded then nil else timeLeft(following)
 				ask.nextPress = function() if os.clock() - slot.since > SETTLE then front = following.id; frontAt = os.clock(); refresh() end end
 			end
 			slot.frame.Visible = true
+			slot.first = if item.attack and item.choices[1] then item.choices[1].press else nil
 			taken += slot.set(ask, Places.Under(place, taken), tall, folded) + at.gap
 		end
 		for index = showing + 1, #cards do cards[index].frame.Visible = false; cards[index].id = nil end
@@ -329,17 +343,17 @@ function Screen.Start()
 		-- 3. Where a panel may go: beside the cards on a computer, under the one line on a phone.
 		gui:SetAttribute("PlaceLeft", at.Page.Min.X)
 		gui:SetAttribute("PlaceTop", if phone then (if folded or typing then taken else at.Page.Min.Y) else at.Page.Min.Y)
-		gui:SetAttribute("PlaceRight", if phone then at.Page.Max.X else at.Answer.Min.X - at.gap)
+		gui:SetAttribute("PlaceRight", at.Page.Max.X)
 
 		-- 4. News, clear of the panel and the folded line. It waits while there is no room for it.
 		local message = pending[1]
 		local words = if message then message.text else missed[1]
-		local holds = calm and #open == 0 and not (menuOpen and phone)
+		local holds = calm and #covers == 0
 		news.Visible = words ~= nil and holds
 		if words then
 			local from = if folded and showing > 0 then taken else at.News.Min.Y
 			local right = at.News.Max.X
-			if panelOpen() then right = math.min(right, (Device.Drawer(gui)) - at.gap) end
+			if panelOpen() then right = math.min(right, (Device.Drawer(gui)) - at.gap, if showing > 0 and not folded then beside.Min.X - at.gap else math.huge) end
 			local old = message == nil
 			if old and #missed > 1 then words ..= string.format("  (+%d)", #missed - 1) end
 			local width = right - at.News.Min.X
@@ -354,18 +368,6 @@ function Screen.Start()
 			Look.Edge(news, if old then "Offer" else nil)
 			Places.Put(news, Rect.new(at.News.Min.X, from, at.News.Min.X + width, from + high))
 		end
-
-		-- 5. The menu, under anything that waits for an answer.
-		menuBox.Visible = menuOpen and calm
-		if menuBox.Visible then
-			byName.Admin.Visible = Moderation.IsStaff()
-			byName.Result.Visible = gui:GetAttribute("MatchEnded") == true
-			byName.Lobby.Text = if sure then "Leave?" else "Lobby"
-			local shown = {}
-			for _, button in entries do if button.Visible then table.insert(shown, button) end end
-			local box = Places.Under(at.MenuBox, taken)
-			Places.Put(menuBox, box, Look.Row(shown, s(7), s(7), box.Width - s(14), tall, 3) + s(14))
-		end
 	end
 
 	local function follow()
@@ -373,7 +375,7 @@ function Screen.Start()
 		if wanted == live then return end
 		live = wanted
 		screen.Enabled = wanted
-		menuOpen = false; aside = nil
+		aside = nil
 		gui:SetAttribute("MapKey", nil)
 		if wanted then
 			gui:SetAttribute("MenuOpen", false)
@@ -391,7 +393,7 @@ function Screen.Start()
 	workspace:GetAttributeChangedSignal("NewScreens"):Connect(follow)
 	for _, attribute in { "WaitingRoom", "InLobby" } do gui:GetAttributeChangedSignal(attribute):Connect(follow) end
 	for _, attribute in { "PersonalGold", "PersonalGoldIncome", "PersonalPrestige", "PrestigePerMinute", "MilitaryAvailable", "MilitaryCommitted", "MatchEnded",
-		"UnreadMessages", "RealmOverviewOpen", "MilitaryContextMode" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
+		"UnreadMessages", "RealmOverviewOpen", "MilitaryContextMode", "TitleReady" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
 	for _, attribute in { "DominationControlled", "DominationRequired", "MatchClock" } do top:GetAttributeChangedSignal(attribute):Connect(refresh) end
 	gui.ContextWorkflowPanel:GetAttributeChangedSignal("ContextOpen"):Connect(refresh)
 	gui.VictoryOverlay:GetPropertyChangedSignal("Visible"):Connect(refresh)
@@ -399,15 +401,14 @@ function Screen.Start()
 	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(refresh)
 	Device.Changed.Event:Connect(refresh)
 	Theme.PresentationChanged.Event:Connect(refresh)
-	Moderation.StaffChanged(refresh)
-	Map.SelectionChanged.Event:Connect(function() menuOpen = false; gui:SetAttribute("MapKey", nil); refresh() end)
+	Map.SelectionChanged.Event:Connect(refresh)
 	MatchIntent.OnChanged(function()
 		table.clear(pending); table.clear(missed); table.clear(attacks); table.clear(ended)
-		front = nil; menuOpen = false
+		front = nil
 		refresh()
 	end)
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode == Enum.KeyCode.Escape and not processed and menuOpen then menuOpen = false; refresh() end
+		if input.KeyCode == Enum.KeyCode.Escape and not processed and live and not closeWindows() then Strategy.Back() end
 	end)
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
@@ -423,6 +424,7 @@ function Screen.Start()
 			end
 		end
 		elapsed = 0
+		glow.Transparency = if Theme.Presentation.AnimationsEnabled then 0.35 + 0.35 * math.sin(os.clock() * 4) else 0.2
 		render()
 	end)
 	follow()

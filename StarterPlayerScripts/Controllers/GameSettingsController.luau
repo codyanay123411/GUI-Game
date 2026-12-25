@@ -2,6 +2,7 @@
 -- All game UI consumes project tokens; only the Kohl bridge knows Kohl's dashboard.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
 local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config.GameSettingsConfig)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
@@ -10,6 +11,25 @@ local Controller = {}
 Controller.Changed = Instance.new("BindableEvent")
 local started = false
 local revision = -1
+-- "Small", "Normal" or "Large": this player's own choice on top of the game's setting, kept between the lobby and matches.
+local TEXT_SETTING = "OathboundTextSize"
+local textSize = "Normal"
+local shared: any = nil
+local show: (() -> ())? = nil
+local function personal(values: any): any
+	local mine = table.clone(values)
+	for _, key in { "FontScale", "UIScale" } do
+		if textSize == "Large" then mine[key] = Config.ByKey[key].max elseif textSize == "Small" then mine[key] = Config.ByKey[key].min end
+	end
+	return mine
+end
+function Controller.TextSize(): string return textSize end
+function Controller.SetTextSize(wanted: string)
+	if wanted ~= "Small" and wanted ~= "Normal" and wanted ~= "Large" then return end
+	textSize = wanted
+	pcall(function() TeleportService:SetTeleportSetting(TEXT_SETTING, wanted) end)
+	if show then show() end
+end
 local canConfigure, canView = false, false
 local requestEvent: RemoteEvent
 local records = setmetatable({}, { __mode = "k" })
@@ -24,7 +44,7 @@ function Controller.RegisterPresentationRoot(root: Instance)
 end
 
 function Controller.GetSnapshot(): any
-	return { values = table.clone(Theme.Presentation), revision = revision, canConfigure = canConfigure, canView = canView }
+	return { values = table.clone(shared or Theme.Presentation), revision = revision, canConfigure = canConfigure, canView = canView }
 end
 
 local function pump()
@@ -160,6 +180,14 @@ function Controller.Start()
 	table.clear(waitingRoots)
 	for _, item in gui:GetDescendants() do watch(item) end
 	gui.DescendantAdded:Connect(function(item) task.defer(watch, item) end)
+	show = function()
+		Theme.SetPresentation(personal(shared or Theme.Presentation))
+		for item, tween in tweens do tween:Cancel(); tweens[item] = nil end
+		for item in records do apply(item) end
+		if background and background:IsA("GuiObject") then background.BackgroundTransparency = 1 - Theme.Presentation.BackgroundStrength end
+	end
+	local remembered, size = pcall(function() return TeleportService:GetTeleportSetting(TEXT_SETTING) end)
+	if remembered and typeof(size) == "string" and size ~= "Normal" then Controller.SetTextSize(size) end
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	requestEvent = remotes:WaitForChild("GameSettingsRequestEvent") :: RemoteEvent
 	local push = remotes:WaitForChild("GameSettingsStateEvent") :: RemoteEvent
@@ -168,10 +196,8 @@ function Controller.Start()
 		for _, definition in Config.Definitions do if not Config.Validate(definition.key, snapshot.values[definition.key]) then return end end
 		canConfigure, canView = snapshot.canConfigure == true, snapshot.canView == true
 		revision = snapshot.revision
-		Theme.SetPresentation(snapshot.values)
-		for item, tween in tweens do tween:Cancel(); tweens[item] = nil end
-		for item in records do apply(item) end
-		if background and background:IsA("GuiObject") then background.BackgroundTransparency = 1 - Theme.Presentation.BackgroundStrength end
+		shared = snapshot.values
+		if show then show() end
 		gui:SetAttribute("GamePresentationRevision", revision)
 		Controller.Changed:Fire(snapshot.error)
 	end)

@@ -148,7 +148,8 @@ function View.Start(viewport: ViewportFrame, mapDef: any, gui: ScreenGui, colors
 	function view.Colorize(looks: { [string]: any }, selectedId: string?, selectColor: Color3, region: any, regionColor: Color3)
 		showRegion(region, regionColor)
 		for id, look in looks do
-			for _, p in fillParts[id] do p.Color = look.fill end
+			local fill = if look.lit == nil then look.fill elseif look.lit then look.fill:Lerp(Color3.fromRGB(255, 226, 140), 0.45) else look.fill:Lerp(Color3.new(0, 0, 0), 0.5)
+			for _, p in fillParts[id] do p.Color = fill end
 			for _, p in rimParts[id] do p.Color = look.rim end
 			for _, p in selectParts[id] do p.Color = selectColor; p.Transparency = if id == selectedId then 0 else 1 end
 		end

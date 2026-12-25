@@ -501,6 +501,8 @@ function MilitaryController.Start()
 		lines = {
 			(if war.helping then "Helping " .. war.helping .. (if war.role == "Attacker" then " attack " else " defend ") elseif war.role == "Defender" then "Defending " else "Attacking ") .. (war.targetDisplayName or war.targetTerritoryId),
 		}
+		-- The title already names the land.
+		if not war.helping then table.remove(lines) end
 		if war.targetKind == "Unclaimed" then table.insert(lines, "Defenders: " .. tostring(war.neutralDefenders) .. " militia")
 		elseif war.role == "Attacker" and war.phase ~= "present" then table.insert(lines, string.format("Defenders: at least %d", war.minimumDefenders or MilitaryConfig.MinimumDefenders)) end
 		if war.role == "Defender" and war.ownCastleSupport and (war.ownCastleSupport > 0 or (war.ownCastleStrength or 0) > 0) then
@@ -513,12 +515,16 @@ function MilitaryController.Start()
 			if away then rideText()
 			else table.insert(lines, if war.helping then (if war.role == "Attacker" then "Choose your troops when they land." else "Stay here to send troops.") elseif war.role == "Attacker" then "On board: " .. tostring(war.intended or 0) .. " troops" else "Stay here to lead the defense.") end
 		end
+		-- The title counts down.
+		if war.phase == "commit" then
+			local ends = if away or (tonumber(war.windowEndsAt) or 0) > workspace:GetServerTimeNow() then war.windowEndsAt else war.hardEndsAt
+			panel.Header.Text ..= " · " .. formatCountdown(ends)
+		end
 		if war.phase == "commit" and away then
-			table.insert(lines, "Time left: " .. formatCountdown(war.windowEndsAt))
 			rideText()
 		elseif war.phase == "commit" then
 			local verb = if war.locked then "Locked in: " elseif war.role == "Defender" then "Defending with: " else "Sending: "
-			table.insert(lines, if war.intended then verb .. tostring(war.intended) .. " troops" else "Choose how many troops to send.")
+			if war.locked and war.intended then table.insert(lines, verb .. tostring(war.intended) .. " troops") end
 			local waiting, alliesSent = false, 0
 			for _, ally in war.allies or {} do
 				table.insert(lines, if ally.ready then string.format("%s is ready with %d", ally.name, ally.sent or 0)
@@ -529,8 +535,6 @@ function MilitaryController.Start()
 				alliesSent += ally.sent or 0
 				if not ally.ready and not ally.optional then waiting = true end
 			end
-			local ends = if (tonumber(war.windowEndsAt) or 0) > workspace:GetServerTimeNow() then war.windowEndsAt else war.hardEndsAt
-			table.insert(lines, "Time left: " .. formatCountdown(ends))
 			if war.locked then
 				table.insert(lines, if waiting then "Waiting for the others…" else "Waiting for the enemy…")
 			else

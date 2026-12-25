@@ -11,9 +11,9 @@ local Resolver = require(ReplicatedStorage.Shared.Util.ContextActionResolver)
 local Catalog = require(ReplicatedStorage.Shared.Config.MapCatalog)
 local State = require(script.Parent.MapContextState)
 local Map = require(script.Parent.TerritoryMapController)
-local Radial = require(script.Parent.ContextRadialController)
+local Card = require(script.Parent.ScreenCard)
+local Person = require(script.Parent.PersonCard)
 local Strategy = require(script.Parent.StrategyPresentationController)
-local Communications = require(script.Parent.CommunicationsController)
 local Military = require(script.Parent.MilitaryController)
 local Ride = require(script.Parent.RideHere)
 local Widgets = require(script.Parent.PanelWidgets)
@@ -105,7 +105,6 @@ function Controller.Start()
 	Catalog.OnChanged(function() mapDef = Catalog.Current() end)
 	local remotes = ReplicatedStorage.Remotes
 	local selected: string? = nil
-	local point = Vector2.zero
 	local mode: string? = nil
 	-- An attack you confirmed. It stays here while you ride, so your troops go in when you arrive.
 	local pending: any = nil
@@ -122,8 +121,9 @@ function Controller.Start()
 		return if selected then Resolver.Resolve(State, mapDef.territories, selected, player.UserId,
 			gui:GetAttribute("MatchEnded") == true, workspace:GetServerTimeNow(), mapDef) else nil
 	end
+	local card = Card.New(gui, "LandCard")
 	local function hide()
-		Radial.Hide(); Transitions.Hide(shell); mode = nil
+		card.Hide(); Transitions.Hide(shell); mode = nil
 	end
 	local function attacking(): boolean return mode == "War" or mode == "Naval" or mode == "Betrayal" end
 	local function askPlan()
@@ -153,7 +153,12 @@ function Controller.Start()
 		local left, top, width, tall = Device.Drawer(gui)
 		shell.Position = UDim2.fromOffset(left, top)
 		shell.Size = UDim2.fromOffset(width, tall)
-		local y = 56 + factsHeight() + 14
+		-- New screens close every page with the same x, beside a shorter heading.
+		local new = Device.New(gui)
+		if new then header.Position = UDim2.fromOffset(12, 4); header.Size = UDim2.new(1, -64, 0, 40) end
+		local start = if new then 46 else 56
+		facts.Position = UDim2.fromOffset(facts.Position.X.Offset, start)
+		local y = start + factsHeight() + (if new then 8 else 14)
 		bar.Root.Position = UDim2.fromOffset(12, y)
 		bar.Root.Size = UDim2.new(1, -24, 0, 96)
 		lordBar.Root.Position, lordBar.Root.Size = bar.Root.Position, bar.Root.Size
@@ -186,7 +191,8 @@ function Controller.Start()
 		list.Size = UDim2.new(1, -24, 0, height)
 		close.Position = UDim2.fromOffset(12, list.Position.Y.Offset + height + 8)
 		close.Size = UDim2.new(1, -24, 0, 36)
-		panel.CanvasSize = UDim2.fromOffset(0, close.Position.Y.Offset + 52)
+		close.Visible = not new
+		panel.CanvasSize = UDim2.fromOffset(0, if new then list.Position.Y.Offset + height + 4 else close.Position.Y.Offset + 52)
 	end
 	-- Buttons are reused while the same panel refreshes, so a state update can't swallow a click.
 	local usedActions = 0
@@ -237,22 +243,69 @@ function Controller.Start()
 		local shown = button :: TextButton
 		if shown.Text ~= label then shown.Text = label end
 		shown.Active = enabled ~= false
-		if dangerous and shown.Active then Theme.applyDangerButton(shown) else Theme.applyPrimaryButton(shown, shown.Active) end
+		-- Gold is the one main thing; a list of equal choices is all parchment.
+		local main = name == "Action0" and mode ~= "Build" and mode ~= "HandOver" and mode ~= "Grant"
+		if dangerous and shown.Active then Theme.applyDangerButton(shown)
+		elseif main or not shown.Active then Theme.applyPrimaryButton(shown, shown.Active)
+		else Theme.applySecondaryButton(shown, true) end
 	end
 	local function fullSystem(name: string)
 		hide(); Strategy.OpenSystem(name)
 	end
-	local function showRadial()
+	-- Moves the map just enough that the land can be seen beside what opened.
+	local function keepInSight(bottom: number)
+		local at = if selected then Map.Project(selected) else nil
+		if not at then return end
+		local stage = gui.MapStage :: Frame
+		local low, size = stage.AbsolutePosition, stage.AbsoluteSize
+		local x = math.clamp(at.X, low.X + math.min(80, size.X / 2), low.X + size.X - math.min(80, size.X / 2))
+		local top = low.Y + 100
+		local y = math.clamp(at.Y, top, math.max(top, bottom - 40))
+		if math.abs(x - at.X) + math.abs(y - at.Y) > 2 then Map.Slide(Vector2.new(x, y) - at) end
+	end
+	-- Only a fresh pick may move the map, never an update.
+	local focusNext = false
+	local function showCard()
 		mode = nil; Transitions.Hide(shell)
 		context = resolve()
 		if not priority() and (context or gui:GetAttribute("SelectedSystem") == "Military") then Strategy.OpenSystem("Map") end
-		if context and not priority() then
-			Radial.Show(context, point)
-		else Radial.Hide() end
+		if not context or priority() then card.Hide(); return end
+		local actions, why = Resolver.CardActions(context)
+		local held = context.holder
+		card.Show({
+			title = context.definition.displayName, sub = Resolver.HolderText(context), color = if held then Map.ColorOf(held.rulerId) else nil,
+			notes = if why then { why } else {}, actions = actions,
+			press = function(id) Controller.OpenWorkflow(id) end,
+			more = function() Controller.OpenWorkflow("Info") end,
+			close = function() Map.Select(nil) end,
+		})
+		if focusNext then keepInSight(card.Frame.AbsolutePosition.Y) end
+		focusNext = false
+	end
+	-- Starts at enough to beat what everyone can see, never less than a quarter.
+	local function firstPercent(): number
+		local militia = context.province and context.province.neutralDefense
+		local known = if context.holder then MilitaryCombat.MinimumDefenders(context.holder) elseif typeof(militia) == "table" then tonumber(militia.current) or 0 else 0
+		for _, stop in CommitmentPolicy.Stops do
+			if stop >= 25 and CommitmentPolicy.Amount(context.available, stop) > known * 1.25 then return stop end
+		end
+		return 100
 	end
 	function Controller.OpenWorkflow(kind: string)
 		context = resolve()
 		if not context or priority() then return end
+		if kind == "Ruler" then
+			local held = context.holder
+			hide()
+			if held then Person.Show(held.rulerId) end
+			return
+		end
+		if kind == "HandOver" then
+			-- With no player to give it to, or an offer already out, there is nothing to choose.
+			local offered = false
+			for _, offer in State.grants.requests or {} do if offer.territoryId == selected and offer.fromRulerId == context.me.rulerId then offered = true end end
+			if offered then kind = "Grant" elseif #context.playerVassals == 0 then kind = "Lord" end
+		end
 		if kind == "Go" then
 			MatchIntent.Send(remotes.TravelClientEvent :: RemoteEvent, "Go", selected)
 			hide(); return
@@ -272,7 +325,7 @@ function Controller.Start()
 		end
 		Strategy.OpenSystem("Map")
 		mode = kind
-		if kind == "War" or kind == "Betrayal" or kind == "Naval" then selectedPercent = 10 end
+		if kind == "War" or kind == "Betrayal" or kind == "Naval" then selectedPercent = firstPercent() end
 		if attacking() then askPlan() end
 		if kind == "Naval" then navalFeedback = "" end
 		if kind == "Lord" then lordPercent = 50 end
@@ -282,6 +335,10 @@ function Controller.Start()
 			MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "PrepareBetrayal", selected)
 		end
 		redraw()
+		-- After the map has made room for the page.
+		task.delay(0.1, function()
+			if mode == kind then keepInSight(gui.MapStage.AbsolutePosition.Y + gui.MapStage.AbsoluteSize.Y) end
+		end)
 	end
 	-- Gold a minute each province earns before any title bonus, farm included.
 	local function provinceGold(): { [string]: number }
@@ -349,8 +406,8 @@ function Controller.Start()
 		-- Once they accept, this is their land.
 		if mode == "Grant" and not (context.me and context.holder and context.holder.rulerId == context.me.rulerId) then mode = "Info" end
 		if mode == "Buy" and not (context.purchase and context.purchase.possible) then mode = "Info" end
-		if not mode then showRadial(); return end
-		Radial.Hide()
+		if not mode then showCard(); return end
+		card.Hide()
 		beginActions()
 		retiredAmount.Visible = false
 		bar.Root.Visible = mode == "War" or mode == "Betrayal" or mode == "Naval"
@@ -365,13 +422,13 @@ function Controller.Start()
 		local root = context.root
 		local place = context.definition.displayName
 		header.Text = if mode == "Build" then "Build in " .. place
+			elseif mode == "HandOver" then "Hand over " .. place
 			elseif mode == "Lord" then "Appoint a lord in " .. place
 			elseif mode == "Grant" then "Give " .. place
 			elseif mode == "Buy" then (if context.purchase and context.purchase.takeBack then "Take back " else "Buy ") .. place
 			elseif mode == "War" then (if holder then "Attack " else "Conquer ") .. place
 			elseif mode == "Naval" then "Attack " .. place .. " by sea"
 			elseif mode == "Betrayal" then "Betray your liege"
-			elseif mode == "Diplomacy" or mode == "Message" then mode .. " · " .. (if holder then holder.displayName else place)
 			else place
 		close.Text = if mode == "War" or mode == "Naval" or mode == "Betrayal" or mode == "Lord" then "Cancel" else "Back"
 		local militia = context.province and context.province.neutralDefense
@@ -402,7 +459,8 @@ function Controller.Start()
 		local sendReason = if State.military.army then "You already have an army out" elseif sendBlocked then sendBlocked elseif sendable < TravelConfig.SmallestSentArmy then string.format("Send at least %d", TravelConfig.SmallestSentArmy) else nil
 		local unit = if Device.IsPhone() then "" else " troops"
 		local function takes(seconds: any): string return if (tonumber(seconds) or 0) > 0 then " · " .. math.ceil(seconds) .. "s" else "" end
-		local function note(text: string)
+		local function note(text: string?)
+			if not text then return end
 			table.insert(lines, ""); table.insert(lines, text)
 		end
 		local function offerRide(purpose: string)
@@ -479,6 +537,10 @@ function Controller.Start()
 					end)
 				end, enabled, false, table.concat(detail, "\n"))
 			end
+		elseif mode == "HandOver" then
+			table.insert(lines, "Someone else runs it. It still pays you half its gold and counts toward winning.")
+			action("Appoint a lord", function() Controller.OpenWorkflow("Lord") end, true, false, "An AI rules and defends it for you")
+			action("Give it to a player", function() Controller.OpenWorkflow("Grant") end, true, false, "One of your vassals owns it")
 		elseif mode == "Lord" then
 			local row = nil
 			for _, entry in State.buildings.provinces or {} do if entry.territoryId == selected then row = entry end end
@@ -602,7 +664,7 @@ function Controller.Start()
 				elseif leading == 0 then tooFew
 				elseif likelyLoss then likelyLoss
 				elseif pending and pending.territoryId == selected then "You're on your way. Confirm again to change troops."
-				else "The battle starts when they arrive.")
+				else nil)
 			action(string.format("Lead %d%s", leading, unit), function()
 				local latest = resolve()
 				local n = if latest then CommitmentPolicy.Amount(latest.available + (tonumber(State.military.leading) or 0), selectedPercent) else 0
@@ -616,7 +678,7 @@ function Controller.Start()
 				task.delay(8, function()
 					if busy() and token == pendingToken then pending = nil; if mode then redraw() end end
 				end)
-			end, context.canDeclare and leading > 0 and not blocked and not busy(), false, blocked or "You ride with them" .. takes(trip and trip.seconds))
+			end, context.canDeclare and leading > 0 and not blocked and not busy(), false, blocked or "You go" .. takes(trip and trip.seconds))
 			action(string.format("Send %d%s", sendable, unit), function()
 				local latest = resolve()
 				local n = if latest then CommitmentPolicy.Amount(latest.available, selectedPercent) else 0
@@ -629,15 +691,14 @@ function Controller.Start()
 				task.delay(8, function()
 					if busy() and token == pendingToken then pending = nil; if mode then redraw() end end
 				end)
-			end, context.canDeclare and sendReason == nil and not busy(), false, sendReason or "You stay here" .. takes(trip and trip.sendSeconds))
+			end, context.canDeclare and sendReason == nil and not busy(), false, sendReason or "You stay" .. takes(trip and trip.sendSeconds))
 		elseif mode == "Naval" then
 			local choice = context.navalDepartures[1]
 			attackFacts()
 			if trip and trip.portId then
 				local name = trip.portId
 				for _, t in mapDef.territories do if t.id == trip.portId then name = t.displayName end end
-				table.insert(lines, if trip.portSeconds > 0 then { "Ride to " .. name, math.ceil(trip.portSeconds) .. "s" } else { "Sails from", name })
-				table.insert(lines, { "Sail", math.ceil(trip.sailSeconds) .. "s" })
+				table.insert(lines, { "Sails from", name })
 			end
 			note(if context.navalReason then Resolver.PlainReason(context.navalReason)
 				elseif blocked and sendBlocked then blocked
@@ -645,7 +706,7 @@ function Controller.Start()
 				elseif navalFeedback ~= "" then navalFeedback
 				elseif preview == 0 then tooFew
 				elseif likelyLoss then likelyLoss
-				else "Troops are locked in once they sail." .. (if holder then " The enemy can respond when they land." else ""))
+				else "Troops are locked in once they sail.")
 			-- Both send the same request; only `sent` differs.
 			local function sail(sent: boolean)
 				local latest = resolve();if busy() or not latest or not latest.canNaval then redraw();return end
@@ -656,14 +717,12 @@ function Controller.Start()
 				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "LaunchNaval",selected,amount,token,sent);redraw()
 			end
 			local ready = context.canNaval and choice ~= nil and not busy()
-			action(string.format("Sail with %d%s", preview, unit), function() sail(false) end, ready and not blocked and preview > 0, false, blocked or "You go with them" .. takes(trip and trip.portId and trip.portSeconds + trip.sailSeconds))
-			action(string.format("Send %d%s", preview, unit), function() sail(true) end, ready and sendReason == nil, false, sendReason or "You stay here" .. takes(trip and trip.armySeconds))
+			action(string.format("Sail with %d%s", preview, unit), function() sail(false) end, ready and not blocked and preview > 0, false, blocked or "You go" .. takes(trip and trip.portId and trip.portSeconds + trip.sailSeconds))
+			action(string.format("Send %d%s", preview, unit), function() sail(true) end, ready and sendReason == nil, false, sendReason or "You stay" .. takes(trip and trip.armySeconds))
 		elseif mode == "Betrayal" then
 			local liege = context.me and context.rulers[context.me.liegeId]
 			local liegeName = if liege then liege.displayName else "your liege"
-			table.insert(lines, "You leave " .. liegeName .. " and attack " .. place .. ".")
-			table.insert(lines, "You keep your own vassals.")
-			table.insert(lines, liegeName .. " can ride there to defend it.")
+			table.insert(lines, "You leave " .. liegeName .. " and keep your own vassals.")
 			table.insert(lines, defenders)
 			rideTime()
 			if betrayalQuote then
@@ -673,11 +732,11 @@ function Controller.Start()
 			end
 			if betrayalFeedback ~= "" then note(betrayalFeedback) end
 			local currentReview = betrayalQuote ~= nil and workspace:GetServerTimeNow() < betrayalQuote.expiresAt
-			action("Check the cost again", function()
+			if not currentReview then action("Check the cost again", function()
 				if busy() or reviewPending then return end
 				reviewPending = true; betrayalQuote = nil; betrayalFeedback = "Checking the cost…"
 				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "PrepareBetrayal", selected); redraw()
-			end, not busy() and not reviewPending)
+			end, not busy() and not reviewPending) end
 			action(if betrayalQuote then string.format("Betray: pay %d, attack with %d", betrayalQuote.penalty, preview) else "Betray", function()
 				if busy() or not betrayalQuote or workspace:GetServerTimeNow() >= betrayalQuote.expiresAt then betrayalFeedback = "That offer timed out. Check the cost again."; redraw(); return end
 				local latest = resolve()
@@ -685,42 +744,8 @@ function Controller.Start()
 				pending = { territoryId = selected, amount = CommitmentPolicy.Amount(betrayalQuote.availableAfter, selectedPercent), percent = selectedPercent, betrayal = true }
 				MatchIntent.Send((remotes.WarfareClientEvent :: RemoteEvent), "Betray", selected, betrayalQuote.token); redraw()
 			end, currentReview and context.canBetray and not blocked and not busy(), true)
-		elseif mode == "Diplomacy" then
-			table.insert(lines, { "Right now", Resolver.ShortRelation(context.relation) })
-			local warned = false
-			for _, item in context.diplomacy do
-				if item.note then
-					table.insert(lines, item.note)
-					continue
-				end
-				if not warned and string.sub(item.action, 1, 5) == "Break" then
-					warned = true
-					table.insert(lines, "A broken deal holds for " .. LandPurchasePolicy.Clock(DiplomacyConfig.BreakNoticeSeconds) .. " more.")
-				end
-				action(item.label, function()
-					local latest = resolve()
-					if not latest then return end
-					for _, valid in latest.diplomacy do
-						if valid.action == item.action and valid.target == item.target and valid.system == item.system then
-							MatchIntent.Send((remotes[valid.system .. "ClientEvent"] :: RemoteEvent), valid.action, valid.target)
-							return
-						end
-					end
-					redraw()
-				end, true, string.sub(item.action, 1, 5) == "Break")
-			end
-		elseif mode == "Message" then
-			table.insert(lines, "Pick a chat.")
-			for _, channel in context.communication do
-				action(channel.label, function()
-					fullSystem("Communications")
-					if channel.userId then Communications.OpenDirect(channel.userId)
-					else Communications.OpenContext(channel.contextId) end
-				end)
-			end
 		else
 			if holder then
-				if lordFeedback ~= "" then table.insert(lines, lordFeedback); table.insert(lines, "") end
 				local personal, realm, thirds = 0, 0, 0
 				for _, t in State.territory.territories do
 					if t.ownerRulerId == holder.rulerId then personal += 1 end
@@ -731,17 +756,8 @@ function Controller.Start()
 				local mine = context.me and holder.rulerId == context.me.rulerId
 				table.insert(lines, { "Ruled by", if mine then "You" else RankRules.FullName(holder) })
 				if mine and overLimit then table.insert(lines, "Over your limit: earns no gold") end
-				-- Your own lord gets a shorter panel: how they feel first, then what they have.
-				local lord = nil
-				for _, entry in State.lords.lords or {} do if entry.rulerId == holder.rulerId then lord = entry end end
-				if lord then
-					table.insert(lines, if lord.leavesIn then string.format("Leaving your realm in %ds", lord.leavesIn) else "Your vassal · " .. lord.loyalty)
-					table.insert(lines, if lord.leavesIn then "Visit or send gold to keep them" else lord.reason)
-					table.insert(lines, "")
-				else
-					if not mine then table.insert(lines, { "To you", Resolver.ShortRelation(context.relation) }) end
-					table.insert(lines, defenders)
-				end
+				if not mine then table.insert(lines, { "To you", Resolver.ShortRelation(context.relation) }) end
+				table.insert(lines, defenders)
 				if liege and not (context.me and liege.rulerId == context.me.rulerId) then table.insert(lines, { if mine then "Your liege" else "Their liege", liege.displayName }) end
 				for _, payment in State.economy.landPayments or {} do
 					if payment.id == selected and (payment.gold > 0 or not payment.paid) then
@@ -750,17 +766,11 @@ function Controller.Start()
 							else "Over their limit: pays you nothing")
 					end
 				end
-				if lord then
-					table.insert(lines, { "Troops", string.format("%d / %d", lord.troops, lord.limit) })
-					table.insert(lines, { "Gold", string.format("%g", lord.gold) })
-					table.insert(lines, lord.plan)
-					table.insert(lines, { "Pays you each minute", RulerWeight.Text(lord.share) .. " gold" })
-					if context.purchase and context.purchase.takeBack then table.insert(lines, { "Take back", context.purchase.price .. " gold" }) end
-				elseif not (holder.isLord and holder.independent) then
+				if not (holder.isLord and (holder.independent or context.purchase)) then
 					table.insert(lines, { if mine then "Your provinces" else "Their provinces", tostring(personal) })
 					if realm ~= personal then table.insert(lines, { "Whole realm", tostring(realm) }) end
 				end
-				if not lord and not (holder.isAI and holder.independent) and thirds < realm * 3 then table.insert(lines, { "Counts toward winning as", RulerWeight.Text(RulerWeight.FromThirds(thirds)) }) end
+				if not holder.isLord and not (holder.isAI and holder.independent) and thirds < realm * 3 then table.insert(lines, { "Counts toward winning as", RulerWeight.Text(RulerWeight.FromThirds(thirds)) }) end
 			else
 				table.insert(lines, { "Ruled by", "Nobody" })
 				table.insert(lines, { "Defenders", militiaText .. " militia" })
@@ -786,41 +796,7 @@ function Controller.Start()
 			if islandText then table.insert(lines, islandText) end
 			if context.helping then note(context.helping)
 			elseif context.war then note("There's a battle here.") end
-			for _, lord in State.lords.lords or {} do
-				if not holder or lord.rulerId ~= holder.rulerId then continue end
-				local price = LordConfig.Loyalty.GiftGold
-				local reason = if gui:GetAttribute("MatchEnded") == true then "Match ended"
-					elseif lordPending then "Sending…"
-					elseif not lord.giftReady then "Gift sent. Wait a minute"
-					elseif (tonumber(State.economy.gold) or 0) < price then string.format("Gift: need %g more gold", price - (tonumber(State.economy.gold) or 0))
-					else nil
-				action(reason or string.format("Send a gift: %d gold", price), function()
-					if lordPending or reason then return end
-					lordSequence += 1
-					local token = lordSequence
-					lordPending = token; lordFeedback = ""
-					MatchIntent.Send(remotes.LordsClientEvent :: RemoteEvent, "Gift", lord.rulerId, token)
-					redraw()
-					task.delay(8, function()
-						if lordPending == token then lordPending = nil; lordFeedback = "That took too long. Try again."; if mode == "Info" then redraw() end end
-					end)
-				end, reason == nil)
-				-- What the lord spends on first. The liege decides; the lord gets no stronger.
-				local over = gui:GetAttribute("MatchEnded") == true
-				local focus = lord.focus or "Own"
-				for _, choice in { { "Build", "Favour buildings", "Favouring buildings" }, { "Arm", "Favour the army", "Favouring the army" }, { "Own", "Their choice", "Deciding for themselves" } } do
-					action(if focus == choice[1] then choice[3] else choice[2], function()
-						MatchIntent.Send(remotes.LordsClientEvent :: RemoteEvent, "Focus", lord.rulerId, choice[1])
-					end, focus ~= choice[1] and not over)
-				end
-				if not lord.leavesIn then continue end
-				for _, item in context.actions do
-					if item.id == "Go" then action("Go there now", function() Controller.OpenWorkflow("Go") end) end
-				end
-			end
-			if holder and context.me and (holder.rootRulerId or holder.rulerId) == (context.me.rootRulerId or context.me.rulerId) then
-				action("Open my realm", function() fullSystem("Realm") end)
-			end
+			if holder and not (context.me and holder.rulerId == context.me.rulerId) then action("About " .. holder.displayName, function() Controller.OpenWorkflow("Ruler") end) end
 		end
 		endActions()
 		showFacts(lines)
@@ -844,16 +820,11 @@ function Controller.Start()
 		plan = data
 		if attacking() then redraw() end
 	end)
-	local function dealEnding(): boolean
-		local context = if mode == "Diplomacy" then resolve() else nil
-		if context then for _, item in context.diplomacy do if item.note then return true end end end
-		return false
-	end
 	local function inPerson(): boolean return mode == "Build" or mode == "Lord" end
 	Ride.Changed.Event:Connect(function() if inPerson() then redraw() end end)
 	-- Ride times change as you move and as land changes hands.
 	task.spawn(function()
-		while task.wait(1) do if attacking() then askPlan() elseif mode == "Buy" or inPerson() or dealEnding() then redraw() end end
+		while task.wait(1) do if attacking() then askPlan() elseif mode == "Buy" or inPerson() then redraw() end end
 	end)
 	MatchIntent.ConnectPush(remotes:WaitForChild("BuildingsServerEvent") :: RemoteEvent, function(kind, payload)
 		if kind ~= "FarmResult" and kind ~= "BuildingResult" then return end
@@ -863,33 +834,27 @@ function Controller.Start()
 		end
 	end)
 	MatchIntent.ConnectPush(remotes:WaitForChild("LordsServerEvent") :: RemoteEvent, function(kind, payload)
-		if kind ~= "AppointResult" and kind ~= "GiftResult" then return end
+		if kind ~= "AppointResult" then return end
 		local ok, result = pcall(HttpService.JSONDecode, HttpService, payload)
 		if not ok or typeof(result) ~= "table" or lordPending ~= result.requestId then return end
 		lordPending = nil
-		if kind == "GiftResult" then
-			-- The panel already shows a gift that went through.
-			lordFeedback = if result.accepted then "" else result.message
-			if mode == "Info" then redraw() end
-			return
-		end
 		if mode ~= "Lord" or result.territoryId ~= selected then return end
 		lordFeedback = result.message
 		if result.accepted then mode = "Info" end
 		redraw()
 	end)
-	Radial.Start(gui, Controller.OpenWorkflow)
-	Map.SelectionChanged.Event:Connect(function(id, position, workflow)
+	Person.Start(gui)
+	Map.SelectionChanged.Event:Connect(function(id, _, workflow)
 		if selected ~= id then farmFeedback = ""; lordFeedback = "" end
-		selected = id; point = position or point
-		selectedPercent = 10
+		selected = id
+		Person.Hide()
 		if workflow == "silent" then hide()
 		elseif workflow then Controller.OpenWorkflow(workflow)
-		else showRadial() end
+		else focusNext = true; showCard() end
 	end)
-	close.Activated:Connect(showRadial)
+	close.Activated:Connect(showCard)
 	gui:GetAttributeChangedSignal("SelectedSystem"):Connect(function()
-		if gui:GetAttribute("SelectedSystem") ~= "Map" then hide() end
+		if gui:GetAttribute("SelectedSystem") ~= "Map" then hide(); Person.Hide() end
 	end)
 	for _, name in { "VassalageOfferOverlay", "DiplomacyOfferOverlay" } do
 		gui[name]:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -904,11 +869,14 @@ function Controller.Start()
 			if priority() then
 				hide()
 				if gui:GetAttribute("SelectedSystem") == "Military" then Strategy.OpenSystem("Map") end
-			elseif Transitions.IsOpen(shell) or Transitions.IsOpen(gui.ContextRadialPanel) then redraw() end
+			elseif Transitions.IsOpen(shell) or card.IsOpen() then redraw() end
 		end)
 	end
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode == Enum.KeyCode.Escape and not processed then hide() end
+		if input.KeyCode == Enum.KeyCode.Escape and not processed then
+			-- One step back: from a page to its land, from a card to the map.
+			if mode then showCard() elseif Person.IsOpen() then Person.Hide() elseif card.IsOpen() then Map.Select(nil) end
+		end
 	end)
 	-- The Map tab always returns to the plain map.
 	gui.StrategyNavigation.Map.Activated:Connect(hide)
@@ -939,7 +907,7 @@ function Controller.Start()
 					pending = nil
 					if chooses then Military.PrepareCommit(war.warId, initial, percent) end
 					-- Open the battle, unless you started doing something else on the way.
-					if not rode or (gui:GetAttribute("SelectedSystem") == "Map" and not mode and not Transitions.IsOpen(gui.ContextRadialPanel)) then
+					if not rode or (gui:GetAttribute("SelectedSystem") == "Map" and not mode and not card.IsOpen()) then
 						Map.Select(targetId, "silent")
 						gui:SetAttribute("MilitaryContextMode", "Battle")
 						fullSystem("Military")
@@ -948,7 +916,7 @@ function Controller.Start()
 				end
 			end
 		elseif busy() and not pending.betrayal and not pending.naval and system == "warfare" and kind == "Notice" then pending = nil end
-		if Transitions.IsOpen(shell) or Transitions.IsOpen(gui.ContextRadialPanel) then redraw() end
+		if Transitions.IsOpen(shell) or card.IsOpen() then redraw() end
 	end)
 	local warfarePush = remotes.WarfareServerEvent :: RemoteEvent
 	MatchIntent.ConnectPush(warfarePush, function(kind, payload)
@@ -979,7 +947,7 @@ function Controller.Start()
 		farmPending = nil; farmFeedback = ""
 		lordPending = nil; lordFeedback = ""
 		pendingToken += 1;pending = nil;plan = nil;reviewPending = false;betrayalQuote = nil
-		selectedPercent = 10;selected = nil;mode = nil;navalFeedback = "";betrayalFeedback = ""
+		selected = nil;mode = nil;navalFeedback = "";betrayalFeedback = ""
 		hide()
 	end)
 	gui:SetAttribute("MapContextEnabled", true)
