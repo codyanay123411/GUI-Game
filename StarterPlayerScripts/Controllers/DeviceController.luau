@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Device = {}
@@ -35,6 +36,12 @@ function Device.IsPhone(): boolean return choice == "Phone" end
 -- What the player is using right now, whatever the layout.
 function Device.UsesTouch(): boolean return UserInputService.PreferredInput == Enum.PreferredInput.Touch end
 
+-- The one switch between the old and the new match screen: the attribute NewScreens on Workspace, or ;newscreens in a
+-- match. Old unless it is true.
+function Device.NewScreens(): boolean return workspace:GetAttribute("NewScreens") == true end
+-- Whether the new match screen is up right now. MatchScreen sets this, with where a panel may go: PlaceLeft, PlaceTop, PlaceRight.
+function Device.New(gui: ScreenGui): boolean return gui:GetAttribute("NewPlaces") == true end
+
 function Device.Set(wanted: string)
 	if not table.find(CHOICES, wanted) then return end
 	choice = wanted
@@ -63,6 +70,11 @@ end
 -- Where a side panel goes: x, y, width and height.
 function Device.Drawer(gui: ScreenGui): (number, number, number, number)
 	local size, density = gui.AbsoluteSize, Theme.Presentation.UIScale
+	if Device.New(gui) then
+		local top, right = gui:GetAttribute("PlaceTop") :: number, gui:GetAttribute("PlaceRight") :: number
+		local width = if Device.IsPhone() then math.clamp(size.X * 0.4 * density, 240, 350) else math.clamp(size.X * 0.34 * density, 260, 400)
+		return right - width, top, width, math.max(60, size.Y - top - (if Device.IsPhone() then 4 else 8))
+	end
 	if Device.IsPhone() then
 		local _, _, _, _, below = Device.Bar(gui)
 		local width = math.clamp(size.X * 0.4 * density, 240, 350)
@@ -76,6 +88,10 @@ end
 
 -- The top of the phone's own keyboard while it covers part of the screen.
 function Device.KeyboardTop(): number
+	-- In Studio there is no phone keyboard: the attribute TestKeyboard on Workspace says how much of the screen one would cover.
+	local pretend = if RunService:IsStudio() then workspace:GetAttribute("TestKeyboard") else nil
+	local camera = workspace.CurrentCamera
+	if typeof(pretend) == "number" and camera and UserInputService:GetFocusedTextBox() then return camera.ViewportSize.Y - pretend - GuiService:GetGuiInset().Y end
 	if not UserInputService.OnScreenKeyboardVisible then return math.huge end
 	return UserInputService.OnScreenKeyboardPosition.Y - GuiService:GetGuiInset().Y
 end
@@ -164,6 +180,13 @@ local function buildCard(gui: ScreenGui)
 	Device.Changed.Event:Connect(paint)
 	Theme.PresentationChanged.Event:Connect(paint)
 	paint()
+	-- The new match screen keeps the top for what waits for an answer.
+	local function place()
+		local new = Device.New(gui)
+		card.AnchorPoint = Vector2.new(0.5, if new then 0 else 0.5)
+		card.Position = if new then UDim2.new(0.5, 0, 0, 100 + (gui:GetAttribute("PlaceTop") :: number)) else UDim2.fromScale(0.5, 0.5)
+	end
+	for _, attribute in { "NewPlaces", "PlaceTop" } do gui:GetAttributeChangedSignal(attribute):Connect(place) end
 	card.Parent = cover
 	cover.Visible = remembered() == nil
 	cover.Parent = gui
@@ -182,6 +205,10 @@ function Device.Start()
 	UserInputService:GetPropertyChangedSignal("OnScreenKeyboardVisible"):Connect(refresh)
 	UserInputService:GetPropertyChangedSignal("OnScreenKeyboardPosition"):Connect(refresh)
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(refresh)
+	if RunService:IsStudio() then
+		UserInputService.TextBoxFocused:Connect(refresh)
+		UserInputService.TextBoxFocusReleased:Connect(refresh)
+	end
 	buildCard(gui)
 	-- Kohl's Admin builds its button a while after joining, and only for staff.
 	local function watch(item: Instance)

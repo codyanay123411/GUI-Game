@@ -7,6 +7,7 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Device = require(script.Parent.DeviceController)
 local MapSheet = require(script.Parent.MapSheet)
 local Scope = require(script.Parent.MapScope)
+local Places = require(script.Parent.ScreenPlaces)
 local Corner = {}
 
 -- To move it, change only this. `side` is which corner of the map window it sits in (0 left or top, 1 right or bottom),
@@ -20,14 +21,25 @@ local SPOTS: { [string]: Spot } = {
 local MOST = Vector2.new(0.32, 0.5)
 
 local shown: Frame? = nil
+-- Top left on the new match screen, whatever the device.
+local topLeft = false
+-- Another box on the screen the map's marks and cards keep clear of: what waits for an answer. In screen pixels.
+Corner.Also = nil :: Rect?
 
 -- For anything else on the map: moves a box (in screen pixels) out of the way, if it would lie over the corner map.
 function Corner.Avoid(at: Vector2, size: Vector2): Vector2
+	local also = Corner.Also
+	if also and at.X + size.X > also.Min.X - 6 and at.X < also.Max.X and at.Y < also.Max.Y + 6 and at.Y + size.Y > also.Min.Y then
+		local left, under = also.Min.X - 6 - size.X, also.Max.Y + 6
+		local camera = workspace.CurrentCamera
+		-- Whichever is nearer; under it only when there is room.
+		if camera and under + size.Y < camera.ViewportSize.Y - 70 and under - at.Y < at.X - left then at = Vector2.new(at.X, under) else at = Vector2.new(left, at.Y) end
+	end
 	local frame = shown
 	if not frame or not frame.Visible then return at end
 	local low, high = frame.AbsolutePosition - Vector2.one * 6, frame.AbsolutePosition + frame.AbsoluteSize + Vector2.one * 6
 	if at.X >= high.X or at.Y >= high.Y or at.X + size.X <= low.X or at.Y + size.Y <= low.Y then return at end
-	local side = SPOTS[if Device.IsPhone() then "Phone" else "Computer"].side
+	local side = if topLeft then Vector2.zero else SPOTS[if Device.IsPhone() then "Phone" else "Computer"].side
 	local across = Vector2.new(if side.X > 0.5 then low.X - size.X else high.X, at.Y)
 	local along = Vector2.new(at.X, if side.Y > 0.5 then low.Y - size.Y else high.Y)
 	local window = (frame.Parent :: Frame):FindFirstChild("MapView") :: ViewportFrame
@@ -103,9 +115,14 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 		local area = window.AbsoluteSize
 		frame.Visible = gui:GetAttribute("WaitingRoom") ~= true and gui:GetAttribute("InLobby") ~= true and not (phone and gui:GetAttribute("MenuOpen") == true)
 		local width = math.floor(math.min(spot.width * Theme.Presentation.UIScale, area.X * MOST.X, area.Y * MOST.Y * span.X / span.Y))
+		topLeft = Device.New(gui)
+		local places = if topLeft then Places.For(gui) else nil
+		if places then width = places.SmallMap.Width end
 		local size = Vector2.new(width, math.floor(width * span.Y / span.X))
 		local at = spot.side * (area - size) + spot.gap * (Vector2.one - spot.side * 2)
-		if army and army.Visible then
+		-- The Map / Walk switch goes above it in GUI step 6. Until then it has that place too.
+		if places then at = places.Switch.Min + gui.AbsolutePosition - window.AbsolutePosition
+		elseif army and army.Visible then
 			local low = army.AbsolutePosition - window.AbsolutePosition
 			if low.X + army.AbsoluteSize.X > at.X - 8 and low.X < at.X + size.X and low.Y < at.Y + size.Y and low.Y + army.AbsoluteSize.Y > at.Y then
 				at = Vector2.new(at.X, low.Y - size.Y - 8)
@@ -126,7 +143,7 @@ function Corner.Start(stage: Frame, window: ViewportFrame, gui: ScreenGui, map: 
 	for _, item in stage:GetChildren() do watch(item) end
 	scope.Connect(window:GetPropertyChangedSignal("AbsoluteSize"), layout)
 	scope.Connect(window:GetPropertyChangedSignal("Position"), layout)
-	for _, attribute in { "WaitingRoom", "InLobby", "MenuOpen" } do scope.Connect(gui:GetAttributeChangedSignal(attribute), layout) end
+	for _, attribute in { "WaitingRoom", "InLobby", "MenuOpen", "NewPlaces" } do scope.Connect(gui:GetAttributeChangedSignal(attribute), layout) end
 	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(draw)
 	scope.Connect(Device.Changed.Event, layout)
 	scope.Connect(Theme.PresentationChanged.Event, layout)

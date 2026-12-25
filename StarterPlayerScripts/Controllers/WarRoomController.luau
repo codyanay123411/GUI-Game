@@ -10,6 +10,7 @@ local Device = require(script.Parent.DeviceController)
 local Figures = require(script.Parent.RoomFigures)
 local Board = require(script.Parent.RoomBoard)
 local MapSheet = require(script.Parent.MapSheet)
+local Moderation = require(script.Parent.ModerationController)
 local Waiting = require(script.Parent.WaitingRoomController)
 local Controller = {}
 
@@ -90,6 +91,7 @@ function Controller.Start()
 	button("Chat", function() panel("Chat") end)
 	button("Invite", function() Waiting.Invite() end)
 	button("Lobby", function() Waiting.Leave() end)
+	button("Admin", function() panel(nil); Moderation.OpenPanel() end)
 	button("Start", function() Waiting.Press() end)
 	close.Activated:Connect(function() showMap(false) end)
 	bar.Parent = gui
@@ -102,12 +104,16 @@ function Controller.Start()
 		local x = bar.Size.X.Offset - 8
 		local each, gap = math.ceil((if phone then 70 else 92) * scale), if phone then 5 else 8
 		-- The match's name keeps some room, whatever the text size.
-		each = math.min(each, (x - 130) / 6 - gap)
-		for _, name in { "Start", "Lobby", "Invite", "Chat", "Settings", "Map" } do
+		local staff = Moderation.IsStaff()
+		buttons.Admin.Visible = staff
+		each = math.min(each, if staff and not phone then (x - 130) / 7 - gap else (x - 130) / 6 - gap)
+		for _, name in { "Start", "Lobby", "Invite", "Admin", "Chat", "Settings", "Map" } do
 			local item = buttons[name]
 			if not item.Visible then continue end
-			x -= each
-			item.Position = UDim2.fromOffset(x, 6); item.Size = UDim2.fromOffset(each, tall - 12)
+			-- Seven buttons fit a phone only when each is as wide as its word.
+			local width = if staff and phone then math.min(each, math.max(40, math.ceil(item.TextBounds.X) + 14)) else each
+			x -= width
+			item.Position = UDim2.fromOffset(x, 6); item.Size = UDim2.fromOffset(width, tall - 12)
 			x -= gap
 		end
 		title.Position = UDim2.fromOffset(12, if phone then 4 else 10); title.Size = UDim2.fromOffset(math.max(20, x - 14), if phone then 18 else 24)
@@ -188,6 +194,7 @@ function Controller.Start()
 		render()
 	end)
 	Waiting.Changed.Event:Connect(render)
+	Moderation.StaffChanged(render)
 	Device.Changed.Event:Connect(render)
 	Theme.PresentationChanged.Event:Connect(function() task.defer(render) end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)

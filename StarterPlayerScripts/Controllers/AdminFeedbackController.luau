@@ -157,8 +157,7 @@ function AdminFeedbackController.Start()
 	end
 
 	local inspect, inspectHeader, inspectBody, closeBtn = ensureInspectPanel()
-	local resultToast = gui:WaitForChild("ResultToast") :: Frame
-	local resultToastLabel = resultToast:WaitForChild("Label") :: TextLabel
+	local News = require(script.Parent.MatchNews)
 	PrototypeGuiTheme.ApplyScreen(gui)
 
 	local inspectScroll = inspectBody.Parent :: ScrollingFrame
@@ -188,20 +187,7 @@ function AdminFeedbackController.Start()
 	end
 	local feedback = feedbackWait :: RemoteEvent
 
-	local toastToken = 0
-
-	local function showToast(message: string, kind: string)
-		toastToken += 1
-		local token = toastToken
-		PrototypeGuiTheme.applyToast(resultToast, kind)
-		resultToastLabel.Text = message
-		resultToast.Visible = true
-		task.delay(6, function()
-			if token == toastToken then
-				resultToast.Visible = false
-			end
-		end)
-	end
+	local function showToast(message: string, kind: string) News.Show(message, 6, kind) end
 
 	closeBtn.MouseButton1Click:Connect(function()
 		inspect.Visible = false

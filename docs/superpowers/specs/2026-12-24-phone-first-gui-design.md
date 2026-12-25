@@ -1,6 +1,6 @@
 # One GUI for the whole game, phones first
 
-Status: **approved by Cody on 2026-12-24 with [three fixes](#the-three-fixes), now part of this design. [Step 1](#step-1-the-look-and-the-places) is built as a sample and waits for his look. The old screens are unchanged.** It replaces the [earlier frame](2026-12-24-gui-overhaul-proposal.md) and keeps its news line and "answer now" spot.
+Status: **approved by Cody on 2026-12-24 with [three fixes](#the-three-fixes). [Step 1](#step-1-the-look-and-the-places), the look and the places, is accepted. [Steps 2 and 3](#steps-2-and-3-the-real-screens) are built as real screens and wait for his look. The old screens stay on until he accepts the new ones.** It replaces the [earlier frame](2026-12-24-gui-overhaul-proposal.md) and keeps its news line and "answer now" spot.
 
 Unless a section says otherwise, the pictures are drawings over real pictures of the game and of Blender models. Names and numbers are made up. The Capital, the dungeon and fog don't exist in the game yet.
 
@@ -39,6 +39,25 @@ Asked for by Cody when he approved the design. How each works is the agent's cal
 - Offers, votes and calls for help use the same line. On a phone the most urgent one shows.
 
 **c) Never twice.** What waits in "answer now" is not in the news line. If it runs out unanswered, the result is news.
+
+## Added by Cody after step 1
+
+**a) Chat while walking opens bigger.** Built in step 6, where walking chat becomes real.
+
+- The small one stays the normal one: a typing line and the last two messages.
+- A **More** button beside the typing line opens it bigger: a tall list you scroll back through. The same button, now **Less**, makes it small again.
+- Scrolled back, it stays where you are reading. A line at the bottom says how many new ones came; tap it to jump down.
+- An attack shows above it in one line, exactly as above a page.
+
+**b) Typing on a phone: a rule for every screen.** While you type, two things always sit above the phone's keyboard: **the box you type in, and any attack.**
+
+- When the keyboard opens, the page shrinks to the space above it. The attack takes the top line, the typing box sits under it, and everything else gives way.
+- The box shows the end of what you typed, with space around the words.
+- It holds everywhere you can type: Messages, chat while walking, searches, and the staff windows and reports.
+- Done now for Messages. The rest follow in the step that builds them.
+- Studio has no phone keyboard. It was tried with a pretend one of the same height; the real one is on the [real phone list](../../OPEN_CHECKS.md) as TYPE-01.
+
+**c) Staff tools on a phone.** Everything staff can do on a computer must work on a phone. [The list and the plan](#staff-tools-on-a-phone).
 
 ## Two modes
 
@@ -157,7 +176,7 @@ Each is one thing, works on its own, and is shown to you first, on a small phone
 4. **Here:** the province menu, then sending an army, then marching armies.
 5. **Pages:** Messages, Players, Titles, Economy, settings, then the rest.
 6. **The switch and the war room.** Then war room step 4 and the win screen, built in this design.
-7. **The lobby, and the staff windows.**
+7. **The lobby, and the [staff windows](#staff-tools-on-a-phone).**
 8. **Keys and controller order.** Then a real phone, after publishing.
 
 The old screens stay until their step is accepted. Fog, visiting and the dungeon then use the same places without new ones.
@@ -173,10 +192,72 @@ Built on 2026-12-24. **Real pictures from the game, with made-up names and numbe
 - **One place each,** worked out from the size of the screen.
 - **The cover check** looks for anything that covers something else, runs off the screen, cuts off words, covers Roblox's buttons or is too small to press. It found nothing in 16 situations on the smallest phone, a phone with a notch and a computer.
 
-**To try it:** in Studio, select Workspace and add an attribute `NewScreens`, a string. Set it to one of these, then press Play. Remove it to get today's screens back. The published game never shows it.
+**Accepted by Cody on 2026-12-24:** "I accept the look and the places from your pictures. I haven't tried the sample myself." His one fix is done: words typed in Messages no longer touch the edge of the box.
+
+**To try the sample:** in Studio, select Workspace and add an attribute `ScreenSample`, a string. Set it to one of these, then press Play. Remove it to get today's screens back. The published game never shows it.
 
 `Quiet`, `News`, `Province`, `Offer`, `Attack`, `Troops`, `Menu`, `MenuAttack`, `Page`, `PageAttack`, `Walk`, `WalkChat`, `WalkAttack`, `WalkChatAttack`, `WalkMenu`, `WalkMenuAttack`. The walking ones look right in the war room; the rest after Start.
 
 **Measured, smallest phone at the largest text:** quiet map 15%, a province 30%, attacked with an offer, news and a province 46% (the drawing said 42%), walking 8%.
 
 **Not real yet:** the small map is an example, province names are hidden while the sample shows, and the keys shown on a computer do nothing until step 8.
+
+## Steps 2 and 3: the real screens
+
+Built on 2026-12-24 and 25. **These are real screens in a real match.** Player names in the pictures are stand-ins.
+
+The smallest phone at the largest text:
+
+![A small phone with attacks, offers, the menu, a page and typing](images/2026-12-24-gui-step23-phone.jpg)
+
+A computer:
+
+![A computer with five things waiting](images/2026-12-24-gui-step23-computer.jpg)
+
+**To switch:** type `;newscreens` in a match, and again to go back. It switches everyone in that server, even in the middle of a battle. In Studio you can also tick an attribute `NewScreens` on Workspace. **The old screens are what everyone gets until you say yes.**
+
+- **Top line, Find me, Menu, small map** in their places.
+- **Answer now** holds attacks, enemy ships, offers, land offers, votes, vassal offers and calls for help. A computer shows three and "2 more waiting"; a phone shows the most urgent and the next one with its time.
+- **Nothing gets lost.** Whatever runs out unanswered leaves a "Missed: ..." line that stays until you press OK.
+- **Choose troops** puts a page aside and brings it back.
+- **Admin** in the Menu and on the waiting room's bar, for staff only. It opens the panel that already exists.
+
+**Agent's calls:** until the Map / Walk switch exists (step 6), the small map sits in its place. Recenter is now **Whole map** in the Menu. Menu reads **Close** while something is open. While you type a command and something waits, the command line moves down one row.
+
+**Not nice yet:** the battle window itself is still the old one, and on the smallest phone at the largest text its troop choices need scrolling. That is step 4. News shown for a few seconds can be missed; only things that needed an answer stay.
+
+## Staff tools on a phone
+
+Asked for by Cody on 2026-12-24. The Admin button is in now; the rest is built in step 7. Every staff window was opened on the smallest simulated phone at the largest text. Names and ids in the pictures are made up. Nothing was submitted.
+
+![Every staff window on the smallest phone](images/2026-12-24-admin-phone.jpg)
+![The admin panel on a computer](images/2026-12-24-admin-computer.jpg)
+
+| Window | On the small phone | |
+| --- | --- | --- |
+| Admin button, on the map and in the waiting room | Works, staff only | **Works now** |
+| Commands list | Opens, scrolls, searches | **Works now**, small buttons |
+| Typing a command | At the top, so the keyboard can't hide it. Suggestions show. An attack shows above it | **Works now** |
+| A command's result, Inspect | Fits and scrolls; an attack shows above it | **Works now.** Run from the panel, it opens behind the panel: **we can fix** |
+| Floating command window | Fits at the top | **Works now** |
+| Players and the + beside each | Works; the + is about 24 points | **We can fix** the size |
+| Warning a player | Reason box is above the keyboard. Submit is under it until you close the keyboard | **We can fix** |
+| Report a player | Reason box is where the keyboard opens, so you can't see what you type | **We can fix**; it is our form |
+| Reports list | Opens and searches | **Works now.** A report's details and history were not opened: Studio has no reports, and making one writes saved data |
+| Logs, their filter, and observer | Work. Long lines are cut off | **Works now** |
+| Servers | List and search work. Joining works only on the published game | **Works now**, joining not tested |
+| Settings: game look, sound, moderation permissions | Work, with a long scroll. A permission changes on one tap, with no question | **We can fix** with "press again to confirm" |
+| Bans, new ban | Fits. The reason box may touch the top of the keyboard | **Works now**, needs a real phone |
+| Giving a rank | Fits, above the keyboard | **Works now** |
+| All Kohl's buttons and tabs | 28 points high; the rule is 40 | **We can fix** through its own theme settings. Tried: tabs, search, + and close became 40 (last picture) |
+| **The x that takes a rank away** | **Stays under 20 points even then, and removes the rank on one tap with no question** | **Kohl's won't let us** |
+
+**In step 7:** the bigger theme on phones only, results in front of the panel, the two reason boxes and Submit above the keyboard, and the confirm step. All through our own addons.
+
+**Cody's choice, about the x.** Changing it means editing Kohl's code, which is off the table:
+
+1. **Hide the x on phones** and take a rank away by typing the command `;unrole`. **Agent's pick:** no rank is lost to a slip of the thumb.
+2. **Build our own Members page** with big buttons and a question first. The nicest, and the most work.
+3. **Leave it,** with the bigger theme around it.
+
+Nobody's rank or permissions change in any of these, and the server still checks every request.

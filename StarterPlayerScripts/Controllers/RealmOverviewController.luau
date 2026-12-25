@@ -90,10 +90,17 @@ function Controller.Start()
 		item.TextYAlignment = if middle then Enum.TextYAlignment.Center else Enum.TextYAlignment.Top
 		item.TextTruncate = Enum.TextTruncate.AtEnd
 	end
+	local function wide(): number
+		if Device.New(gui) then return math.min(1120, (gui:GetAttribute("PlaceRight") :: number) - (gui:GetAttribute("PlaceLeft") :: number)) end
+		return math.min(1120, gui.AbsoluteSize.X - 32)
+	end
 	local function layout()
 		local size = gui.AbsoluteSize
 		local scale = Theme.Presentation.UIScale
-		local w = math.min(1120, size.X - 32)
+		local new = Device.New(gui)
+		-- On the new match screen it is a page, clear of what waits for an answer.
+		local from: number = if new then gui:GetAttribute("PlaceTop") :: number else 16
+		local w = wide()
 		compact = w < 720
 		local control = math.ceil(30 * scale)
 		local sortY = 42 + math.ceil(22 * scale)
@@ -102,7 +109,9 @@ function Controller.Start()
 		local count = 0
 		for _ in rows do count += 1 end
 		-- The window is only as tall as its players need.
-		local h = math.clamp(top + count * (rowHeight + 8) + 16, math.min(260, size.Y - 32), math.max(200, size.Y - 32))
+		local h = math.clamp(top + count * (rowHeight + 8) + 16, math.min(260, size.Y - from - 16), math.max(120, size.Y - from - 16))
+		panel.AnchorPoint = if new then Vector2.zero else Vector2.new(0.5, 0.5)
+		panel.Position = if new then UDim2.fromOffset(gui:GetAttribute("PlaceLeft") :: number, from) else UDim2.fromScale(0.5, 0.5)
 		panel.Size = UDim2.fromOffset(w, h)
 		panel.Subtitle.Position = UDim2.fromOffset(16, 42)
 		sorts.Position = UDim2.fromOffset(16, sortY)
@@ -165,7 +174,7 @@ function Controller.Start()
 		for _, current in Players:GetPlayers() do if not excluded[current.UserId] then table.insert(connected, current) end end
 		local projected = View.Build(connected, player.UserId, states, sortMode)
 		local alive = {}
-		compact = math.min(1120, gui.AbsoluteSize.X - 32) < 720
+		compact = wide() < 720
 		for order, data in projected do
 			local id = data.userId
 			alive[id] = true
@@ -215,6 +224,7 @@ function Controller.Start()
 	end
 	panel.Close.Activated:Connect(function() Controller.SetOpen(false) end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(schedule)
+	for _, attribute in { "NewPlaces", "PlaceTop", "PlaceRight" } do gui:GetAttributeChangedSignal(attribute):Connect(schedule) end
 	Theme.PresentationChanged.Event:Connect(layout)
 	Players.PlayerAdded:Connect(function(current) excluded[current.UserId] = nil; schedule() end)
 	Players.PlayerRemoving:Connect(function(current) excluded[current.UserId] = true; schedule() end)

@@ -7,6 +7,8 @@ local TextService = game:GetService("TextService")
 local Config = require(ReplicatedStorage.Shared.Config.CommunicationsConfig)
 local Identity = require(ReplicatedStorage.Shared.Util.ChatIdentity)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Device = require(script.Parent.DeviceController)
+local Look = require(script.Parent.ScreenLook)
 local ObserverLog = require(script.Parent.ObserverLog)
 local Controller = {}
 Controller.Received = Instance.new("BindableEvent")
@@ -88,13 +90,7 @@ function Controller.Start()
 		holder.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	end
 	input.TextXAlignment = Enum.TextXAlignment.Left
-	input.ClipsDescendants = true
-	if not input:FindFirstChildOfClass("UIPadding") then
-		local pad = Instance.new("UIPadding")
-		pad.PaddingLeft = UDim.new(0, 10)
-		pad.PaddingRight = UDim.new(0, 10)
-		pad.Parent = input
-	end
+	local inputFrame = Look.Inset(input)
 
 	local function rowHeight(): number
 		return math.ceil(30 * Theme.Presentation.UIScale)
@@ -109,11 +105,28 @@ function Controller.Start()
 		local width = panel.AbsoluteSize.X - 24
 		if width < 1 then return end
 		local scale = Theme.Presentation.UIScale
-		local height = math.max(250, panel.AbsoluteSize.Y)
+		-- With a phone's keyboard up there is room for the line you type and the last messages, nothing else.
+		local typing = input:IsFocused() and Device.KeyboardTop() < math.huge
+		local height = if typing then panel.AbsoluteSize.Y else math.max(250, panel.AbsoluteSize.Y)
 		panel.CanvasSize = UDim2.fromOffset(0, height)
 		-- A phone's own keyboard leaves little room; keep the line being typed in view.
 		if input:IsFocused() then panel.CanvasPosition = Vector2.new(0, height) end
 		local control = math.ceil(34 * scale)
+		for _, name in { "Header", "HelpButton", "ConvList" } do
+			local item = panel:FindFirstChild(name)
+			if item and item:IsA("GuiObject") then item.Visible = not typing end
+		end
+		if typing then
+			local wide = math.ceil(64 * scale)
+			local entry = height - 6 - control
+			direct.Visible = false
+			place(inputFrame, 12, entry, width - wide - 8, control)
+			place(send, 12 + width - wide, entry, wide, control)
+			transcript.Visible = entry > 40 and not contacts.Visible
+			place(transcript, 12, 6, width, math.max(20, entry - 12))
+			return
+		end
+		transcript.Visible = not contacts.Visible
 		local small = math.ceil(60 * scale)
 		place(panel:FindFirstChild("Header") :: GuiObject, 12, 10, width - small - 8, 26)
 		place(help, 12 + width - small, 8, small, math.ceil(28 * scale))
@@ -135,7 +148,7 @@ function Controller.Start()
 		local actions = height - 12 - control
 		local entry = if direct.Visible then actions - 8 - control else actions
 		local wide = math.ceil(64 * scale)
-		place(input, 12, entry, width - wide - 8, control)
+		place(inputFrame, 12, entry, width - wide - 8, control)
 		place(send, 12 + width - wide, entry, wide, control)
 		place(direct, 12, actions, width, control)
 		direct.Text = if contacts.Visible then "Back to chat"

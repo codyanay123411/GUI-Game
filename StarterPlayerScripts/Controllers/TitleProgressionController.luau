@@ -66,29 +66,14 @@ function TitleProgressionController.Start()
 	establish.LayoutOrder = 6
 	establish.Parent = content
 	local hint = Widgets.Note(content, "Hint", 7)
-	local resultToast = gui:WaitForChild("ResultToast") :: Frame
-	local resultToastLabel = resultToast:WaitForChild("Label") :: TextLabel
+	local News = require(script.Parent.MatchNews)
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local titleIntent = remotes:WaitForChild("TitleClientEvent") :: RemoteEvent
 	local titlePush = remotes:WaitForChild("TitleServerEvent") :: RemoteEvent
 
 	local myRow: any? = nil
-	local noticeToken = 0
-
-	local function showNotice(message: string)
-		noticeToken += 1
-		local token = noticeToken
-		resultToastLabel.Text = message
-		resultToast.Visible = true
-		local generation = MatchIntent.GetGeneration()
-		task.delay(6, function()
-			if generation ~= MatchIntent.GetGeneration() then return end
-			if token == noticeToken then
-				resultToast.Visible = false
-			end
-		end)
-	end
+	local function showNotice(message: string) News.Show(message) end
 
 	local function applyRow(row: any?)
 		myRow = row

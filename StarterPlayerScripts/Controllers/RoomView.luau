@@ -5,7 +5,6 @@ local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local Map = require(script.Parent.TerritoryMapController)
-local Device = require(script.Parent.DeviceController)
 local View = {}
 View.Changed = Instance.new("BindableEvent")
 
@@ -27,6 +26,8 @@ local function show(gui: ScreenGui)
 	set(Lighting, "Ambient", Color3.fromRGB(164, 142, 120))
 	set(Lighting, "OutdoorAmbient", Color3.fromRGB(164, 142, 120))
 	set(Lighting, "EnvironmentDiffuseScale", 0.2)
+	-- The sky outside must not shine on the floor.
+	set(Lighting, "EnvironmentSpecularScale", 0)
 	set(Lighting, "Brightness", 0)
 	set(player, "CameraMaxZoomDistance", 14)
 	local camera = workspace.CurrentCamera
@@ -35,7 +36,7 @@ local function show(gui: ScreenGui)
 	if camera and humanoid and root then
 		camera.CameraType = Enum.CameraType.Custom; camera.CameraSubject = humanoid
 		-- Behind them, looking the way they face.
-		camera.CFrame = CFrame.lookAt(root.Position - root.CFrame.LookVector * 12 + Vector3.yAxis * 3, root.Position + Vector3.yAxis * (if Device.IsPhone() then 7.5 else 5.8))
+		camera.CFrame = CFrame.lookAt(root.Position - root.CFrame.LookVector * 12 + Vector3.yAxis * 3, root.Position + Vector3.yAxis * 7.5)
 	end
 end
 local function hide()

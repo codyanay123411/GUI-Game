@@ -94,10 +94,17 @@ function Controller.Start()
 		if name == "Military" then Transitions.Show(gui.MilitaryWorkflowPanel, true) end
 	end
 	Controller.OpenSystem = gotoPanel
+	-- Closes what is open beside the map. Returns whether anything was.
+	function Controller.Back(): boolean
+		if selected ~= "Map" then gotoPanel("Map"); return true end
+		if gui.ContextWorkflowPanel:GetAttribute("ContextOpen") ~= true then return false end
+		-- Back to the province's card, like the panel's own Close.
+		Map.Select(gui.PresentationState.SelectedTerritoryId.Value)
+		return true
+	end
 	-- Before a match there is only the waiting room and its chat.
 	local function waitingRoom()
 		local waiting = gui:GetAttribute("WaitingRoom") == true
-		top.Visible = not waiting
 		-- In the war room the chat opens from the room's own bar.
 		local chat = not gui:GetAttribute("InRoom") or gui:GetAttribute("RoomPanel") == "Chat"
 		gotoPanel(if waiting and chat and not gui:GetAttribute("InLobby") then "Communications" else "Map")
@@ -114,16 +121,20 @@ function Controller.Start()
 		if w < 1 or h < 1 then return end
 		local density = Theme.Presentation.UIScale
 		local phone = Device.IsPhone()
+		-- MatchScreen has its own top line, Menu and notices, and the map fills the screen behind them.
+		local new = Device.New(gui)
 		local waiting = gui:GetAttribute("WaitingRoom") == true
 		local menuOpen = gui:GetAttribute("MenuOpen") == true
 		local rail = (if w < 760 then 80 else 100) * density
 		local drawerX, drawerY, drawer, drawerTall = Device.Drawer(gui)
 		local open = selected ~= "Map" or gui.ContextWorkflowPanel:GetAttribute("ContextOpen") == true
-		local left = if phone then 4 else rail + 20
-		local mapWidth = if phone then math.max(180, (if open then drawerX - 6 else w))
+		local left = if new then 0 elseif phone then 4 else rail + 20
+		local mapWidth = if new then (if open then drawerX - 6 else w)
+			elseif phone then math.max(180, (if open then drawerX - 6 else w))
 			else math.max(180,w-left-12-(if open then drawer+12 else 0))
-		nav.Visible = not waiting and (not phone or menuOpen)
-		menu.Visible = phone and not waiting
+		nav.Visible = not waiting and not new and (not phone or menuOpen)
+		menu.Visible = phone and not waiting and not new
+		top.Visible = not waiting and not new
 		menu.Text = if open or menuOpen then "Close" else "Menu"
 		local barX, barY, barWidth, barHeight, below = Device.Bar(gui)
 		local names = { "Map", "Realm", "Titles", "Economy", "Communications", "Players", "MatchResult", "Device", "Lobby" }
@@ -186,6 +197,7 @@ function Controller.Start()
 			top.Brand.TextSize = if w < 760 then 12 else 16
 			position(map,left,76,mapWidth,math.max(160,h-108))
 		end
+		if new then position(map,0,0,mapWidth,h) end
 		-- Before a match there is no top bar, so a short screen gives its room to the panels.
 		local short = waiting and h < 500
 		local above = if short then 12 else drawerY
@@ -210,7 +222,7 @@ function Controller.Start()
 		end
 		position(hint,left,h-26,mapWidth,20)
 		-- A phone shows the tip until the first tap on the map; after that the province text goes there.
-		hint.Visible = not waiting and (not phone or (not touched and not menuOpen and not open))
+		hint.Visible = not waiting and (not (phone or new) or (not touched and not menuOpen and not open))
 		hint.Text = if gui:GetAttribute("MatchEnded") then "MATCH ENDED · Inspect map / Match result"
 			elseif Device.UsesTouch() then "Tap land to select · Drag to move · Pinch to zoom" .. (if gui:GetAttribute("LandMap") then " · Twist to turn" else "")
 			elseif gui:GetAttribute("LandMap") then "Drag or WASD: move · Scroll: zoom · Q / E: turn · V: find you" else "Drag to move · Scroll to zoom"
@@ -220,7 +232,7 @@ function Controller.Start()
 		for _, name in panels do
 			local panel = gui:FindFirstChild(name) :: GuiObject
 			-- While a phone's own keyboard is up, the panel ends above it.
-			position(panel,if short then w-drawer-12 else drawerX,above,drawer,math.min(tall,math.max(90,Device.KeyboardTop()-above-4)))
+			position(panel,if short then w-drawer-12 else drawerX,above,drawer,math.min(tall,math.max(if new then 50 else 90,Device.KeyboardTop()-above-4)))
 			layer(panel,20)
 		end
 		local military = gui.MilitaryWorkflowPanel.Content
@@ -283,10 +295,17 @@ function Controller.Start()
 			inspect.AnchorPoint = Vector2.new(0.5,0.5)
 			inspect.Position = UDim2.fromScale(0.5,0.5)
 			inspect.Size = UDim2.fromOffset(math.min(640,w-48),math.min(400,h-48))
+			if gui:GetAttribute("NewPlaces") then
+				-- Under the top line and the line for answers, beside the cards on a computer.
+				local from, top, to = gui:GetAttribute("PlaceLeft") :: number, gui:GetAttribute("PlaceTop") :: number, gui:GetAttribute("PlaceRight") :: number
+				inspect.AnchorPoint = Vector2.zero
+				inspect.Position = UDim2.fromOffset(from,top)
+				inspect.Size = UDim2.fromOffset(math.min(640,to-from),math.min(400,h-top-8))
+			end
 			layer(inspect,160)
 		end
 	end
-	for _, attribute in { "LandMap", "CornerMapLeft" } do gui:GetAttributeChangedSignal(attribute):Connect(function() layout() end) end
+	for _, attribute in { "LandMap", "CornerMapLeft", "NewPlaces", "PlaceTop", "PlaceRight" } do gui:GetAttributeChangedSignal(attribute):Connect(function() layout() end) end
 	local device = nav.Players:Clone()
 	device.Name = "Device"
 	device.Text = "Device"
@@ -360,11 +379,7 @@ function Controller.Start()
 	end
 	menu:GetPropertyChangedSignal("Text"):Connect(showAlert)
 	menu.Activated:Connect(function()
-		if selected ~= "Map" then gotoPanel("Map")
-		elseif gui.ContextWorkflowPanel:GetAttribute("ContextOpen") == true then
-			-- Back to the province's card, like the panel's own Close.
-			Map.Select(gui.PresentationState.SelectedTerritoryId.Value)
-		else showMenu(gui:GetAttribute("MenuOpen") ~= true) end
+		if not Controller.Back() then showMenu(gui:GetAttribute("MenuOpen") ~= true) end
 	end)
 	Map.SelectionChanged.Event:Connect(function()
 		touched = true

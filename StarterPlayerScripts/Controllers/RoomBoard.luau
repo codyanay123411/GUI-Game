@@ -78,11 +78,15 @@ function Board.Hang(part: BasePart, name: string): (SurfaceGui, (heading: string
 			local words = line.right or ""
 			local needs = if words == "" then 0
 				else math.min(across * 0.6, TextService:GetTextSize(words, rightSize, Enum.Font.GothamBold, Vector2.new(wide, tall)).X + 8)
-			row.left.Text = line.left; row.right.Text = words; row.left.TextSize = size; row.right.TextSize = rightSize
+			row.left.Text = line.left; row.right.Text = words; row.right.TextSize = rightSize
 			row.left.TextColor3 = if line.faint then FAINT else INK
 			if line.color then row.dot.BackgroundColor3 = line.color end
 			row.dot.Position = UDim2.fromOffset(x, y + (tall - size * 0.8) / 2); row.dot.Size = UDim2.fromOffset(size * 0.8, size * 0.8)
-			row.left.Position = UDim2.fromOffset(x + start, y); row.left.Size = UDim2.fromOffset(across - start - needs, tall)
+			-- A long name is written smaller before it is cut short.
+			local space = across - start - needs
+			local long = TextService:GetTextSize(line.left, size, Enum.Font.GothamBold, Vector2.new(10000, tall)).X + 4
+			row.left.TextSize = math.floor(size * math.clamp(space / long, 0.65, 1))
+			row.left.Position = UDim2.fromOffset(x + start, y); row.left.Size = UDim2.fromOffset(space, tall)
 			row.right.Position = UDim2.fromOffset(x + across - needs, y); row.right.Size = UDim2.fromOffset(needs, tall)
 			row.dot.Visible = line.color ~= nil; row.left.Visible = true; row.right.Visible = true
 		end

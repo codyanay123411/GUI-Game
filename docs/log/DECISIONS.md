@@ -1,5 +1,18 @@
 # Decisions
 
+## 2026-12-24 — GUI step 1 accepted, steps 2 and 3 together, typing on a phone, and staff tools
+
+The Director, after reviewing commit eee0bb1.
+
+- **War room:** he shared the one file: "go ahead and upload it once, like I already approved." Done once.
+- **Crown:** "The crown on the badge looks good."
+- **GUI step 1:** "YES. I accept the look and the places from your pictures. I haven't tried the sample myself." One fix: space around typed words in Messages.
+- **Chat while walking:** "Add a way to open it bigger and scroll back. Keep the small version as the normal one. An attack must still show while the big one is open." Build it "in the step where walking chat becomes real."
+- **Typing on a phone:** "Make sure I can always see what I'm typing and still see an attack, everywhere you can type."
+- **Steps 2 and 3:** "Do both, then stop and show me once [...] This is only for these two steps. After that, go back to showing me each one." Real screens in a real match. "Keep the old screens until I accept the new ones, and give me one simple way to switch between them." "Nothing waiting for an answer can get lost or run out without me being able to see it was there."
+- **Staff tools on a phone:** "Everything I or my staff can do on a computer must also work on a phone." Designed now, built in step 7; an Admin button in step 2, staff only. "Nobody's rank or permissions change." "Don't edit Kohl's Admin's own code." "For anything Kohl's won't let us fix, tell me my choices and wait for my answer."
+- "Nothing here is a yes to publish, or to upload anything except that one file."
+
 ## 2026-12-24 — The GUI approved with three fixes, bigger maps, the finished room and the badge crown
 
 The Director, after reviewing commits b2bb04b and a8410c0.

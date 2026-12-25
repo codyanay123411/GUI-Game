@@ -9,6 +9,7 @@ local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Map = require(script.Parent.TerritoryMapController)
 local State = require(script.Parent.MapContextState)
 local Strategy = require(script.Parent.StrategyPresentationController)
+local Device = require(script.Parent.DeviceController)
 local Notice = {}
 local started = false
 
@@ -48,6 +49,9 @@ function Notice.Start()
 	Theme.applySecondaryButton(dismiss, true)
 	frame.Parent = gui
 	local current: any = nil
+	-- The match screen has its own card for this; only the sound comes from here then.
+	local function show() frame.Visible = current ~= nil and not Device.New(gui) end
+	gui:GetAttributeChangedSignal("NewPlaces"):Connect(show)
 
 	-- Sits where notices do, and drops below one that is showing.
 	local function layout()
@@ -60,7 +64,7 @@ function Notice.Start()
 	layout()
 	local function hide()
 		current = nil
-		frame.Visible = false
+		show()
 	end
 	dismiss.Activated:Connect(hide)
 	help.Activated:Connect(function()
@@ -80,7 +84,7 @@ function Notice.Start()
 		current = data
 		label.Text = data.message
 		help.Text = if data.here then "Choose your troops" else "Ride to help"
-		frame.Visible = true
+		show()
 		Sounds.Play("Offer")
 		task.delay(math.max(0, data.endsAt - workspace:GetServerTimeNow()), function() if current == data then hide() end end)
 	end)

@@ -48,6 +48,7 @@ require(script.Parent.Controllers.MapAttentionController).Start()
 require(script.Parent.Controllers.GameSettingsController).Start()
 require(script.Parent.Controllers.SoundController).Start()
 require(script.Parent.Controllers.WarRoomController).Start()
+require(script.Parent.Controllers.MatchScreen).Start()
 require(script.Parent.Controllers.ScreenSample).Start()
 -- Tells the loading screen that every controller has started.
 require(game:GetService("ReplicatedFirst"):WaitForChild("LoadingScreen")).Mark("Interface")

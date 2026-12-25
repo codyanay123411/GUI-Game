@@ -166,7 +166,7 @@ function TerritoryMapController.Start()
 		-- Recenter fits its text at every font size, and the key stops short of it.
 		local words = TextService:GetTextSize(recenter.Text, recenter.TextSize, recenter.Font, Vector2.new(1000, 1000))
 		local recenterWidth = math.ceil(words.X) + 24
-		local phone = Device.IsPhone()
+		local phone = Device.IsPhone() or Device.New(gui)
 		recenter.Size = UDim2.fromOffset(recenterWidth, math.max(if phone then 40 else 28, math.ceil(words.Y) + 12))
 		recenter.Position = UDim2.new(1, if phone then -4 else -8, 0, if phone then 0 else 8)
 		findMe.Size = recenter.Size
@@ -404,11 +404,14 @@ function TerritoryMapController.Start()
 		view.Focus(MapGeometry.Centroid(definition.polygon))
 		return true
 	end
-	recenter.Activated:Connect(function()
+	function TerritoryMapController.Recenter()
 		if gui:GetAttribute("RealmOverviewOpen") or gui:GetAttribute("VictoryOverlayOpen") then return end
 		dragging = false; dragStart = nil
 		view.Reset()
-	end)
+	end
+	-- To your ruler; the flat map, which has none, shows everything instead.
+	function TerritoryMapController.FindMe() if view.Follow then view.Follow() else TerritoryMapController.Recenter() end end
+	recenter.Activated:Connect(function() TerritoryMapController.Recenter() end)
 
 	local function colorLegend()
 		local me = rulerOf(tostring(player.UserId))
@@ -752,7 +755,7 @@ function TerritoryMapController.Start()
 	end
 	local keyBacking, textBacking = backing("KeyBacking"), backing("TextBacking")
 	local function layoutBackings()
-		if Device.IsPhone() then
+		if Device.IsPhone() or Device.New(gui) then
 			for backed, item in { [keyBacking] = legend :: GuiObject, [textBacking] = decision :: GuiObject } do
 				backed.Position = item.Position - UDim2.fromOffset(8, 5)
 				backed.Size = item.Size + UDim2.fromOffset(16, 10)
@@ -773,15 +776,19 @@ function TerritoryMapController.Start()
 		local shown = gui:GetAttribute("WaitingRoom") ~= true
 		local phone = Device.IsPhone()
 		local menu = gui:GetAttribute("MenuOpen") == true
+		-- The new match screen has its own Find me, and Map key in its Menu.
+		local new = Device.New(gui)
+		if new then phone = true; menu = gui:GetAttribute("MapKey") == true end
 		legend.Visible = shown and (not phone or menu)
 		decision.Visible = shown and (not phone or (selectedId ~= nil and not menu))
-		recenter.Visible = shown
-		findMe.Visible = shown and view.IsLand and (phone or Device.UsesTouch())
+		recenter.Visible = shown and not new
+		findMe.Visible = shown and not new and view.IsLand and (phone or Device.UsesTouch())
 		keyBacking.Visible = legend.Visible and (view.IsLand or phone); textBacking.Visible = decision.Visible and (view.IsLand or phone)
 	end
-	gui:GetAttributeChangedSignal("MenuOpen"):Connect(showKeys)
+	for _, attribute in { "MenuOpen", "MapKey" } do gui:GetAttributeChangedSignal(attribute):Connect(showKeys) end
+	gui:GetAttributeChangedSignal("NewPlaces"):Connect(function() showKeys(); layoutCaptions(); layoutBackings() end)
 	TerritoryMapController.SelectionChanged.Event:Connect(showKeys)
-	findMe.Activated:Connect(function() if view.Follow then view.Follow() end end)
+	findMe.Activated:Connect(function() TerritoryMapController.FindMe() end)
 	Device.Changed.Event:Connect(function()
 		showKeys()
 		layoutCaptions()
@@ -862,7 +869,6 @@ function TerritoryMapController.Start()
 		selectedId = nil;ownership = {};hierarchyById = {};colorIndex = {}
 		gui.PresentationState.SelectedTerritoryId.Value = ""
 		dragging = false;dragStart = nil;colorize()
-		gui.ResultToast.Visible = false
 	end)
 	MatchIntent.Send(territoryIntent, "Ready")
 	print("[Territory] controller started; Ready sent")

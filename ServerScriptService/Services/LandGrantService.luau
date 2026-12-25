@@ -14,7 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config.PoliticalHierarchyConfig)
 local LordPolicy = require(ReplicatedStorage.Shared.Util.LordPolicy)
 local Service = {}
 
-type Offer = { requestId: string, fromRulerId: string, toRulerId: string, territoryId: string, revision: number }
+type Offer = { requestId: string, fromRulerId: string, toRulerId: string, territoryId: string, revision: number, endsAt: number }
 -- Ends for good when the land changes hands or the holder stops being the giver's vassal.
 type Gift = { giverId: string, holderId: string, revision: number }
 
@@ -50,7 +50,7 @@ function Service.GetForPlayer(player: Player): any
 	if rulerId and not Match.IsEnded() then
 		for _, offer in offers do
 			if offer.fromRulerId ~= rulerId and offer.toRulerId ~= rulerId then continue end
-			local row: any = { requestId = offer.requestId, fromRulerId = offer.fromRulerId, toRulerId = offer.toRulerId, territoryId = offer.territoryId }
+			local row: any = { requestId = offer.requestId, fromRulerId = offer.fromRulerId, toRulerId = offer.toRulerId, territoryId = offer.territoryId, endsAt = offer.endsAt }
 			if offer.toRulerId == rulerId then
 				local place = placeOf(offer.territoryId)
 				row.gold = (if place then place.baseGoldIncome else 0) + Buildings.GetProvinceIncome(offer.territoryId)
@@ -106,7 +106,8 @@ function Service.Offer(liegeId: string, territoryId: any, vassalId: any, revisio
 		if offer.toRulerId == vassalId then return false, "They already have a land offer to answer." end
 	end
 	local requestId = HttpService:GenerateGUID(false)
-	offers[requestId] = { requestId = requestId, fromRulerId = liegeId, toRulerId = vassalId, territoryId = territoryId, revision = revision }
+	offers[requestId] = { requestId = requestId, fromRulerId = liegeId, toRulerId = vassalId, territoryId = territoryId, revision = revision,
+		endsAt = workspace:GetServerTimeNow() + Config.LandOfferLifetimeSeconds }
 	task.delay(Config.LandOfferLifetimeSeconds, function()
 		if not offers[requestId] then return end
 		offers[requestId] = nil

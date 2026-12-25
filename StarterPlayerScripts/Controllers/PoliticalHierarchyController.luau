@@ -141,8 +141,8 @@ function PoliticalHierarchyController.Start()
 	local treeTitle = Widgets.Section(content, "TreeTitle", 6)
 	local tree = Widgets.Stack(content, "Tree", 7, 6)
 	local treeRows: { any } = {}
-	local resultToast = gui:WaitForChild("ResultToast") :: Frame
-	local resultToastLabel = resultToast:WaitForChild("Label") :: TextLabel
+	local News = require(script.Parent.MatchNews)
+	local Device = require(script.Parent.DeviceController)
 	local offerCardTemplate = gui:WaitForChild("Templates"):WaitForChild("OfferCard")
 	local offerOverlay = gui:WaitForChild("VassalageOfferOverlay") :: Frame
 	offerOverlay.Visible = false
@@ -162,21 +162,7 @@ function PoliticalHierarchyController.Start()
 	local myRulerId: string? = nil
 	local receivedState = false
 	local snapshot: any = { rulers = {}, requests = {} }
-	local noticeToken = 0
-
-	local function showNotice(message: string)
-		noticeToken += 1
-		local token = noticeToken
-		resultToastLabel.Text = message
-		resultToast.Visible = true
-		local generation = MatchIntent.GetGeneration()
-		task.delay(6, function()
-			if generation ~= MatchIntent.GetGeneration() then return end
-			if token == noticeToken then
-				resultToast.Visible = false
-			end
-		end)
-	end
+	local function showNotice(message: string) News.Show(message) end
 
 	local function rulerById(id: string): any?
 		for _, ruler in snapshot.rulers do
@@ -431,7 +417,8 @@ function PoliticalHierarchyController.Start()
 			end)
 		end
 		showVoteTime()
-		if incomingCount > 0 then Transitions.Show(offerOverlay :: any) else Transitions.Hide(offerOverlay :: any, true) end
+		-- The match screen shows them itself.
+		if incomingCount > 0 and not Device.New(gui) then Transitions.Show(offerOverlay :: any) else Transitions.Hide(offerOverlay :: any, true) end
 		print(
 			"[Hierarchy] render",
 			player.Name,
@@ -500,7 +487,7 @@ function PoliticalHierarchyController.Start()
 		while task.wait(1) do showVoteTime() end
 	end)
 	MatchIntent.OnChanged(function() landOffers, votes, voteResults = {}, {}, {} end)
-	gui:GetAttributeChangedSignal("MatchEnded"):Connect(refresh)
+	for _, attribute in { "MatchEnded", "NewPlaces" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
 	gui:GetAttributeChangedSignal("SelectedSystem"):Connect(function() if #votes > 0 then refresh() end end)
 
 	refresh()

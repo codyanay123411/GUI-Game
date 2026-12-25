@@ -1,6 +1,6 @@
 --!strict
 -- GUI step 1 only: the new look and places, filled with made-up examples over the real map. Nothing here does anything
--- in the match. Studio only, and off unless the attribute `NewScreens` on Workspace names one of the cases below.
+-- in the match. Studio only, and off unless the attribute `ScreenSample` on Workspace names one of the cases below.
 -- Goes away once the real screens use these places.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -41,7 +41,7 @@ local KEEP = { MapView = true, RulerCrests = true, ProvinceLabels = true }
 
 local function build(playerGui: PlayerGui, old: ScreenGui): () -> ()
 	local screen = Instance.new("ScreenGui")
-	screen.Name = "NewScreens"; screen.ResetOnSpawn = false; screen.DisplayOrder = 20; screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	screen.Name = "ScreenSample"; screen.ResetOnSpawn = false; screen.DisplayOrder = 20; screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	Settings.RegisterPresentationRoot(screen)
 	screen.Parent = playerGui
 	local state: State = {}
@@ -186,7 +186,8 @@ local function build(playerGui: PlayerGui, old: ScreenGui): () -> ()
 		local sendWide = Places.Measure("Send", 14, true) + s(20)
 		local chatPlace = Rect.new(at.News.Min.X, at.News.Min.Y, at.News.Max.X, at.Page.Max.Y)
 		Places.Put(chat, chatPlace, tall + 8 + s(20) * 2 + 4)
-		typing.Position = UDim2.fromOffset(4, 4); typing.Size = UDim2.new(1, -sendWide - 12, 0, tall)
+		local typed = typing.Parent :: Frame
+		typed.Position = UDim2.fromOffset(4, 4); typed.Size = UDim2.new(1, -sendWide - 12, 0, tall)
 		send.Position = UDim2.new(1, -sendWide - 4, 0, 4); send.Size = UDim2.fromOffset(sendWide, tall)
 		for index, label in lines do label.Position = UDim2.fromOffset(s(9), tall + 8 + (index - 1) * s(20)); label.Size = UDim2.new(1, -s(18), 0, s(20)) end
 
@@ -226,12 +227,13 @@ local function build(playerGui: PlayerGui, old: ScreenGui): () -> ()
 		local down = pad + tall + s(5)
 		down += Look.Row(tabs, pad, down, body.Width - pad * 2, tall) + s(5)
 		for index, label in pageLines do label.Position = UDim2.fromOffset(pad + 3, down + (index - 1) * s(22)); label.Size = UDim2.new(1, -pad * 2 - 6, 0, s(22)) end
-		draft.Position = UDim2.new(0, pad, 1, -tall - pad); draft.Size = UDim2.new(1, -sendWide - pad * 2 - 5, 0, tall)
+		local drafted = draft.Parent :: Frame
+		drafted.Position = UDim2.new(0, pad, 1, -tall - pad); drafted.Size = UDim2.new(1, -sendWide - pad * 2 - 5, 0, tall)
 		pageSend.Position = UDim2.new(1, -sendWide - pad, 1, -tall - pad); pageSend.Size = UDim2.fromOffset(sendWide, tall)
 	end
 
 	local function pick()
-		state = table.clone(CASES[tostring(workspace:GetAttribute("NewScreens"))] or CASES.Quiet)
+		state = table.clone(CASES[tostring(workspace:GetAttribute("ScreenSample"))] or CASES.Quiet)
 		ends = os.clock() + 34
 		render()
 	end
@@ -249,7 +251,7 @@ local function build(playerGui: PlayerGui, old: ScreenGui): () -> ()
 		RunService.PreRender:Connect(clear),
 		screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(render),
 		Device.Changed.Event:Connect(render), Theme.PresentationChanged.Event:Connect(render),
-		workspace:GetAttributeChangedSignal("NewScreens"):Connect(pick),
+		workspace:GetAttributeChangedSignal("ScreenSample"):Connect(pick),
 	}
 	local ticking = task.spawn(function() while true do task.wait(1); if state.attack or state.offer then render() end end end)
 	pick()
@@ -264,7 +266,7 @@ end
 
 -- For tests: what is wrong on the sample right now, and the share of the screen it covers.
 function Sample.Check(): ({ string }, number)
-	local screen = (Players.LocalPlayer :: any).PlayerGui:FindFirstChild("NewScreens")
+	local screen = (Players.LocalPlayer :: any).PlayerGui:FindFirstChild("ScreenSample")
 	if not screen then return { "The sample is off" }, 0 end
 	return Check.Run(screen)
 end
@@ -276,10 +278,10 @@ function Sample.Start()
 	local old = playerGui:WaitForChild("HierarchyPrototypeGui") :: ScreenGui
 	local stop: (() -> ())? = nil
 	local function refresh()
-		local wanted = CASES[tostring(workspace:GetAttribute("NewScreens"))] ~= nil
+		local wanted = CASES[tostring(workspace:GetAttribute("ScreenSample"))] ~= nil
 		if wanted and not stop then stop = build(playerGui, old) elseif not wanted and stop then stop(); stop = nil end
 	end
-	workspace:GetAttributeChangedSignal("NewScreens"):Connect(refresh)
+	workspace:GetAttributeChangedSignal("ScreenSample"):Connect(refresh)
 	refresh()
 end
 

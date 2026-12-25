@@ -94,18 +94,19 @@ local function isIndependentRoot(ruler: any?): boolean
 	return ruler ~= nil and ruler.independent == true
 end
 
-local function noticePlayer(player: Player, message: string)
+-- `kind` "Waiting": about an offer this player can answer, so a screen that shows it can skip the words.
+local function noticePlayer(player: Player, message: string, kind: string?)
 	print("[Diplomacy] notice ->", player.Name, message)
-	MatchState.Send(serverPush, player, "Notice", message)
+	MatchState.Send(serverPush, player, kind or "Notice", message)
 end
 
-local function noticeRulerId(rulerId: string, message: string)
+local function noticeRulerId(rulerId: string, message: string, kind: string?)
 	local ruler = findRuler(rulerId)
 	local userId = ruler and tonumber(ruler.userId)
 	if typeof(userId) == "number" and userId ~= 0 then
 		local player = Players:GetPlayerByUserId(userId)
 		if player then
-			noticePlayer(player, message)
+			noticePlayer(player, message, kind)
 		end
 	end
 end
@@ -200,6 +201,8 @@ local function buildSnapshot()
 				fromRulerId = request.fromRulerId,
 				toRulerId = request.toRulerId,
 				expiresAt = request.expiresAt,
+				-- The same moment on the clock players share.
+				endsAt = workspace:GetServerTimeNow() + request.expiresAt - t,
 			})
 		end
 	end
@@ -278,7 +281,7 @@ local function dissolveInvolving(rulerId: string, reason: string)
 		if request.fromRulerId == rulerId or request.toRulerId == rulerId then
 			if request.expiresAt > t then
 				local other = if request.fromRulerId == rulerId then request.toRulerId else request.fromRulerId
-				noticeRulerId(other, typeLabel(request.agreementType) .. " offer is no longer valid.")
+				noticeRulerId(other, typeLabel(request.agreementType) .. " offer is no longer valid.", if other == request.toRulerId then "Waiting" else nil)
 			end
 			removeRequest(requestId)
 			removedAny = true
@@ -336,12 +339,12 @@ function DiplomacyService.Offer(fromRulerId: string, toRulerId: string, agreemen
 			removeRequest(requestId)
 			pushState()
 			noticeRulerId(expired.fromRulerId, typeLabel(expired.agreementType) .. " offer expired.")
-			noticeRulerId(expired.toRulerId, typeLabel(expired.agreementType) .. " offer expired.")
+			noticeRulerId(expired.toRulerId, typeLabel(expired.agreementType) .. " offer expired.", "Waiting")
 		end
 	end)
 	requestsById[requestId] = request
 	pushState()
-	noticeRulerId(toRulerId, typeLabel(agreementType) .. " offered.")
+	noticeRulerId(toRulerId, typeLabel(agreementType) .. " offered.", "Waiting")
 	return true, requestId
 end
 

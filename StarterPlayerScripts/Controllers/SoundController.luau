@@ -497,9 +497,7 @@ function Controller.Start()
 	Communications.Received.Event:Connect(function(message)
 		if typeof(message) == "table" and message.userId ~= player.UserId then emit("Message") end
 	end)
-	local gui = player:WaitForChild("PlayerGui"):WaitForChild("HierarchyPrototypeGui") :: ScreenGui
-	local toast = gui:WaitForChild("ResultToast") :: GuiObject
-	toast:GetPropertyChangedSignal("Visible"):Connect(function() if toast.Visible then emit("Notice", true) end end)
+	require(script.Parent.MatchNews).Shown.Event:Connect(function() emit("Notice", true) end)
 	SoundSettings.Start(Controller.SetOverride)
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)

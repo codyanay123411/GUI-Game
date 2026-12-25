@@ -914,6 +914,7 @@ function Controller.Start()
 	gui.StrategyNavigation.Map.Activated:Connect(hide)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	Device.Changed.Event:Connect(layout)
+	for _, attribute in { "NewPlaces", "PlaceTop", "PlaceRight" } do gui:GetAttributeChangedSignal(attribute):Connect(layout) end
 	local laidOut = -1
 	facts:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local height = factsHeight()

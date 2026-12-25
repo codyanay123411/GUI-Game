@@ -98,8 +98,11 @@ function Controller.Start()
 			local viewport = stage:FindFirstChild("MapView") :: ViewportFrame?
 			local bounds = viewport or stage
 			-- On a phone the top edge belongs to Menu and Recenter.
-			local minimum = bounds.AbsolutePosition + Vector2.new(20 * density, (if Device.IsPhone() then 70 else 30) * density)
+			local minimum = bounds.AbsolutePosition + Vector2.new(20 * density, (if Device.IsPhone() or Device.New(gui) then 70 else 30) * density)
 			local maximum = bounds.AbsolutePosition + bounds.AbsoluteSize - Vector2.new(20 * density, 20 * density)
+			-- Above the words about the selected province.
+			local words = stage:FindFirstChild("ProvinceDecision") :: GuiObject?
+			if words and words.Visible and Device.New(gui) and words.AbsolutePosition.Y > minimum.Y then maximum = Vector2.new(maximum.X, math.min(maximum.Y, words.AbsolutePosition.Y - 20 * density)) end
 			maximum = Vector2.new(math.max(minimum.X, maximum.X), math.max(minimum.Y, maximum.Y))
 			button.Visible = position ~= nil and not hide
 			if position then
@@ -142,6 +145,8 @@ function Controller.Start()
 			Strategy.OpenSystem("Communications")
 			Communications.OpenContext(event.contextId)
 		elseif event.category == "diplomacy" then
+			-- The match screen keeps its own card for it: bring that one to the front.
+			if Device.New(gui) then gui:SetAttribute("AnswerFront", event.id); return true end
 			Strategy.OpenSystem("Map")
 			local overlay = gui[if event.system == "diplomacy" then "DiplomacyOfferOverlay" else "VassalageOfferOverlay"]
 			-- Incoming cards already contain the authorized Accept/Decline handlers.

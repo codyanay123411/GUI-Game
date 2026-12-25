@@ -92,8 +92,8 @@ function MilitaryController.Start()
 	local lockButton = panel:WaitForChild("LockButton") :: TextButton
 	local mapStage = gui:WaitForChild("MapStage") :: Frame
 	local battleBanner = mapStage:WaitForChild("BattleBanner") :: TextLabel
-	local resultToast = gui:WaitForChild("ResultToast") :: Frame
-	local resultToastLabel = resultToast:WaitForChild("Label") :: TextLabel
+	local News = require(script.Parent.MatchNews)
+	local Device = require(script.Parent.DeviceController)
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("MilitaryClientEvent") :: RemoteEvent
@@ -126,7 +126,6 @@ function MilitaryController.Start()
 	local marching = 0
 	local wars = {}
 	local hasState = false
-	local noticeToken = 0
 	local edits: { [string]: any } = {}
 	local render: () -> ()
 	local fieldStatus = ""
@@ -138,15 +137,7 @@ function MilitaryController.Start()
 	(panel:WaitForChild("BackButton") :: TextButton).Text = "Back"
 
 	local function showNotice(message: string)
-		noticeToken += 1
-		local token = noticeToken
-		resultToastLabel.Text = message
-		resultToast.Visible = true
-		task.delay(6, function()
-			if token == noticeToken then
-				resultToast.Visible = false
-			end
-		end)
+		News.Show(message)
 	end
 
 	local function updateCost()
@@ -598,7 +589,7 @@ function MilitaryController.Start()
 		PrototypeGuiTheme.applyPrimaryButton(lockButton, lockButton.Active)
 
 		local showBattle = war.phase == "present"
-		battleBanner.Visible = showBattle and not shell.Visible
+		battleBanner.Visible = showBattle and not shell.Visible and not Device.New(gui)
 		if showBattle then
 			battleBanner.Text = (war.targetDisplayName or "Battle") .. ": " .. (if war.visualResult and war.visualResult.winner == "Defender" then "attack beaten back" else "attackers won")
 		end
@@ -737,7 +728,7 @@ function MilitaryController.Start()
 	end)
 
 	MatchIntent.OnChanged(function()
-		noticeToken += 1;resultToast.Visible = false;battleBanner.Visible = false
+		battleBanner.Visible = false
 		for _, edit in edits do edit.token = (edit.token or 0)+1;edit.flight = nil end
 		edits, lastBattleByTerritory, lastBattleTokenByTerritory, wars = {}, {}, {}, {}
 		recruitFlight = nil;recruitStatus = "";recruitSequence = 0;recruitPercent = 25

@@ -629,6 +629,21 @@ end
 -- For the Servers tab. The server decides who may ask.
 function Controller.Servers(callback) if K then request("Servers",{},callback)end end
 function Controller.JoinServer(id:string,callback) if K then request("JoinServer",{id=id},callback)end end
+-- Whether this player is staff or a tester. For showing buttons only: the server checks every request itself.
+function Controller.IsStaff():boolean
+	local me=Players.LocalPlayer
+	return me:GetAttribute("_StaffServerAuthorized")==true or me:GetAttribute("_GameTesterAuthorized")==true
+end
+function Controller.StaffChanged(run:()->())
+	for _,name in{"_StaffServerAuthorized","_GameTesterAuthorized"}do Players.LocalPlayer:GetAttributeChangedSignal(name):Connect(run)end
+end
+-- Opens the admin panel the way its own button does, so Kohl still decides who may.
+function Controller.OpenPanel()
+	local client=K and K.client
+	if not Controller.IsStaff() or not client or not client.dashboard or not client.dashboard.Window then return end
+	-- A second try when Kohl's button still counted as pressed.
+	for _=1,2 do if not client.dashboard.Window._instance.Visible then client.hotkeys.dashboard.callback()end end
+end
 function Controller.CanRead():boolean return permissions.read==true end
 function Controller.CanSubmit():boolean return permissions.submit==true end
 return Controller

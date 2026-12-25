@@ -176,6 +176,8 @@ local function buildSnapshot()
 				fromRulerId = request.fromRulerId,
 				toRulerId = request.toRulerId,
 				expiresAt = request.expiresAt,
+				-- The same moment on the clock players share.
+				endsAt = workspace:GetServerTimeNow() + request.expiresAt - t,
 			})
 		end
 	end

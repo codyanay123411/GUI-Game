@@ -6,7 +6,11 @@ GUI instances (`HierarchyPrototypeGui` and its panels) live in Studio, not in Gi
 
 ## The new GUI
 
-Being built from the [approved design](superpowers/specs/2026-12-24-phone-first-gui-design.md), one step at a time. Until a step is accepted, the rest of this page describes the live screens. New screens take their place from `ScreenPlaces`, their pieces from `ScreenLook`, and must pass `ScreenCheck` on the smallest phone at the largest text. Its extra colours are `slate` (buttons on panels), `attackText`, `attackEdge`, `prestige` and `troops`.
+Being built from the [approved design](superpowers/specs/2026-12-24-phone-first-gui-design.md), one step at a time. Until a step is accepted, the rest of this page describes the live screens. New screens take their place from `ScreenPlaces`, their pieces from `ScreenLook`, and must pass `ScreenCheck` on the smallest phone at the largest text. **Steps 2 and 3 are real screens** behind the Workspace attribute `NewScreens` (`;newscreens`), off by default: `MatchScreen`, `MatchAnswers`, `MatchNews`. Keep both sets working until Cody accepts the new one. Send a short message with `MatchNews`, never your own box. Anything needing an answer goes through `MatchAnswers`.
+
+**Typing on a phone:** the typing box and any attack stay above the phone's keyboard, on every screen. Use `Device.KeyboardTop()`. In Studio the Workspace attribute `TestKeyboard` (a number of pixels) pretends one is open.
+
+Extra colours in `ScreenLook` are `slate` (buttons on panels), `attackText`, `attackEdge`, `prestige` and `troops`.
 
 ## The look
 

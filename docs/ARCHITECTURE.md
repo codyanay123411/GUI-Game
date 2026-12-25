@@ -40,7 +40,7 @@ Git holds the Luau sources and the docs. The place file holds the rest:
 | `ReplicatedStorage.MapArmies` | 17 MeshParts, asset 99005386191024 ("Map Army Kit") |
 | `ReplicatedStorage.MapSettlements` | 37 MeshParts, asset 122233322223169 ("Map Settlement Kit") |
 | `ReplicatedStorage.RulerLooks` | The ruler on foot, asset 73840965942744 |
-| `ReplicatedStorage.RoomKit` | **Not there yet.** The war room's 17 finished pieces; each needs an attribute `Middle`, where its center is from its foot |
+| `ReplicatedStorage.RoomKit` | The war room's 17 pieces, asset 115732033929672 ("War Room Kit"). Each has an attribute `Middle`, where its center is from its foot |
 | The nine original remote pairs | See [Remotes](#remotes-and-message-flow) |
 | Place settings | TextChatService setup (default channels off), voice, `Config.AutoUpdate=false` on Kohl's Admin, the test attribute `StudioLobby` |
 | Installed Kohl's Admin | Vendor MainModule (0.17.0) and its `Config` |
@@ -203,7 +203,10 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `ScreenPlaces` | New GUI: the fixed place of everything on screen, from its size |
 | `ScreenLook` | New GUI: the one set of buttons, panels, cards and icons |
 | `ScreenCheck` | New GUI: finds anything covered, cut off, off the screen or too small to press |
-| `ScreenSample` | New GUI, step 1: made-up examples, Studio only, with the Workspace attribute `NewScreens`. Goes away when the real screens use the new places |
+| `ScreenSample` | New GUI, step 1: made-up examples, Studio only, with the Workspace attribute `ScreenSample`. Goes away when the real screens use every place |
+| `MatchScreen` | New GUI, steps 2 and 3: the real top line, Find me, Menu, news line and answer now. Up only while `Device.NewScreens()`; the old screens stay underneath |
+| `MatchAnswers` | Everything waiting for this player's answer, and what ran out unanswered. Reads what the server sent; the server owns each one |
+| `MatchNews` | The one way to show a short message. The new screen's news line takes it, or the old notice box does |
 | `PanelWidgets` | Shared rows for panels: sections, lines, progress bars, choices |
 | `TerritoryMapController` | The map window, names, map input and input blocking. The one way in to the map: `Select`, `Focus`, `Project`, `ProjectMapPoint`, `SelectionChanged`, `Follow` |
 | `MapViewLand` | The 3D view: builds land and wires camera, marks, riders, settlements, sky |
@@ -434,7 +437,8 @@ Details and tokens are in [GUI.md](GUI.md). The architectural rules:
 - **`AdminDebug`**: `ServerScriptService.AdminDebug.Invoke(op, ...)` runs bridge operations from Studio without a UserId. Several services keep a `*Debug` folder (`MilitaryDebug`, `WarfareDebug`, `EconomyDebug`, `DiplomacyDebug`, `CommunicationsDebug`, `TitleProgressionDebug`, `TerritoryMapDebug`, `PoliticalHierarchyDebug`) with `Invoke` and `LastSnapshot`. Hidden state is tested through these, never by exposing it to ordinary UI.
 - **Three levels:** GameTester (listed UserIds or Kohl superadmin rank; game-state commands), staff (Kohl mod rank and up; moderation and the Servers tab), and `CanConfigureGame` (owner only; presentation settings).
 - **`ModerationService`** owns reports and warnings in `ModerationStore`, through Kohl's existing transport and `AdminBridge.ExecuteModeration`. It is independent of rulers, elimination and match resets.
-- **Project addons** live in `Services` and are copied into Kohl's `Addons` by `AdminService`: `AdminKohlAddon`, `AdminKohlThemeClient`, `GamePresentationKohlClient`, `CurrentServerKohlClient`, `ModerationKohlAddon`. `AdminCommandPolicy` denies vendor character and world commands by explicit name; re-audit it after any vendor update.
+- **Project addons** live in `Services` and are copied into Kohl's `Addons` by `AdminService`: `AdminKohlAddon`, `AdminKohlThemeClient`, `GamePresentationKohlClient`, `CurrentServerKohlClient`, `ModerationKohlAddon`. `AdminCommandPolicy` denies vendor character and world commands by explicit name; re-audit it after any vendor update. The client addons must also be copied into Kohl's client folder, which `AdminService` does itself: before 2026-12-24 some were skipped, so the game settings pages, our look and the VIP guard could be missing.
+- **Staff buttons** (Menu and waiting room) ask `ModerationController.IsStaff()`. That only decides what shows; the server checks every request.
 
 ## Checks and commands
 

@@ -13,6 +13,7 @@ local Map = require(script.Parent.TerritoryMapController)
 local Clock = require(ReplicatedStorage.Shared.Util.MatchClock)
 local View = require(ReplicatedStorage.Shared.Util.PlayerRelevantView)
 local LoadingScreen = require(game:GetService("ReplicatedFirst"):WaitForChild("LoadingScreen"))
+local News = require(script.Parent.MatchNews)
 local Controller = {}
 local started = false
 
@@ -92,16 +93,7 @@ function Controller.Start()
 	local WARNING_SECONDS = 120
 	local function baseShare(): number return Catalog.Current().victory.territoryControlPercent end
 	local warnedAt: number? = nil
-	local toastToken = 0
-	local function toast(message: string)
-		toastToken += 1
-		local token, generation = toastToken, MatchIntent.GetGeneration()
-		gui.ResultToast.Label.Text = message
-		gui.ResultToast.Visible = true
-		task.delay(8, function()
-			if token == toastToken and generation == MatchIntent.GetGeneration() and gui.ResultToast.Label.Text == message then gui.ResultToast.Visible = false end
-		end)
-	end
+	local function toast(message: string) News.Show(message, 8) end
 	local function minutes(seconds: number): string
 		local whole = math.max(0, math.ceil(seconds))
 		return string.format("%d:%02d", whole // 60, whole % 60)

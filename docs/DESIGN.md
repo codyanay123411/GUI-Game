@@ -837,7 +837,7 @@ The map is real 3D land seen from a tilted camera. It changes the look and the c
 
 **Weak devices.** A device that can't draw the far land sees a small, plainer copy of the same map when zoomed out: small steps along the shore and no bare yards. Everyone else sees the map as it was. [Ruling](log/DECISIONS.md#2026-12-24--armies-accepted-the-weak-phone-map-the-corner-map-and-two-proposals).
 
-**Corner map.** The whole map, always on screen in a match: bottom right on a computer, under Menu on a phone. It shows each realm's color and an outline of what you are looking at. Press it and the camera goes there.
+**Corner map.** The whole map, always on screen in a match: bottom right on a computer, under Menu on a phone. On the [new screens](superpowers/specs/2026-12-24-phone-first-gui-design.md#steps-2-and-3-the-real-screens) it is top left everywhere. It shows each realm's color and an outline of what you are looking at. Press it and the camera goes there.
 
 **Flat map.** The old flat map shows while the land is being built, and stays if the models are missing. A tester can switch a whole server to it.
 
@@ -900,6 +900,7 @@ Design: [sound design](superpowers/specs/2026-12-20-sound-design.md). Sounds cho
 | `;newserver [names]` | Opens a new match with you as host and brings the named players. Only friends can find it |
 | `;flatmap on/off` | Switches everyone in the server between the flat map and the 3D map |
 | `;smallmap on/off` | Lets weak devices use the small copy of the map, or not. On unless switched off |
+| `;newscreens on/off` | Shows everyone in the server the new match screen or the old one. Old unless switched on |
 
 **Servers list.** Rows say Lobby or Match, and waiting, playing or ended. Join works on every row.
 

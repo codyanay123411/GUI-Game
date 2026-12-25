@@ -12,6 +12,9 @@ local HttpService = game:GetService("HttpService")
 local Transitions = require(ReplicatedStorage.Shared.Util.ContextTransitions)
 local PrototypeGuiTheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"):WaitForChild("PrototypeGuiTheme"))
 
+local News = require(script.Parent.MatchNews)
+local Device = require(script.Parent.DeviceController)
+
 local player = Players.LocalPlayer
 local DiplomacyController = {}
 
@@ -51,8 +54,6 @@ function DiplomacyController.Start()
 	overlay.Visible = false
 	local overlayExtra = overlay:WaitForChild("ExtraList") :: Frame
 	local cardTemplate = gui:WaitForChild("Templates"):WaitForChild("DiplomacyOfferCard")
-	local resultToast = gui:WaitForChild("ResultToast") :: Frame
-	local resultToastLabel = resultToast:WaitForChild("Label") :: TextLabel
 
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	local intent = remotes:WaitForChild("DiplomacyClientEvent") :: RemoteEvent
@@ -61,21 +62,6 @@ function DiplomacyController.Start()
 
 	local dip = { agreements = {}, requests = {} }
 	local hierarchy = { rulers = {} }
-	local noticeToken = 0
-
-	local function showNotice(message: string)
-		noticeToken += 1
-		local token = noticeToken
-		resultToastLabel.Text = message
-		resultToast.Visible = true
-		local generation = MatchIntent.GetGeneration()
-		task.delay(6, function()
-			if generation ~= MatchIntent.GetGeneration() then return end
-			if token == noticeToken then
-				resultToast.Visible = false
-			end
-		end)
-	end
 
 	local function rulerById(id: string): any?
 		for _, ruler in hierarchy.rulers do
@@ -142,12 +128,14 @@ function DiplomacyController.Start()
 				end
 			end
 		end
-		if incoming > 0 then Transitions.Show(overlay :: any) else Transitions.Hide(overlay :: any, true) end
+		-- The match screen shows them itself.
+		if incoming > 0 and not Device.New(gui) then Transitions.Show(overlay :: any) else Transitions.Hide(overlay :: any, true) end
 	end
 
 	MatchIntent.ConnectPush(push, function(kind: any, payload: any)
-		if kind == "Notice" and typeof(payload) == "string" then
-			showNotice(payload)
+		-- "Waiting" is about an offer the match screen is already showing.
+		if (kind == "Notice" or (kind == "Waiting" and not Device.New(gui))) and typeof(payload) == "string" then
+			News.Show(payload)
 			return
 		end
 		if kind ~= "State" then
@@ -175,7 +163,7 @@ function DiplomacyController.Start()
 	end)
 
 	require(script.Parent.MapContextState).Changed.Event:Connect(function(system) if system == "permissions" then refresh() end end)
-	gui:GetAttributeChangedSignal("MatchEnded"):Connect(refresh)
+	for _, attribute in { "MatchEnded", "NewPlaces" } do gui:GetAttributeChangedSignal(attribute):Connect(refresh) end
 	refresh()
 	MatchIntent.Send(intent, "Ready")
 	print("[Diplomacy] controller started; Ready sent")

@@ -2,6 +2,7 @@
 -- One set of buttons, panels and cards for every screen. Gold is something you can do now; slate is everything else.
 -- A red edge is an attack; a gold edge is an offer. Colors come from the theme; places come from ScreenPlaces.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Places = require(script.Parent.ScreenPlaces)
 local C = Theme.Colors
@@ -9,7 +10,7 @@ local Look = {}
 
 export type Choice = { text: string, gold: boolean?, off: boolean?, press: (() -> ())? }
 -- Something to answer. `time` is what is left, already in words.
-export type Ask = { attack: boolean?, title: string, detail: string?, time: string, choices: { Choice }, next: string?, nextTime: string? }
+export type Ask = { attack: boolean?, title: string, detail: string?, time: string, choices: { Choice }, next: string?, nextTime: string?, nextPress: (() -> ())? }
 export type Fact = { icon: string?, text: string, color: Color3? }
 
 local function scaled(value: number): number return math.ceil(value * Theme.Presentation.UIScale) end
@@ -23,6 +24,17 @@ function Look.Text(parent: Instance, role: string, bold: boolean?): TextLabel
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Parent = parent
 	return label
+end
+
+-- Words that must be read whole: a little smaller first, then onto more lines. Returns how tall they are.
+function Look.Fit(label: TextLabel, words: string, size: number, bold: boolean?, width: number): number
+	local small = size
+	while small > size - 3 and Places.Measure(words, small, bold) + 2 > width do small -= 0.5 end
+	local one = Places.Measure(words, small, bold) + 2 <= width
+	label.Text = words; label.TextSize = small; label.TextWrapped = not one
+	label.TextTruncate = if one then Enum.TextTruncate.AtEnd else Enum.TextTruncate.None
+	if one then return scaled(20) end
+	return TextService:GetTextSize(words, Theme.AppliedTextSize(small), if bold then Enum.Font.GothamBold else Enum.Font.Gotham, Vector2.new(width - 2, 4000)).Y + 4
 end
 
 -- `edge`: "Attack", "Offer" or nothing.
@@ -66,14 +78,35 @@ function Look.Button(parent: Instance, words: string, gold: boolean?, press: (()
 end
 
 -- Where you type.
+-- Roblox slides long words over a box's own padding, up to its edge. So the look goes on a frame, with the box inside it.
+-- Place the frame; the box follows.
+function Look.Inset(box: TextBox): Frame
+	local frame = Instance.new("Frame")
+	frame.Name = box.Name .. "Frame"; frame.Position = box.Position; frame.Size = box.Size; frame.ZIndex = box.ZIndex
+	frame.BackgroundColor3 = C.well; frame.BorderSizePixel = 0
+	for _, class in { "UICorner", "UIStroke", "UIPadding" } do
+		local item = box:FindFirstChildOfClass(class)
+		if item and class ~= "UIPadding" then item:Clone().Parent = frame end
+		if item then item:Destroy() end
+	end
+	-- The theme gives every box a border of its own again.
+	box.ChildAdded:Connect(function(item) if item:IsA("UIStroke") then item.Enabled = false end end)
+	frame.Parent = box.Parent
+	box.BackgroundTransparency = 1; box.ClipsDescendants = true
+	box.Position = UDim2.fromOffset(10, 0); box.Size = UDim2.new(1, -20, 1, 0); box.Parent = frame
+	-- The margin belongs to the box too.
+	frame.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then box:CaptureFocus() end
+	end)
+	return frame
+end
 function Look.Input(parent: Instance, name: string, hint: string): TextBox
 	local box = Instance.new("TextBox")
 	box.Name = name; box.PlaceholderText = hint; box.Text = ""; box.ClearTextOnFocus = false
 	box.TextXAlignment = Enum.TextXAlignment.Left; box.TextTruncate = Enum.TextTruncate.AtEnd
 	Theme.applyInput(box)
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 9); pad.PaddingRight = UDim.new(0, 9); pad.Parent = box
 	box.Parent = parent
+	Look.Inset(box)
 	return box
 end
 
@@ -178,7 +211,7 @@ end
 -- Returns how tall it is. Buttons are kept while the choices stay the same, so a refresh never swallows a press.
 function Look.Ask(parent: Instance): (Frame, (ask: Ask, place: Rect, tall: number, flat: boolean?) -> number)
 	local panel = Look.Panel(parent, "AnswerNow", "Offer")
-	local title, detail, time = Look.Text(panel, "Heading"), Look.Text(panel, "Body"), Look.Text(panel, "Heading")
+	local title, detail, time = Look.Text(panel, "Heading", true), Look.Text(panel, "Body"), Look.Text(panel, "Heading", true)
 	local nextWords, nextTime = Look.Text(panel, "Body"), Look.Text(panel, "Body", true)
 	title.Name, detail.Name, time.Name, nextWords.Name, nextTime.Name = "Title", "Detail", "Time", "Next", "NextTime"
 	time.TextXAlignment = Enum.TextXAlignment.Right; nextTime.TextXAlignment = Enum.TextXAlignment.Right
@@ -187,9 +220,15 @@ function Look.Ask(parent: Instance): (Frame, (ask: Ask, place: Rect, tall: numbe
 	rule.Name = "Rule"; rule.BorderSizePixel = 0; rule.BackgroundColor3 = C.stroke; rule.Parent = panel
 	local buttons: { TextButton } = {}
 	local presses: { (() -> ())? } = {}
+	-- What else waits. A button when pressing it brings that one to the front.
+	local turn: (() -> ())? = nil
+	local more = Look.Button(panel, "More", false, function() if turn then turn() end end)
+	more.Name = "More"
 	return panel, function(ask: Ask, place: Rect, tall: number, flat: boolean?): number
 		Look.Edge(panel, if ask.attack then "Attack" else "Offer")
-		title.Text, detail.Text, time.Text = ask.title, ask.detail or "", ask.time
+		time.Text = ask.time
+		turn = ask.nextPress
+		more.Visible = turn ~= nil
 		title.TextColor3 = if ask.attack then C.attackText else C.accentGold
 		for index = #buttons, #ask.choices + 1, -1 do buttons[index]:Destroy(); buttons[index] = nil end
 		for index, choice in ask.choices do
@@ -201,28 +240,41 @@ function Look.Ask(parent: Instance): (Frame, (ask: Ask, place: Rect, tall: numbe
 		local pad, row = scaled(9), scaled(20)
 		local timeWide = Places.Measure(ask.time, 16, true) + 2
 		detail.Visible = not flat and ask.detail ~= nil
-		local showNext = not flat and ask.next ~= nil
+		local showNext = not flat and ask.next ~= nil and not turn
 		nextWords.Visible, nextTime.Visible, rule.Visible = showNext, showNext, showNext
 		if flat then
 			-- The words, the time, then the buttons, all on one line.
 			local wide = 0
-			for _, button in buttons do wide += Places.Measure(button.ContentText, 14, true) + scaled(22) end
+			local all: { TextButton } = table.clone(buttons)
+			if turn then more.Text = ask.next or ""; table.insert(all, more) end
 			local high = tall + 8
-			Look.Row(buttons, place.Width - wide - 4, 4, wide, tall)
+			for index = #all, 1, -1 do
+				local each = math.max(tall, Places.Measure(all[index].ContentText, 14, true) + scaled(18))
+				wide += each + 4
+				all[index].Position = UDim2.fromOffset(place.Width - wide, 4); all[index].Size = UDim2.fromOffset(each, tall)
+			end
 			time.Position = UDim2.fromOffset(place.Width - wide - 4 - pad - timeWide, 0); time.Size = UDim2.fromOffset(timeWide, high)
 			title.Position = UDim2.fromOffset(pad, 0); title.Size = UDim2.fromOffset(place.Width - wide - 4 - pad * 3 - timeWide, high)
+			Look.Fit(title, ask.title, 16, true, place.Width - wide - 4 - pad * 3 - timeWide)
 			Places.Put(panel, place, high)
 			return high
 		end
 		local y = scaled(6)
-		title.Position = UDim2.fromOffset(pad, y); title.Size = UDim2.fromOffset(place.Width - pad * 3 - timeWide, row)
+		local titleTall = Look.Fit(title, ask.title, 16, true, place.Width - pad * 3 - timeWide)
+		title.Position = UDim2.fromOffset(pad, y); title.Size = UDim2.fromOffset(place.Width - pad * 3 - timeWide, titleTall)
 		time.Position = UDim2.fromOffset(place.Width - pad - timeWide, y); time.Size = UDim2.fromOffset(timeWide, row)
-		y += row
+		y += titleTall
 		if ask.detail then
-			detail.Position = UDim2.fromOffset(pad, y); detail.Size = UDim2.fromOffset(place.Width - pad * 2, scaled(18)); y += scaled(18)
+			local detailTall = Look.Fit(detail, ask.detail, 14, false, place.Width - pad * 2)
+			detail.Position = UDim2.fromOffset(pad, y); detail.Size = UDim2.fromOffset(place.Width - pad * 2, detailTall); y += detailTall
 		end
 		y += scaled(5)
 		y += Look.Row(buttons, pad, y, place.Width - pad * 2, tall) + scaled(7)
+		if turn then
+			more.Text = (ask.next or "") .. (if ask.nextTime then "  ·  " .. ask.nextTime else "")
+			more.Position = UDim2.fromOffset(pad, y - 2); more.Size = UDim2.fromOffset(place.Width - pad * 2, tall)
+			y += tall + scaled(5)
+		end
 		if showNext then
 			nextWords.Text, nextTime.Text = ask.next or "", ask.nextTime or ""
 			local wide = Places.Measure(nextTime.Text, 14, true) + 2

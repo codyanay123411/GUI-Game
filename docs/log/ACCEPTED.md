@@ -8,6 +8,8 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Date | What the record says | Record |
 | --- | --- | --- | --- |
+| GUI step 1, the look and the places, from pictures only | 2026-12-24 | "I accept the look and the places from your pictures. I haven't tried the sample myself." | [Decisions](DECISIONS.md#2026-12-24--gui-step-1-accepted-steps-2-and-3-together-typing-on-a-phone-and-staff-tools) |
+| The crown on the badge, its look | 2026-12-24 | "The crown on the badge looks good." Seen in a picture or in the game: not said. An Emperor stays open as CROWN-01. | [Decisions](DECISIONS.md#2026-12-24--gui-step-1-accepted-steps-2-and-3-together-typing-on-a-phone-and-staff-tools) |
 | The finished war room, its look (from Blender pictures, not in the game yet) | 2026-12-24 | "It looks great." With two fixes before the upload. | [Decisions](DECISIONS.md#2026-12-24--the-gui-approved-with-three-fixes-bigger-maps-the-finished-room-and-the-badge-crown) |
 | The phone-first GUI, the design only (no screen of it) | 2026-12-24 | "GUI: approved, with three fixes." Each built step still needs his acceptance. | [Decisions](DECISIONS.md#2026-12-24--the-gui-approved-with-three-fixes-bigger-maps-the-finished-room-and-the-badge-crown) |
 | The ruler character, its look (from Blender pictures, before it was in the game) | 2026-12-24 | "THE RULER: approved." How it looks and walks in the game stays open as RULER-01. | [Decisions](DECISIONS.md#2026-12-24--the-ruler-approved-the-player-limit-bigger-maps-and-one-gui-for-phones-first) |

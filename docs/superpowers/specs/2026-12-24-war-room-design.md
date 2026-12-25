@@ -1,6 +1,6 @@
 # The war room: a 3D waiting room
 
-Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Steps 1 and 2 are built: the waiting room is a room you walk in, made of plain blocks, with the finished rulers in it. [Step 3](#step-3-the-finished-room), the finished room, is approved, but not uploaded yet, so not in the game.** Step 4 comes in step 6 of the [GUI design](2026-12-24-phone-first-gui-design.md). It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
+Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Steps 1 to 3 are built: the waiting room is the [finished room](#step-3-the-finished-room), with the finished rulers in it.** Cody has not tried it yet. Step 4 comes in step 6 of the [GUI design](2026-12-24-phone-first-gui-design.md). It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
 
 **Cody's words:** a small medieval 3D room as my Roblox character, with the other players. (Changed the same day: everyone is their [ruler](2026-12-24-ruler-character.md), never a Roblox avatar.) A big war table map on the wall shows the game's map and all its territories. When the match ends, everyone goes back to that room, and the whole match replays on the war table.
 
@@ -160,7 +160,10 @@ What was tested is in [the log](../../log/2026-12.md).
 
 ![The finished room, in Blender](images/2026-12-24-war-room-finished.jpg)
 
-Blender pictures. In the game light and shadows will be plainer.
+That is the Blender picture. **In the game,** with 15 stand-ins and made-up names:
+
+![In the game, on a computer](images/2026-12-24-war-room-in-game.jpg)
+![In the game, on the smallest phone at the largest text](images/2026-12-24-war-room-in-game-phone.jpg)
 
 - Stone walls, a beamed ceiling, a wall map with a gold edge, two boards, a table with maps and pieces, banners, torches, windows, benches, barrels and a carpet.
 - **The wall map and boards are drawn by the game**, so they work for any map. The banners can take a colour.
@@ -171,8 +174,9 @@ Blender pictures. In the game light and shadows will be plainer.
 
 - **The boards: fixed.** The words now shrink to fit, then go into two columns. A full room of 16 and 16 realms fit. Past 20 lines the last one says how many more. Tried up to 60 lines.
 - **The spot near the ceiling: fixed.** The slanted brace on each post was inside out, so you could see through it from one side.
-- **The upload: not done yet.** Studio may only send files Cody has shared with it, and this one isn't shared. The yes is still unused.
-- **The game is ready for the pieces.** Tried with coloured stand-in blocks. Until the real ones are in, the room stays as plain blocks.
+- **Uploaded once,** asset 115732033929672, approved by Roblox. That yes is now used; a new version needs a new one.
+- **In the game.** If the pieces are ever missing, the room falls back to plain blocks.
+- The bar across the top hides the top of the boards until GUI step 6 takes it away. Walking up to a board shows all of it.
 
 ## Not in this design
 

@@ -122,6 +122,7 @@ local function shouldReplaceAddon(existing: ModuleScript, sourceName: string): b
 			or not moduleSourceContains(existing, "flatmap")
 			or not moduleSourceContains(existing, "fillmap")
 			or not moduleSourceContains(existing, "smallmap")
+			or not moduleSourceContains(existing, "newscreens")
 	end
 	if sourceName == "AdminKohlThemeClient" then
 		return not moduleSourceContains(existing, "_strategyHiddenDashboardTabs")
@@ -155,7 +156,8 @@ local function placeNamedAddon(sourceName: string, tag: boolean): ModuleScript?
 	for _, addons in folders do
 		local existing = addons:FindFirstChild(sourceName)
 		-- New project addon must reach each supported copied client/server container.
-		if not existing and (sourceName == "CurrentServerKohlClient" or sourceName == "ModerationKohlAddon") then
+		-- Kohl may have made its client copy already, so the first folder alone is not enough.
+		if not existing then
 			existing = source:Clone()
 			existing.Parent = addons
 		end

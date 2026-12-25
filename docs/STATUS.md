@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-24, after the crown on the badge, GUI step 1, and the finished war room made ready.
+Rewritten at the end of every task. Last rewritten 2026-12-25, after the finished war room, GUI steps 2 and 3, and the staff windows on a phone.
 
 ## Where the game is
 
@@ -10,7 +10,7 @@ A playable match from start to finish on one map (Vale, 32 provinces, 3 islands)
 
 New on 2026-12-24, on GitHub and in Studio, tested by the agent and **not yet tested by Cody** (he will test in bulk with friends):
 
-- **The waiting room is a 3D room** (war room step 2), in plain blocks, with the finished rulers. Your Roblox avatar never shows. Kings and Emperors wear a crown.
+- **The waiting room is a 3D room** with the finished stone room and the finished rulers. Your Roblox avatar never shows. Kings and Emperors wear a crown.
 - **The player limit follows the map:** 1 for every 2 provinces, at most 16.
 - **The map picked in the settings is the one played.** Only the Vale can be picked until a second map is drawn. [What a new map needs](ARCHITECTURE.md#a-new-map).
 - **Weak phones show all the land,** through a small copy of the map when zoomed out.
@@ -18,11 +18,11 @@ New on 2026-12-24, on GitHub and in Studio, tested by the agent and **not yet te
 
 **The ruler character** is approved, uploaded once, and in the game: [pictures](superpowers/specs/2026-12-24-ruler-character.md).
 
-**The crown:** Kings and Emperors wear one on their round badge on the map.
+**The crown:** Kings and Emperors wear one on their round badge on the map. "Looks good."
 
-**GUI step 1** is built as a [sample](superpowers/specs/2026-12-24-phone-first-gui-design.md#step-1-the-look-and-the-places): the new look and places, with Cody's three fixes. Today's screens are unchanged.
+**GUI steps 2 and 3** are [real screens in a real match](superpowers/specs/2026-12-24-phone-first-gui-design.md#steps-2-and-3-the-real-screens): top line, Find me, Menu, small map, news line and answer now. **Everyone still gets the old screens.** Switch with `;newscreens` in a match. Step 1 is accepted from pictures.
 
-**The finished war room** is approved and both fixes are done. **It is not uploaded:** the file must first be shared with Studio.
+**Staff** have an Admin button in the Menu and the waiting room. The rest of the staff tools on a phone is [designed](superpowers/specs/2026-12-24-phone-first-gui-design.md#staff-tools-on-a-phone) and built in step 7.
 
 **Studio:** the open window is the real game again, not the recovered copy. The work above is not saved to Roblox until Cody presses Ctrl+S. [Heavy-test rules since the crash](TESTING.md#heavy-tests).
 
@@ -35,9 +35,9 @@ New on 2026-12-24, on GitHub and in Studio, tested by the agent and **not yet te
 ## Waiting on Cody
 
 0. **Three things now:**
-   - **Share one file with Studio,** so the finished room can be uploaded: the MCP button at the bottom right of Studio, MCP Permissions, Local file access, add `WarRoomKit.glb` from the `Oathbound-3D\exports` folder in Documents. That one file, not the folder.
-   - **Look at [GUI step 1](superpowers/specs/2026-12-24-phone-first-gui-design.md#step-1-the-look-and-the-places)** and say yes or what to change. Step 2 waits for it.
-   - **Press Ctrl+S** in Studio.
+   - **Press Ctrl+S** in Studio. The finished room and the new screens are not saved to Roblox until then.
+   - **Look at [GUI steps 2 and 3](superpowers/specs/2026-12-24-phone-first-gui-design.md#steps-2-and-3-the-real-screens)** and say yes or what to change. Step 4 waits for it.
+   - **Choose what to do about the small x** that takes a staff rank away on one tap: [three choices](superpowers/specs/2026-12-24-phone-first-gui-design.md#staff-tools-on-a-phone).
    **To look at in Studio:** the ruler and the waiting room (RULER-01, ROOM-01): press Play.
    **In his bulk test:** the corner map (CORNER-01), the weak-phone map (MAP-LOW-01) and many armies close together (ARMY-03), the last two on a real phone after publishing.
 1. **What you tested.** On 2026-12-24 Cody said he has saved, published and "tested lots of things, so it's all good to go". He did not name the tests, so the checks below stay open until he says which ones passed.
@@ -59,11 +59,10 @@ What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.m
 
 All of it is the roadmap's "Now".
 
-1. The finished war room: upload once the file is shared, put it in the game, show pictures.
-2. The GUI, step by step, each shown to Cody. Next is step 2: top line, Find me, Menu, small map.
-3. The win screen and the replay, in GUI step 6.
-4. Fog of war: the edge test, together with faster ship routes and repainting a province.
-5. Cody names what he tested on the published game. Then beta testers.
+1. The GUI, step by step, each shown to Cody. Next, once he accepts steps 2 and 3, is step 4: the province menu, sending an army, marching armies.
+2. The win screen and the replay, in GUI step 6.
+3. Fog of war: the edge test, together with faster ship routes and repainting a province.
+4. Cody names what he tested on the published game. Then beta testers.
 
 **Reminder:** when marching armies, capture and succession, and the win screen are all finished, remind Cody about the [walk-around lobby idea](superpowers/specs/2026-12-24-walk-around-lobby-brief.md).
 
@@ -75,7 +74,9 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 
 - On a phone, "+700 in battle" runs off the end of the top bar at normal text size, and "+100 away" at the largest. "+40/min" also runs into "Prestige".
 - The weak-phone map has small steps along the shore, and thin dark lines between ground pieces close up. It has not been on a real phone.
-- The war room is plain blocks until the upload. A name can cover part of the wall map when someone stands in front of it.
+- **On a phone, the reason box of Report a player sits under the keyboard,** and staff buttons are small. Fixed in GUI step 7.
+- New screens: on the smallest phone at the largest text the battle window's troop choices need scrolling (same on the old screens). Fixed in GUI step 4.
+- In the war room the bar hides the top of the boards from afar. A name can cover part of the wall map when someone stands in front of it.
 - Sixteen finished rulers have not been measured on a real phone.
 - Big maps load too slowly today: about 42 seconds for 96 provinces, mostly ship routes.
 - Close up at high graphics, the grass hides the soldiers' legs.

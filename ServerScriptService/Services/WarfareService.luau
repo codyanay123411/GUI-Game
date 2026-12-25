@@ -203,9 +203,10 @@ local function isGreaterRealmAdjacent(attackerRootId: string, targetTerritoryId:
 	return WarfareAdjacency.IsTargetAdjacentToOwned(mapDef.territories, targetTerritoryId, owned)
 end
 
-local function noticePlayer(player: Player, message: string)
+-- `kind` "Waiting": about something that is waiting for this player's answer, so a screen that shows it can skip the words.
+local function noticePlayer(player: Player, message: string, kind: string?)
 	print("[Warfare] notice ->", player.Name, message)
-	MatchState.Send(serverPush, player, "Notice", message)
+	MatchState.Send(serverPush, player, kind or "Notice", message)
 end
 
 local function placeName(territoryId: string): string
@@ -215,13 +216,13 @@ local function placeName(territoryId: string): string
 	return territoryId
 end
 
-local function noticeRulerId(rulerId: string, message: string)
+local function noticeRulerId(rulerId: string, message: string, kind: string?)
 	local ruler = findRuler(rulerId)
 	local userId = ruler and tonumber(ruler.userId)
 	if typeof(userId) == "number" and userId ~= 0 then
 		local player = Players:GetPlayerByUserId(userId)
 		if player then
-			noticePlayer(player, message)
+			noticePlayer(player, message, kind)
 		end
 	end
 end
@@ -477,7 +478,7 @@ local function createWar(attackerRootId: string, targetTerritoryId: string, betr
 	for _, id in { defenderRoot, holderOf(targetTerritoryId, defenderRoot) } do
 		local here = Travel.IsPresent(id, targetTerritoryId)
 		noticeRulerId(id, if travel then "Enemy ships are heading for " .. place .. "! " .. (if here then "Stay to lead the defense." else "Ride there to lead the defense.")
-			else place .. " is under attack! " .. (if here then "Choose your troops." else "Ride there to lead the defense."))
+			else place .. " is under attack! " .. (if here then "Choose your troops." else "Ride there to lead the defense."), "Waiting")
 	end
 	-- Allies who can help hear of it only if they are there, or can still arrive in time.
 	local endsAt = (if travel then travel.arrivesAt else workspace:GetServerTimeNow()) + MilitaryConfig.CommitWindowSeconds
