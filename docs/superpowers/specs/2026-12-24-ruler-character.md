@@ -23,7 +23,11 @@ It is the rider from the map: the helm with the nose guard, mail, a tunic and cl
 
 ## The crown on the map's rider
 
-Not done; this is what it would take.
+**Cody, 2026-12-24:** "Only on the round badge above the rider, for Kings and Emperors. Not on the rider himself, it's too tiny to notice. No new model and no upload." Built the same day, drawn from plain shapes:
+
+![The crown on the badge](images/2026-12-24-crown-badge.jpg)
+
+What the rider itself would have taken, kept as the record:
 
 - The rider on the map is one piece, helm included. A crowned one needs a second rider piece, made in Blender from the same rider, and **one more upload with its own yes**.
 - A small change in the code: swap the piece when a ruler becomes, or stops being, King or Emperor. Speed stays about the same.

@@ -4,10 +4,15 @@
 -- room, puts people in, lets them walk and takes them out, so the war room, a lobby or a dungeon can all use it.
 local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ModelTurn = require(ReplicatedStorage.Shared.Util.MapLandShape).ModelTurn
 local Players = game:GetService("Players")
 local Service = {}
 
 export type Block = { name: string, size: Vector3, at: Vector3, color: Color3, material: Enum.Material?, light: number?, unseen: boolean? }
+-- A finished piece from ReplicatedStorage.RoomKit, by name. `turn` is about its own foot, in radians. Only cloth takes a color.
+-- `solid` ones stop people and the camera; the camera looks straight through unseen blocks.
+export type Piece = { piece: string, at: Vector3, turn: number?, color: Color3?, solid: boolean? }
 export type Room = { model: Model, door: CFrame, inside: { [Player]: Body } }
 type Body = { jumpPower: number, jumpHeight: number, walkSpeed: number }
 
@@ -57,8 +62,26 @@ local function freeColor(room: Room): number
 	return number
 end
 
--- `door` is where people arrive, facing into the room. Blocks are placed from `at`.
-function Service.Build(name: string, at: CFrame, door: CFrame, blocks: { Block }): Room
+-- True when every one of these pieces is there; otherwise a room is built from plain blocks.
+function Service.HasPieces(pieces: { Piece }): boolean
+	local kit = ReplicatedStorage:FindFirstChild("RoomKit")
+	if not kit then return false end
+	for _, item in pieces do if not kit:FindFirstChild(item.piece) then return false end end
+	return true
+end
+local function place(model: Model, at: CFrame, item: Piece)
+	local part = (ReplicatedStorage:FindFirstChild("RoomKit") :: Instance):FindFirstChild(item.piece):Clone() :: BasePart
+	-- Each mesh is centered on itself; Middle says where that is from the piece's foot.
+	local middle = part:GetAttribute("Middle")
+	part.CFrame = at * CFrame.new(item.at) * CFrame.Angles(0, item.turn or 0, 0) * CFrame.new(if typeof(middle) == "Vector3" then middle else Vector3.zero) * ModelTurn
+	local solid = item.solid == true
+	part.Anchored = true; part.CanCollide = solid; part.CanQuery = solid; part.CanTouch = false; part.CastShadow = false
+	if item.color then part.Color = item.color end
+	part.Parent = model
+end
+
+-- `door` is where people arrive, facing into the room. Blocks and pieces are placed from `at`.
+function Service.Build(name: string, at: CFrame, door: CFrame, blocks: { Block }, pieces: { Piece }?): Room
 	people()
 	local model = Instance.new("Model")
 	model.Name = name
@@ -77,6 +100,7 @@ function Service.Build(name: string, at: CFrame, door: CFrame, blocks: { Block }
 		end
 		part.Parent = model
 	end
+	for _, item in pieces or {} do place(model, at, item) end
 	model.Parent = workspace
 	return { model = model, door = at * door, inside = {} }
 end

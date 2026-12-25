@@ -1,6 +1,6 @@
 # Status
 
-Rewritten at the end of every task. Last rewritten 2026-12-24, after the ruler went into the game, a Studio crash, and the GUI and bigger-maps proposals.
+Rewritten at the end of every task. Last rewritten 2026-12-24, after the crown on the badge, GUI step 1, and the finished war room made ready.
 
 ## Where the game is
 
@@ -18,9 +18,13 @@ New on 2026-12-24, on GitHub and in Studio, tested by the agent and **not yet te
 
 **The ruler character** is approved, uploaded once, and in the game: [pictures](superpowers/specs/2026-12-24-ruler-character.md).
 
-**Studio crashed on 2026-12-24** and reopened a recovered copy. Nothing was missing. [What happened](log/2026-12.md), [rules since](TESTING.md#heavy-tests).
+**The crown:** Kings and Emperors wear one on their round badge on the map.
 
-**Not yet saved to Roblox when this was written.** The recovered window is a file on Cody's PC, so Ctrl+S alone does not reach Roblox. Once: File, Save to Roblox As, choose the existing Oathbound Realms. After that, Ctrl+S works as before.
+**GUI step 1** is built as a [sample](superpowers/specs/2026-12-24-phone-first-gui-design.md#step-1-the-look-and-the-places): the new look and places, with Cody's three fixes. Today's screens are unchanged.
+
+**The finished war room** is approved and both fixes are done. **It is not uploaded:** the file must first be shared with Studio.
+
+**Studio:** the open window is the real game again, not the recovered copy. The work above is not saved to Roblox until Cody presses Ctrl+S. [Heavy-test rules since the crash](TESTING.md#heavy-tests).
 
 **To get the old waiting screen back:** set the attribute `WarRoom` to false on Workspace.
 
@@ -30,11 +34,10 @@ New on 2026-12-24, on GitHub and in Studio, tested by the agent and **not yet te
 
 ## Waiting on Cody
 
-0. **Save the recovered copy to Roblox** (above), then answer four things:
-   - **The GUI design**: [phones first](superpowers/specs/2026-12-24-phone-first-gui-design.md), with four rules it clashes with. War room step 4 and the win screen wait for it.
-   - **The bigger-maps plan**: [100 provinces](superpowers/specs/2026-12-24-bigger-maps-plan.md). Fog waits for it.
-   - **The finished war room**: [pictures](superpowers/specs/2026-12-24-war-room-design.md#step-3-the-finished-room). Its upload needs its own yes.
-   - **The crown on the map's rider**: [what it takes](superpowers/specs/2026-12-24-ruler-character.md#the-crown-on-the-maps-rider).
+0. **Three things now:**
+   - **Share one file with Studio,** so the finished room can be uploaded: the MCP button at the bottom right of Studio, MCP Permissions, Local file access, add `WarRoomKit.glb` from the `Oathbound-3D\exports` folder in Documents. That one file, not the folder.
+   - **Look at [GUI step 1](superpowers/specs/2026-12-24-phone-first-gui-design.md#step-1-the-look-and-the-places)** and say yes or what to change. Step 2 waits for it.
+   - **Press Ctrl+S** in Studio.
    **To look at in Studio:** the ruler and the waiting room (RULER-01, ROOM-01): press Play.
    **In his bulk test:** the corner map (CORNER-01), the weak-phone map (MAP-LOW-01) and many armies close together (ARMY-03), the last two on a real phone after publishing.
 1. **What you tested.** On 2026-12-24 Cody said he has saved, published and "tested lots of things, so it's all good to go". He did not name the tests, so the checks below stay open until he says which ones passed.
@@ -56,10 +59,10 @@ What Cody has accepted, tried, or not yet seen: [log/ACCEPTED.md](log/ACCEPTED.m
 
 All of it is the roadmap's "Now".
 
-1. Cody answers the four things above.
-2. The finished war room goes in, after his yes to the upload.
-3. The GUI, step by step, if approved. Then war room step 4 and the win screen in that design.
-4. Fog of war, approved: the edge test first, after the bigger-maps plan is answered.
+1. The finished war room: upload once the file is shared, put it in the game, show pictures.
+2. The GUI, step by step, each shown to Cody. Next is step 2: top line, Find me, Menu, small map.
+3. The win screen and the replay, in GUI step 6.
+4. Fog of war: the edge test, together with faster ship routes and repainting a province.
 5. Cody names what he tested on the published game. Then beta testers.
 
 **Reminder:** when marching armies, capture and succession, and the win screen are all finished, remind Cody about the [walk-around lobby idea](superpowers/specs/2026-12-24-walk-around-lobby-brief.md).
@@ -72,7 +75,7 @@ New AI features are paused. Visiting provinces, hosted events, day and night, an
 
 - On a phone, "+700 in battle" runs off the end of the top bar at normal text size, and "+100 away" at the largest. "+40/min" also runs into "Prestige".
 - The weak-phone map has small steps along the shore, and thin dark lines between ground pieces close up. It has not been on a real phone.
-- The war room is plain blocks. A name can cover part of the wall map when someone stands in front of it.
+- The war room is plain blocks until the upload. A name can cover part of the wall map when someone stands in front of it.
 - Sixteen finished rulers have not been measured on a real phone.
 - Big maps load too slowly today: about 42 seconds for 96 provinces, mostly ship routes.
 - Close up at high graphics, the grass hides the soldiers' legs.

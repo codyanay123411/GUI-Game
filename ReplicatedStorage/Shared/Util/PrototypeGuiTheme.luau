@@ -56,6 +56,7 @@ PrototypeGuiTheme.Colors = {
 	panel = Color3.fromRGB(19, 28, 37),
 	well = Color3.fromRGB(25, 36, 47),
 	row = Color3.fromRGB(33, 47, 59),
+	slate = Color3.fromRGB(43, 58, 72),
 	stroke = Color3.fromRGB(66, 77, 86),
 	mapStage = Color3.fromRGB(15, 24, 32),
 	overlay = Color3.fromRGB(26, 22, 14),
@@ -73,6 +74,10 @@ PrototypeGuiTheme.Colors = {
 	disabledText = Color3.fromRGB(140, 144, 150),
 	scrollBar = Color3.fromRGB(72, 78, 92),
 	toastError = Color3.fromRGB(36, 18, 18),
+	attackText = Color3.fromRGB(255, 150, 138),
+	attackEdge = Color3.fromRGB(205, 72, 72),
+	prestige = Color3.fromRGB(184, 160, 236),
+	troops = Color3.fromRGB(150, 190, 226),
 }
 
 local C = PrototypeGuiTheme.Colors

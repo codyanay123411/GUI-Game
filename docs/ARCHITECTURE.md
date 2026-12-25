@@ -39,6 +39,8 @@ Git holds the Luau sources and the docs. The place file holds the rest:
 | `ReplicatedStorage.MapRiders` | 14 MeshParts, asset 114157989438918 ("Map Rider Kit") |
 | `ReplicatedStorage.MapArmies` | 17 MeshParts, asset 99005386191024 ("Map Army Kit") |
 | `ReplicatedStorage.MapSettlements` | 37 MeshParts, asset 122233322223169 ("Map Settlement Kit") |
+| `ReplicatedStorage.RulerLooks` | The ruler on foot, asset 73840965942744 |
+| `ReplicatedStorage.RoomKit` | **Not there yet.** The war room's 17 finished pieces; each needs an attribute `Middle`, where its center is from its foot |
 | The nine original remote pairs | See [Remotes](#remotes-and-message-flow) |
 | Place settings | TextChatService setup (default channels off), voice, `Config.AutoUpdate=false` on Kohl's Admin, the test attribute `StudioLobby` |
 | Installed Kohl's Admin | Vendor MainModule (0.17.0) and its `Config` |
@@ -198,6 +200,10 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `DeviceController` | Layout choice (Phone, Tablet, Computer) and its card; `IsPhone`, `UsesTouch`, `Bar`, `Drawer`, `KeyboardTop` |
 | `StrategyPresentationController` | Responsive layout, navigation, which drawer is open (`OpenSystem`), top bar, hold-Tab overview |
 | `GameSettingsController` | Applies font, density, opacity and sound settings to all game GUI |
+| `ScreenPlaces` | New GUI: the fixed place of everything on screen, from its size |
+| `ScreenLook` | New GUI: the one set of buttons, panels, cards and icons |
+| `ScreenCheck` | New GUI: finds anything covered, cut off, off the screen or too small to press |
+| `ScreenSample` | New GUI, step 1: made-up examples, Studio only, with the Workspace attribute `NewScreens`. Goes away when the real screens use the new places |
 | `PanelWidgets` | Shared rows for panels: sections, lines, progress bars, choices |
 | `TerritoryMapController` | The map window, names, map input and input blocking. The one way in to the map: `Select`, `Focus`, `Project`, `ProjectMapPoint`, `SelectionChanged`, `Follow` |
 | `MapViewLand` | The 3D view: builds land and wires camera, marks, riders, settlements, sky |
@@ -211,6 +217,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapSheet` | A whole map drawn flat in one picture, any shape: the corner map, the war room's wall, and that map filling the screen |
 | `RoomView` | The inside of any room: fade, camera, light, thumbstick |
 | `RoomFigures` | A ruler for everyone in your room, with name and spoken words; places them over the unseen avatars |
+| `RoomBoard` | A board on a wall with a heading and lines, fitted to however many there are |
 | `RulerFigure` | One ruler on foot: joints, pieces, standing and walking. A look (skin) is a folder of pieces |
 | `WarRoomController` | The war room's bar, boards and wall. Its data and requests go through `WaitingRoomController` |
 | `MapLandCamera` | Move, turn, zoom, follow and pinch over the land |
@@ -222,7 +229,7 @@ Every module in `StarterPlayerScripts/Controllers`. All display server state and
 | `MapGeography` | Flat map only: decorative coast and water art |
 | `MapBattleEffects` | Flat map only: ships and battle fronts |
 | `MapBuildingMarkers` | Building icons when zoomed out or on the flat map. `TerritoryMapController` calls its redraw directly whenever the view moves, so names over icons are placed in the same frame |
-| `MapRulerCrests` | Every ruler's crest and trip time, the size of an army they lead, and each sent army's square badge; clicks pass through |
+| `MapRulerCrests` | Every ruler's crest and trip time, the size of an army they lead, a crown for Kings and Emperors, and each sent army's square badge; clicks pass through |
 | `ArmyStatus` | Your sent army in one line at the bottom of the map, with Call back |
 | `MapContextState` | Read-only mirrors of server snapshots for the map screens |
 | `MapContextController` | Province selection and its workflows: attack review, build, recruit, appoint, give or buy land |

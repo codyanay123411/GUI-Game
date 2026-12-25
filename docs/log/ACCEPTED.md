@@ -8,6 +8,8 @@ Acceptance covers the version that was tested. Later changes to the same system 
 
 | Feature | Date | What the record says | Record |
 | --- | --- | --- | --- |
+| The finished war room, its look (from Blender pictures, not in the game yet) | 2026-12-24 | "It looks great." With two fixes before the upload. | [Decisions](DECISIONS.md#2026-12-24--the-gui-approved-with-three-fixes-bigger-maps-the-finished-room-and-the-badge-crown) |
+| The phone-first GUI, the design only (no screen of it) | 2026-12-24 | "GUI: approved, with three fixes." Each built step still needs his acceptance. | [Decisions](DECISIONS.md#2026-12-24--the-gui-approved-with-three-fixes-bigger-maps-the-finished-room-and-the-badge-crown) |
 | The ruler character, its look (from Blender pictures, before it was in the game) | 2026-12-24 | "THE RULER: approved." How it looks and walks in the game stays open as RULER-01. | [Decisions](DECISIONS.md#2026-12-24--the-ruler-approved-the-player-limit-bigger-maps-and-one-gui-for-phones-first) |
 | Soldiers marching in columns, with the new size and no dark ground (Part 1 step 2) | 2026-12-24 | "ARMIES: approved. In my words: 'the armies are good, yeah.'" No scenario, player count or device named; ARMY-03 (a real phone) stays open. | [Decisions](DECISIONS.md#2026-12-24--armies-accepted-the-weak-phone-map-the-corner-map-and-two-proposals) |
 | Sent armies (marching armies, Part 1 step 1) | 2026-12-24 | "The features are fine", and "as an overall approval, yes, they're fine. It's approved." He wants the army screens and buttons to look better later. No scenario, player count or device named. | [Decisions](DECISIONS.md#2026-12-24--armies-approved-the-war-room-and-win-screen-approved) |

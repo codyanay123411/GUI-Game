@@ -8,6 +8,8 @@ Every check that has not passed yet. "Needs your test" means Cody. "Can't be tes
 | MAP-LOW-01 | The map on a real cheap phone, published: no land missing at any zoom, smooth, tapping picks the right land; `;smallmap off` and `on` | Built. Simulated Galaxy A06 at the lowest graphics, a middling phone and iPhone 13, alone | Needs your test |
 | CORNER-01 | The corner map: right place on computer and phone, pressing and dragging it, the outline, nothing hidden behind it | Studio alone, simulated phones | Needs your test |
 | ROOM-01 | The war room as the waiting room: the size and feel, walking, each button, names and words above heads, the host starting, coming back after Play again | Studio alone and with 2 and 3 Studio players; simulated small phone (layout only) | Needs your test |
+| GUI-01 | GUI step 1, the look and the places: do the sample screens feel right, on a small phone and a computer | Studio alone: 16 situations, simulated iPhone 7 and 13 Pro and a computer | Needs your test |
+| CROWN-01 | The crown on a King's or Emperor's badge | Studio alone: a King, with and without an army. An Emperor and AI rulers not seen | Needs your test |
 | ROOM-02 | The war room on a real phone with up to 16 people: smooth, thumbstick, readable | 15 stand-ins at this PC's speed | Needs your test (after publishing) |
 | LIMIT-01 | The player limit follows the map: more people waiting than a smaller map allows | Studio alone: the choices on the Vale and on a 22-province test map. More people than allowed: logic only | Can't be tested by players until there is a second real map |
 | ANYMAP-01 | The match uses the map picked in the settings | Studio alone, on a hidden test map and the Vale | Can't be tested by players until there is a second real map |

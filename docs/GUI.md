@@ -4,6 +4,10 @@ Rules for building and changing the game's interface. The code is the final word
 
 GUI instances (`HierarchyPrototypeGui` and its panels) live in Studio, not in Git. Controllers in `StarterPlayerScripts/Controllers` lay them out and fill them. Inspect the live interface before changing it.
 
+## The new GUI
+
+Being built from the [approved design](superpowers/specs/2026-12-24-phone-first-gui-design.md), one step at a time. Until a step is accepted, the rest of this page describes the live screens. New screens take their place from `ScreenPlaces`, their pieces from `ScreenLook`, and must pass `ScreenCheck` on the smallest phone at the largest text. Its extra colours are `slate` (buttons on panels), `attackText`, `attackEdge`, `prestige` and `troops`.
+
 ## The look
 
 Slate panels, warm text, gold actions, red for destructive actions, thin borders, small corners. One visual language everywhere; no second GUI framework and no copied colour values.

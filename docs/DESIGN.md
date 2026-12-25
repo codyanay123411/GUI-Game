@@ -820,7 +820,7 @@ The map is real 3D land seen from a tilted camera. It changes the look and the c
 **Riders and ships**
 
 - Every ruler is a medieval rider in their map color, not their Roblox avatar. AI lords are slightly smaller, without a cloak.
-- Riders gallop along the tracks and stand side by side in a province, with their crest and the seconds left on a trip above them.
+- Riders gallop along the tracks and stand side by side in a province, with their crest and the seconds left on a trip above them. A King's or an Emperor's crest wears a small crown. [Ruling](log/DECISIONS.md#2026-12-24--the-gui-approved-with-three-fixes-bigger-maps-the-finished-room-and-the-badge-crown).
 - Every sea trip shows a ship in the ruler's color.
 - In battle the attacker and a present defender face each other.
 - Riders can't be met or chased in the open.

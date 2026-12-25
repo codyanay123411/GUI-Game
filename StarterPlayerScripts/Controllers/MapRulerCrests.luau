@@ -8,6 +8,8 @@ local UserInputService = game:GetService("UserInputService")
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local TravelConfig = require(ReplicatedStorage.Shared.Config.TravelConfig)
 local TravelPath = require(ReplicatedStorage.Shared.Util.TravelPath)
+local RankRules = require(ReplicatedStorage.Shared.Util.PoliticalRankRules)
+local Look = require(script.Parent.ScreenLook)
 local State = require(script.Parent.MapContextState)
 local Crests = {}
 
@@ -15,6 +17,20 @@ local REFRESH_SECONDS = 0.5
 local STEP = "CampaignMapCrests"
 -- How big a sent army is, as far as anyone else may know.
 local SIZE_MARKS, SIZE_NAMES = { "I", "II", "III", "IV" }, { "small", "medium", "large", "huge" }
+
+-- A small gold crown worn by a badge: a band and three points, drawn from plain frames so it stays sharp at any size.
+local CROWN_GOLD, CROWN_EDGE = Color3.fromRGB(255, 206, 84), Color3.fromRGB(58, 38, 10)
+-- The crown's height for a badge of `size`, without the part that sits over the badge.
+local function crownHeight(size: number): number return math.round(size * 0.42) end
+local function crown(badge: TextLabel): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = "Crown"; holder.Active = false; holder.BackgroundTransparency = 1; holder.Visible = false
+	holder.AnchorPoint = Vector2.new(0.5, 1); holder.Position = UDim2.fromScale(0.5, 0.14)
+	-- The dark copy behind gives the gold an edge against any land.
+	Look.Crown(holder, CROWN_GOLD, CROWN_EDGE)
+	holder.Parent = badge
+	return holder
+end
 
 local function sizeName(size: number): string
 	local from, to = TravelConfig.ArmySizes[size - 1], TravelConfig.ArmySizes[size]
@@ -59,6 +75,7 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 		badge.Parent = layer
 		-- The size of an army its ruler is leading, like a sent army's own badge, above the crest.
 		local mark: TextLabel? = nil
+		local worn = if army then nil else crown(badge)
 		if not army then
 			local made = Instance.new("TextLabel")
 			made.Name = "ArmySize"; made.Active = false; made.BorderSizePixel = 0; made.Visible = false
@@ -71,7 +88,7 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 			made.Parent = badge
 			mark = made
 		end
-		views[id] = { badge = badge, stroke = stroke, name = "", mark = mark }
+		views[id] = { badge = badge, stroke = stroke, name = "", mark = mark, crown = worn }
 		return views[id]
 	end
 
@@ -105,12 +122,21 @@ function Crests.Start(stage: Frame, gui: ScreenGui, project: (number, number) ->
 			badge.Size = UDim2.fromOffset(size, size)
 			badge.BackgroundColor3 = colorOf(row.rulerId)
 			badge.ZIndex = if mine then 4 else 3
+			-- Kings and Emperors, so everyone who sees the ruler sees their rank.
+			local crowned = view.crown ~= nil and (tonumber(ruler.titleRank) or 0) >= RankRules.King
+			if view.crown then
+				view.crown.Visible = crowned
+				view.crown.Size = UDim2.fromOffset(math.round(size * 0.86), crownHeight(size) + math.round(size * 0.14))
+				for _, piece in view.crown:GetChildren() do piece.ZIndex = badge.ZIndex end
+			end
 			if view.mark then
 				view.mark.Visible = row.leads ~= nil
 				if row.leads then
 					local side = math.round(size * 0.8)
 					view.mark.Text = SIZE_MARKS[row.leads]; view.mark.TextSize = math.round(side * 0.65)
 					view.mark.Size = UDim2.fromOffset(side, side)
+					-- Above the crown, when there is one.
+					view.mark.Position = UDim2.new(0.5, 0, 0, if crowned then -crownHeight(size) - 2 else -2)
 					view.mark.BackgroundColor3 = badge.BackgroundColor3; view.mark.ZIndex = badge.ZIndex
 				end
 			end

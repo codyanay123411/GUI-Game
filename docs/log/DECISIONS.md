@@ -1,5 +1,22 @@
 # Decisions
 
+## 2026-12-24 — The GUI approved with three fixes, bigger maps, the finished room and the badge crown
+
+The Director, after reviewing commits b2bb04b and a8410c0.
+
+- **GUI: "approved, with three fixes."** [Design](../superpowers/specs/2026-12-24-phone-first-gui-design.md#the-three-fixes).
+  - "A Menu button and a Chat button should always be there" while walking. "Invite, Settings and Lobby must be reachable from that Menu without switching to Map."
+  - "If I'm attacked with a menu or page open, I must still see it and be able to answer it."
+  - "If it's in 'answer now', don't repeat it in the news line."
+  - Yes to: the small map top left everywhere, the war room's six-button bar going away (with the first fix), the province menu at the bottom middle, the menu behind a button on computers too.
+  - "This is not a yes to visiting provinces, the dungeon or capture."
+  - "Build it in your steps and show me each one, on the smallest phone at the largest text first, then on a computer. Keep the old screens until I accept each step."
+- **Bigger maps:** "Yes to steps 1 and 2 of your plan [...] done together with the fog edge test. Leave steps 3 to 5 until I want a big map. The Vale must look and play the same, just load faster."
+- **Finished war room:** "It looks great." Fix the cut-off line on the boards and the spot near the ceiling; the boards must fit a full room and many realms. "Once both are fixed, yes to uploading WarRoomKit.glb, once. That yes is for this one file only." **Not used yet.**
+- **Crown on the map:** "Only on the round badge above the rider, for Kings and Emperors. [...] No new model and no upload."
+- **Order:** "Finished war room (and the crown on the badge), then the GUI, then the win screen, then fog." The win screen goes in GUI step 6.
+- "Nothing here is a yes to publish, or to upload anything except that one file."
+
 ## 2026-12-24 — The ruler approved, the player limit, bigger maps, and one GUI for phones first
 
 The Director, after reviewing commit 7265c9f: "it's good."

@@ -1,8 +1,8 @@
 # One GUI for the whole game, phones first
 
-Status: **a proposal, waiting for Cody. Nothing is built.** It replaces the [earlier frame](2026-12-24-gui-overhaul-proposal.md) and keeps its news line and "answer now" spot.
+Status: **approved by Cody on 2026-12-24 with [three fixes](#the-three-fixes), now part of this design. [Step 1](#step-1-the-look-and-the-places) is built as a sample and waits for his look. The old screens are unchanged.** It replaces the [earlier frame](2026-12-24-gui-overhaul-proposal.md) and keeps its news line and "answer now" spot.
 
-The pictures are drawings over real pictures of the game and of Blender models. Names and numbers are made up. The Capital, the dungeon and fog don't exist in the game yet.
+Unless a section says otherwise, the pictures are drawings over real pictures of the game and of Blender models. Names and numbers are made up. The Capital, the dungeon and fog don't exist in the game yet.
 
 ## The idea
 
@@ -15,16 +15,35 @@ The pictures are drawings over real pictures of the game and of Blender models. 
 | Top line | Land, time, gold, Prestige, troops |
 | News line, under it | One short line, only while there is news |
 | Top left | The **Map / Walk** switch, and the small map under it |
-| Top right | Find me and Menu. Under them, **answer now**: attacks, offers, votes, calls for help |
+| Top right | Find me and Menu; while walking, Chat and Menu. Under them, **answer now**: attacks, offers, votes, calls for help |
 | Bottom middle, **here** | What you picked on the map, or the one thing you stand beside |
 | Bottom corners | Nothing. Your thumbs go there |
 
 Anything you read for longer, such as Messages, Players, Titles, Economy and settings, is a **page** you open and close from the Menu.
 
+## The three fixes
+
+Asked for by Cody when he approved the design. How each works is the agent's call. Where an older drawing below shows something else, this section is right.
+
+**a) Menu and Chat while walking.** Both are always at the top right.
+
+- **Menu** holds Invite, Settings, Lobby, Players, Report and Device. No need to switch to Map.
+- **Chat** sits where Find me is on the map. It opens one typing line with the last two messages under it. The boards stay in view; part of the wall map is covered while it is open.
+- It works the same in every place you walk in.
+
+**b) An attack always shows.**
+
+- **On a phone,** with a menu or page open, the attack folds into one line at the top, with its time and **Choose troops**. The menu or page starts under it.
+- **On a computer** a page stops before that spot, and the menu opens under the cards.
+- **Choose troops** puts the page aside. When you are done it comes back as you left it, typed words included.
+- Offers, votes and calls for help use the same line. On a phone the most urgent one shows.
+
+**c) Never twice.** What waits in "answer now" is not in the news line. If it runs out unanswered, the result is news.
+
 ## Two modes
 
 - **Map** and **Walk**. The gold half of the switch is the one you're in. One tap each way. Walk is dark when there is nowhere to walk.
-- **While walking** you see only the switch, the small map, answer now, and one button for what you're next to. News shows for a moment, then goes.
+- **While walking** you see only the switch, the small map, Chat, Menu, answer now, and one button for what you're next to. News shows for a moment, then goes.
 - **Tapping the small map** makes it full screen, with every map button. That is the same as pressing Map.
 - **The match keeps going.** An attack reaches you in the same corner wherever you are, and you can answer it without leaving.
 
@@ -62,7 +81,7 @@ Today's numbers are measured on pictures of the game, the new ones on the drawin
 ## The war room
 
 - The bar of six buttons is gone, so the whole wall map shows. The one button is **Start match**, or **Play again** afterwards. Beside a board it changes to that board's button, such as Settings.
-- Settings, Invite, Chat and Lobby are one tap away, in Map mode. New chat lines show on the news line and above heads, so chat covers no board.
+- Chat is on screen. Settings, Invite and Lobby are in the Menu beside it. New chat lines show on the news line and above heads, so chat covers no board.
 - The small map hides here, because the big one is on the wall.
 - On a phone the switch touches the top of the left board's frame. The camera or the board moves a little when this is built.
 - **Later, the replay** gets its buttons in the bottom middle when you stand at the map.
@@ -76,7 +95,7 @@ What's different: three background colours, gold, grey or no border, Decline red
 | Today | Goes to |
 | --- | --- |
 | Vassalage offer, alliance and pact offers, land offers, council votes, an ally needs help | **Answer now** |
-| "Under attack! Choose your troops" and other notices, the battle banner, waiting for land | **News line**; the attack itself is in answer now |
+| "Under attack! Choose your troops" and other notices, the battle banner, waiting for land | **News line**. An attack is only in answer now |
 | Province menu, army sending, a marching army | **Here** |
 | Players, Victory (until the win screen is built), Pick a ruler to serve, Pick your device, Inspect (staff), Report a player, a report's details | **A page** |
 | Sound check (testers) | **Here** |
@@ -107,7 +126,8 @@ Same places. Walking in the lobby later uses the same switch. Until then its lis
 - The province menu is no longer beside the province. Your eye moves to the bottom.
 - On a phone you see one thing to answer at a time. The next one shows as a line with its time left.
 - Income per minute leaves the phone's top line.
-- Settings, Invite, Chat and Lobby take one more tap in the war room.
+- Settings, Invite and Lobby take one more tap in the war room.
+- While Chat is open in the war room, it covers part of the wall map.
 - While walking you don't see gold, troops or the time.
 - The phone's small map is smaller than today's.
 - Sending an army still covers over a third of a phone, though everything fits without scrolling.
@@ -115,7 +135,7 @@ Same places. Walking in the lobby later uses the same switch. Until then its lis
 
 ## Where this clashes with your rules
 
-Each needs your word.
+**Answered by Cody on 2026-12-24: yes to the agent's pick in 1 to 4,** the second one with fix (a). "This is not a yes to visiting provinces, the dungeon or capture."
 
 1. **The corner map on a computer** is bottom right, your choice this week. Here it is top left everywhere. **Agent's pick:** top left, so it never moves.
 2. **"Every button is on screen" in the war room** is the rule today. Here four of them are one tap away. **Agent's pick:** one tap away.
@@ -126,6 +146,8 @@ Each needs your word.
 Hold Tab still shows Players.
 
 ## Build steps
+
+**The order (Cody, 2026-12-24):** the finished war room and the crown on the badge, this GUI, the win screen in step 6, then fog.
 
 Each is one thing, works on its own, and is shown to you first, on a small phone at the largest text and then a computer.
 
@@ -139,3 +161,22 @@ Each is one thing, works on its own, and is shown to you first, on a small phone
 8. **Keys and controller order.** Then a real phone, after publishing.
 
 The old screens stay until their step is accepted. Fog, visiting and the dungeon then use the same places without new ones.
+
+## Step 1: the look and the places
+
+Built on 2026-12-24. **Real pictures from the game, with made-up names and numbers.** The buttons work inside the sample but do nothing in the match.
+
+![The smallest phone at the largest text](images/2026-12-24-gui-step1-phone.jpg)
+![A computer](images/2026-12-24-gui-step1-computer.jpg)
+
+- **One set of pieces:** buttons, panels, the answer card, the top line, the switch and typing boxes.
+- **One place each,** worked out from the size of the screen.
+- **The cover check** looks for anything that covers something else, runs off the screen, cuts off words, covers Roblox's buttons or is too small to press. It found nothing in 16 situations on the smallest phone, a phone with a notch and a computer.
+
+**To try it:** in Studio, select Workspace and add an attribute `NewScreens`, a string. Set it to one of these, then press Play. Remove it to get today's screens back. The published game never shows it.
+
+`Quiet`, `News`, `Province`, `Offer`, `Attack`, `Troops`, `Menu`, `MenuAttack`, `Page`, `PageAttack`, `Walk`, `WalkChat`, `WalkAttack`, `WalkChatAttack`, `WalkMenu`, `WalkMenuAttack`. The walking ones look right in the war room; the rest after Start.
+
+**Measured, smallest phone at the largest text:** quiet map 15%, a province 30%, attacked with an offer, news and a province 46% (the drawing said 42%), walking 8%.
+
+**Not real yet:** the small map is an example, province names are hidden while the sample shows, and the keys shown on a computer do nothing until step 8.

@@ -1,0 +1,251 @@
+--!strict
+-- One set of buttons, panels and cards for every screen. Gold is something you can do now; slate is everything else.
+-- A red edge is an attack; a gold edge is an offer. Colors come from the theme; places come from ScreenPlaces.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
+local Places = require(script.Parent.ScreenPlaces)
+local C = Theme.Colors
+local Look = {}
+
+export type Choice = { text: string, gold: boolean?, off: boolean?, press: (() -> ())? }
+-- Something to answer. `time` is what is left, already in words.
+export type Ask = { attack: boolean?, title: string, detail: string?, time: string, choices: { Choice }, next: string?, nextTime: string? }
+export type Fact = { icon: string?, text: string, color: Color3? }
+
+local function scaled(value: number): number return math.ceil(value * Theme.Presentation.UIScale) end
+
+-- Fixed-size words that shrink a little before they are ever cut off.
+function Look.Text(parent: Instance, role: string, bold: boolean?): TextLabel
+	local label = Instance.new("TextLabel")
+	Theme.applyText(label, role)
+	if bold then label.Font = Enum.Font.GothamBold end
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.Parent = parent
+	return label
+end
+
+-- `edge`: "Attack", "Offer" or nothing.
+function Look.Panel(parent: Instance, name: string, edge: string?): Frame
+	local panel = Instance.new("Frame")
+	panel.Name = name
+	Theme.applyPanel(panel)
+	panel.BackgroundTransparency = 0.04
+	panel.Active = true
+	panel:SetAttribute("BlocksMapInput", true)
+	panel.Parent = parent
+	Look.Edge(panel, edge)
+	return panel
+end
+function Look.Edge(panel: GuiObject, edge: string?)
+	local stroke = panel:FindFirstChildOfClass("UIStroke")
+	if not stroke then return end
+	stroke.Color = if edge == "Attack" then C.attackEdge elseif edge == "Offer" then C.accentGold else C.stroke
+	stroke.Thickness = if edge then 2 else 1
+end
+
+function Look.Paint(button: TextButton, gold: boolean?, off: boolean?)
+	button.Active = not off
+	Theme.applyPrimaryButton(button, not off)
+	if gold or off then return end
+	-- Its own role: the theme's secondary color is too close to the panels these sit on.
+	button:SetAttribute("ThemeRole", "Slate")
+	button.BackgroundColor3, button.TextColor3 = C.slate, C.textPrimary
+end
+-- `key` is shown on a computer only, small and faded after the word.
+function Look.Button(parent: Instance, words: string, gold: boolean?, press: (() -> ())?, key: string?): TextButton
+	local button = Instance.new("TextButton")
+	button.Name = (words:gsub("%W", ""))
+	button.RichText = true
+	button.Text = if key then `{words}  <font size="{Theme.AppliedTextSize(11)}" transparency="0.35">{key}</font>` else words
+	button:SetAttribute("BlocksMapInput", true)
+	Look.Paint(button, gold)
+	button.Parent = parent
+	if press then button.Activated:Connect(press) end
+	return button
+end
+
+-- Where you type.
+function Look.Input(parent: Instance, name: string, hint: string): TextBox
+	local box = Instance.new("TextBox")
+	box.Name = name; box.PlaceholderText = hint; box.Text = ""; box.ClearTextOnFocus = false
+	box.TextXAlignment = Enum.TextXAlignment.Left; box.TextTruncate = Enum.TextTruncate.AtEnd
+	Theme.applyInput(box)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 9); pad.PaddingRight = UDim.new(0, 9); pad.Parent = box
+	box.Parent = parent
+	return box
+end
+
+-- Buttons side by side; onto more rows when a word would not fit. Returns how tall they are together.
+function Look.Row(buttons: { TextButton }, x: number, y: number, width: number, tall: number, most: number?): number
+	local gap = scaled(5)
+	local longest = 0
+	for _, button in buttons do longest = math.max(longest, Places.Measure(button.ContentText, 14, true) + 8) end
+	local across = math.min(#buttons, most or 99)
+	while across > 1 and (width - gap * (across - 1)) / across < longest do across -= 1 end
+	-- Four that need two rows look better as two and two.
+	if across < #buttons and #buttons == 4 then across = math.min(across, 2) end
+	if across == 0 then return 0 end
+	local each = (width - gap * (across - 1)) / across
+	for index, button in buttons do
+		local column, row = (index - 1) % across, (index - 1) // across
+		button.Position = UDim2.fromOffset(math.floor(x + column * (each + gap)), y + row * (tall + gap))
+		button.Size = UDim2.fromOffset(math.floor(each), tall)
+	end
+	local rows = math.ceil(#buttons / across)
+	return rows * tall + (rows - 1) * gap
+end
+
+-- A crown from plain frames, sharp at any size: a band and three points. Fills `parent`.
+function Look.Crown(parent: GuiObject, color: Color3, edge: Color3?)
+	for _, dark in { true, false } do
+		if dark and not edge then continue end
+		local grow = if dark then 2 else 0
+		local function piece(turn: number, x: number, y: number, wide: number, tall: number): Frame
+			local made = Instance.new("Frame")
+			made.Name = if dark then "Edge" else "Gold"; made.Active = false; made.BorderSizePixel = 0
+			made.BackgroundColor3 = if dark and edge then edge else color
+			made:SetAttribute("SemanticColor", true)
+			made.AnchorPoint = Vector2.new(0.5, 0.5); made.Position = UDim2.fromScale(x, y); made.Size = UDim2.new(wide, grow, tall, grow); made.Rotation = turn
+			made.Parent = parent
+			return made
+		end
+		piece(0, 0.5, 0.78, 0.92, 0.4)
+		for index, x in { 0.13, 0.5, 0.87 } do
+			local square = Instance.new("UIAspectRatioConstraint")
+			square.Parent = piece(45, x, if index == 2 then 0.36 else 0.48, 0.3, 0.3)
+		end
+	end
+end
+local function icon(parent: Instance, kind: string): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = "Icon"; holder.BackgroundTransparency = 1; holder.Parent = parent
+	if kind == "Prestige" then Look.Crown(holder, C.prestige); return holder end
+	local shape = Instance.new("Frame")
+	shape:SetAttribute("SemanticColor", true)
+	shape.BorderSizePixel = 0; shape.Size = UDim2.fromScale(1, 1); shape.BackgroundColor3 = if kind == "Gold" then C.accentGold else C.troops
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = if kind == "Gold" then UDim.new(0.5, 0) else UDim.new(0.2, 0)
+	corner.Parent = shape
+	if kind == "Troops" then
+		-- A shield: square shoulders, round foot.
+		corner.BottomLeftRadius = UDim.new(0.5, 0); corner.BottomRightRadius = UDim.new(0.5, 0)
+	end
+	shape.Parent = holder
+	return holder
+end
+
+-- The numbers along the top. Words get a little smaller when the screen is too narrow for them.
+function Look.Line(parent: Instance): (Frame, (facts: { Fact }, place: Rect) -> ())
+	local panel = Look.Panel(parent, "TopLine")
+	local made: { { label: TextLabel, icon: Frame? } } = {}
+	return panel, function(facts: { Fact }, place: Rect)
+		Places.Put(panel, place)
+		local mark, inner = scaled(14), place.Width - scaled(16)
+		local base, total = 14, 0
+		local widths: { number } = {}
+		while true do
+			total = 0
+			for index, fact in facts do
+				widths[index] = Places.Measure(fact.text, base, true) + 2 + (if fact.icon then mark + 4 else 0)
+				total += widths[index]
+			end
+			if base <= 9 or total + 8 * (#facts - 1) <= inner then break end
+			base -= 0.5
+		end
+		local between, x = math.max(2, (inner - total) / math.max(1, #facts - 1)), scaled(8)
+		for index, fact in facts do
+			local item = made[index]
+			if not item then
+				item = { label = Look.Text(panel, "Body", true), icon = if fact.icon then icon(panel, fact.icon) else nil }
+				made[index] = item
+			end
+			item.label.Text = fact.text; item.label.TextColor3 = fact.color or C.textPrimary; item.label.TextSize = base
+			local start = x
+			if item.icon then
+				local low = if fact.icon == "Prestige" then math.ceil(mark * 0.8) else mark
+				item.icon.Position = UDim2.new(0, math.floor(start), 0.5, -low // 2); item.icon.Size = UDim2.fromOffset(mark, low)
+				start += mark + 4
+			end
+			item.label.Position = UDim2.fromOffset(math.floor(start), 0); item.label.Size = UDim2.new(0, widths[index] - (start - x), 1, 0)
+			x += widths[index] + between
+		end
+	end
+end
+
+-- One card for everything that waits for an answer. `flat` is the one-line form shown above an open page on a phone.
+-- Returns how tall it is. Buttons are kept while the choices stay the same, so a refresh never swallows a press.
+function Look.Ask(parent: Instance): (Frame, (ask: Ask, place: Rect, tall: number, flat: boolean?) -> number)
+	local panel = Look.Panel(parent, "AnswerNow", "Offer")
+	local title, detail, time = Look.Text(panel, "Heading"), Look.Text(panel, "Body"), Look.Text(panel, "Heading")
+	local nextWords, nextTime = Look.Text(panel, "Body"), Look.Text(panel, "Body", true)
+	title.Name, detail.Name, time.Name, nextWords.Name, nextTime.Name = "Title", "Detail", "Time", "Next", "NextTime"
+	time.TextXAlignment = Enum.TextXAlignment.Right; nextTime.TextXAlignment = Enum.TextXAlignment.Right
+	nextTime.TextColor3 = C.accentGold
+	local rule = Instance.new("Frame")
+	rule.Name = "Rule"; rule.BorderSizePixel = 0; rule.BackgroundColor3 = C.stroke; rule.Parent = panel
+	local buttons: { TextButton } = {}
+	local presses: { (() -> ())? } = {}
+	return panel, function(ask: Ask, place: Rect, tall: number, flat: boolean?): number
+		Look.Edge(panel, if ask.attack then "Attack" else "Offer")
+		title.Text, detail.Text, time.Text = ask.title, ask.detail or "", ask.time
+		title.TextColor3 = if ask.attack then C.attackText else C.accentGold
+		for index = #buttons, #ask.choices + 1, -1 do buttons[index]:Destroy(); buttons[index] = nil end
+		for index, choice in ask.choices do
+			presses[index] = choice.press
+			if not buttons[index] then buttons[index] = Look.Button(panel, choice.text, choice.gold, function() local press = presses[index]; if press then press() end end) end
+			buttons[index].Text = choice.text
+			Look.Paint(buttons[index], choice.gold, choice.off)
+		end
+		local pad, row = scaled(9), scaled(20)
+		local timeWide = Places.Measure(ask.time, 16, true) + 2
+		detail.Visible = not flat and ask.detail ~= nil
+		local showNext = not flat and ask.next ~= nil
+		nextWords.Visible, nextTime.Visible, rule.Visible = showNext, showNext, showNext
+		if flat then
+			-- The words, the time, then the buttons, all on one line.
+			local wide = 0
+			for _, button in buttons do wide += Places.Measure(button.ContentText, 14, true) + scaled(22) end
+			local high = tall + 8
+			Look.Row(buttons, place.Width - wide - 4, 4, wide, tall)
+			time.Position = UDim2.fromOffset(place.Width - wide - 4 - pad - timeWide, 0); time.Size = UDim2.fromOffset(timeWide, high)
+			title.Position = UDim2.fromOffset(pad, 0); title.Size = UDim2.fromOffset(place.Width - wide - 4 - pad * 3 - timeWide, high)
+			Places.Put(panel, place, high)
+			return high
+		end
+		local y = scaled(6)
+		title.Position = UDim2.fromOffset(pad, y); title.Size = UDim2.fromOffset(place.Width - pad * 3 - timeWide, row)
+		time.Position = UDim2.fromOffset(place.Width - pad - timeWide, y); time.Size = UDim2.fromOffset(timeWide, row)
+		y += row
+		if ask.detail then
+			detail.Position = UDim2.fromOffset(pad, y); detail.Size = UDim2.fromOffset(place.Width - pad * 2, scaled(18)); y += scaled(18)
+		end
+		y += scaled(5)
+		y += Look.Row(buttons, pad, y, place.Width - pad * 2, tall) + scaled(7)
+		if showNext then
+			nextWords.Text, nextTime.Text = ask.next or "", ask.nextTime or ""
+			local wide = Places.Measure(nextTime.Text, 14, true) + 2
+			rule.Position = UDim2.fromOffset(pad, y); rule.Size = UDim2.fromOffset(place.Width - pad * 2, 1)
+			nextWords.Position = UDim2.fromOffset(pad, y + 4); nextWords.Size = UDim2.fromOffset(place.Width - pad * 3 - wide, row)
+			nextTime.Position = UDim2.fromOffset(place.Width - pad - wide, y + 4); nextTime.Size = UDim2.fromOffset(wide, row)
+			y += row + scaled(8)
+		end
+		Places.Put(panel, place, y)
+		return y
+	end
+end
+
+-- Two halves; the gold one is where you are. `off` darkens Walk when there is nowhere to walk.
+function Look.Switch(parent: Instance, pick: (walk: boolean) -> (), key: string?): (Frame, (walk: boolean, place: Rect, off: boolean?) -> ())
+	local panel = Look.Panel(parent, "Switch")
+	local map = Look.Button(panel, "Map", true, function() pick(false) end)
+	local walk = Look.Button(panel, "Walk", false, function() pick(true) end, key)
+	return panel, function(walking: boolean, place: Rect, off: boolean?)
+		Places.Put(panel, place)
+		Look.Paint(map, not walking); Look.Paint(walk, walking, off)
+		Look.Row({ map, walk }, 2, 2, place.Width - 4, place.Height - 4)
+	end
+end
+
+return Look

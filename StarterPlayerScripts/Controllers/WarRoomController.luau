@@ -8,58 +8,10 @@ local Config = require(ReplicatedStorage.Shared.Config.MatchSettingsConfig)
 local Theme = require(ReplicatedStorage.Shared.Util.PrototypeGuiTheme)
 local Device = require(script.Parent.DeviceController)
 local Figures = require(script.Parent.RoomFigures)
+local Board = require(script.Parent.RoomBoard)
 local MapSheet = require(script.Parent.MapSheet)
 local Waiting = require(script.Parent.WaitingRoomController)
 local Controller = {}
-
--- How much of a board's line the left word gets.
-local LEFT = 0.62
-local INK, FAINT = Color3.fromRGB(58, 40, 26), Color3.fromRGB(110, 84, 56)
-local PIXELS = 40 -- On the walls, for each stud.
-local LINES = 9
-
--- A flat picture on the side of a block that faces the room.
-local function face(part: BasePart, name: string): SurfaceGui
-	local surface = Instance.new("SurfaceGui")
-	surface.Name = name; surface.Face = Enum.NormalId.Back; surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	surface.PixelsPerStud = PIXELS; surface.LightInfluence = 0; surface.Active = false; surface.ResetOnSpawn = false
-	surface.Adornee = part
-	return surface
-end
-local function text(parent: Instance, size: number, bold: boolean): TextLabel
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1; label.TextColor3 = INK; label.TextSize = size; label.TextTruncate = Enum.TextTruncate.AtEnd
-	label.Font = if bold then Enum.Font.GothamBold else Enum.Font.GothamMedium
-	label.Parent = parent
-	return label
-end
--- A heading and rows of two words each.
-local function board(part: BasePart, name: string, heading: string): (SurfaceGui, ({ { string } }) -> ())
-	local surface = face(part, name)
-	local wide = part.Size.X * PIXELS
-	local top = text(surface, 40, true)
-	top.Text = heading; top.Position = UDim2.fromOffset(0, 14); top.Size = UDim2.new(1, 0, 0, 48)
-	local rows: { { TextLabel } } = {}
-	return surface, function(lines)
-		-- Many rows get smaller, so sixteen names fit too.
-		local tall = math.min(40, (part.Size.Y * PIXELS - 84) / math.max(LINES, #lines))
-		for index, line in lines do
-			local row = rows[index]
-			if not row then
-				row = { text(surface, 24, true), text(surface, 24, true) }
-				row[1].TextXAlignment = Enum.TextXAlignment.Left; row[2].TextXAlignment = Enum.TextXAlignment.Right
-				row[1].TextColor3 = if heading == "Here now" then INK else FAINT
-				rows[index] = row
-			end
-			for column, label in row do
-				label.Text = line[column] or ""; label.Visible = true; label.TextSize = math.floor(tall * 0.64)
-				label.Position = UDim2.fromOffset(if column == 1 then 20 else wide * LEFT, 76 + (index - 1) * tall)
-				label.Size = UDim2.fromOffset(if column == 1 then (if line[2] == "" then wide - 40 else wide * LEFT - 24) else wide * (1 - LEFT) - 20, tall)
-			end
-		end
-		for index = #lines + 1, #rows do for _, label in rows[index] do label.Visible = false end end
-	end
-end
 
 function Controller.Start()
 	require(script.Parent.RoomView).Start()
@@ -166,16 +118,17 @@ function Controller.Start()
 		if big.Visible then fitMap() end
 	end
 
-	local settings: (({ { string } }) -> ())?, here: (({ { string } }) -> ())? = nil, nil
+	type Show = (string, string, { Board.Line }) -> ()
+	local settings: Show?, here: Show? = nil, nil
 	local function render()
 		local setup = Waiting.Setup
 		bar.Visible = setup ~= nil and gui:GetAttribute("InRoom") == true
 		if not setup then showMap(false); return end
 		local host: string? = nil
-		local names: { { string } } = {}
+		local names: { Board.Line } = {}
 		for _, guest in setup.people do
 			if guest.userId == setup.hostId then host = guest.name end
-			table.insert(names, { guest.name, if guest.userId == setup.hostId then "Host" elseif not guest.here then "Joining" elseif guest.ready then "Ready" else "" })
+			table.insert(names, { left = guest.name, right = if guest.userId == setup.hostId then "Host" elseif not guest.here then "Joining" elseif guest.ready then "Ready" else "" })
 		end
 		title.Text = if host then host .. "'s match" else "Open match"
 		local count = string.format("%d of %d here", #setup.people, setup.settings.players)
@@ -194,10 +147,10 @@ function Controller.Start()
 		layout()
 		if settings then
 			local lines = {}
-			for _, row in Config.Rows do table.insert(lines, { row.name, Config.Text(row.key, setup.settings[row.key], setup.settings.map) or "" }) end
-			settings(lines)
+			for _, row in Config.Rows do table.insert(lines, { left = row.name, right = Config.Text(row.key, setup.settings[row.key], setup.settings.map) or "", faint = true }) end
+			settings("This match", "", lines)
 		end
-		if here then table.insert(names, { count, "" }); here(names) end
+		if here then here("Here now", string.format("%d of %d", #setup.people, setup.settings.players), names) end
 	end
 
 	-- The walls. The room is on every screen before anyone walks in.
@@ -205,7 +158,7 @@ function Controller.Start()
 		local room = workspace:WaitForChild("WarRoom", 60)
 		if not room then return end
 		local wall = room:WaitForChild("Map") :: BasePart
-		local surface = face(wall, "RoomWallMap")
+		local surface = Board.Face(wall, "RoomWallMap")
 		local hung: Frame? = nil
 		local function hang()
 			if hung then hung:Destroy() end
@@ -219,9 +172,9 @@ function Controller.Start()
 		hang()
 		MapCatalog.OnChanged(hang)
 		surface.Parent = player.PlayerGui
-		local left, show = board(room:WaitForChild("BoardLeft") :: BasePart, "RoomSettings", "This match")
+		local left, show = Board.Hang(room:WaitForChild("BoardLeft") :: BasePart, "RoomSettings")
 		left.Parent = player.PlayerGui; settings = show
-		local right, list = board(room:WaitForChild("BoardRight") :: BasePart, "RoomPeople", "Here now")
+		local right, list = Board.Hang(room:WaitForChild("BoardRight") :: BasePart, "RoomPeople")
 		right.Parent = player.PlayerGui; here = list
 		-- Tapping the map on the wall is the same as the Map button.
 		local click = Instance.new("ClickDetector")

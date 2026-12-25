@@ -1,6 +1,6 @@
 # The war room: a 3D waiting room
 
-Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Steps 1 and 2 are built: the waiting room is a room you walk in, made of plain blocks, with the finished rulers in it. [Step 3](#step-3-the-finished-room), the finished room, is made in Blender: not uploaded, not in the game.** Step 4 waits for the [GUI design](2026-12-24-phone-first-gui-design.md). It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
+Status: **approved by Cody on 2026-12-24 with the answers [below](#codys-answers). Steps 1 and 2 are built: the waiting room is a room you walk in, made of plain blocks, with the finished rulers in it. [Step 3](#step-3-the-finished-room), the finished room, is approved, but not uploaded yet, so not in the game.** Step 4 comes in step 6 of the [GUI design](2026-12-24-phone-first-gui-design.md). It changes the [win screen design](2026-12-24-win-screen-design.md), which is updated to match.
 
 **Cody's words:** a small medieval 3D room as my Roblox character, with the other players. (Changed the same day: everyone is their [ruler](2026-12-24-ruler-character.md), never a Roblox avatar.) A big war table map on the wall shows the game's map and all its territories. When the match ends, everyone goes back to that room, and the whole match replays on the war table.
 
@@ -10,7 +10,7 @@ Everything else here is the agent's suggestion. The names are made up, the map i
 
 ![The war room before a match](images/2026-12-24-war-room-before.jpg)
 
-You arrive standing in front of the map. The boards on each side show the settings and who is here. Walking around is only for fun: **every button is on screen, so nobody has to walk anywhere to play.**
+You arrive standing in front of the map. The boards on each side show the settings and who is here. Walking around is only for fun: **every button is on screen, so nobody has to walk anywhere to play.** (Changed on 2026-12-24 by the [GUI design](2026-12-24-phone-first-gui-design.md): Settings, Invite and Lobby move into the Menu, once that step is built.)
 
 ## After the match
 
@@ -167,9 +167,12 @@ Blender pictures. In the game light and shadows will be plainer.
 - 75 pieces made from 17 shapes, about 10,000 triangles, one painted picture. That is about the same as three rulers.
 - The kit is built so other rooms, such as the dungeon, can use the same pieces.
 
-**Still to do:** the last line on each board is cut off in these pictures; the game's own text will be fitted. In one check from the corner, a small spot near the ceiling looked different when seen from behind; it gets looked at before the upload. Speed on a phone can only be measured once it is in the game.
+**Cody, 2026-12-24:** "It looks great." Two things to fix, then "yes to uploading WarRoomKit.glb, once."
 
-**The upload needs its own yes:** one file, `WarRoomKit.glb`.
+- **The boards: fixed.** The words now shrink to fit, then go into two columns. A full room of 16 and 16 realms fit. Past 20 lines the last one says how many more. Tried up to 60 lines.
+- **The spot near the ceiling: fixed.** The slanted brace on each post was inside out, so you could see through it from one side.
+- **The upload: not done yet.** Studio may only send files Cody has shared with it, and this one isn't shared. The yes is still unused.
+- **The game is ready for the pieces.** Tried with coloured stand-in blocks. Until the real ones are in, the room stays as plain blocks.
 
 ## Not in this design
 
